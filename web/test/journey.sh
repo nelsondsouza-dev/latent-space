@@ -200,14 +200,15 @@ done
 browser wait --fn 'document.querySelector("#edition").textContent.includes("Easy")'
 echo "PASS daily ladder and next pair after Hard"
 
-# A model change must preserve tap targets even when new controls appear.
-for size in "390 844" "844 390" "820 1180" "1180 820" "1440 900" "320 568"; do
-  read -r w h <<<"$size"
-  browser set viewport "$w" "$h"
-  browser eval 'localStorage.clear()'
-  browser open "${base%/}/journey.html?from=weather&to=snow&m=deepseek-r1-distill-llama-70b"
+# Compare the controls that exist before and after a switch, including Daily → Original.
+check_model_switch() {
+  browser open "${base%/}/journey.html?$1"
   browser wait --fn 'document.querySelectorAll("#options button").length === 10'
-  browser eval 'window.boxes = () => [...document.querySelectorAll("#options button,#hub,.actions button,#ticks,#wheel,#next")].map(b => {
+  if [[ ${2:-} == saved ]]; then
+    browser wait --fn 'document.querySelector("#resume").offsetWidth > 0'
+  fi
+  browser eval 'const selector = "#options button,#hub,.actions button,#ticks,#wheel,#next" + (document.querySelector("#today").hidden ? "" : ",#today");
+  window.boxes = () => [...document.querySelectorAll(selector)].map(b => {
     const {x,y,width,height} = b.getBoundingClientRect();
     return [b.id,x,y,width,height];
   }); window.before = JSON.stringify(window.boxes())'
@@ -215,5 +216,17 @@ for size in "390 844" "844 390" "820 1180" "1180 820" "1440 900" "320 568"; do
   browser press ArrowDown
   browser wait --fn 'location.search.endsWith("&mix=1")'
   browser eval 'if (window.before !== JSON.stringify(window.boxes())) throw Error("Model switch moved a control at " + innerWidth)'
+  if [[ ${2:-} == saved ]]; then
+    browser wait --fn 'document.querySelector("#resume").hidden'
+  fi
+}
+for size in "390 844" "844 390" "820 1180" "1180 820" "1440 900" "320 568"; do
+  read -r w h <<<"$size"
+  browser set viewport "$w" "$h"
+  browser eval 'localStorage.clear()'
+  check_model_switch 'from=weather&to=snow&m=deepseek-r1-distill-llama-70b'
+  # Switching without taking a hop saves a mix that no longer needs Resume on re-entry.
+  check_model_switch 'from=oil&to=plastic&m=gpt-oss-20b'
+  check_model_switch 'from=oil&to=plastic&m=gpt-oss-20b' saved
 done
-echo "PASS stationary game controls across the first model switch at six sizes"
+echo "PASS stationary game controls on fresh and saved model switches at six sizes"

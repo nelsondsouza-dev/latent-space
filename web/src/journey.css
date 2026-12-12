@@ -685,6 +685,7 @@ footer {
 }
 #today {
   min-width: 5em;
+  padding-inline: 4px;
 }
 #finish {
   text-align: center;
@@ -1039,23 +1040,21 @@ textarea {
     flex-shrink: 0;
   }
   .pairs {
-    width: calc(2 * var(--touch));
-    height: calc(2 * var(--touch));
-    align-items: center;
-    justify-content: end;
-  }
-  .pairs:has(#resume:not([hidden])) {
+    /* Resume can disappear after the graphs load. Its slot must not collapse. */
     display: grid;
-    grid-template-columns: var(--touch) var(--touch);
+    grid-template: repeat(2, var(--touch)) / calc(var(--touch) + var(--gap)) var(--touch);
+    width: max-content;
   }
   #today {
-    min-width: var(--touch);
+    grid-area: 2 / 1;
+    min-width: 0;
+    padding-inline: 0;
   }
   #next {
-    grid-column: 2;
+    grid-area: 2 / 2;
   }
   #resume {
-    grid-column: 1 / -1;
+    grid-area: 1 / 1 / 2 / -1;
   }
   .wheel-tools {
     min-width: var(--touch);
@@ -1392,8 +1391,7 @@ textarea {
     grid-column: 2;
     padding: 0;
   }
-  .pairs,
-  .pairs:has(#resume:not([hidden])) {
+  .pairs {
     position: absolute;
     top: 0;
     left: 50%;
@@ -1406,6 +1404,9 @@ textarea {
   }
   .pairs a {
     padding-inline: 3px;
+  }
+  #today {
+    min-width: 5em;
   }
   .pairs #next span,
   #layer,
