@@ -506,6 +506,12 @@ h1 svg {
   color: var(--ice);
   min-height: 1.4em;
 }
+#switch-error {
+  color: var(--gold);
+  min-height: 1.4em;
+}
+#switch-error:empty,
+#switch-error:not(:empty) + #feedback,
 #feedback:empty {
   display: none;
 }
@@ -649,16 +655,6 @@ footer {
   transform: none;
   font-weight: var(--weight-strong);
   color: var(--ice);
-}
-#switch-error:not(:empty) {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  padding: 6px;
-  color: var(--gold);
-  background: var(--panel);
-  border-radius: var(--radius);
-  pointer-events: none;
 }
 .pairs {
   display: flex;
@@ -1007,6 +1003,7 @@ textarea {
   #share {
     max-width: 106px;
   }
+  #switch-error,
   #feedback,
   .route {
     font-size: var(--type-small);
@@ -1108,6 +1105,7 @@ textarea {
   }
   #instruction,
   #stats,
+  #switch-error,
   #feedback,
   #contrast,
   #break,
@@ -1272,6 +1270,7 @@ textarea {
     max-width: 96%;
     gap: 4px;
   }
+  #switch-error,
   #feedback {
     flex: 1;
   }
@@ -1372,6 +1371,7 @@ textarea {
     padding-inline: 6px;
   }
   .actions,
+  #switch-error,
   #feedback {
     font-size: var(--type-meta);
   }

@@ -116,6 +116,19 @@ browser network route '**/llama-3.1-8b.nn.bin' --abort
 browser focus '#wheel'
 browser press ArrowDown
 browser wait --fn 'document.querySelector("#switch-error").textContent.includes("unavailable") && document.activeElement.id === "wheel" && !location.search.includes("&mix=1")'
+for size in "320 568" "390 844" "844 390" "820 1180" "1180 820" "1440 900"; do
+  read -r w h <<<"$size"
+  browser set viewport "$w" "$h"
+  browser eval '(() => {
+    const status = document.querySelector("#switch-error").getBoundingClientRect();
+    if (!status.height || status.top < 0 || status.bottom > innerHeight) throw Error("Missing wheel error");
+    for (const control of document.querySelectorAll("button,a,#wheel")) {
+      const r = control.getBoundingClientRect();
+      if (r.width && r.top < status.bottom && r.bottom > status.top && r.left < status.right && r.right > status.left)
+        throw Error("Wheel status covers " + control.id);
+    }
+  })()'
+done
 browser network unroute '**/llama-3.1-8b.nn.bin'
 browser press ArrowDown
 browser wait --fn 'location.search.endsWith("&mix=1") && document.querySelector("#wheel .center").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
