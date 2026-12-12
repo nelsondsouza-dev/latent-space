@@ -4,6 +4,7 @@
 #   Builds an export of exactly <commit> (git archive) against the real data in web/public/data/, and writes an
 #   allowlisted artifact to <out-dir> plus a manifest to <out-dir>.manifest (sha256sum of every file, sorted).
 #   --preview replaces robots.txt with a disallow-all file; the manifest header says so.
+#   Without --preview the build is refused unless design-gate/<web tree hash>.md starts with PASS.
 set -uo pipefail
 
 # Cloudflare Workers static assets: 25 MiB per file (https://developers.cloudflare.com/workers/platform/limits/#static-assets).
@@ -31,6 +32,15 @@ data="$REPO/web/public/data"
 [ -f "$data/models.json" ] && [ -f "$data/words.json" ] || refuse "real data is missing in web/public/data (models.json, words.json)"
 if [ -e "$OUT" ] && [ -n "$(ls -A "$OUT" 2>/dev/null)" ]; then refuse "$OUT exists and is not empty"; fi
 [ ! -e "$MANIFEST" ] || refuse "$MANIFEST already exists"
+
+# Design gate: a release needs a PASS record for the exact web/ tree it ships (see design-gate/README.md).
+# A preview is what the review looks at, so it is built without one.
+web_tree=$(git rev-parse --verify --quiet "$commit:web") || refuse "$commit has no web/ tree"
+if [ $preview -eq 0 ]; then
+  record="$REPO/design-gate/$web_tree.md"
+  [ -f "$record" ] || refuse "no design-gate record for web tree $web_tree (expected design-gate/$web_tree.md)"
+  [ "$(head -n 1 "$record")" = "PASS" ] || refuse "design-gate/$web_tree.md does not start with PASS"
+fi
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
