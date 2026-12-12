@@ -96,34 +96,38 @@ export function postcard(game: Challenge, progress: Progress, model: string, sho
   requireEl('#copy-link').onclick = copy;
   send.hidden = save.hidden = true;
   const caption = requireEl('p', dialog);
-  caption.textContent = 'Preparing your PNG…';
-  dialog.showModal();
-  // Prepare the file before the share gesture, which must retain transient activation.
-  let url = '';
-  const close = () => URL.revokeObjectURL(url);
-  dialog.onclose = close;
-  canvas.toBlob((blob) => {
-    if (!dialog.open || dialog.onclose !== close) return;
-    if (!blob) {
-      caption.textContent = 'Image unavailable. You can still copy the challenge.';
-      return;
+  // Chromium can defer toBlob for several seconds after rotation. Encode the fixed-size
+  // card once so Save and Share are ready together and retain the next tap's activation.
+  const base64 = canvas.toDataURL().split(',')[1];
+  if (!base64) {
+    caption.textContent = 'Image unavailable. You can still copy the challenge.';
+    dialog.showModal();
+    return;
+  }
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = binary.charCodeAt(i);
+  const file = new File([bytes], `journey-${game.from}-${game.to}.png`, { type: 'image/png' });
+  const url = URL.createObjectURL(file);
+  save.href = url;
+  save.download = file.name;
+  save.hidden = false;
+  dialog.onclose = () => {
+    URL.revokeObjectURL(url);
+    send.onclick = null;
+  };
+  const data = { text, files: [file] };
+  send.hidden = !navigator.canShare?.(data);
+  caption.textContent = send.hidden
+    ? 'Send the PNG with the challenge link. Your route stays secret.'
+    : 'Share your constellation and a link to the same puzzle.';
+  send.onclick = async () => {
+    try {
+      await navigator.share(data);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      caption.textContent = 'Save the PNG and copy the challenge to share them together.';
     }
-    const file = new File([blob], `journey-${game.from}-${game.to}.png`, { type: 'image/png' });
-    save.href = url = URL.createObjectURL(blob);
-    save.download = file.name;
-    save.hidden = false;
-    caption.textContent = 'Send the PNG with the challenge link. Your route stays secret.';
-    const data = { text, files: [file] };
-    if (!navigator.canShare?.(data)) return;
-    caption.textContent = 'Share your constellation and a link to the same puzzle.';
-    send.hidden = false;
-    send.onclick = async () => {
-      try {
-        await navigator.share(data);
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return;
-        caption.textContent = 'Save the PNG and copy the challenge to share them together.';
-      }
-    };
-  });
+  };
+  dialog.showModal();
 }

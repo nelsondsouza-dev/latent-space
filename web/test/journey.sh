@@ -59,8 +59,12 @@ browser wait --fn 'document.querySelector("#finish.celebrate:not(.shortest)") &&
 browser click '#reveal'
 browser wait --fn 'document.querySelector("#solution").open && document.querySelector("#optimal").textContent.split(" → ").length === 4'
 browser press Escape
-browser click '#score'
-browser wait --fn 'document.querySelector("#postcard").open && !document.querySelector("#save").hidden && document.querySelector("#postcard canvas").getAttribute("aria-label").includes("5 hops")'
+browser eval '(() => {
+  document.querySelector("#score").click();
+  if (!document.querySelector("#postcard").open || document.querySelector("#save").hidden ||
+      !document.querySelector("#postcard canvas").getAttribute("aria-label").includes("5 hops"))
+    throw Error("Postcard download must be ready when the preview opens");
+})()'
 browser press Escape
 browser click '#reset'
 echo "PASS shortest and regular celebrations, postcard PNG and regular route reveal"
