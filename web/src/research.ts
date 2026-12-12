@@ -1,3 +1,4 @@
+import './theme';
 import './design.css';
 import './research.css';
 import { blockSize, type Index, type Study, unpack } from './findings';
@@ -7,27 +8,6 @@ import { get } from './research-ui';
 
 const book = document.body.dataset.page === 'Learnings';
 const main = get('main');
-const theme = get('#theme');
-const darkMode = () => document.documentElement.dataset.theme === 'dark';
-function apply(dark: boolean) {
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  theme.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-  theme.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">${dark ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>' : '<path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>'}</svg>`;
-}
-let initial = matchMedia('(prefers-color-scheme: dark)').matches;
-try {
-  const choice = localStorage.getItem('ls-theme');
-  if (choice) initial = choice === 'dark';
-} catch {}
-apply(initial);
-theme.onclick = () => {
-  apply(!darkMode());
-  try {
-    localStorage.setItem('ls-theme', darkMode() ? 'dark' : 'light');
-  } catch {}
-};
-for (const a of document.querySelectorAll('nav a')) if (a.textContent === document.body.dataset.page) a.setAttribute('aria-current', 'page');
-
 async function request(file: string) {
   const response = await fetch(`./research/${file}`);
   if (!response.ok) throw new Error(`Missing ${file}`);

@@ -28,7 +28,7 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
     return;
   }
   const query = (w: string, i = a, j = b) => `?${new URLSearchParams({ w, m: models[i].id, vs: models[j].id, version })}`;
-  get<HTMLAnchorElement>('#map').href = `./${query(word)}`;
+  get<HTMLAnchorElement>('#explore').href = `./${query(word)}`;
   const list = (row: number[]) =>
     row
       .map(

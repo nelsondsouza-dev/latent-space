@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#07080c" />
   <title>Semantic Journey · Latent space</title>
   <meta name="description" content="A daily word game through the neighbourhoods of open-weight language models. Pick a nearby word and find the shortest route to the goal." />
   <meta property="og:title" content="Semantic Journey · Can you find a shorter path?" />
@@ -12,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/src/journey.css" />
 </head>
-<body>
+<body data-page="Journey">
   <canvas aria-hidden="true" id="stars"></canvas>
   <div id="pulse" aria-hidden="true"></div>
   <svg id="weather-art" aria-hidden="true">
@@ -62,20 +61,15 @@
       </svg>
     </div>
   </template>
-  <header>
-    <a class="brand" href="./">Latent space</a>
-    <a class="mode-link" href="journey.html" aria-label="Semantic Journey">✦ <span>Semantic</span> Journey</a>
-    <nav>
-      <button id="help">How to play</button>
-      <a id="explore" href="./">Explore<span> map</span> ↗</a>
-    </nav>
-  </header>
+  <template id="site-nav">
+    <button id="help" aria-label="How to play"><span>How to play</span><b aria-hidden="true">?</b></button>
+  </template>
   <p id="loading" role="status">Finding a route…</p>
   <main hidden>
     <section class="brief">
       <div id="edition"></div>
       <h1><span id="from"></span><svg viewBox="0 0 88 24" aria-hidden="true"><circle cx="4" cy="12" r="3"/><path d="M13 12h65" stroke-dasharray="2 6"/><path d="m74 5 8 7-8 7"/></svg><span id="to"></span></h1>
-      <p id="instruction"></p>
+      <p id="instruction">Pick a word. Reach the goal in the fewest hops.</p>
     </section>
     <div id="board" role="group" aria-label="Choose your next word">
       <svg id="links" aria-hidden="true"></svg>

@@ -1,3 +1,4 @@
+import './theme';
 import { loadIndex, loadNeighbourRows, type Model } from './data';
 import { choices, distances, friendTarget, hint, invitation, query, restore, shortestPath } from './journey';
 import { hideWords, mixedDistances } from './journey-mix';
@@ -280,7 +281,6 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     button('reset').textContent = won ? 'Play again' : 'Restart';
     el('count').textContent = `${hops} hop${hops === 1 ? '' : 's'}`;
     button('path').setAttribute('aria-label', `Show full route, ${hops} hops to ${words[at]}`);
-    el('instruction').textContent = won ? '' : 'Pick a neighbour. Find the shortest route.';
     if (won) {
       el('feedback').textContent = '';
       routeSummary();

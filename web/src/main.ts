@@ -1,3 +1,4 @@
+import './theme';
 import './style.css';
 import { Scene, WebGPURenderer } from 'three/webgpu';
 import { FOV, Orbit } from './camera';
@@ -90,12 +91,12 @@ async function main(): Promise<void> {
   const railEl = requireEl('#rail');
   const examples = requireEl('#examples');
   const centreInFreeSpace = (instant = false) => {
+    const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom, depth.root.getBoundingClientRect().bottom);
     if (innerWidth >= innerHeight && focus.idx >= 0) {
-      // The focus label rises 28px above its point. Leave another 6px under the layer slider.
-      return orbit.setCentreY(Math.max(innerHeight / 2, depth.root.getBoundingClientRect().bottom + 34), instant);
+      // The focus label rises 28px above its point. Leave another 6px under the rail or layer slider.
+      return orbit.setCentreY(Math.max(innerHeight / 2, chrome + 34), instant);
     }
     const shown = (el: HTMLElement) => el.classList.contains('on');
-    const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom, depth.root.getBoundingClientRect().bottom);
     labels.labelTop = chrome + 2;
     labels.labelBottom = innerHeight;
     if (document.body.classList.contains('tracing')) {
@@ -103,7 +104,7 @@ async function main(): Promise<void> {
       labels.labelBottom = edge - 2;
       return orbit.setCentreY((chrome + edge) / 2, instant, edge - chrome);
     }
-    if (innerWidth >= innerHeight) return orbit.setCentreY((chrome + innerHeight) / 2, instant);
+    if (innerWidth >= innerHeight) return orbit.setCentreY((chrome + innerHeight) / 2, instant, innerHeight - chrome - 48);
     const top = Math.max(chrome, shown(wordEl) ? wordEl.getBoundingClientRect().bottom : 0);
     const bottom = Math.min(mapEl.getBoundingClientRect().top, shown(cmpEl) ? cmpEl.getBoundingClientRect().top : innerHeight);
     labels.labelTop = top + 2;
