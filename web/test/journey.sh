@@ -22,8 +22,15 @@ done
 browser click '#hint'
 browser press Enter
 browser wait --fn 'document.querySelector("#current").textContent === "sky"'
+browser eval 'if (document.querySelector("#pulse").childElementCount) throw Error("Unexpected keyboard animation")'
 browser click '#undo'
 browser click '#options .suggested'
+browser wait --fn 'document.querySelector("#pulse.warm .heat .flame")'
+browser click '#options [aria-label^="horizon,"]'
+browser wait --fn 'document.querySelector("#feedback").innerText.includes("Colder") && document.querySelector("#pulse.cold .frost .needles")'
+browser click '#undo'
+browser eval 'if (document.querySelector("#pulse").childElementCount) throw Error("Stale effect after Undo")'
+echo "PASS flames, frost, keyboard and Undo"
 browser reload
 browser wait --fn 'document.querySelector("#current").textContent === "sky"'
 browser click '#hint'

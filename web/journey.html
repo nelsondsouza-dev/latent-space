@@ -15,6 +15,53 @@
 <body>
   <canvas aria-hidden="true" id="stars"></canvas>
   <div id="pulse" aria-hidden="true"></div>
+  <svg id="weather-art" aria-hidden="true">
+    <defs>
+      <linearGradient id="firelight" x2="0" y2="1">
+        <stop stop-color="#ff6029" stop-opacity=".32"/>
+        <stop offset=".65" stop-color="#ff853e" stop-opacity=".64"/>
+        <stop offset="1" stop-color="var(--gold)"/>
+      </linearGradient>
+      <path id="fire" fill="url(#firelight)" d="M0 200V12C47 72 1 100 49 150Q40 118 72 78C56 127 127 149 116 181Q134 161 123 127C166 156 143 185 200 192Q174 178 184 154C197 187 236 198 300 200Z"/>
+      <path id="coals" fill="url(#firelight)" d="M0 200V80Q4 138 38 170Q31 152 40 125C41 157 86 159 81 187Q108 172 88 145C126 164 108 195 177 200Z"/>
+      <g id="sparks" fill="var(--gold)">
+        <circle cx="23" cy="131" r="1.7"/><circle cx="56" cy="90" r="1.2"/><circle cx="99" cy="142" r="2"/>
+        <circle cx="137" cy="170" r="1.6"/><circle cx="201" cy="174" r="1.2"/>
+      </g>
+      <linearGradient id="ice-light" x2=".45" y2=".7">
+        <stop stop-color="#e2faff"/><stop offset=".6" stop-color="var(--ice)" stop-opacity=".35"/>
+        <stop offset="1" stop-color="#67aaff" stop-opacity="0"/>
+      </linearGradient>
+      <path id="ice" fill="url(#ice-light)" d="M0 0H300L160 17 190 36 120 23 143 54 58 30 99 95 47 67 36 145 18 97 0 200Z"/>
+      <path id="crystal" d="M0 0H107M21 0l25-25m-25 25 25 25M47 0l37-37M47 0l37 37M73 0l17-17M73 0l17 17M65-18h21M65 18h21M65-18v-20M65 18v20"/>
+      <g id="branches" stroke="var(--ice)" stroke-width="1.7" stroke-linecap="round">
+        <use href="#crystal" transform="rotate(43) scale(1.35)"/>
+        <use href="#crystal" transform="translate(80 0) rotate(19) scale(.85)"/>
+        <use href="#crystal" transform="translate(0 76) rotate(66) scale(.9)"/>
+        <use href="#crystal" transform="translate(162 0) rotate(11) scale(.5)"/>
+      </g>
+    </defs>
+  </svg>
+  <template id="warm">
+    <div class="weather heat">
+      <svg viewBox="0 0 300 200" class="rim">
+        <use class="flame" href="#fire"/><use class="flame inner" href="#coals"/><use class="embers" href="#sparks"/>
+      </svg>
+      <svg viewBox="0 0 300 200" class="rim opposite">
+        <use class="flame" href="#fire"/><use class="flame inner" href="#coals"/><use class="embers" href="#sparks"/>
+      </svg>
+    </div>
+  </template>
+  <template id="cold">
+    <div class="weather frost">
+      <svg viewBox="0 0 300 200" class="rim">
+        <use href="#ice"/><use class="needles" href="#branches"/>
+      </svg>
+      <svg viewBox="0 0 300 200" class="rim opposite">
+        <use href="#ice"/><use class="needles" href="#branches"/>
+      </svg>
+    </div>
+  </template>
   <header>
     <a class="brand" href="./">Latent space</a>
     <a class="mode-link" href="journey.html" aria-label="Semantic Journey">✦ <span>Semantic</span> Journey</a>

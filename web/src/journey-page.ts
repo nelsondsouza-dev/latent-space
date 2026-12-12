@@ -124,7 +124,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   const main = document.querySelector('main') as HTMLElement;
   main.hidden = false;
   const options = el('options');
-  let pulse: Animation | undefined;
+  const edge = el('pulse');
   function switchTo(index: number) {
     const mix = progress.mix;
     if (!mix || index < 0 || index === mix.active) return;
@@ -232,7 +232,13 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   }
 
   function draw(moved = false, switched = false) {
-    pulse?.cancel();
+    // Cross-fade an interrupted effect without ever delaying the next hop.
+    const last = edge.lastElementChild;
+    if (last && edge.className && moved && !reduced.matches) {
+      const fade = last.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+      fade.onfinish = () => last.remove();
+    } else edge.replaceChildren();
+    edge.className = '';
     const at = path[path.length - 1],
       hops = path.length - 1;
     const won = at === goal;
@@ -308,9 +314,9 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     const warmer = dist[at] >= 0 && dist[at] < prev;
     el('feedback').classList.toggle('warm', warmer);
     if (moved && !reduced.matches && dist[at] !== prev) {
-      const edge = el('pulse');
-      edge.classList.toggle('warm', warmer);
-      pulse = edge.animate([{ opacity: 0 }, { opacity: 0.36, offset: 0.2 }, { opacity: 0 }], { duration: 260, easing });
+      edge.className = warmer ? 'warm' : 'cold';
+      const scene = el(edge.className) as HTMLTemplateElement;
+      edge.append(scene.content.cloneNode(true));
     }
     let message = hops === 0 ? 'Ten neighbours, ranked by closeness' : dist[at] < prev ? 'Warmer ↑' : dist[at] > prev ? 'Colder ↓' : 'Same distance';
     if (suggested !== undefined) message = `Try “${words[suggested]}”`;

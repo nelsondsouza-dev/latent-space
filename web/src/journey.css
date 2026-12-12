@@ -16,17 +16,180 @@ body {
   pointer-events: none;
   z-index: -1;
 }
-#pulse {
+#weather-art {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+#pulse,
+.weather {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: 0;
-  color: var(--ice);
-  box-shadow: inset 0 0 9vmin 1vmin currentColor;
+  overflow: hidden;
 }
-#pulse.warm,
+#pulse {
+  z-index: -1;
+}
 #feedback.warm {
   color: var(--gold);
+}
+.weather {
+  --span: clamp(160px, 45vmin, 420px);
+  /* Leave the controls legible even at the peak of a hop. */
+  mask-image:
+    linear-gradient(to right, #000, #0004 22px, #0004 calc(100% - 22px), #000),
+    linear-gradient(
+      to bottom,
+      #000,
+      transparent 17px,
+      transparent 52px,
+      #0009 100px,
+      #0009 calc(100% - 145px),
+      transparent calc(100% - 90px),
+      transparent calc(100% - 16px),
+      #000
+    );
+}
+.weather::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.heat::before {
+  background: radial-gradient(ellipse 60% 35% at 0 100%, #ff7824a6, transparent), radial-gradient(ellipse 60% 35% at 100% 100%, #ff7824a6, transparent);
+  box-shadow: inset 0 -2vmin 9vmin #ff62286b;
+}
+.frost::before {
+  background: radial-gradient(ellipse 51% 38% at 0 0, #86deff85, transparent), radial-gradient(ellipse 51% 38% at 100% 0, #86deff85, transparent);
+  box-shadow: inset 0 1vmin 8vmin #6bbfff85;
+}
+.weather .rim {
+  position: absolute;
+  left: 0;
+  width: var(--span);
+  stroke: none;
+  fill: none;
+}
+.weather .opposite {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+.heat .rim {
+  bottom: 0;
+  transform-origin: bottom;
+  scale: 1 1.35;
+}
+.frost .rim {
+  top: 0;
+}
+.weather .rim,
+.weather::before,
+.embers {
+  opacity: 0;
+}
+.flame {
+  transform-origin: bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .weather::before,
+  .heat .rim {
+    animation: temperature-glow 1750ms ease-in-out backwards;
+  }
+  .flame {
+    animation: rise 1750ms ease-in-out backwards;
+  }
+  .flame.inner {
+    animation-delay: 170ms;
+  }
+  .embers {
+    animation: drift 1400ms 200ms ease-out backwards;
+  }
+  .frost .rim {
+    animation: crystallize 1800ms ease-in-out backwards;
+    transform-origin: top left;
+  }
+  .frost .opposite {
+    left: 100%;
+    right: auto;
+    --direction: -1;
+  }
+  .needles {
+    stroke-dasharray: 110;
+    animation: branch 1050ms 60ms ease-in-out backwards;
+  }
+  .weather .opposite,
+  .opposite .flame:not(.inner),
+  .opposite .needles {
+    animation-delay: 110ms;
+  }
+}
+@keyframes temperature-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.92;
+  }
+}
+@keyframes rise {
+  from {
+    transform: scaleY(0.18) skewX(-4deg);
+  }
+  42% {
+    transform: scaleY(0.87) skewX(4deg);
+  }
+  68% {
+    transform: scaleY(1) skewX(-3deg);
+  }
+  to {
+    transform: scaleY(0.84) skewX(1deg);
+  }
+}
+@keyframes drift {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(16px, -75px);
+  }
+}
+@keyframes crystallize {
+  from {
+    opacity: 0;
+    transform: scale(calc(var(--direction, 1) * 0.58), 0.58);
+  }
+  35% {
+    opacity: 0.75;
+  }
+  58% {
+    opacity: 0.66;
+    transform: scale(var(--direction, 1), 1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(var(--direction, 1), 1);
+  }
+}
+@keyframes branch {
+  from {
+    stroke-dashoffset: 110;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pulse {
+    display: none;
+  }
 }
 body :is(#board, #finish, main, button, a, p, div)[hidden] {
   display: none;
