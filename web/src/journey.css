@@ -1077,7 +1077,7 @@ textarea {
     padding: 0 5px;
   }
 }
-@media (min-width: 701px) and (max-height: 750px) {
+@media (min-width: 701px) and (max-height: 810px) {
   .actions {
     margin-top: 4px;
   }
@@ -1104,8 +1104,17 @@ textarea {
     font-size: var(--type-heading);
   }
 }
-/* On a landscape phone keep all ten moves in reach while the route grows. */
-@media (min-width: 568px) and (max-height: 555px) {
+/* Leave five full touch rows plus the wheel on short laptop screens. */
+@media (min-width: 701px) and (max-height: 710px) {
+  #board {
+    min-height: 260px;
+  }
+  h1 {
+    font-size: var(--type-feature);
+  }
+}
+/* On short screens keep all ten moves in reach while the route grows. */
+@media (min-width: 568px) and (max-height: 660px) {
   header,
   footer {
     padding: 0 12px;
@@ -1147,7 +1156,7 @@ textarea {
   #finish {
     grid-column: 1;
     grid-row: 1 / 4;
-    min-height: 244px;
+    min-height: calc(5 * var(--touch));
     height: 100%;
     max-height: 330px;
     width: 100%;
@@ -1215,7 +1224,7 @@ textarea {
   }
 }
 /* On short landscapes there isn't room between two long choices for a third word. */
-@media (min-width: 568px) and (max-width: 779px) and (max-height: 555px) {
+@media (min-width: 568px) and (max-width: 779px) and (max-height: 660px) {
   #board {
     display: flex;
     flex-direction: column;
@@ -1247,7 +1256,7 @@ textarea {
   gap: 4px;
   font-size: var(--type-ui);
 }
-@media (max-width: 399px), (min-width: 780px) and (max-height: 555px) {
+@media (max-width: 399px), (min-width: 780px) and (max-height: 660px) {
   #options button[data-long] {
     font-size: var(--type-meta);
     padding: 2px var(--gap);
@@ -1257,6 +1266,9 @@ textarea {
   }
 }
 @media (max-width: 567px) and (max-height: 620px) {
+  h1 {
+    margin-block: 0;
+  }
   header,
   footer,
   .brief {
@@ -1276,7 +1288,7 @@ textarea {
     gap: 0;
   }
 }
-@media (max-height: 730px) {
+@media (max-height: 810px) {
   .dial {
     --edge: 26px;
   }
@@ -1323,7 +1335,7 @@ textarea {
     font-size: var(--type-meta);
   }
 }
-@media (min-width: 568px) and (max-height: 420px) {
+@media (min-width: 568px) and (max-height: 430px) {
   main {
     row-gap: 1px;
   }
@@ -1347,7 +1359,13 @@ textarea {
     flex-direction: row;
   }
 }
-@media (max-width: 567px) and (max-height: 650px), (min-width: 568px) and (max-width: 779px) and (max-height: 420px) {
+@media (min-width: 780px) and (max-height: 385px) {
+  main {
+    grid-template-rows: 1fr auto auto auto;
+    row-gap: 0;
+  }
+}
+@media (max-width: 567px) and (max-height: 650px), (min-width: 568px) and (max-width: 779px) and (max-height: 430px) {
   #feedback,
   #switch-error {
     min-height: var(--touch);
@@ -1357,7 +1375,7 @@ textarea {
     line-height: 1;
   }
 }
-@media (min-width: 568px) and (max-width: 779px) and (max-height: 420px) {
+@media (min-width: 568px) and (max-width: 779px) and (max-height: 430px) {
   main {
     grid-template-columns: minmax(0, 1fr) 198px;
     grid-template-rows: auto auto auto auto;

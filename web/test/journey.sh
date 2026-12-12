@@ -7,7 +7,7 @@ browser() { agent-browser --session "journey-$$" "$@"; }
 trap 'browser close >/dev/null' EXIT
 browser open "$url"
 browser wait --fn 'document.querySelectorAll("#options button").length === 10'
-for size in "1280 720" "844 390" "320 568" "375 667"; do
+for size in "1280 720" "1280 744" "1366 768" "1024 600" "844 390" "780 360" "320 568" "375 667"; do
   read -r w h <<<"$size"
   browser set viewport "$w" "$h"
   browser eval '(() => {
