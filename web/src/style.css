@@ -591,6 +591,12 @@
   .chev[hidden] {
     display: none;
   }
+  /* any touch screen, hybrids included: the arrows would sit on the strip and swallow swipes, which scroll it natively */
+  @media (any-pointer: coarse) {
+    .chev {
+      display: none;
+    }
+  }
   /* centred on the boundary between the centred model and its neighbour: the gap between two names */
   .chev.prev {
     left: calc(50% - var(--w) / 2 - var(--touch) / 2);
