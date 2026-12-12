@@ -12,13 +12,12 @@ const QUIET_MS = 100;
 const SWIPE_FRICTION = 0.35;
 // However long the inertial tail runs, one gesture moves at most this many items.
 const MAX_SWIPE_ITEMS = 4;
-// Programmatic scrolls (a click, the arrow keys, a chevron, the end of a swipe) all glide on one critically damped
-// spring, so they feel the same in every browser, start from wherever the strip is and can be taken over by a touch.
-// A damped spring with this omega covers 99% of a one-item move in about 0.4 s.
+// Every move the page makes (a wheel or trackpad swipe, a click, the arrow keys, a chevron) runs on one critically
+// damped spring that owns the strip's position until it rests on a model, so it feels the same in every browser and a
+// new input only gives it a new goal: it keeps its position and velocity. A damped spring with this omega covers 99%
+// of a one-item move in about 0.4 s. Touch scrolling stays native, with CSS snapping.
 const GLIDE_OMEGA = 14;
 const GLIDE_DONE_PX = 0.5;
-// The bounce back from an overscroll is the same kind of spring, a little softer.
-const BOUNCE_OMEGA = 11;
 // Without scroll-driven animations (CSS `animation-timeline`), the emphasis is written per item on scroll.
 const scrollDriven = CSS.supports('animation-timeline: view()');
 const hasScrollEnd = 'onscrollend' in window;
@@ -35,13 +34,15 @@ export class Rail {
   private timer = 0;
   private wheelTimer = 0;
   private userScroll = false;
-  private glideFrame = 0;
+  private frame = 0; // the spring is running
   private paintFrame = 0;
-  private swipe = { from: 0, sum: 0, max: 0 }; // where the current wheel gesture began, how far it has travelled, the last scroll position
-  private glider = new Spring(0, 0, GLIDE_OMEGA); // keeps its velocity when a glide is taken over by another
-  private bouncer = new Spring(0, 0, BOUNCE_OMEGA);
+  // The wheel gesture the spring follows: where it began, how far it has travelled (with friction), its last step,
+  // the goal that step gave the spring, whether its steps have begun to shrink (an inertial tail), and whether it has
+  // gone quiet so the spring is settling on a model. A swipe that arrives before the spring rests continues it.
+  private swipe: { from: number; sum: number; step: number; goal: number; tail: boolean; quiet: boolean } | null = null;
+  // Its x is the strip's position plus the pull past an end, so one spring scrolls, rubber-bands and bounces back.
+  private glider = new Spring(0, 0, GLIDE_OMEGA);
   private over = 0; // px the strip is pulled past an end, shown as a translation of every item
-  private bounceFrame = 0;
   private prev = this.chevron('Previous model', -1);
   private next = this.chevron('Next model', 1);
 
@@ -103,56 +104,124 @@ export class Rail {
 
   /** A sideways wheel or trackpad swipe elsewhere on the page moves the strip with it. */
   nudge(dx: number): void {
-    this.beginScroll();
-    const root = this.root;
-    const width = root.clientWidth;
+    this.userScroll = true;
+    const max = this.targetLeft(this.items.length - 1);
+    const width = this.root.clientWidth;
     const rubber = !reducedQuery.matches;
-    if (!root.classList.contains('free')) {
-      // A new gesture: it starts where the strip is, including a bounce still on its way back.
-      this.stopBounce();
-      this.swipe = { from: root.scrollLeft, sum: rubber ? unrubberband(this.over, width) * -1 : 0, max: this.targetLeft(this.items.length - 1) };
+    let s = this.swipe;
+    if (!s) {
+      // A new gesture starts where the strip is, including a pull past an end that is still on its way back.
+      s = { from: this.root.scrollLeft, sum: rubber ? -unrubberband(this.over, width) : 0, step: 0, goal: 0, tail: false, quiet: false };
+    } else if (s.quiet) {
+      // More input (a tail after a pause, another notch, another swipe) while the strip settles goes on from the model
+      // it was settling on, keeping what it had already travelled past it in the new direction: three notches add up.
+      // A tail that resumes after a pause (no bigger than its last step) keeps all of it, and its projection.
+      const ahead = s.from + s.sum - s.goal;
+      const fading = Math.sign(dx) === Math.sign(s.step) && Math.abs(dx * SWIPE_FRICTION) <= Math.abs(s.step);
+      s = { ...s, from: s.goal, sum: fading || Math.sign(ahead) === Math.sign(dx) ? ahead : 0, quiet: false };
     }
-    root.classList.add('free'); // snapping off while the gesture runs
+    this.swipe = s;
     const limit = MAX_SWIPE_ITEMS * this.items[0].offsetWidth;
-    this.swipe.sum = Math.min(limit, Math.max(-limit, this.swipe.sum + dx * SWIPE_FRICTION));
-    const want = this.swipe.from + this.swipe.sum;
-    const inside = Math.min(this.swipe.max, Math.max(0, want));
-    root.scrollLeft = inside;
+    const sum = Math.min(limit, Math.max(-limit, s.sum + dx * SWIPE_FRICTION));
+    // The step as the input gave it (two equal deltas must make a ratio of exactly 1), unless the limit cut it.
+    const step = Math.abs(s.sum + dx * SWIPE_FRICTION) > limit ? sum - s.sum : dx * SWIPE_FRICTION;
+    s.sum = sum;
+    const want = s.from + sum;
+    const inside = Math.min(max, Math.max(0, want));
     // Past either end the strip follows by a shrinking share of the overshoot, and the rest of the gesture is resistance.
-    this.setOver(rubber ? -rubberband(want - inside, width) : 0);
+    let goal = inside + (rubber ? rubberband(want - inside, width) : 0);
+    const r = step / s.step;
+    const tail = s.tail && r >= 0;
+    s.tail = tail;
+    if (r === 0)
+      goal = s.goal; // held at the gesture's limit: nothing new
+    else if (r > 0 && Number.isFinite(r)) {
+      // The same way as the last step, so the goal never steps back against the input.
+      const ahead = (x: number, of: number) => (step > 0 ? Math.max(x, of) : Math.min(x, of));
+      s.tail ||= r < 1 && rubber; // with reduced motion the strip only follows the input, then lands
+      if (s.tail) {
+        // In an inertial tail each step shrinks by a ratio r, so the tail will still travel step * r / (1 - r): head
+        // for the model nearest where it will end, from wherever the strip has got to, rather than pass it and come
+        // back. Steps are whole pixels and coalesced events arrive as spikes, so a step that does not shrink adds
+        // nothing, and the estimate may only tip the choice between the two models either side of the strip.
+        // Once the tail has chosen a model it only moves on from it, never back.
+        const half = this.items[0].offsetWidth / 2;
+        if (r < 1) goal = ahead(this.targetLeft(this.nearest(want + Math.min(half, Math.max(-half, (step * r) / (1 - r))))), this.glider.x);
+        else goal = s.goal;
+        if (tail) goal = ahead(goal, s.goal);
+      } else goal = ahead(goal, s.goal);
+    }
+    if (step) s.step = step;
+    s.goal = goal;
+    this.moveTo(goal, rubber);
     clearTimeout(this.wheelTimer);
     this.wheelTimer = window.setTimeout(() => {
-      root.classList.remove('free');
-      this.bounceBack();
-      this.scrollTo(this.mid, true);
-      if (this.targetLeft(this.mid) === this.root.scrollLeft) this.settle(); // already in place: no scroll, so no scrollend
+      s.quiet = true;
+      s.goal = this.targetLeft(this.nearest(s.goal));
+      this.moveTo(s.goal, !reducedQuery.matches);
     }, QUIET_MS);
   }
 
-  private setOver(px: number): void {
-    this.over = px;
-    this.root.style.setProperty('--over', `${px.toFixed(2)}px`);
+  /** The strip's position as the spring sees it: the scroll offset plus the pull past an end. */
+  private position(): number {
+    return this.root.scrollLeft - this.over;
   }
 
-  private stopBounce(): void {
-    cancelAnimationFrame(this.bounceFrame);
-    this.bounceFrame = 0;
+  private render(x: number): void {
+    const inside = Math.min(this.targetLeft(this.items.length - 1), Math.max(0, x));
+    this.root.scrollLeft = inside;
+    const over = inside - x;
+    if (over !== this.over) {
+      this.over = over;
+      this.root.style.setProperty('--over', `${over.toFixed(2)}px`);
+    }
   }
 
-  /** Let go of an overscroll: the strip springs back to its end item. */
-  private bounceBack(): void {
-    if (this.over === 0) return;
-    this.bouncer.x = this.over;
-    this.bouncer.v = 0;
-    this.bouncer.goal = 0;
+  /** Give the spring a new goal: at once, or from where the strip is now, keeping the velocity of a move under way. */
+  private moveTo(x: number, animate: boolean): void {
+    const spring = this.glider;
+    this.root.classList.add('free'); // snapping off while the spring owns the strip
+    if (!this.frame) {
+      spring.x = this.position();
+      spring.v = 0;
+    }
+    spring.goal = x;
+    if (!animate) {
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      spring.x = x;
+      spring.v = 0;
+      this.render(x);
+      this.rest();
+      return;
+    }
+    if (this.frame) return;
     let last = performance.now();
     const step = (now: number) => {
-      this.bouncer.step(Math.min((now - last) / 1000, 1 / 20));
+      spring.step(Math.min((now - last) / 1000, 1 / 20));
       last = now;
-      this.setOver(this.bouncer.x);
-      this.bounceFrame = this.bouncer.settled ? 0 : requestAnimationFrame(step);
+      const resting = Math.abs(spring.x - spring.goal) <= GLIDE_DONE_PX && Math.abs(spring.v) <= 5;
+      this.render(resting ? spring.goal : spring.x);
+      this.frame = resting ? 0 : requestAnimationFrame(step);
+      if (resting) this.rest();
     };
-    this.bounceFrame = requestAnimationFrame(step);
+    this.frame = requestAnimationFrame(step);
+  }
+
+  /** The spring has reached its goal. Unless a swipe is still going, that goal is a model: hand the strip back. */
+  private rest(): void {
+    if (this.swipe && !this.swipe.quiet) return; // stay free until the swipe goes quiet
+    this.swipe = null;
+    // Snapping comes back only now, with the strip exactly on a model, so it has nothing to correct.
+    this.root.classList.remove('free');
+    this.settle();
+  }
+
+  private stop(): void {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    clearTimeout(this.wheelTimer);
+    this.swipe = null;
   }
 
   /** A faint arrow at one side of the strip: one model back or forward. The strip's own buttons already take the keyboard. */
@@ -179,49 +248,18 @@ export class Rail {
   }
 
   private scrollTo(k: number, smooth: boolean): void {
-    this.glide(this.targetLeft(k), smooth && !reducedQuery.matches);
-  }
-
-  /** Move the strip to `left`: at once, or on a spring from where it is now. Snapping is off while it glides. */
-  private glide(left: number, animate: boolean): void {
-    const running = this.glideFrame !== 0;
-    cancelAnimationFrame(this.glideFrame);
-    this.glideFrame = 0;
-    if (!animate) {
-      this.root.classList.remove('free');
-      this.root.scrollTo({ left, behavior: 'instant' });
-      return;
-    }
-    // Taken over mid-glide, the spring keeps its position and velocity and only gets a new goal: no jump, no stop.
-    const spring = this.glider;
-    if (!running) {
-      spring.x = this.root.scrollLeft;
-      spring.v = 0;
-    }
-    spring.goal = left;
-    this.root.classList.add('free');
-    let last = performance.now();
-    const step = (now: number) => {
-      spring.step(Math.min((now - last) / 1000, 1 / 20));
-      last = now;
-      if (Math.abs(spring.x - left) > GLIDE_DONE_PX || Math.abs(spring.v) > 5) {
-        this.root.scrollLeft = spring.x;
-        this.glideFrame = requestAnimationFrame(step);
-        return;
-      }
-      this.glideFrame = 0;
-      this.root.classList.remove('free');
-      this.root.scrollLeft = left;
-      this.settle();
-    };
-    this.glideFrame = requestAnimationFrame(step);
+    // A programmatic move ends any wheel gesture; the spring keeps its velocity towards the new goal.
+    clearTimeout(this.wheelTimer);
+    this.swipe = null;
+    this.moveTo(this.targetLeft(k), smooth && !reducedQuery.matches);
   }
 
   private beginScroll = () => {
     this.userScroll = true;
-    if (this.glideFrame) {
-      cancelAnimationFrame(this.glideFrame);
-      this.glideFrame = 0;
+    if (this.frame || this.swipe) {
+      // A finger takes over from the spring: native scrolling, with snapping, owns the strip from here.
+      this.stop();
+      this.render(this.root.scrollLeft);
       this.root.classList.remove('free');
     }
   };
@@ -238,23 +276,17 @@ export class Rail {
     for (const b of this.items) b.style.setProperty('--d', Math.max(-3, Math.min(3, (b.offsetLeft + w / 2 - c) / w)).toFixed(3));
   };
 
-  /** The strip position whose centre is nearest the middle of the strip. */
-  private centred(): number {
-    const c = this.root.scrollLeft + this.root.clientWidth / 2;
+  /** The strip position that is centred when the strip is scrolled to `left`. */
+  private nearest(left: number): number {
     let best = 0;
-    let bd = Infinity;
-    this.items.forEach((b, k) => {
-      const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - c);
-      if (d < bd) {
-        bd = d;
-        best = k;
-      }
+    this.items.forEach((_, k) => {
+      if (Math.abs(this.targetLeft(k) - left) < Math.abs(this.targetLeft(best) - left)) best = k;
     });
     return best;
   }
 
   private scrolled = () => {
-    const k = this.centred();
+    const k = this.nearest(this.root.scrollLeft);
     if (k !== this.mid) {
       this.items[this.mid]?.classList.remove('mid');
       this.items[k].classList.add('mid');
@@ -269,7 +301,7 @@ export class Rail {
 
   private settle = () => {
     if (this.root.classList.contains('free')) return; // a wheel gesture is still going
-    const k = this.centred();
+    const k = this.nearest(this.root.scrollLeft);
     // Layout and programmatic scrolling also fire scrollend. Only gestures choose a new model.
     if (this.userScroll) this.settleTo(k);
     else if (this.at >= 0 && k !== this.at) this.scrollTo(this.at, false);
