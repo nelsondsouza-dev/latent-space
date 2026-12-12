@@ -197,6 +197,16 @@ h1 svg {
     0 0 72px #359aff52,
     inset -6px -10px 24px #4196ff44;
 }
+/* Reserve a stable height. Long words can widen the circle into a pill. */
+#hub {
+  --hub-size: clamp(134px, 19vh, 176px);
+  width: max-content;
+  min-width: var(--hub-size);
+  height: var(--hub-size);
+  aspect-ratio: auto;
+  padding-inline: var(--gap);
+  border-radius: var(--pill);
+}
 #hub::before,
 #hub::after,
 .badge::before {
@@ -213,12 +223,11 @@ h1 svg {
   border-color: #92daff18;
 }
 #current {
-  font-size: min(var(--type-feature), var(--word-fit));
+  font-size: clamp(var(--type-body), var(--word-fit), var(--type-feature));
   font-weight: var(--weight-strong);
   letter-spacing: var(--tracking-title);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   text-align: center;
-  max-width: 95%;
 }
 #options {
   position: absolute;
@@ -486,11 +495,9 @@ textarea {
     margin: 10px auto;
   }
   #hub {
-    width: auto;
     min-width: 126px;
-    aspect-ratio: auto;
-    border-radius: var(--pill);
-    padding: 7px 18px;
+    height: auto;
+    padding: 0 18px;
     min-height: 46px;
     box-shadow: 0 0 24px #359aff50;
   }
@@ -620,11 +627,10 @@ textarea {
     margin: 0;
   }
   #hub {
-    width: 100px;
-    min-width: 0;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    padding: 0;
+    --hub-size: 100px;
+    min-width: var(--hub-size);
+    height: var(--hub-size);
+    padding: 0 var(--gap);
   }
   #current {
     zoom: 0.8;

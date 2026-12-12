@@ -45,3 +45,30 @@ browser wait --fn 'document.querySelector("#result").textContent.includes("Short
 browser click '#reset'
 browser wait --fn 'document.querySelector("#count").textContent === "0 hops"'
 echo "PASS failed graph, retry, restored win and replay"
+
+# The phone hub must fit the whole word, including after a rotation or a restored game.
+browser set viewport 390 844
+browser open "${base%/}/journey.html?from=cloud&to=lightning&m=smollm2-1.7b"
+browser wait --fn 'document.querySelector("#current").textContent === "cloud"'
+browser eval '(() => {
+  for (const word of ["clouds","cloud","clouds","cloud","clouds","cloud","clouds","rains","rain","downpour"]) {
+    const choice = [...document.querySelectorAll("#options button")].find(b => b.getAttribute("aria-label").startsWith(word + ","));
+    if (!choice) throw Error("Missing move " + word);
+    choice.click();
+  }
+})()'
+browser reload
+browser wait --fn 'document.querySelector("#current").textContent === "downpour" && document.querySelector("#count").textContent === "10 hops"'
+for size in "390 844" "320 568" "844 390" "1280 720"; do
+  read -r w h <<<"$size"
+  browser set viewport "$w" "$h"
+  browser eval '(() => {
+    const text = document.createRange();
+    text.selectNodeContents(document.querySelector("#current"));
+    const hub = document.querySelector("#hub").getBoundingClientRect();
+    const rect = text.getBoundingClientRect();
+    if (text.getClientRects().length !== 1 || rect.left < hub.left || rect.right > hub.right)
+      throw Error("downpour split or overflowed at " + innerWidth);
+  })()'
+done
+echo "PASS downpour stays on one line after ten hops, reload and rotation"
