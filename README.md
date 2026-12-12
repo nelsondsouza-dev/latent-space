@@ -22,6 +22,7 @@ poetry run python words.py                    # writes cache/words.json
 poetry run python extract.py Qwen/Qwen3-0.6B-Base --lab Alibaba --family Qwen --kind base   # one model, writes cache/<slug>/
 ./run_all.sh                                  # every model in lineup.tsv, one at a time
 poetry run python build.py                    # layout, CKA, model map -> ../web/public/data/
+poetry run python depth.py                    # per-layer layouts for the depth slider -> ../web/public/data/ (after build.py)
 poetry run python check.py                    # validates the written files
 ```
 
@@ -49,6 +50,7 @@ bun run preview
 - `models.json`: per model `{id, name, lab, family, kind, params, layer, pos, file, nn}`, the model-to-model similarity matrix, and shared-neighbour counts.
 - `<model-id>.bin`: little-endian Int16, `N * 3` values, `int16 / 32767` per coordinate, all models in the same frame.
 - `<model-id>.nn.bin` (`nn` in `models.json`): little-endian Uint16, `N * 10`; row i is word i's 10 nearest other words in that model at its chosen layer, nearest first.
+- `depth.py` adds `depth: {layers, file, nn}` to each model in `models.json`. `layers` ascends: 8 layers evenly spaced from the first to the last, plus the chosen layer. `<model-id>.depth.bin` (`file`) is little-endian Int16, `D * N * 3`, same scale and frame as `<model-id>.bin`; the chosen layer's step is byte-identical to it. `<model-id>.depth.nn.bin` (`nn`) is little-endian Uint16, `D * N * 10`, the 10 nearest words at each step.
 
 ## Layout
 
