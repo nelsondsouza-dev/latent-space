@@ -39,6 +39,8 @@ export class Labels {
   private focus = this.make('focus');
   private near = Array.from({ length: NN }, () => this.make('near'));
   private nearCount = 0;
+  private trail: number[] = [];
+  traceTop = 0;
   private zoom = Array.from({ length: ZOOM_POOL }, () => this.make('zoom'));
   private zoomIdx = new Int32Array(ZOOM_POOL).fill(-1); // the word each element carries
   private zoomFree = new Float64Array(ZOOM_POOL); // when a fading element may be given a new word
@@ -96,13 +98,50 @@ export class Labels {
     this.clearNear();
   }
 
+  /** Reuse the ten neighbour labels while tracing. A gap breaks the line. */
+  trace(ids: number[]): void {
+    this.clearNear();
+    this.trail = ids;
+    const found = ids.filter((id) => id >= 0);
+    this.cloud.setFocus(
+      found,
+      found.map(() => 1),
+    );
+    ids.forEach((id, i) => {
+      if (id >= 0) this.set(this.near[i], id, `${i + 1} · ${this.words[id]}`);
+    });
+  }
+
+  private drawTrail(settled: boolean): void {
+    const taken: number[][] = [];
+    let path = '';
+    let join = false;
+    for (const [i, id] of this.trail.entries()) {
+      if (id < 0) {
+        join = false;
+        continue;
+      }
+      const label = this.near[i];
+      label.el.classList.toggle('on', settled);
+      if (!settled || !this.place(label, id, taken)) {
+        join = false;
+        continue;
+      }
+      path += `${join ? 'L' : 'M'}${this.screen.x.toFixed(1)} ${this.screen.y.toFixed(1)}`;
+      join = true;
+    }
+    this.path.setAttribute('d', path);
+  }
+
   /** Place every visible label for this frame. The focus labels and lines wait for the morph to `settled`. */
   update(now: number, settled: boolean): void {
     const focusIdx = this.focused();
     if (this.hoverIdx >= 0) this.place(this.hover, this.hoverIdx);
     const showFocus = focusIdx >= 0 && settled;
-    this.lines.classList.toggle('on', showFocus && this.nearCount > 0);
-    if (showFocus) {
+    const tracing = this.trail.length > 0;
+    this.lines.classList.toggle('on', settled && (tracing || (showFocus && this.nearCount > 0)));
+    if (tracing) this.drawTrail(settled);
+    else if (showFocus) {
       const taken: number[][] = [];
       const visible = this.place(this.focus, focusIdx, taken);
       const [fx, fy] = [this.screen.x, this.screen.y];
@@ -119,7 +158,7 @@ export class Labels {
       for (const l of [this.focus, ...this.near]) l.el.classList.remove('on');
     }
     // Labels on zoom wait for the morph to settle, and give way to a focused word's own labels.
-    const zoomOn = settled && focusIdx < 0;
+    const zoomOn = settled && focusIdx < 0 && !tracing;
     if (zoomOn !== this.zoomWas || (zoomOn && this.orbit.moved)) this.updateZoom(now, zoomOn);
     this.zoomWas = zoomOn;
   }
@@ -134,9 +173,9 @@ export class Labels {
     return { el, dot, text };
   }
 
-  private set({ el, dot, text }: Label, idx: number): void {
+  private set({ el, dot, text }: Label, idx: number, name = this.words[idx]): void {
     el.dataset.idx = String(idx);
-    text.textContent = this.words[idx];
+    text.textContent = name;
     dot.style.background = this.cssColor(idx);
     el.dataset.w = String(el.offsetWidth);
     el.classList.add('on');
@@ -162,9 +201,27 @@ export class Labels {
     const visible = this.proj.z < 1 && Math.abs(this.proj.x) < 1.05 && Math.abs(this.proj.y) < 1.05;
     this.screen.x = (this.proj.x * 0.5 + 0.5) * innerWidth;
     this.screen.y = (0.5 - this.proj.y * 0.5) * innerHeight;
-    const [left, top, width] = [this.screen.x + 10, this.screen.y - 28, Number(el.dataset.w) || 0];
+    const { x, y } = this.screen;
+    const width = Number(el.dataset.w) || 0;
+    let left = x + 10;
+    let top = y - 28;
+    const clearAt = (a: number, b: number) => !taken?.some(([l, t, w]) => a < l + w && l < a + width && Math.abs(b - t) < (this.trail.length ? 26 : LABEL_H));
+    if (this.trail.length && taken) {
+      // Try each quadrant before hiding a crowded label. Keep the path anchored to the point.
+      const place = [
+        [Math.min(left, innerWidth - width - 4), top],
+        [x - width - 10, top],
+        [Math.min(left, innerWidth - width - 4), y + 6],
+        [x - width - 10, y + 6],
+      ].find(([a, b]) => a >= 2 && a + width <= innerWidth - 2 && b >= this.traceTop && b + 24 <= innerHeight && clearAt(a, b));
+      if (!place) {
+        el.style.visibility = 'hidden';
+        return visible;
+      }
+      [left, top] = place;
+    }
     el.style.transform = `translate3d(${left}px, ${top}px, 0)`;
-    const clear = !taken?.some(([l, t, w]) => left < l + w && l < left + width && Math.abs(top - t) < LABEL_H);
+    const clear = clearAt(left, top);
     if (visible && clear) taken?.push([left, top, width]);
     el.style.visibility = visible && clear ? 'visible' : 'hidden';
     return visible;

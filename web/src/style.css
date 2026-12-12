@@ -140,6 +140,133 @@
     color: var(--ink-dim);
   }
 
+  #start-trace:not([hidden]) {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap);
+    padding: 0 var(--inset);
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
+    background: var(--panel);
+    text-align: left;
+  }
+  body:is(.word, .cmp, :has(#map.open)) #start-trace,
+  .tracing .top,
+  .tracing .bottom {
+    display: none;
+  }
+  #start-trace,
+  #trace button {
+    cursor: pointer;
+    min-height: var(--touch);
+    pointer-events: auto;
+    font-size: var(--type-small);
+    color: var(--ice);
+    transition:
+      transform var(--quick) var(--ease-out),
+      color var(--quick);
+  }
+  #start-trace:active,
+  #trace button:active {
+    transform: var(--press);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #start-trace:hover,
+    #trace button:hover {
+      color: var(--ink);
+    }
+  }
+  .tracing {
+    --top: calc(max(8px, env(safe-area-inset-top)) + 112px);
+  }
+  #trace {
+    position: fixed;
+    z-index: 2;
+    inset: max(8px, env(safe-area-inset-top)) var(--pad) auto;
+    margin: auto;
+    width: min(560px, 100% - 2 * var(--pad));
+    background: var(--panel);
+    text-align: center;
+    font-size: var(--type-meta);
+    color: var(--ink-dim);
+  }
+  #trace div {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+  }
+  #trace div:focus-within {
+    border-color: var(--ice);
+  }
+  #trace p {
+    margin: 0;
+    line-height: 20px;
+  }
+  #trace button,
+  #sentence {
+    border: 0;
+    background: none;
+  }
+  #trace #end-trace {
+    width: var(--touch);
+    font-size: var(--type-heading);
+  }
+  #sentence {
+    min-width: 0;
+    flex: 1;
+    text-align: center;
+    font-size: var(--type-body);
+    color: var(--ink);
+    outline: none;
+  }
+  #matches {
+    max-height: 40px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    color: var(--gold);
+  }
+  .tracing #lines path {
+    stroke: var(--gold);
+    stroke-width: 1.5px;
+    stroke-dasharray: 4 4;
+    marker: url("#stop");
+  }
+  .tracing .label.near {
+    color: var(--gold);
+    background: var(--panel);
+    border-color: var(--line);
+    font-size: var(--type-small);
+  }
+  .tracing .label.near i {
+    display: block;
+  }
+  @media (min-width: 560px) and (max-height: 550px) {
+    .tracing {
+      --top: calc(max(8px, env(safe-area-inset-top)) + 68px);
+    }
+    #trace:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) 42%;
+      align-items: center;
+      column-gap: var(--gap);
+    }
+    #trace-note {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    #matches:empty {
+      display: none;
+    }
+  }
+  @media (max-width: 359px) {
+    #start-trace svg {
+      display: none;
+    }
+    #trace-note {
+      font-size: var(--type-caption);
+    }
+  }
+
   .bottom {
     z-index: 2;
     position: fixed;

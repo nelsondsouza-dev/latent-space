@@ -87,6 +87,16 @@
       </details>
     </header>
 
+    <section id="trace" hidden aria-label="Trace a sentence">
+      <div>
+        <input id="sentence" aria-label="Trace up to ten words" placeholder="Type up to 10 words" maxlength="140" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="trace-note" />
+        <button id="end-trace" aria-label="Close sentence trace">×</button>
+      </div>
+      <p id="trace-note">Lines follow word order. Text stays on this device.</p>
+      <button id="trace-example">Try “rain falls over city lights” ↗</button>
+      <p id="matches" role="status"></p>
+    </section>
+
     <div id="rail" role="group" aria-label="Model strip"></div>
     <div id="depth" hidden>
       <output for="layer"></output>
@@ -95,11 +105,22 @@
     </div>
     <section id="word" aria-label="Nearest words"></section>
 
-    <svg id="lines" aria-hidden="true"></svg>
+    <svg id="lines" aria-hidden="true">
+      <defs><marker id="stop" markerWidth="8" markerHeight="8" refX="4" refY="4">
+        <circle cx="4" cy="4" r="2.5" fill="var(--gold)" stroke="var(--bg)" />
+      </marker></defs>
+    </svg>
     <div id="labels" aria-hidden="true"></div>
 
     <footer class="bottom">
       <div class="info">
+        <button id="start-trace" hidden aria-controls="trace">
+          <svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true" fill="currentColor">
+            <path d="M3 14 11 4 21 12" stroke="currentColor" fill="none"/>
+            <circle cx="3" cy="14" r="2.5"/><circle cx="11" cy="4" r="2.5"/><circle cx="21" cy="12" r="2.5"/>
+          </svg>
+          Trace a sentence
+        </button>
         <section id="cmp" aria-label="Comparison"></section>
       </div>
       <nav id="map" aria-label="Models"></nav>

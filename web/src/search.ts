@@ -6,13 +6,18 @@ export class WordIndex {
 
   constructor(private words: string[]) {}
 
-  /** Index of the best match for a lower-case query, or -1. */
-  find(q: string): number {
+  /** A trace must never silently substitute a longer or similar word. */
+  lookup(q: string): number {
     this.lower ??= this.words.map((w) => w.toLowerCase());
     this.exact ??= new Map(this.lower.map((w, i) => [w, i]));
-    const lower = this.lower;
-    const hit = this.exact.get(q);
-    if (hit !== undefined) return hit;
+    return this.exact.get(q) ?? -1;
+  }
+
+  /** Index of the best match for a lower-case query, or -1. */
+  find(q: string): number {
+    const hit = this.lookup(q);
+    if (hit >= 0) return hit;
+    const lower = this.lower ?? [];
     let best = -1;
     let bestLen = Infinity;
     for (let i = 0; i < lower.length; i++) {
@@ -86,6 +91,7 @@ export class Search {
 
   /** Empty the field and drop the focus. */
   dismiss(): void {
+    clearTimeout(this.timer);
     this.input.value = '';
     this.input.classList.remove('miss');
     this.on.clear();

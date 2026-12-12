@@ -17,6 +17,7 @@ import { categoryColors } from './palette';
 import { ComparePanel } from './panel';
 import { Rail } from './rail';
 import { Search, WordIndex } from './search';
+import { sentenceTrace } from './trace';
 import { readView, writeView } from './url';
 
 const FIRST_MODEL = 0;
@@ -91,7 +92,8 @@ async function main(): Promise<void> {
     if (innerWidth >= innerHeight && focus.idx >= 0) return orbit.setCentreY(innerHeight / 2, instant);
     const shown = (el: HTMLElement) => el.classList.contains('on');
     const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom, depth.root.getBoundingClientRect().bottom);
-    if (innerWidth >= innerHeight) return orbit.setCentreY((chrome + innerHeight) / 2, instant);
+    labels.traceTop = chrome + 2;
+    if (innerWidth >= innerHeight || document.body.classList.contains('tracing')) return orbit.setCentreY((chrome + innerHeight) / 2, instant);
     const top = Math.max(chrome, shown(wordEl) ? wordEl.getBoundingClientRect().bottom : 0);
     const bottom = Math.min(mapEl.getBoundingClientRect().top, shown(cmpEl) ? cmpEl.getBoundingClientRect().top : innerHeight);
     orbit.setCentreY((top + bottom) / 2, instant);
@@ -174,7 +176,8 @@ async function main(): Promise<void> {
 
   // --- words: labels, search, focus ----------------------------------------
   const labels = new Labels(words.words, cssColor, cloud, orbit, () => focus.idx);
-  const search = new Search(input, new WordIndex(words.words), words.words, {
+  const index = new WordIndex(words.words);
+  const search = new Search(input, index, words.words, {
     focused: () => focus.idx,
     focus: (w) => focus.focusWord(w),
     clear: () => focus.clear(),
@@ -322,6 +325,15 @@ async function main(): Promise<void> {
     scheduleUrl();
   }
 
+  const traceKey = sentenceTrace(
+    index,
+    () => {
+      pendingPartner++;
+      search.dismiss();
+    },
+    (ids) => labels.trace(ids),
+  );
+
   // The shared link: model, second model, word, camera. Camera is left out while the
   // idle turn is still running, so an untouched link keeps its slow turn.
   let urlTimer = 0;
@@ -341,7 +353,7 @@ async function main(): Promise<void> {
 
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (search.typing) return;
+    if (traceKey(e) || search.typing) return;
     if (e.key === '/') {
       e.preventDefault();
       search.focus();
