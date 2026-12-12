@@ -7,11 +7,11 @@ browser() { agent-browser --session "journey-$$" "$@"; }
 trap 'browser close >/dev/null' EXIT
 browser open "$url"
 browser wait --fn 'document.querySelectorAll("#options button").length === 10'
-for size in "1280 720" "844 390" "375 667"; do
+for size in "1280 720" "844 390" "320 568" "375 667"; do
   read -r w h <<<"$size"
   browser set viewport "$w" "$h"
   browser eval '(() => {
-    const buttons=[...document.querySelectorAll("#options button,.actions button")];
+    const buttons=[...document.querySelectorAll("#options button,.actions button,#wheel")];
     for (const b of buttons) {
       const r=b.getBoundingClientRect();
       if(r.width<1||r.height<44||r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight)
@@ -30,9 +30,10 @@ browser click '#hint'
 browser click '#options .suggested'
 browser click '#options .goal'
 browser wait --fn 'document.querySelector("#stats").textContent.includes("3 hops · 2 hints") && document.querySelector("#contrast").textContent.includes("2 of your 3")'
-browser wait --fn 'document.querySelector("#stats").textContent.includes("Shortest 3 · Your best 3")'
-browser click '#reveal'
-browser wait --fn 'document.querySelector("#solution").open && document.querySelector("#optimal").textContent.split(" → ").length === 4'
+browser wait --fn 'document.querySelector("#stats").textContent.includes("3 hops · 2 hints · Personal best")'
+browser wait --fn 'document.querySelector("#reveal").hidden && document.querySelector("#finish.shortest.celebrate")'
+browser click '#score'
+browser wait --fn 'document.querySelector("#postcard").open && document.querySelector("#save").download==="journey-moon-ocean.png" && document.querySelector("#save").href.startsWith("blob:")'
 browser press Escape
 browser eval '(() => {
   const next=new URL(document.querySelector("#rematch").href);
@@ -49,6 +50,20 @@ browser wait --fn 'document.querySelector("#result").textContent.includes("Short
 browser click '#reset'
 browser wait --fn 'document.querySelector("#count").textContent === "0 hops"'
 echo "PASS failed graph, retry, restored win and replay"
+browser eval '(() => {
+  for (const word of ["moons","moon","sky","sea","ocean"]) {
+    document.querySelector(`#options [aria-label^="${word},"]`).click();
+  }
+})()'
+browser wait --fn 'document.querySelector("#finish.celebrate:not(.shortest)") && !document.querySelector("#reveal").hidden'
+browser click '#reveal'
+browser wait --fn 'document.querySelector("#solution").open && document.querySelector("#optimal").textContent.split(" → ").length === 4'
+browser press Escape
+browser click '#score'
+browser wait --fn 'document.querySelector("#postcard").open && !document.querySelector("#save").hidden && document.querySelector("#postcard canvas").getAttribute("aria-label").includes("5 hops")'
+browser press Escape
+browser click '#reset'
+echo "PASS shortest and regular celebrations, postcard PNG and regular route reveal"
 
 # The phone hub must fit the whole word, including after a rotation or a restored game.
 browser set viewport 390 844
@@ -85,34 +100,32 @@ browser wait --fn 'document.querySelector("#edition").textContent.includes("targ
 browser click '#hint'
 browser click '#options .suggested'
 browser wait --fn 'document.querySelector("#feedback.warm") && document.querySelector("#pulse.warm")'
-echo "PASS friend target, shortest route reveal and warm edge feedback"
+echo "PASS friend target and warm edge feedback"
 browser network route '**/llama-3.1-8b.nn.bin' --abort
-browser click '#model'
+browser focus '#wheel'
 browser press ArrowDown
-browser press Enter
-browser wait --fn 'document.querySelector("#switch-error").textContent && document.activeElement.id === "wheel" && !location.search.includes("&mix=1")'
+browser wait --fn 'document.querySelector("#switch-error").textContent.includes("unavailable") && document.activeElement.id === "wheel" && !location.search.includes("&mix=1")'
 browser network unroute '**/llama-3.1-8b.nn.bin'
-browser click '#use-model'
-browser wait --fn 'location.search.endsWith("&mix=1") && document.querySelector("#model").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
+browser press ArrowDown
+browser wait --fn 'location.search.endsWith("&mix=1") && document.querySelector("#wheel .center").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
 browser click '#previous'
-browser wait --fn 'document.querySelector("#model").textContent.includes("Mixtral")'
+browser wait --fn 'document.querySelector("#wheel .center").textContent.includes("Mixtral")'
 browser click '#previous'
 browser click '#options button:first-child'
 browser click '#previous'
 browser reload
 browser wait --fn 'document.querySelector("#count").textContent === "2 hops"'
 browser click '#undo'
-browser wait --fn 'document.querySelector("#model").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
+browser wait --fn 'document.querySelector("#wheel .center").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
 browser click '#options .goal'
-browser wait --fn 'document.querySelector("#stats").textContent.includes("Mixed shortest 2 · Your best 2")'
-browser click '#reveal'
-browser wait --fn 'document.querySelector("#taken").textContent.includes("Mixtral") && document.querySelector("#taken").textContent.includes("Llama")'
+browser wait --fn 'document.querySelector("#stats").textContent.includes("2 hops · 1 hint · Mixed personal best")'
+browser click '#path'
+browser wait --fn 'document.querySelector("#reveal").hidden && document.querySelector("#taken").textContent.includes("Mixtral") && document.querySelector("#taken").textContent.includes("Llama")'
 browser press Escape
 browser click '#today'
-browser wait --fn 'document.querySelector("#current").textContent === "sky" && document.querySelector("#model").textContent.includes("Mixtral")'
-browser click '#model'
+browser wait --fn 'document.querySelector("#current").textContent === "sky" && document.querySelector("#wheel .center").textContent.includes("Mixtral")'
 browser click '#resume'
-browser wait --fn 'document.querySelector("#stats").textContent.includes("Mixed shortest 2 · Your best 2")'
+browser wait --fn 'document.querySelector("#stats").textContent.includes("2 hops · 1 hint · Mixed personal best")'
 echo "PASS route history, wheel retry, quick return, restore, Undo and independent mixed optimum"
 
 browser open "${base%/}/journey.html?from=robot&to=human&m=llama-3.1-70b"

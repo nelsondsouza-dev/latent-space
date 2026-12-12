@@ -1,6 +1,7 @@
 import { loadIndex, loadNeighbourRows, type Model } from './data';
 import { choices, distances, friendTarget, hint, invitation, query, restore, shortestPath } from './journey';
 import { mixedDistances } from './journey-mix';
+import { postcard } from './journey-postcard';
 import { modelWheel } from './journey-wheel';
 import { loadLadder, type Round, roundFor } from './round';
 
@@ -67,28 +68,8 @@ function notify(text: string) {
   }, 3000);
 }
 
-// A small burst at the goal. Only a fresh pointer win gets the celebration.
-function celebrate() {
-  const badge = document.querySelector('.badge');
-  if (!badge?.clientWidth) return;
-  for (let i = 0; i < 12; i++) {
-    const star = document.createElement('span');
-    star.textContent = '✦';
-    badge.append(star);
-    const ray = `rotate(${i * 30}deg)`;
-    const burst = star.animate(
-      [
-        { transform: `${ray} translateY(-36px)`, opacity: 1 },
-        { transform: `${ray} translateY(-${i % 2 ? 70 : 95}px)`, opacity: 0 },
-      ],
-      { duration: 540, easing },
-    );
-    burst.onfinish = () => star.remove();
-  }
-}
-
-async function share(text: string, status: Element) {
-  if (navigator.share) {
+async function share(text: string, status: Element, copy = false) {
+  if (!copy && navigator.share) {
     try {
       await navigator.share({ text });
       return;
@@ -98,9 +79,10 @@ async function share(text: string, status: Element) {
   }
   try {
     await navigator.clipboard.writeText(text);
+    const label = copy ? 'Copy challenge' : '';
     status.textContent = 'Copied ✓';
     setTimeout(() => {
-      status.textContent = '';
+      status.textContent = label;
     }, 2000);
   } catch {
     const area = document.querySelector('textarea') as HTMLTextAreaElement;
@@ -149,7 +131,8 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     mix.previous = mix.active;
     mix.active = index;
   }
-  const openWheel = modelWheel(models, async (i, current) => {
+  let unsavedMix = false;
+  const syncWheel = modelWheel(models, async (i, current) => {
     if (!progress.mix) {
       // Keep the original game intact. A mixed run has its own URL, saved state and optimum.
       let all: Uint16Array[];
@@ -161,7 +144,9 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       if (!current()) return false;
       graphs = all;
       dist = mixedDistances(graphs, goal);
-      progress.best = restore(saved(true), graphs, dist, start).best;
+      const previous = restore(saved(true), graphs, dist, start);
+      unsavedMix = previous.path.length > 1;
+      progress.best = previous.best;
       progress.mix = { active: 0, previous: -1, via: Array(path.length - 1).fill(0) };
       target = null;
       history.replaceState(null, '', url(true));
@@ -170,11 +155,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     draw();
     return true;
   });
-  button('model').onclick = () => {
-    link('resume').hidden = !!progress.mix || !saved(true);
-    link('resume').href = url(true);
-    openWheel(active(), !!progress.mix);
-  };
+  link('resume').href = url(true);
   button('previous').onclick = () => {
     switchTo(progress.mix?.previous ?? -1);
     draw();
@@ -266,8 +247,11 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       link('today').href = query(game);
     }
     el('model-name').textContent = `${model.name} · Layer ${model.layer}`;
-    button('model').setAttribute('aria-label', `${won ? '' : 'Switch model, '}${model.name}, layer ${model.layer}`);
-    button('model').disabled = won;
+    el('model-name').hidden = !won;
+    el('model-controls').hidden = won;
+    el('layer').textContent = `Layer ${model.layer}`;
+    link('resume').hidden = mix ? !unsavedMix : !saved(true);
+    syncWheel(active());
     button('previous').hidden = won || !mix || mix.previous < 0;
     if (mix && mix.previous >= 0) {
       const label = `Back to ${models[mix.previous].name}`;
@@ -276,7 +260,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     }
     if (won) progress.best = Math.min(progress.best ?? hops, hops);
     try {
-      localStorage.setItem(key(!!mix), JSON.stringify(progress));
+      if (!unsavedMix) localStorage.setItem(key(!!mix), JSON.stringify(progress));
     } catch {
       notify('Progress cannot be saved in this browser');
     }
@@ -289,16 +273,28 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     button('reset').disabled = !hops && !hints.length;
     button('reset').textContent = won ? 'Play again' : 'Restart';
     el('count').textContent = `${hops} hop${hops === 1 ? '' : 's'}`;
-    routeSummary();
     button('path').setAttribute('aria-label', `Show full route, ${hops} hops to ${words[at]}`);
     el('instruction').textContent = won ? '' : 'Pick a neighbour. Find the shortest route.';
     if (won) {
       el('feedback').textContent = '';
-      el('result').textContent =
-        hops === dist[start] ? 'Shortest route!' : target && hops <= target ? (hops === target ? 'Target matched!' : 'Target beaten!') : 'You made it!';
+      routeSummary();
+      const shortest = hops === dist[start];
+      button('reveal').hidden = shortest;
+      el('finish').classList.toggle('shortest', shortest);
+      el('result').textContent = shortest
+        ? 'Shortest route!'
+        : target && hops <= target
+          ? hops === target
+            ? 'Target matched!'
+            : 'Target beaten!'
+          : 'You made it!';
       const goalText = target ? ` · Target ${target}` : '';
-      el('stats').textContent =
-        `${hops} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'}${goalText} · ${mix ? 'Mixed shortest' : 'Shortest'} ${dist[start]} · Your best ${progress.best}`;
+      const record = shortest
+        ? mix
+          ? 'Mixed personal best'
+          : 'Personal best'
+        : `${mix ? 'Mixed shortest' : 'Shortest'} ${dist[start]} · Your best ${progress.best}`;
+      el('stats').textContent = `${hops} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'}${goalText} · ${record}`;
       el('result').focus({ preventScroll: true });
       if (!mix) void compareRoute();
       else el('cross').hidden = true;
@@ -321,7 +317,9 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     if (dist[at] === 1) message = choices(rows, at).includes(goal) ? 'One hop away!' : 'One hop away on another model';
     if (dist[at] < 0) message = 'Dead end · Undo to get back on track';
     if (switched) message += ' · Model switched';
+    if (unsavedMix && suggested === undefined) message = 'Next hop replaces saved mix';
     el('feedback').textContent = message;
+    routeSummary();
     el('feedback').setAttribute('aria-label', `${words[at]}, ${hops} hops. ${message}`);
     options.replaceChildren();
     choices(rows, at).forEach((word, i) => {
@@ -335,13 +333,14 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       b.onmouseenter = b.onfocus = () => lines.children[i]?.classList.add('active');
       b.onmouseleave = b.onblur = () => lines.children[i]?.classList.remove('active');
       b.onclick = (e) => {
+        unsavedMix = false;
         mix?.via.push(active());
         path.push(word);
         draw(e.detail !== 0);
-        if (e.detail === 0) options.querySelector('button')?.focus();
+        if (word === goal) el('finish').classList.add('celebrate');
+        else if (e.detail === 0) options.querySelector('button')?.focus();
         else if (!reduced.matches) {
-          if (word === goal) celebrate();
-          el(word === goal ? 'finish' : 'current').animate(
+          el('current').animate(
             [
               { opacity: 0.45, transform: 'scale(.94)' },
               { opacity: 1, transform: 'scale(1)' },
@@ -363,6 +362,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     draw();
   };
   button('reset').onclick = () => {
+    el('finish').classList.remove('celebrate');
     path.length = 1;
     hints.length = 0;
     if (progress.mix) progress.mix.via.length = 0;
@@ -377,9 +377,12 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     draw(false, switched);
     options.querySelector<HTMLButtonElement>('.suggested, .goal')?.focus();
   };
-  for (const action of [button('score'), button('share')]) {
-    action.onclick = () => share(invitation(game, progress, path.at(-1) === goal, new URL(url(!!progress.mix), location.href).href), action.children[1]);
-  }
+  const invite = (won: boolean) => invitation(game, progress, won, new URL(url(!!progress.mix), location.href).href);
+  button('share').onclick = () => share(invite(false), button('share').children[1]);
+  button('score').onclick = () => {
+    const text = invite(true);
+    postcard(game, progress, models[0].name, path.length - 1 === dist[start], text, () => share(text, button('copy-link'), true));
+  };
   draw();
 }
 

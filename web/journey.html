@@ -36,11 +36,11 @@
       <div id="options"></div>
     </div>
     <section id="finish" hidden>
-      <div class="badge" aria-hidden="true">✦</div>
+      <div class="badge" aria-hidden="true"><span>✦</span></div>
       <h2 id="result" tabindex="-1"></h2>
       <p id="stats"></p>
       <div class="score-actions">
-        <button id="score"><span>Share result ↗</span><span role="status"></span></button>
+        <button id="score">Share postcard ↗</button>
         <button id="reveal">See shortest path</button>
       </div>
       <div id="cross">
@@ -61,28 +61,38 @@
       <button id="share"><span>Challenge a friend ↗</span><span role="status"></span></button>
     </div>
     <footer>
-      <div class="model-controls">
-        <button id="model" aria-haspopup="dialog" aria-controls="picker"><span id="model-name"></span></button>
-        <button id="previous" hidden>⇄</button>
+      <div id="model-name" hidden></div>
+      <div id="model-controls">
+        <div class="dial">
+          <div id="wheel" role="listbox" tabindex="0" aria-label="Scroll to switch model" aria-describedby="layer"></div>
+          <div id="switch-error" role="status"></div>
+        </div>
+        <span id="layer"></span>
+        <div class="wheel-tools">
+          <button id="previous" hidden>⇄</button>
+          <button id="ticks" aria-label="Wheel sound" title="Wheel sound" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path d="m16 10 5 5m-5 0 5-5"/></svg>
+          </button>
+        </div>
       </div>
-      <div><a id="today" href="journey.html">Daily</a><a id="next">Another pair ↻</a></div>
+      <div class="pairs">
+        <a id="resume" hidden>Resume mix</a>
+        <a id="today" href="journey.html">Daily</a>
+        <a id="next" aria-label="Another pair"><span>Another pair</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg></a>
+      </div>
     </footer>
   </main>
-  <dialog id="picker" aria-labelledby="picker-title">
-    <div class="picker-top">
-      <h2 id="picker-title">Switch model</h2>
-      <button id="ticks" aria-pressed="false">Sound off</button>
-    </div>
-    <p id="switch-note"></p>
-    <a id="resume" hidden>Resume saved mix ↗</a>
-    <div class="dial">
-      <div id="wheel" role="listbox" tabindex="0" aria-label="Models for this pair"></div>
-    </div>
-    <p id="switch-error" role="status"></p>
-    <div class="picker-actions">
-      <button id="cancel-model">Cancel</button>
-      <button id="use-model" class="primary">Switch</button>
-    </div>
+  <dialog id="postcard" aria-label="Share your constellation">
+    <form method="dialog">
+      <canvas width="1200" height="900" role="img"></canvas>
+      <p role="status"></p>
+      <div class="score-actions">
+        <button type="button" id="send" class="primary" hidden>Share ↗</button>
+        <a id="save">Save PNG</a>
+        <button type="button" id="copy-link">Copy challenge</button>
+        <button>Done</button>
+      </div>
+    </form>
   </dialog>
   <dialog id="solution" aria-labelledby="solution-title">
     <form method="dialog">
@@ -100,9 +110,9 @@
       <p>Start at the blue word. Reach the gold word in as few hops as you can.</p>
       <p>Pick one of the model’s ten nearest words. Numbers show rank, with 1 the nearest. Connections run one way, so going back may need Undo.</p>
       <p>Warmer means the shortest route got shorter. Hints highlight a next step. Undo removes a hop. Your final route and hints count toward your result.</p>
-      <p>Tap the model below the board to mix four models. You keep your word and path. Mixed games have their own best score and shortest route. A hint can switch models.</p>
+      <p>Scroll the model wheel below the board to mix four models. You keep your word and path. Mixed games have their own best score and shortest route. A hint can switch models.</p>
       <p>Each day starts with Easy at midnight UTC. Keep going with Medium and Hard. These levels reflect shortest path length in one model. Progress stays in this browser.</p>
-      <p>Share a result to set a friend a target. The link includes your hop count. Anyone can edit the target.</p>
+      <p>Share a postcard to set a friend a target. The link includes your hop count. Anyone can edit the target.</p>
       <button class="primary">Let’s play</button>
     </form>
   </dialog>
