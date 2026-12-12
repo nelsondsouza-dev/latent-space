@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
 # Usage: bash web/test/rail.sh http://127.0.0.1:4173
 # The model rail under sideways wheel input: it moves without jumps, turns only when the input turns, rests exactly
-# on a model, and nothing else on the page moves.
+# on a model, and nothing else on the page moves. With reduced motion the strip lands without travel, but the same
+# input reaches the same model.
 set -euo pipefail
 base=${1:-http://127.0.0.1:4173}
-browser() { agent-browser --session "rail-test-$$" "$@"; }
-trap 'browser close >/dev/null' EXIT
+browser() { agent-browser --session "$session" "$@"; }
+trap 'browser close >/dev/null 2>&1 || true' EXIT
+for media in "" reduced-motion; do
+session="rail-test-$$-${media:-motion}"
 browser set viewport 1440 900 >/dev/null
+[ -n "$media" ] && browser set media light "$media" >/dev/null
 browser open "${base%/}/?m=llama-3.2-1b&webgl" >/dev/null
 browser wait --fn 'document.body.classList.contains("ready") && document.querySelector("#rail button[aria-current]")' >/dev/null
 browser eval '(async () => {
+  const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (motion === ("'"$media"'" !== "")) throw Error("reduced motion was not applied as asked");
   const rail = document.querySelector("#rail");
   const canvas = document.querySelector("canvas");
   const items = [...rail.querySelectorAll("button")];
@@ -39,6 +45,7 @@ browser eval '(async () => {
       const prev = xs[i - 1] - xs[i - 2];
       const input = [fed[i - 1], fed[i - 2], fed[i - 3]].find((d) => d !== null && d !== undefined);
       if (input) lastDir = Math.sign(input);
+      if (!motion) continue;
       if (input === undefined && Math.abs(dx) - Math.abs(prev) > 6) throw Error(`${name}: jumped ${(Math.abs(dx) - Math.abs(prev)).toFixed(1)}px at frame ${i} without input`);
       if (Math.abs(dx) > 0.3 && lastDir && Math.sign(dx) !== lastDir && input === undefined && !returns) throw Error(`${name}: turned back at frame ${i} without input`);
     }
@@ -63,7 +70,12 @@ browser eval '(async () => {
   const notch = [100, ...Array(10).fill(null)];
   const b = await run("notches", [...notch, ...notch, ...notch], true);
   if (b !== a + 1) throw Error(`three notches moved ${b - a} models`);
+  const slow = [100, ...Array(15).fill(null)];
+  const b2 = await run("notches 250 ms apart", [...slow, ...slow, ...slow], true);
+  if (b2 !== b + 1) throw Error(`three notches 250 ms apart moved ${b2 - b} models`);
   const c = await run("reversal while settling", [...swipe(1, 40).slice(0, 30), ...Array(8).fill(null), ...swipe(-1, 40)]);
-  if (c !== b) throw Error(`a swipe and its reversal moved ${c - b} models`);
+  if (c !== b2) throw Error(`a swipe and its reversal moved ${c - b2} models`);
 })()' >/dev/null
-echo "PASS the rail follows wheel swipes, pauses, notches and reversals without jumps and rests on a model"
+browser close >/dev/null
+done
+echo "PASS the rail follows wheel swipes, pauses, notches and reversals without jumps and rests on a model, with and without reduced motion"

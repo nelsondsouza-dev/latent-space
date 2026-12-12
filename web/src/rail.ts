@@ -153,12 +153,12 @@ export class Rail {
     }
     if (step) s.step = step;
     s.goal = goal;
-    this.moveTo(goal, rubber);
+    this.moveTo(goal, true);
     clearTimeout(this.wheelTimer);
     this.wheelTimer = window.setTimeout(() => {
       s.quiet = true;
       s.goal = this.targetLeft(this.nearest(s.goal));
-      this.moveTo(s.goal, !reducedQuery.matches);
+      this.moveTo(s.goal, true);
     }, QUIET_MS);
   }
 
@@ -201,7 +201,9 @@ export class Rail {
       spring.step(Math.min((now - last) / 1000, 1 / 20));
       last = now;
       const resting = Math.abs(spring.x - spring.goal) <= GLIDE_DONE_PX && Math.abs(spring.v) <= 5;
-      this.render(resting ? spring.goal : spring.x);
+      // With reduced motion only a wheel runs the spring, and the strip shows its goal at once: the spring still times
+      // the gesture, so notches add up exactly as they do with motion.
+      this.render(resting || reducedQuery.matches ? spring.goal : spring.x);
       this.frame = resting ? 0 : requestAnimationFrame(step);
       if (resting) this.rest();
     };
