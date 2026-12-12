@@ -1,0 +1,3 @@
+# Dependency advisories the audit step may ignore. One per line, TAB separated:
+#   advisory id (GHSA-... for web, the id pip-audit prints for pipeline)   expiry date YYYY-MM-DD   reason
+# An entry stops applying after its expiry date, so the advisory fails the gate again.

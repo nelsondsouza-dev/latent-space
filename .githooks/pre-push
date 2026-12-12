@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Runs the local gate; git passes the refs being pushed on stdin.
+exec "$(git rev-parse --show-toplevel)/scripts/gate.sh" "$@"

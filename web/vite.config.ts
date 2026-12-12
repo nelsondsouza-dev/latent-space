@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from 'vite';
 // Where the support link in the About panel points. While it still holds the placeholder the link is not rendered.
 const KOFI_URL = 'https://ko-fi.com/REPLACE_ME';
 
-const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Fills the placeholders in index.html from public/data/models.json, so the text a crawler reads and
 // the models the app offers come from the same file, and preloads the data the app fetches first.
@@ -13,10 +13,10 @@ function pageFromData(dataDir: string): Plugin {
     name: 'page-from-data',
     transformIndexHtml(html) {
       const { models } = JSON.parse(readFileSync(`${dataDir}/models.json`, 'utf8')) as { models: { name: string; lab: string; file: string }[] };
-      const list = models.map((m) => `<li>${escape(m.name)} (${escape(m.lab)})</li>`).join('');
+      const list = models.map((m) => `<li>${escapeHtml(m.name)} (${escapeHtml(m.lab)})</li>`).join('');
       const support = KOFI_URL.endsWith('/REPLACE_ME')
         ? ''
-        : `<p class="support"><a href="${escape(KOFI_URL)}" target="_blank" rel="noopener">If you find this useful, you can support it</a></p>`;
+        : `<p class="support"><a href="${escapeHtml(KOFI_URL)}" target="_blank" rel="noopener">If you find this useful, you can support it</a></p>`;
       const preload = [`models.json`, `words.json`, models[0].file]
         .map((f) => `<link rel="preload" as="fetch" crossorigin href="/data/${f}" />`)
         .join('\n    ');

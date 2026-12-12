@@ -1,7 +1,12 @@
+import { closeButton } from './dom';
+
 export interface CardList {
   name: string; // the model, shown above the list only when two are side by side
   ids: number[]; // nearest first
 }
+
+// How many of a word's other senses the card names before it says "+N".
+const ALSO = 3;
 
 // The word card: the word, its category, and its nearest words in the model on screen.
 // While comparing, both models' lists sit side by side. Marked words stand out: the words
@@ -10,6 +15,7 @@ export class WordCard {
   private dot = document.createElement('i');
   private word = document.createElement('b');
   private cat = document.createElement('span');
+  private also = document.createElement('p');
   private note = document.createElement('p');
   private cols = document.createElement('div');
 
@@ -17,19 +23,15 @@ export class WordCard {
     private root: HTMLElement,
     private words: string[],
     private category: (word: number) => string,
+    private otherSenses: (word: number) => string[],
     private cssColor: (word: number) => string,
     onWord: (word: number) => void,
     onClose: () => void,
   ) {
-    const close = document.createElement('button');
-    close.className = 'x';
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Clear word');
-    close.textContent = '×';
-    close.addEventListener('click', onClose);
     const head = document.createElement('div');
     head.className = 'hd';
-    head.append(this.dot, this.word, this.cat, close);
+    head.append(this.dot, this.word, this.cat, closeButton('Clear word', onClose));
+    this.also.className = 'note';
     this.note.className = 'note';
     this.cols.className = 'cols';
     this.cols.addEventListener('click', (e) => {
@@ -37,7 +39,7 @@ export class WordCard {
       if (b) onWord(Number(b.dataset.w));
     });
     root.inert = true;
-    root.append(head, this.note, this.cols);
+    root.append(head, this.also, this.note, this.cols);
   }
 
   /** A word was chosen: show it now, its neighbours follow when they arrive. */
@@ -45,6 +47,8 @@ export class WordCard {
     this.dot.style.background = this.cssColor(word);
     this.word.textContent = this.words[word];
     this.cat.textContent = this.category(word);
+    const other = this.otherSenses(word);
+    this.also.textContent = other.length ? `also ${other.slice(0, ALSO).join(', ')}${other.length > ALSO ? ` +${other.length - ALSO}` : ''}` : '';
     this.note.textContent = '';
     this.cols.replaceChildren();
     this.root.classList.add('on');
@@ -83,6 +87,9 @@ export class WordCard {
         return col;
       }),
     );
-    if (fresh && animate) requestAnimationFrame(() => this.cols.querySelectorAll('button').forEach((b) => b.classList.add('in')));
+    if (fresh && animate)
+      requestAnimationFrame(() => {
+        for (const b of this.cols.querySelectorAll('button')) b.classList.add('in');
+      });
   }
 }

@@ -70,7 +70,10 @@ export class ModelMap {
     this.pair.setAttribute('class', 'pair');
     // family links, small to large
     for (const fam of families) {
-      const members = models.map((_, i) => i).filter((i) => models[i].family === fam).sort((a, b) => models[a].params - models[b].params);
+      const members = models
+        .map((_, i) => i)
+        .filter((i) => models[i].family === fam)
+        .sort((a, b) => models[a].params - models[b].params);
       const els: SVGLineElement[] = [];
       for (let k = 1; k < members.length; k++) {
         const [x1, y1] = this.px(models[members[k - 1]]);
@@ -176,7 +179,9 @@ export class ModelMap {
   /** j < 0 leaves compare mode. */
   setPartner(j: number): void {
     this.partner = j;
-    this.dots.forEach((d, k) => d.classList.toggle('vs', k === j));
+    this.dots.forEach((d, k) => {
+      d.classList.toggle('vs', k === j);
+    });
     this.root.classList.toggle('comparing', j >= 0);
     this.setPending(false);
     this.placeRings();
@@ -255,7 +260,7 @@ export class ModelMap {
     this.hot = i;
     for (const [fam, els] of this.lines) {
       const on = i >= 0 && this.data.models[i].family === fam;
-      els.forEach((l) => l.classList.toggle('on', on));
+      for (const l of els) l.classList.toggle('on', on);
     }
     if (i >= 0) {
       this.dots[i].classList.add('hot');

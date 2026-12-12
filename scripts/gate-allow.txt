@@ -1,0 +1,3 @@
+# Strings the private-content scan may ignore. One per line: exact string, a TAB, the reason.
+# Add a line only for a value that is public on purpose; every entry is reviewed like code.
+1.2.0.2	a four-part package version in pipeline/poetry.lock, not an IP address

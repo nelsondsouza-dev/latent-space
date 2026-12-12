@@ -1,12 +1,11 @@
-import { AddEquation, CustomBlending, InstancedBufferAttribute, OneFactor, OneMinusSrcColorFactor, Sprite, SpriteNodeMaterial } from 'three/webgpu';
 import {
   cameraViewMatrix,
   clamp,
   exp,
   float,
   hash,
-  instanceIndex,
   instancedBufferAttribute,
+  instanceIndex,
   length,
   mix,
   negate,
@@ -19,6 +18,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
+import { AddEquation, CustomBlending, InstancedBufferAttribute, OneFactor, OneMinusSrcColorFactor, Sprite, SpriteNodeMaterial } from 'three/webgpu';
 import { Spring } from './spring';
 
 // Share of the morph spent staggering departures. Point i starts when the
@@ -65,7 +65,8 @@ export class Cloud {
   private n: number;
 
   constructor(opts: CloudOptions) {
-    const n = (this.n = opts.count);
+    const n = opts.count;
+    this.n = n;
     this.reducedMotion = opts.reducedMotion;
     this.rest = new Float32Array(n * 3);
     this.from = new Float32Array(n * 3);
@@ -92,9 +93,7 @@ export class Cloud {
     const t = this.uTime;
     const id = float(instanceIndex);
     const phase = vec3(hash(id), hash(id.add(7919)), hash(id.add(104729))).mul(6.2831853);
-    const drift = vec3(sin(t.mul(0.31).add(phase.x)), sin(t.mul(0.27).add(phase.y)), sin(t.mul(0.37).add(phase.z))).mul(
-      this.uDrift.mul(0.006),
-    );
+    const drift = vec3(sin(t.mul(0.31).add(phase.x)), sin(t.mul(0.27).add(phase.y)), sin(t.mul(0.37).add(phase.z))).mul(this.uDrift.mul(0.006));
     const breath = this.uDrift.mul(sin(t.mul(0.35)).mul(0.008)).add(1);
     const position = mix(from, to, e).mul(breath).add(drift);
 
@@ -105,7 +104,9 @@ export class Cloud {
     const focus = this.uFocus;
     const sizeGlow = mix(float(1), mix(float(0.75), float(2.4), glow), focus);
     const px = this.uPx.mul(near.mul(0.75).add(0.6)).mul(sizeGlow).mul(hovered.mul(1.6).add(1));
-    const bright = mix(float(1), mix(float(0.35), float(2.4), glow), focus).add(hovered.mul(2.0)).toVarying();
+    const bright = mix(float(1), mix(float(0.35), float(2.4), glow), focus)
+      .add(hovered.mul(2.0))
+      .toVarying();
 
     const material = new SpriteNodeMaterial();
     material.sizeAttenuation = false;
@@ -170,7 +171,7 @@ export class Cloud {
     let maxLen = 1e-6;
     for (let i = 0; i < n; i++) {
       const u = (spring.x - delay[i] * STAGGER) / (1 - STAGGER);
-      const e = u < 0 ? 0 : u > 1 ? 1 : u;
+      const e = Math.min(1, Math.max(0, u));
       const moving = u > 0 && u < 1;
       let d2 = 0;
       let dot = 0;
@@ -216,7 +217,9 @@ export class Cloud {
   /** Highlight a set of points and dim the rest; empty clears. */
   setFocus(indices: number[], weights: number[]): void {
     this.glow.fill(0);
-    indices.forEach((idx, k) => (this.glow[idx] = weights[k]));
+    indices.forEach((idx, k) => {
+      this.glow[idx] = weights[k];
+    });
     this.attrs[3].needsUpdate = true;
     this.focusSpring.goal = indices.length ? 1 : 0;
   }

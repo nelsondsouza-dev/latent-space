@@ -1,4 +1,5 @@
 import { PerspectiveCamera } from 'three/webgpu';
+import { wheelPixels } from './dom';
 import { Spring } from './spring';
 
 export const FOV = 45;
@@ -30,6 +31,7 @@ export class Orbit {
   idling: boolean;
   private home = HOME_DIST;
   private homing = true;
+  private homeCentre: [number, number, number] = [0, 0, 0]; // what the camera looks at when no word is focused
   dragging = false;
   /** True on frames where the view changed. */
   moved = true;
@@ -90,7 +92,11 @@ export class Orbit {
   /** Move the view centre to this y (CSS px) so the cloud sits in the space the UI leaves free. */
   setCentreY(y: number, instant = false): void {
     this.shiftY.goal = y - this.size.h / 2;
-    if (instant) ((this.shiftY.x = this.shiftY.goal), (this.shiftY.v = 0), this.applyView());
+    if (instant) {
+      this.shiftY.x = this.shiftY.goal;
+      this.shiftY.v = 0;
+      this.applyView();
+    }
   }
 
   // Window offset: a positive y moves the picture up by that many pixels.
@@ -101,9 +107,21 @@ export class Orbit {
 
   flyTo(p: [number, number, number] | null, distance = this.home, instant = false): void {
     this.homing = p === null;
-    for (let k = 0; k < 3; k++) this.target[k].goal = p ? p[k] : 0;
+    const to = p ?? this.homeCentre;
+    for (let k = 0; k < 3; k++) this.target[k].goal = to[k];
     this.dist.goal = Math.min(MAX_DIST, Math.max(MIN_DIST, distance));
-    if (instant) for (const s of [...this.target, this.dist]) ((s.x = s.goal), (s.v = 0));
+    if (instant) {
+      for (const s of [...this.target, this.dist]) {
+        s.x = s.goal;
+        s.v = 0;
+      }
+    }
+  }
+
+  /** The point the home view looks at and turns about: the cloud's visual centre. Eases there unless `instant`. */
+  setHomeCentre(c: [number, number, number], instant = false): void {
+    this.homeCentre = c;
+    if (this.homing) this.flyTo(null, this.dist.goal, instant);
   }
 
   /** Jump the focus goal along with a moving point without a restart. */
@@ -132,14 +150,11 @@ export class Orbit {
     const c = this.camera;
     const r = this.dist.x;
     const t = this.centre;
-    c.position.set(
-      t[0] + r * Math.cos(this.pitch) * Math.sin(this.yaw),
-      t[1] + r * Math.sin(this.pitch),
-      t[2] + r * Math.cos(this.pitch) * Math.cos(this.yaw),
-    );
+    c.position.set(t[0] + r * Math.cos(this.pitch) * Math.sin(this.yaw), t[1] + r * Math.sin(this.pitch), t[2] + r * Math.cos(this.pitch) * Math.cos(this.yaw));
     c.lookAt(t[0], t[1], t[2]);
     c.updateMatrixWorld();
-    this.moved = this.idling || this.dragging || this.yawV !== 0 || this.pitchV !== 0 || !this.dist.settled || !this.shiftY.settled || this.target.some((s) => !s.settled);
+    this.moved =
+      this.idling || this.dragging || this.yawV !== 0 || this.pitchV !== 0 || !this.dist.settled || !this.shiftY.settled || this.target.some((s) => !s.settled);
   }
 
   private touch(): void {
@@ -200,11 +215,10 @@ export class Orbit {
 
   private wheel = (e: WheelEvent) => {
     e.preventDefault();
-    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
     // a sideways swipe changes model; the camera is left alone
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return this.onSideways(e.deltaX * unit);
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return this.onSideways(wheelPixels(e, e.deltaX));
     this.touch();
-    this.zoomBy(Math.exp(e.deltaY * unit * (e.ctrlKey ? 0.01 : 0.0013)));
+    this.zoomBy(Math.exp(wheelPixels(e, e.deltaY) * (e.ctrlKey ? 0.01 : 0.0013)));
   };
 
   private zoomBy(factor: number): void {

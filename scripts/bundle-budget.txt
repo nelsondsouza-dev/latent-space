@@ -1,0 +1,5 @@
+# Maximum gzip -9 size, in bytes, of the JavaScript files in web/dist/assets, built on stand-in data.
+# Derivation (measured 2026-12-12): 231261 after the web quality pass (data validation, main.ts split, rail
+# friction, rubber-band and chevrons; tests do not ship) + 1600, the same allowance as before (the growth the
+# last feature commit added: 228310 at 1e03750 over 226710 at 7d992e5) = 232861.
+232861

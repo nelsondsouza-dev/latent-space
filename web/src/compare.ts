@@ -16,7 +16,7 @@ export function topMovers(a: Float32Array, b: Float32Array, k: number): Mover[] 
     const dy = a[i * 3 + 1] - b[i * 3 + 1];
     const dz = a[i * 3 + 2] - b[i * 3 + 2];
     const d = dx * dx + dy * dy + dz * dz;
-    if (out.length === k && d <= floor) continue;
+    if (d === 0 || (out.length === k && d <= floor)) continue; // a word that did not move is no mover
     let j = out.length < k ? out.length : k - 1;
     while (j > 0 && out[j - 1].dist < d) {
       out[j] = out[j - 1];

@@ -39,6 +39,8 @@ while (words.length < N) {
   }
 }
 const category = Array.from({ length: N }, () => Math.floor(rnd() * C));
+// A third of the words have one to four other senses, in categories other than their own.
+const senses = category.map((c) => (rnd() < 0.33 ? Array.from({ length: 1 + Math.floor(rnd() * 4) }, () => (c + 1 + Math.floor(rnd() * (C - 1))) % C) : []));
 
 // Shared structure: category centres on a sphere, a few sub-clusters each, words
 // scatter around their sub-cluster. Each model rotates, jitters and re-spreads it.
@@ -132,6 +134,6 @@ for (let m = 0; m < M; m++) {
 }
 const similarity = latents.map((p) => latents.map((q) => Math.round(Math.exp(-Math.hypot(p[0] - q[0], p[1] - q[1]) * 1.5) * 1000) / 1000));
 
-writeFileSync(join(out, 'words.json'), JSON.stringify({ words, category, categories }));
-writeFileSync(join(out, 'models.json'), JSON.stringify({ models, similarity }));
+writeFileSync(join(out, 'words.json'), JSON.stringify({ words, category, categories, senses }));
+writeFileSync(join(out, 'models.json'), JSON.stringify({ models, similarity, shared_neighbours: similarity }));
 console.log(`wrote ${M} models, ${N} words to ${out}`);

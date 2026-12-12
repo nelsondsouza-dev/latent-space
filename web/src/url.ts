@@ -26,7 +26,10 @@ export function writeView(view: View): void {
   set('vs', view.vs);
   set('w', view.w);
   set('v', view.v ? view.v.map((x) => x.toFixed(2)).join(',') : null);
-  const qs = q.toString().replace(/%2C/g, ',').replace(/([?&]|^)webgl=(&|$)/, '$1webgl$2');
+  const qs = q
+    .toString()
+    .replace(/%2C/g, ',')
+    .replace(/([?&]|^)webgl=(&|$)/, '$1webgl$2');
   const next = location.pathname + (qs ? `?${qs}` : '') + location.hash;
   if (next !== location.pathname + location.search + location.hash) history.replaceState(null, '', next);
 }

@@ -1,5 +1,6 @@
-import type { Model } from './data';
 import type { Mover } from './compare';
+import type { Model } from './data';
+import { closeButton } from './dom';
 
 export interface PanelInput {
   a: Model;
@@ -25,12 +26,6 @@ export class ComparePanel {
     onWord: (word: number) => void,
     onClose: () => void,
   ) {
-    const close = document.createElement('button');
-    close.className = 'x';
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Stop comparing');
-    close.textContent = '×';
-    close.addEventListener('click', onClose);
     for (const el of [this.a, this.b]) {
       el.type = 'button';
       el.className = 'm';
@@ -43,7 +38,7 @@ export class ComparePanel {
     });
     const pair = document.createElement('div');
     pair.className = 'pair';
-    pair.append(this.a, this.b, close);
+    pair.append(this.a, this.b, closeButton('Stop comparing', onClose));
     root.inert = true;
     root.append(pair, this.sim, this.list);
   }
@@ -66,7 +61,10 @@ export class ComparePanel {
       el.classList.toggle('on', k === input.shown);
       el.toggleAttribute('aria-current', k === input.shown);
     }
-    const lead = input.shared === undefined ? [] : [Object.assign(document.createElement('b'), { textContent: `shares ${Math.round(input.shared * 10)} of a word's 10 nearest words` })];
+    const lead =
+      input.shared === undefined
+        ? []
+        : [Object.assign(document.createElement('b'), { textContent: `shares ${Math.round(input.shared * 10)} of a word's 10 nearest words` })];
     this.sim.replaceChildren(...lead, Object.assign(document.createElement('span'), { textContent: `${lead.length ? ' · ' : ''}most moved` }));
     if (!fresh) return;
     this.list.replaceChildren(
@@ -85,8 +83,11 @@ export class ComparePanel {
     );
     // rows rise in one after another; without animation they are simply there
     const rows = this.list.querySelectorAll('button');
-    if (animate) requestAnimationFrame(() => rows.forEach((r) => r.classList.add('in')));
-    else rows.forEach((r) => r.classList.add('in'));
+    const rise = () => {
+      for (const r of rows) r.classList.add('in');
+    };
+    if (animate) requestAnimationFrame(rise);
+    else rise();
   }
 
   /** Mark the row of the word now in focus, if it is one of the movers. */
