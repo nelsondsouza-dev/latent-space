@@ -3,7 +3,7 @@ import { Scene, WebGPURenderer } from 'three/webgpu';
 import { FOV, Orbit } from './camera';
 import { WordCard } from './card';
 import { visualCentre } from './centre';
-import { Cloud } from './cloud';
+import { Cloud, mapPixelRatio } from './cloud';
 import { type Mover, topMovers } from './compare';
 import { loadIndex, loadPositions } from './data';
 import { Depth } from './depth';
@@ -114,7 +114,7 @@ async function main(): Promise<void> {
   const resize = () => {
     const w = innerWidth;
     const h = innerHeight;
-    const pixelRatio = Math.min(devicePixelRatio, 2);
+    const pixelRatio = mapPixelRatio(devicePixelRatio, w, h);
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(w, h, false);
     orbit.setAspect(w, h);

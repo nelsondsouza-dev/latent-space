@@ -27,6 +27,12 @@ const STAGGER = 0.42;
 const MORPH_OMEGA = 6.5;
 const POINT_PX = 4;
 
+// Match native-density phones without spending more than four megapixels on
+// the extra samples. Keep the existing 2x ceiling for large viewports.
+export function mapPixelRatio(dpr: number, w: number, h: number): number {
+  return Math.min(dpr, 3, Math.max(2, Math.sqrt(4_000_000 / (w * h))));
+}
+
 export interface CloudOptions {
   count: number;
   colors: Float32Array; // linear rgb per point
@@ -118,7 +124,7 @@ export class Cloud {
     const d = length(uv().sub(0.5)).mul(2);
     // Give the core a one-device-pixel transition, even on a magnified word.
     // A small minimum diameter keeps the far side of the cloud readable.
-    const aa = clamp(float(1.22).div(px.mul(this.uDpr)), 0.02, 0.55).toVarying();
+    const aa = clamp(float(1.12).div(px.mul(this.uDpr)), 0.02, 0.55).toVarying();
     const radius = clamp(float(1.26).div(px), 0.435, 0.56).toVarying();
     const core = float(1).sub(smoothstep(radius.sub(aa), radius.add(aa), d));
     const power = near.mul(0.57).add(0.41);
@@ -247,14 +253,17 @@ export class Cloud {
   update(dt: number, time: number, camDist: number): void {
     this.uTime.value = time;
     this.uDist.value = camDist;
-    this.uPx.value = POINT_PX * Math.min(2.2, Math.max(0.6, Math.sqrt(2.45 / camDist)));
+    this.uPx.value = POINT_PX * Math.min(2.75, Math.max(0.6, (2.45 / camDist) ** 0.57));
     this.spring.step(dt);
     this.uX.value = this.spring.x;
     this.hoverSpring.step(dt);
     this.uHoverMix.value = this.hoverSpring.x;
     this.focusSpring.step(dt);
     this.uFocus.value = this.focusSpring.x;
-    this.uDrift.value = this.reducedMotion ? 0 : 1;
+    // At close range even a small world-space drift puts the visible dot
+    // outside its projected label and hit target. Ease it out as we approach.
+    const drift = Math.min(1, Math.max(0, (camDist - 1) / 1.45));
+    this.uDrift.value = this.reducedMotion ? 0 : drift * drift * (3 - 2 * drift);
 
     const rate = this.fadeGoal > this.fade ? 7 : 22;
     this.fade += (this.fadeGoal - this.fade) * (1 - Math.exp(-dt * rate));
