@@ -122,7 +122,8 @@ browser click '#options button[aria-label^="electronics,"]'
 for size in "320 568" "390 844" "640 360" "844 390" "820 1180" "1180 820" "1440 900"; do
   read -r w h <<<"$size"
   browser set viewport "$w" "$h"
-  browser eval '(() => {
+  browser eval '(async () => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     if (!document.querySelector("#options [aria-label^=telecommunications]")) throw Error("Missing long option");
     for (const b of document.querySelectorAll("#options button")) {
       for (const node of b.childNodes) {
@@ -141,3 +142,23 @@ for size in "320 568" "390 844" "640 360" "844 390" "820 1180" "1180 820" "1440 
   })()'
 done
 echo "PASS long options and ranks, route summary and touch targets at seven sizes"
+
+browser set viewport 320 568
+browser open "${base%/}/journey.html"
+for tier in Easy Medium Hard; do
+  browser wait --fn "document.querySelector('#edition').textContent.includes('Daily · $tier')"
+  browser eval '(() => {
+    const find = s => document.querySelector(s);
+    for (let step = 0; step < 8 && !find("#board").hidden; step++) {
+      find("#hint").click();
+      find("#options .goal, #options .suggested").click();
+    }
+    const advance = find("#advance"), next = new URL(advance.href);
+    if (advance.hidden || !advance.offsetWidth || advance.getBoundingClientRect().bottom > innerHeight ||
+        !next.searchParams.has("m") || next.searchParams.has("mix") || next.searchParams.has("score"))
+      throw Error("Missing or incorrect next level");
+  })()'
+  browser click '#advance'
+done
+browser wait --fn 'document.querySelector("#edition").textContent.includes("Easy")'
+echo "PASS daily ladder and next pair after Hard"

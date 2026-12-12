@@ -52,11 +52,11 @@ export interface Challenge {
 }
 export const challenges = pairs.flatMap(([from, to, models]) => models.map((m) => ({ from, to, m })));
 
-export function daily(now: Date): Challenge {
+export function daily(now: Date, pool: Challenge[] = challenges): Challenge {
   const day = Math.floor((now.getTime() - Date.UTC(2026, 11, 12)) / 86400000);
-  const index = ((day % challenges.length) + challenges.length) % challenges.length;
-  const variants = challenges.length / pairs.length;
-  return challenges[(index % pairs.length) * variants + Math.floor(index / pairs.length)];
+  const index = ((day % pool.length) + pool.length) % pool.length;
+  const count = pool.length / 4;
+  return pool[(index % count) * 4 + Math.floor(index / count)];
 }
 
 export function query(game: Challenge): string {
@@ -64,10 +64,10 @@ export function query(game: Challenge): string {
 }
 
 // Links pin both endpoints and the model, even when opened on a later date.
-export function resolveGame(search: string, today: Challenge): Challenge | undefined {
+export function resolveGame(search: string, today: Challenge, pool: Challenge[] = challenges): Challenge | undefined {
   const q = new URLSearchParams(search);
   if (!['from', 'to', 'm'].some((k) => q.has(k))) return today;
-  return challenges.find((g) => g.from === q.get('from') && g.to === q.get('to') && g.m === q.get('m'));
+  return pool.find((g) => g.from === q.get('from') && g.to === q.get('to') && g.m === q.get('m'));
 }
 
 export function choices(rows: Uint16Array, word: number): Uint16Array {

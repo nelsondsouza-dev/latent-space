@@ -40,7 +40,7 @@
       <h2 id="result" tabindex="-1"></h2>
       <p id="stats"></p>
       <div class="score-actions">
-        <button id="score" class="primary">Share result ↗</button>
+        <button id="score"><span>Share result ↗</span><span role="status"></span></button>
         <button id="reveal">See shortest path</button>
       </div>
       <div id="cross">
@@ -57,7 +57,8 @@
       <button id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-6 6 6 6M3 10h10q8 0 8 9"/></svg>Undo</button>
       <button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg>Hint</button>
       <button id="reset">Restart</button>
-      <button id="share">Challenge a friend ↗</button>
+      <a id="advance" class="primary" hidden></a>
+      <button id="share"><span>Challenge a friend ↗</span><span role="status"></span></button>
     </div>
     <footer>
       <div class="model-controls">
@@ -100,7 +101,7 @@
       <p>Pick one of the model’s ten nearest words. Numbers show rank, with 1 the nearest. Connections run one way, so going back may need Undo.</p>
       <p>Warmer means the shortest route got shorter. Hints highlight a next step. Undo removes a hop. Your final route and hints count toward your result.</p>
       <p>Tap the model below the board to mix four models. You keep your word and path. Mixed games have their own best score and shortest route. A hint can switch models.</p>
-      <p>Everyone gets the same daily pair and model at midnight UTC. Progress stays in this browser. Sharing leaves out your route.</p>
+      <p>Each day starts with Easy at midnight UTC. Keep going with Medium and Hard. These levels reflect shortest path length in one model. Progress stays in this browser.</p>
       <p>Share a result to set a friend a target. The link includes your hop count. Anyone can edit the target.</p>
       <button class="primary">Let’s play</button>
     </form>

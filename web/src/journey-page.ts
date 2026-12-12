@@ -1,13 +1,14 @@
 import { loadIndex, loadNeighbourRows, type Model } from './data';
-import { type Challenge, challenges, choices, daily, distances, friendTarget, hint, invitation, query, resolveGame, restore, shortestPath } from './journey';
+import { choices, distances, friendTarget, hint, invitation, query, restore, shortestPath } from './journey';
 import { mixedDistances } from './journey-mix';
 import { modelWheel } from './journey-wheel';
+import { loadLadder, type Round, roundFor } from './round';
 
 const el = (id: string) => document.getElementById(id) as HTMLElement;
 const button = (id: string) => el(id) as HTMLButtonElement;
 const link = (id: string) => el(id) as HTMLAnchorElement;
 const dialog = (id: string) => el(id) as HTMLDialogElement;
-const today = daily(new Date());
+const now = new Date();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
 button('help').onclick = () => {
@@ -86,7 +87,7 @@ function celebrate() {
   }
 }
 
-async function share(text: string) {
+async function share(text: string, status: Element) {
   if (navigator.share) {
     try {
       await navigator.share({ text });
@@ -97,7 +98,10 @@ async function share(text: string) {
   }
   try {
     await navigator.clipboard.writeText(text);
-    notify('Challenge copied · Your route stays secret');
+    status.textContent = 'Copied ✓';
+    setTimeout(() => {
+      status.textContent = '';
+    }, 2000);
   } catch {
     const area = document.querySelector('textarea') as HTMLTextAreaElement;
     area.value = text;
@@ -106,7 +110,8 @@ async function share(text: string) {
   }
 }
 
-function play(game: Challenge, models: Model[], words: string[], graphs: Uint16Array[]) {
+function play(round: Round, models: Model[], words: string[], graphs: Uint16Array[]) {
+  const { game, other } = round;
   const start = words.indexOf(game.from),
     goal = words.indexOf(game.to);
   if (start === -1 || goal === -1) throw new Error('Missing endpoints');
@@ -125,9 +130,11 @@ function play(game: Challenge, models: Model[], words: string[], graphs: Uint16A
   const progress = restore(saved(graphs.length > 1), graphs.length > 1 ? graphs : graphs[0], dist, start);
   const { path, hints } = progress;
   const active = () => progress.mix?.active ?? 0;
-  const alternatives = challenges.filter((c) => c.from !== game.from);
-  link('next').href = query(alternatives[Math.floor(Math.random() * alternatives.length)]);
-  const date = new Date().toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  link('next').href = query(round.another);
+  link('advance').href = query(round.next);
+  link('advance').textContent = `${round.action} →`;
+  link('advance').title = `${round.next.from} → ${round.next.to}`;
+  const date = now.toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   el('from').textContent = game.from;
   el('to').textContent = game.to;
   document.title = `${game.from} → ${game.to} · Semantic Journey`;
@@ -220,8 +227,6 @@ function play(game: Challenge, models: Model[], words: string[], graphs: Uint16A
 
   // Single-model games fetch a second model only after a win.
   async function compareRoute() {
-    const variants = challenges.filter((c) => c.from === game.from && c.to === game.to);
-    const other = variants[(variants.indexOf(game) + 1) % variants.length];
     const second = models.find((m) => m.id === other.m);
     el('cross').hidden = true;
     if (!second) return;
@@ -253,9 +258,9 @@ function play(game: Challenge, models: Model[], words: string[], graphs: Uint16A
     const { mix } = progress;
     const model = models[active()];
     const rows = graphs[active()];
-    const mode = mix ? 'Mixed journey' : game === today ? `Daily journey · ${date} UTC` : 'Open journey';
+    const mode = mix ? 'Mixed journey' : round.daily ? `Daily · ${round.level} · ${date} UTC` : round.level || 'Open journey';
     el('edition').textContent = target ? `${mix ? 'Mixed · ' : ''}Friend’s target · ${target} hops` : mode;
-    link('today').hidden = !mix && game === today;
+    link('today').hidden = !mix && round.opener;
     if (mix) {
       link('today').textContent = 'Original';
       link('today').href = query(game);
@@ -278,6 +283,7 @@ function play(game: Challenge, models: Model[], words: string[], graphs: Uint16A
     link('explore').href = `./?${new URLSearchParams({ m: model.id, w: words[at] })}`;
     el('board').hidden = won;
     el('finish').hidden = !won;
+    link('advance').hidden = !won;
     button('undo').disabled = !hops;
     button('undo').hidden = button('hint').hidden = button('share').hidden = won;
     button('reset').disabled = !hops && !hints.length;
@@ -371,29 +377,34 @@ function play(game: Challenge, models: Model[], words: string[], graphs: Uint16A
     draw(false, switched);
     options.querySelector<HTMLButtonElement>('.suggested, .goal')?.focus();
   };
-  button('score').onclick = button('share').onclick = () =>
-    share(invitation(game, progress, path.at(-1) === goal, new URL(url(!!progress.mix), location.href).href));
+  for (const action of [button('score'), button('share')]) {
+    action.onclick = () => share(invitation(game, progress, path.at(-1) === goal, new URL(url(!!progress.mix), location.href).href), action.children[1]);
+  }
   draw();
 }
 
 async function start() {
-  const game = resolveGame(location.search, today);
+  const [tiers, index] = await Promise.all([loadLadder(), loadIndex().catch(() => null)]);
+  const round = roundFor(location.search, now, tiers);
   try {
-    if (!game) throw new Error('Unknown challenge');
-    const { words, models } = await loadIndex();
-    const variants = [game, ...challenges.filter((c) => c !== game && c.from === game.from && c.to === game.to)];
+    if (!round || !index) throw new Error('Unavailable challenge');
+    const { game } = round;
+    const { words, models } = index;
+    const variants = [game, ...round.variants.filter((c) => c !== game)];
     const group = variants.map(({ m }) => {
       const model = models.models.find((item) => item.id === m);
       if (!model) throw new Error('Unavailable model');
       return model;
     });
     const needed = new URLSearchParams(location.search).get('mix') === '1' ? group : [group[0]];
-    play(game, group, words.words, await Promise.all(needed.map((m) => loadNeighbourRows(m, words.words.length))));
+    play(round, group, words.words, await Promise.all(needed.map((m) => loadNeighbourRows(m, words.words.length))));
+    if (!tiers.length) notify('Daily list unavailable · Playing a classic pair');
   } catch {
     const retry = document.createElement('a');
-    retry.href = game ? location.href : 'journey.html';
-    retry.textContent = game ? 'Try again' : 'Play today’s pair';
-    el('loading').replaceChildren(game ? 'Neighbours unavailable for this route. ' : 'Unknown challenge. ', retry);
+    const unknown = !round && tiers.length > 0;
+    retry.href = unknown ? 'journey.html' : location.href;
+    retry.textContent = unknown ? 'Play today’s pair' : 'Try again';
+    el('loading').replaceChildren(unknown ? 'Unknown challenge. ' : 'Journey data unavailable for this route. ', retry);
   }
 }
 void start();

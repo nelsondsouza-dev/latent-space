@@ -384,8 +384,24 @@ dialog button {
   border: 1px solid var(--line);
   padding: 0 18px;
 }
-#share {
+#share,
+#score {
+  display: inline-grid;
   color: var(--gold);
+}
+:is(#share, #score) span {
+  grid-area: 1 / 1;
+}
+:is(#share, #score) span:has(+ :not(:empty)) {
+  visibility: hidden;
+}
+#score {
+  border-radius: var(--pill);
+  border: 1px solid var(--line);
+}
+#advance {
+  margin: 0;
+  white-space: nowrap;
 }
 footer {
   width: 100%;
