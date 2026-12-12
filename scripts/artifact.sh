@@ -65,7 +65,9 @@ data_files=(words.json models.json)
 while IFS= read -r f; do data_files+=("$f"); done < <(python3 -I -c '
 import json, sys
 for m in json.load(open(sys.argv[1]))["models"]:
-    print(m["file"]); print(m["nn"])' "$DIST/data/models.json")
+    print(m["file"]); print(m["nn"])
+    if "depth" in m:
+        print(m["depth"]["file"]); print(m["depth"]["nn"])' "$DIST/data/models.json")
 for f in "${data_files[@]}"; do
   [ -f "$DIST/data/$f" ] || refuse "build output lacks data/$f"
   cp "$DIST/data/$f" "$OUT/data/$f" || refuse "cannot copy data/$f"

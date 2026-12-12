@@ -70,7 +70,7 @@ web/        Vite + TypeScript static site (three.js)
 ## Limitations
 
 - Each word is probed alone in one template sentence, so context-dependent meanings of a word are not separated.
-- One layer is used per model, chosen by WordNet-category agreement. Similarity between models depends on that layer, and a different layer would give a different map.
+- The map, the similarity between models, Compare and Journey use one layer per model, chosen by WordNet-category agreement. They depend on that layer, and a different layer would give a different map. The layer slider shows one model's other sampled layers and does not change those figures.
 - The 3D layout is a projection of high-dimensional neighbourhoods; distances in it are approximate. UMAP is stochastic, so a re-fit moves words slightly.
 - WordNet categories are coarse and the most-frequent-sense rule mislabels some words.
 
