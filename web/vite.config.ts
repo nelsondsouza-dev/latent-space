@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { marked } from 'marked';
 import { defineConfig, type Plugin } from 'vite';
 
-// Where the support link in the About panel points. While it still holds the placeholder the link is not rendered.
-const KOFI_URL = 'https://ko-fi.com/REPLACE_ME';
+// Where the support link in the About panel points.
+const KOFI_URL = 'https://ko-fi.com/nelsondsouza';
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -15,9 +15,7 @@ function pageFromData(dataDir: string): Plugin {
     transformIndexHtml(html) {
       const { models } = JSON.parse(readFileSync(`${dataDir}/models.json`, 'utf8')) as { models: { name: string; lab: string; file: string }[] };
       const list = models.map((m) => `<li>${escapeHtml(m.name)} (${escapeHtml(m.lab)})</li>`).join('');
-      const support = KOFI_URL.endsWith('/REPLACE_ME')
-        ? ''
-        : `<p class="support"><a href="${escapeHtml(KOFI_URL)}" target="_blank" rel="noopener">If you find this useful, you can support it</a></p>`;
+      const support = `<p class="support"><a href="${escapeHtml(KOFI_URL)}" target="_blank" rel="noopener">If you find this useful, you can support it</a></p>`;
       const preload = [`models.json`, `words.json`, models[0].file]
         .map((f) => `<link rel="preload" as="fetch" crossorigin href="/data/${f}" />`)
         .join('\n    ');
