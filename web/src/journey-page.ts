@@ -395,10 +395,14 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
 }
 
 async function start() {
-  const [{ tiers, hidden }, index] = await Promise.all([loadLadder(), loadIndex().catch(() => null)]);
-  const round = roundFor(location.search, now, tiers);
+  let unknown = false;
   try {
-    if (!round || !index) throw new Error('Unavailable challenge');
+    const [{ tiers, hidden }, index] = await Promise.all([loadLadder(), loadIndex()]);
+    const round = roundFor(location.search, now, tiers);
+    if (!round) {
+      unknown = true;
+      throw new Error('Unavailable challenge');
+    }
     const { game } = round;
     const { words, models } = index;
     const variants = [game, ...round.variants.filter((c) => c !== game)];
@@ -411,10 +415,8 @@ async function start() {
     const hide = new Set(hidden.map((w) => words.words.indexOf(w)).filter((i) => i >= 0));
     const rows = await Promise.all(needed.map((m) => loadNeighbourRows(m, words.words.length).then((r) => hideWords(r, hide))));
     play(round, group, words.words, rows, hide);
-    if (!tiers.length) notify('Daily list unavailable · Playing a classic pair');
   } catch {
     const retry = document.createElement('a');
-    const unknown = !round && tiers.length > 0;
     retry.href = unknown ? 'journey.html' : location.href;
     retry.textContent = unknown ? 'Play today’s pair' : 'Try again';
     el('loading').replaceChildren(unknown ? 'Unknown challenge. ' : 'Journey data unavailable for this route. ', retry);

@@ -200,6 +200,14 @@ done
 browser wait --fn 'document.querySelector("#edition").textContent.includes("Easy")'
 echo "PASS daily ladder and next pair after Hard"
 
+# Without the ladder there is no hidden-word list, so the game must not start.
+browser network route '**/ladder-*.json' --abort
+browser open "$url"
+browser wait --fn 'document.querySelector("#loading").innerText.includes("unavailable") && document.querySelector("main").hidden'
+browser eval 'if (document.querySelector("#options button")) throw Error("Played without the ladder")'
+browser network unroute '**/ladder-*.json'
+echo "PASS ladder unavailable shows retry and no options"
+
 # Compare the controls that exist before and after a switch, including Daily → Original.
 check_model_switch() {
   browser open "${base%/}/journey.html?$1"

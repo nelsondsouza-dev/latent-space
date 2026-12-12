@@ -1,7 +1,7 @@
-import { expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
 import { challenges, query } from '../src/journey';
 import data from '../src/ladder.json';
-import { readLadder, roundFor } from '../src/round';
+import { loadLadder, readLadder, roundFor } from '../src/round';
 
 const tiers = readLadder(data);
 const start = Date.UTC(2026, 11, 12);
@@ -33,20 +33,38 @@ test('120 days cover all pairs and models in each tier, one Easy opener per UTC 
   expect(visited.size).toBe(360);
 });
 
-test('older links retain their model order with and without the daily list', () => {
+test('older links to built-in pairs keep their model order and lead to the daily opener', () => {
   for (const game of challenges) {
     const direct = roundFor(query(game), day(0), tiers);
-    const offline = roundFor(query(game), day(0), []);
     expect(direct?.game).toBe(game);
-    expect(direct?.variants).toEqual(offline?.variants);
+    expect(direct?.variants).toEqual(challenges.filter((c) => c.from === game.from && c.to === game.to));
     expect(direct?.next).toBe(tiers[0][0]);
   }
-  expect(roundFor('', day(0), [])?.daily).toBe(false);
-  expect(roundFor(query(tiers[0][0]), day(0), [])).toBeUndefined();
   expect(roundFor('?m=unknown', day(0), tiers)).toBeUndefined();
   expect(() => readLadder({ ...data, version: 2 })).toThrow();
 });
 
 test('a ladder without a hidden-word list is refused', () => {
   expect(() => readLadder({ ...data, hidden: undefined as never })).toThrow();
+});
+
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+const serve = (make: () => Response | Promise<Response>) => {
+  globalThis.fetch = (() => Promise.resolve().then(make)) as typeof fetch;
+};
+
+test('the ladder, and so the hidden-word list, is required: a failed load never yields a game', async () => {
+  serve(() => Response.json(data));
+  expect((await loadLadder()).hidden).toEqual(data.hidden);
+  serve(() => {
+    throw new TypeError('network');
+  });
+  await expect(loadLadder()).rejects.toThrow();
+  serve(() => new Response('missing', { status: 404 }));
+  await expect(loadLadder()).rejects.toThrow();
+  serve(() => Response.json({ ...data, hidden: undefined }));
+  await expect(loadLadder()).rejects.toThrow();
 });
