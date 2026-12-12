@@ -96,6 +96,14 @@ describe('checkPositions', () => {
 describe('checkNeighbours', () => {
   const rows = (n: number, fill: (i: number) => number) => Uint16Array.from({ length: n * NN }, (_, i) => fill(i)).buffer;
 
+  test('depth rows span all layers but word indices are local to one layer', () => {
+    const valid = rows(8, (i) => i % 4);
+    expect(checkNeighbours(valid, 4, 'depth', 2)).toHaveLength(80);
+    expect(() => checkNeighbours(valid, 4, 'depth', 3)).toThrow(/bytes/);
+    new Uint16Array(valid)[79] = 4;
+    expect(() => checkNeighbours(valid, 4, 'depth', 2)).toThrow(/entry 79/);
+  });
+
   test('accepts words * 10 Uint16 with every index below the word count', () => {
     expect(
       checkNeighbours(

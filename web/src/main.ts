@@ -6,6 +6,7 @@ import { visualCentre } from './centre';
 import { Cloud } from './cloud';
 import { type Mover, topMovers } from './compare';
 import { loadIndex, loadPositions } from './data';
+import { Depth } from './depth';
 import { requireEl } from './dom';
 import { Focus } from './focus';
 import { Hover } from './hover';
@@ -48,7 +49,11 @@ async function main(): Promise<void> {
   const view = readView();
   const byId = (id: string | null) => models.models.findIndex((m) => m.id === id);
   const start = Math.max(byId(view.m), FIRST_MODEL);
-  const first = await loadPositions(models.models[start], nWords);
+  const initial = models.models[start];
+  const first = await loadPositions(initial, nWords);
+  // Open a shared layer directly so the word never briefly shows the default layer's neighbours.
+  const step = initial.depth?.layers.findIndex((l) => !view.vs && l !== initial.layer && String(l) === view.layer) ?? -1;
+  const sampled = step < 0 ? null : await loadPositions(initial, nWords, step).catch(() => null);
 
   const colors = categoryColors(words.categories);
   const colorAttr = new Float32Array(nWords * 3);
@@ -85,7 +90,7 @@ async function main(): Promise<void> {
     // A focused word is framed where it always was; the whole cloud sits in the middle of the space below the search field and rail.
     if (innerWidth >= innerHeight && focus.idx >= 0) return orbit.setCentreY(innerHeight / 2, instant);
     const shown = (el: HTMLElement) => el.classList.contains('on');
-    const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom);
+    const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom, depth.root.getBoundingClientRect().bottom);
     if (innerWidth >= innerHeight) return orbit.setCentreY((chrome + innerHeight) / 2, instant);
     const top = Math.max(chrome, shown(wordEl) ? wordEl.getBoundingClientRect().bottom : 0);
     const bottom = Math.min(mapEl.getBoundingClientRect().top, shown(cmpEl) ? cmpEl.getBoundingClientRect().top : innerHeight);
@@ -120,7 +125,7 @@ async function main(): Promise<void> {
     centres.set(i, c);
     return c;
   };
-  orbit.setHomeCentre(homeCentre(start, first), true);
+  orbit.setHomeCentre(sampled ? visualCentre(sampled) : homeCentre(start, first), true);
   const partnerOf = () => (slots ? (slots[0] === current ? slots[1] : slots[0]) : -1);
 
   // Keyboard-driven UI changes skip their CSS transitions: the change is applied with
@@ -198,7 +203,7 @@ async function main(): Promise<void> {
   );
   const focus = new Focus(
     words,
-    { models: models.models, current: () => current, slots: () => slots },
+    { models: models.models, current: () => current, slots: () => slots, step: () => depth.step },
     cloud,
     orbit,
     card,
@@ -207,6 +212,22 @@ async function main(): Promise<void> {
     () => reduced,
     () => scheduleUrl(),
   );
+
+  function display(pos: Float32Array) {
+    labels.hideHover();
+    cloud.retarget(pos);
+    if (focus.idx >= 0) {
+      orbit.follow(focus.wordPos(focus.idx));
+      void focus.showNeighbours(focus.idx);
+    }
+    scheduleUrl();
+  }
+  const depth: Depth = new Depth(nWords, (positions) => {
+    const pos = positions ?? cache.get(current);
+    if (!pos) return;
+    orbit.setHomeCentre(positions ? visualCentre(pos) : homeCentre(current, pos), reduced);
+    display(pos);
+  });
 
   const picker = requireEl<HTMLSelectElement>('#partner');
   picker.add(new Option('Compare with…', ''));
@@ -251,6 +272,7 @@ async function main(): Promise<void> {
     const flipped = slots?.includes(i) ?? false;
     if (slots && !flipped) slots = slots[0] === current ? [i, slots[1]] : [slots[0], i]; // the shown slot takes the new model
     current = i;
+    depth.show(slots ? undefined : models.models[i]);
     pendingPartner++;
     orbit.setHomeCentre(homeCentre(i, pos), reduced);
     ui(instant, () => {
@@ -258,14 +280,8 @@ async function main(): Promise<void> {
       modelMap.setPartner(partnerOf());
       renderPanel(!flipped, !instant);
     });
-    labels.hideHover();
-    cloud.retarget(pos);
-    if (focus.idx >= 0) {
-      orbit.follow(focus.wordPos(focus.idx));
-      void focus.showNeighbours(focus.idx);
-    }
+    display(pos);
     prefetchAround(i);
-    scheduleUrl();
   }
 
   let pendingPartner = 0;
@@ -276,13 +292,18 @@ async function main(): Promise<void> {
     if (request !== pendingPartner) return;
     if (!pos) return syncPicker();
     slots = [current, j];
+    const restore = depth.step >= 0 && cache.get(current);
+    depth.show();
     ui(instant, () => {
       modelMap.setPartner(j);
       document.body.classList.add('cmp');
       panel.show();
       renderPanel(true, !instant);
     });
-    if (focus.idx >= 0) void focus.showNeighbours(focus.idx);
+    if (restore) {
+      orbit.setHomeCentre(homeCentre(current, restore), reduced);
+      display(restore);
+    } else if (focus.idx >= 0) void focus.showNeighbours(focus.idx);
     scheduleUrl();
   }
 
@@ -290,6 +311,7 @@ async function main(): Promise<void> {
     pendingPartner++;
     if (!slots) return;
     slots = null;
+    depth.show(models.models[current]);
     syncPicker();
     ui(instant, () => {
       modelMap.setPartner(-1);
@@ -308,8 +330,9 @@ async function main(): Promise<void> {
     urlTimer = window.setTimeout(() => {
       const p = partnerOf();
       writeView({
-        m: current === FIRST_MODEL ? null : models.models[current].id,
+        m: current === FIRST_MODEL && depth.step < 0 ? null : models.models[current].id,
         vs: p >= 0 ? models.models[p].id : null,
+        layer: depth.layer,
         w: focus.idx >= 0 ? words.words[focus.idx] : null,
         v: orbit.idling ? null : [orbit.yaw, orbit.pitch, orbit.goalDistance],
       });
@@ -334,10 +357,12 @@ async function main(): Promise<void> {
   });
 
   // --- go ------------------------------------------------------------------
+  depth.show(initial, sampled ? step : -1, step >= 0 && !sampled);
+  if (view.layer) scheduleUrl();
   resize();
   modelMap.setCurrent(current);
   rail.setCurrent(current, true);
-  cloud.enter(first);
+  cloud.enter(sampled ?? first);
   document.body.classList.add('ready');
   // A shared link: word first (the camera jumps to it), then the exact camera, then the comparison.
   if (view.w) {

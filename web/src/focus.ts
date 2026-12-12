@@ -21,6 +21,7 @@ export interface ModelView {
   current(): number;
   /** The pair being compared, or null. */
   slots(): [number, number] | null;
+  step(): number;
 }
 
 /** The focused word: highlighted in the cloud, labelled, its neighbours listed on the card and framed by the camera. */
@@ -79,6 +80,7 @@ export class Focus {
     const { models } = this.on;
     const slots = this.on.slots();
     const at = this.on.current();
+    const step = this.on.step();
     const pair = slots ?? [at];
     // A model change keeps the word, but its previous neighbours no longer apply.
     this.cloud.setFocus([idx], [1]);
@@ -86,35 +88,38 @@ export class Focus {
     this.card.status('Loading neighbours…');
     const lists = await Promise.all(
       pair.map((m) =>
-        loadNeighbours(models[m], this.words.words.length, idx).catch((err) => {
+        loadNeighbours(models[m], this.words.words.length, idx, step).catch((err) => {
           console.error(err);
           return null;
         }),
       ),
     );
-    if (this.idx !== idx || this.on.current() !== at || this.on.slots() !== slots) return; // the view moved on meanwhile
+    if (this.idx !== idx || this.on.current() !== at || this.on.slots() !== slots || this.on.step() !== step) return;
     if (!lists.every((list) => list !== null)) {
       this.shown = null;
       const failed = pair.filter((_, k) => lists[k] === null).map((m) => models[m].name);
       this.card.status(`Neighbours unavailable for ${failed.join(' and ')}.`);
       return;
     }
-    const mine = lists[pair.indexOf(at)];
+    const { ids: mine, baseline } = lists[pair.indexOf(at)];
     let marked = new Set<number>();
     let note = '';
     if (lists.length === 2) {
-      const other = new Set(lists[1]);
-      marked = new Set(lists[0].filter((w) => other.has(w)));
+      const other = new Set(lists[1].ids);
+      marked = new Set(lists[0].ids.filter((w) => other.has(w)));
       note = `${marked.size} of its ${NN} nearest in common`;
+    } else if (baseline) {
+      marked = new Set(mine.filter((w) => !baseline.includes(w)));
+      note = `${marked.size} of ${NN} new compared with layer ${models[at].layer}`;
     } else if (this.shown && this.shown.word === idx && this.shown.model !== at) {
       const before = new Set(this.shown.ids);
       marked = new Set(mine.filter((w) => !before.has(w)));
       note = `${marked.size} new since ${models[this.shown.model].name}`;
     }
-    this.shown = lists.length === 1 ? { word: idx, model: at, ids: mine } : null;
+    this.shown = lists.length === 1 && step < 0 ? { word: idx, model: at, ids: mine } : null;
     const reduced = this.reduced();
     this.card.fill(
-      pair.map((m, k) => ({ name: models[m].name, ids: lists[k] })),
+      pair.map((m, k) => ({ name: models[m].name, ids: lists[k].ids })),
       marked,
       note,
       arrive !== undefined,

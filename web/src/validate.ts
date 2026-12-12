@@ -34,8 +34,9 @@ export function checkPositions(buf: ArrayBuffer, words: number, file: string): I
 }
 
 /** A model's neighbour file: NN Uint16 word indices for every word, each below the word count. */
-export function checkNeighbours(buf: ArrayBuffer, words: number, file: string): Uint16Array {
-  if (buf.byteLength !== words * NN * 2) fail(file, `${buf.byteLength} bytes, expected ${words * NN * 2} (${words} words * ${NN} Uint16)`);
+export function checkNeighbours(buf: ArrayBuffer, words: number, file: string, steps = 1): Uint16Array {
+  const bytes = words * NN * 2 * steps;
+  if (buf.byteLength !== bytes) fail(file, `${buf.byteLength} bytes, expected ${bytes}`);
   const rows = new Uint16Array(buf);
   for (let i = 0; i < rows.length; i++) if (rows[i] >= words) fail(file, `entry ${i} is word ${rows[i]}, but there are ${words} words`);
   return rows;

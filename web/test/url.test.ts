@@ -18,11 +18,11 @@ beforeEach(() => {
   });
 });
 
-const EMPTY = { m: null, vs: null, w: null, v: null };
+const EMPTY = { m: null, vs: null, layer: null, w: null, v: null };
 
 describe('shareable view', () => {
   test('a view written to the URL reads back the same', () => {
-    const view = { m: 'gpt2', vs: 'llama-3.2-1b', w: 'river', v: [0.5, -0.25, 1.75] as [number, number, number] };
+    const view = { m: 'gpt2', vs: 'llama-3.2-1b', layer: null, w: 'river', v: [0.5, -0.25, 1.75] as [number, number, number] };
     writeView(view);
     expect(readView()).toEqual(view);
   });
@@ -34,7 +34,8 @@ describe('shareable view', () => {
   });
 
   test('an empty view leaves no query', () => {
-    writeView({ m: 'gpt2', vs: null, w: 'river', v: null });
+    writeView({ ...EMPTY, m: 'gpt2', w: 'river', layer: '0' });
+    expect(readView().layer).toBe('0');
     writeView(EMPTY);
     expect(page.search).toBe('');
   });

@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Local preview with the Qwen2.5-72B depth export. The expected lists come from its crane rows.
+set -euo pipefail
+base=${1:-http://127.0.0.1:4173}
+browser() { agent-browser --session "layer-test-$$" "$@"; }
+trap 'browser close >/dev/null' EXIT
+browser set viewport 375 667
+browser open "$base/?m=qwen2.5-72b"
+browser wait --fn 'document.querySelector("output").textContent === "Layer 14"'
+browser eval 'if (performance.getEntriesByType("resource").some(r => r.name.includes(".depth."))) throw Error("depth fetched before opt-in")'
+browser focus '#layer'
+browser press Home
+browser wait --fn 'document.querySelector("output").textContent === "Layer 0" && location.search.includes("layer=0")'
+browser eval 'if (performance.getEntriesByType("resource").some(r => r.name.includes(".depth.nn."))) throw Error("depth neighbours fetched before focus")'
+browser fill '#q' crane
+browser press Enter
+browser wait --fn 'document.querySelectorAll("#word .mark").length === 8'
+browser eval '(() => {
+  const word = document.querySelector("#word");
+  if (word.getBoundingClientRect().top < document.querySelector("#depth").getBoundingClientRect().bottom) throw Error("word covers slider");
+  if ([...word.querySelectorAll("li")].map(e => e.innerText).join(" ") !== "drone cranes crab dryer brake rope submarine chimney whale sling") throw Error(word.innerText);
+})()'
+echo "PASS depth files load independently on demand and layer 0 matches the exported row"
+browser focus '#layer'
+browser press ArrowRight
+browser wait --fn 'document.querySelector("output").textContent === "Layer 11" && document.querySelectorAll("#word .mark").length === 2 && location.search.includes("layer=11")'
+browser reload
+browser wait --fn 'document.querySelector("output").textContent === "Layer 11" && document.querySelectorAll("#word .mark").length === 2'
+browser click '#depth button'
+browser wait --fn 'document.querySelector("output").textContent === "Layer 14" && !document.querySelector("#word .mark") && !location.search.includes("layer=")'
+browser focus '#layer'
+browser press End
+browser wait --fn 'document.querySelector("output").textContent === "Layer 80" && document.querySelector("#word").innerText.includes("drake")'
+browser select '#partner' '1'
+browser wait --fn 'document.querySelector("#depth").hidden && document.querySelectorAll("#word li").length === 20 && !location.search.includes("layer=")'
+browser eval '(() => {
+  const list = [...document.querySelectorAll("#word ol")[0].querySelectorAll("li")].map(e => e.innerText).join(" ");
+  if (list !== "cranes stork swan kite heron eagle drone frog helicopter owl") throw Error("Compare used the wrong layer: " + list);
+})()'
+echo "PASS arrow keys, shared layer, reset and Compare at default layer"
+browser network route '**/qwen2.5-72b.depth.bin' --abort
+browser open "$base/?m=qwen2.5-72b&w=crane&layer=11"
+browser wait --fn 'document.querySelector("output").textContent.includes("Failed") && document.querySelector("#word").innerText.includes("helicopter") && !location.search.includes("layer=")'
+browser network unroute '**/qwen2.5-72b.depth.bin'
+browser focus '#layer'
+browser press Home
+browser wait --fn 'document.querySelector("output").textContent === "Layer 0" && document.querySelectorAll("#word .mark").length === 8'
+echo "PASS failed layer link keeps the published list and retry succeeds"
