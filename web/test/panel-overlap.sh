@@ -22,6 +22,24 @@ check_view() {
       ? Math.max(0,Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)) : 0;
     const result = {width:innerWidth,height:innerHeight,wordBottom:word.bottom,panelTop:panel.top,
       wordOverlap:overlap(word,panel),brandOverlap:overlap(brand,panel)};
+    const heading = document.querySelector("#word b");
+    if (heading.scrollWidth > heading.clientWidth || heading.scrollHeight > heading.clientHeight)
+      throw new Error("Focused word clipped");
+    for (const target of document.querySelectorAll("#word li button, #word .x, #cmp .x, #q, .about summary, #partner")) {
+      const r=target.getBoundingClientRect();
+      if (r.height < 44 || r.width < 44) throw new Error("Small target " + target.outerHTML);
+    }
+    for (const control of ["#rail", "#word", "#depth"]) {
+      if (!(Number(getComputedStyle(document.querySelector(control)).zIndex) > 0)) throw new Error(control+" below graph labels");
+    }
+    const card = document.querySelector("#word");
+    if (card.scrollHeight > card.clientHeight + 1) {
+      if (!card.classList.contains("more")) throw new Error("Missing scroll cue");
+      card.scrollTop = card.scrollHeight;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (card.classList.contains("more") || box("#word li:last-child").bottom > word.bottom + 1)
+        throw new Error("Cannot reach end of card");
+    }
     if(!word.height || !panel.height || result.wordOverlap || result.brandOverlap)
       throw new Error(JSON.stringify(result));
     return result;
@@ -31,5 +49,8 @@ check_view() {
 }
 check_view 1280 720 responsibility
 check_view 844 390 life
+check_view 844 390 telecommunications
+check_view 768 1024 telecommunications
+check_view 320 568 telecommunications
 check_view 375 667 life
 exit "$failed"

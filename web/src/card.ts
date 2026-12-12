@@ -1,4 +1,4 @@
-import { closeButton } from './dom';
+import { closeButton, scrollCue } from './dom';
 
 export interface CardList {
   name: string; // the model, shown above the list only when two are side by side
@@ -41,6 +41,7 @@ export class WordCard {
     });
     root.inert = true;
     root.append(head, this.also, this.note, this.cols);
+    scrollCue(root);
   }
 
   /** A word was chosen: show it now, its neighbours follow when they arrive. */

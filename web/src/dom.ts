@@ -20,3 +20,14 @@ export function closeButton(label: string, onClick: () => void): HTMLButtonEleme
 export function wheelPixels(e: WheelEvent, delta: number): number {
   return delta * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
 }
+
+/** Overlay scrollbars are hidden on touch screens. Show the cue only while more rows follow. */
+export function scrollCue(panel: HTMLElement): void {
+  const sync = () => {
+    panel.classList.toggle('more', panel.scrollHeight - panel.scrollTop > panel.clientHeight + 1);
+  };
+  const resize = new ResizeObserver(sync);
+  resize.observe(panel);
+  for (const child of panel.children) resize.observe(child);
+  panel.addEventListener('scroll', sync);
+}

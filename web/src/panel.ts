@@ -1,6 +1,6 @@
 import type { Mover } from './compare';
 import type { Model } from './data';
-import { closeButton } from './dom';
+import { closeButton, scrollCue } from './dom';
 import { NN } from './validate';
 
 export interface PanelInput {
@@ -42,6 +42,7 @@ export class ComparePanel {
     pair.append(this.a, this.b, closeButton('Stop comparing', onClose));
     root.inert = true;
     root.append(pair, this.sim, this.list);
+    scrollCue(root);
   }
 
   show(): void {

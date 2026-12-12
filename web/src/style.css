@@ -115,6 +115,7 @@
   }
   #q {
     pointer-events: auto;
+    min-height: var(--touch);
     width: min(300px, 100% - 104px);
     padding: 8px 2px;
     font: inherit;
@@ -140,6 +141,7 @@
   }
 
   .bottom {
+    z-index: 2;
     position: fixed;
     inset: auto var(--pad) max(16px, env(safe-area-inset-bottom)) var(--pad);
     display: flex;
@@ -148,7 +150,7 @@
   }
   .info {
     display: grid;
-    width: min(270px, calc(100vw - 2 * var(--pad) - 140px));
+    width: min(270px, calc(100vw - 2 * var(--pad) - 192px));
   }
   .info > * {
     grid-area: 1 / 1;
@@ -157,7 +159,14 @@
   }
 
   /* The model rail: every model in one strip, the centred one is current. */
+  #rail,
+  #depth,
+  .chev,
+  #word {
+    z-index: 1;
+  }
   #rail {
+    background: var(--panel);
     position: fixed;
     top: var(--top);
     left: 50%;
@@ -204,17 +213,17 @@
   }
   /* The centred model is emphasised by a smooth function of how far its box is from the strip's centre, written as
      opacity and scale only (no layout, no class flip). Distance d is in item widths: f = 1 / (1 + 2.2 d^2), so a
-     neighbour (d = 1) is at 0.31 and the second neighbour (d = 2) at 0.10. Opacity runs .1 to 1, scale .8 to 1.
+     neighbour (d = 1) is at 0.31 and the second neighbour (d = 2) at 0.10. Opacity runs .4 to 1, scale .8 to 1.
      The lab and size line inherits the same opacity. */
   @supports (animation-timeline: view()) {
     /* progress is 50% exactly when the item is centred; 25% and 75% are one item either side on a desktop strip */
     @keyframes emphasis {
       0% {
-        opacity: 0.1;
+        opacity: 0.4;
         transform: scale(0.8);
       }
       25% {
-        opacity: 0.38;
+        opacity: 0.6;
         transform: scale(0.88);
       }
       50% {
@@ -222,11 +231,11 @@
         transform: scale(1);
       }
       75% {
-        opacity: 0.38;
+        opacity: 0.6;
         transform: scale(0.88);
       }
       100% {
-        opacity: 0.1;
+        opacity: 0.4;
         transform: scale(0.8);
       }
     }
@@ -242,7 +251,7 @@
     #rail button {
       --d: 3;
       --f: calc(1 / (1 + 2.2 * var(--d) * var(--d)));
-      opacity: calc(0.1 + 0.9 * var(--f));
+      opacity: calc(0.4 + 0.6 * var(--f));
       transform: scale(calc(0.8 + 0.2 * var(--f)));
     }
   }
@@ -315,12 +324,12 @@
     position: fixed;
     top: var(--top);
     height: 46px;
-    width: 30px;
+    width: var(--touch);
     padding: 0;
     background: none;
     border: 0;
     color: var(--ink);
-    opacity: 0.28;
+    opacity: 0.6;
     cursor: pointer;
     transition: opacity 160ms var(--ease-out);
   }
@@ -329,10 +338,10 @@
   }
   /* centred on the boundary between the centred model and its neighbour: the gap between two names */
   .chev.prev {
-    left: calc(50% - var(--w) / 2 - 15px);
+    left: calc(50% - var(--w) / 2 - var(--touch) / 2);
   }
   .chev.next {
-    left: calc(50% + var(--w) / 2 - 15px);
+    left: calc(50% + var(--w) / 2 - var(--touch) / 2);
   }
   .chev::before {
     content: "";
@@ -387,9 +396,10 @@
     width: 360px;
   }
   #word .hd {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--gap);
+    gap: 0 var(--gap);
     min-width: 0;
   }
   #word .hd i {
@@ -400,21 +410,20 @@
   }
   #word .hd b {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     font-size: var(--type-title);
     font-weight: var(--weight-medium);
   }
   #word .hd span {
-    flex: none;
+    grid-column: 2;
     font-size: var(--type-meta);
     color: var(--ink-dim);
   }
   #word .x {
-    flex: none;
-    width: 28px;
-    height: 28px;
+    grid-column: 3;
+    grid-row: 1 / 3;
+    width: var(--touch);
+    height: var(--touch);
     margin: -4px -6px -4px auto;
     padding: 0;
     font: inherit;
@@ -447,9 +456,7 @@
   }
   #word h3 {
     margin: 0 0 4px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     font-size: var(--type-caption);
     font-weight: var(--weight-normal);
     color: var(--ink-dim);
@@ -463,6 +470,8 @@
     list-style: none;
   }
   #word li button {
+    min-width: var(--touch);
+    min-height: var(--touch);
     padding: 4px 9px;
     font: inherit;
     font-size: var(--type-small);
@@ -534,7 +543,7 @@
     padding: 4px;
     margin: 0 -4px -4px;
     border-radius: var(--card-radius);
-    background: rgba(8, 10, 15, 0.72);
+    background: var(--panel);
   }
   #cmp.on {
     opacity: 1;
@@ -547,14 +556,12 @@
   }
   #cmp .m {
     grid-column: 1;
-    min-height: 32px;
-    padding: 0 10px;
+    min-height: var(--touch);
+    padding: 0 6px;
     font: inherit;
     font-size: var(--type-small);
     text-align: left;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
     color: var(--ink-dim);
     background: none;
     border: 0;
@@ -574,8 +581,8 @@
   #cmp .x {
     grid-column: 2;
     grid-row: 1;
-    width: 32px;
-    height: 32px;
+    width: var(--touch);
+    height: var(--touch);
     padding: 0;
     font: inherit;
     font-size: var(--type-title);
@@ -612,7 +619,7 @@
     align-items: center;
     gap: var(--gap);
     width: 100%;
-    min-height: 34px;
+    min-height: var(--touch);
     padding: 0 10px;
     font: inherit;
     font-size: var(--type-ui);
@@ -707,7 +714,7 @@
   }
   #map .cmp {
     flex: none;
-    min-height: 32px;
+    min-height: var(--touch);
     padding: 0 12px;
     font: inherit;
     font-size: var(--type-meta);
@@ -882,10 +889,14 @@
   .about {
     position: absolute;
     right: 0;
-    top: 8px;
+    top: -5px;
     pointer-events: auto;
   }
   .about summary {
+    min-height: var(--touch);
+    min-width: var(--touch);
+    display: grid;
+    place-items: center;
     list-style: none;
     cursor: pointer;
     font-size: var(--type-meta);
@@ -904,7 +915,7 @@
   .about div {
     position: absolute;
     right: 0;
-    top: 28px;
+    top: var(--touch);
     width: min(300px, calc(100vw - 2 * var(--pad)));
     max-height: calc(100dvh - var(--top) - var(--pad));
     overflow-y: auto;
@@ -922,6 +933,9 @@
     margin-top: 8px;
   }
   .about a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch);
     color: var(--ink);
     text-decoration-color: var(--line);
     text-underline-offset: 2px;
@@ -981,9 +995,11 @@
   #cmp {
     max-height: calc(100dvh - var(--top) - 78px);
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-dim) transparent;
   }
   body.word #cmp {
-    max-height: 150px;
+    max-height: 170px;
   }
   body.word #cmp ol,
   body.word #cmp .sim span {
@@ -995,11 +1011,32 @@
     top: var(--start);
     max-height: calc(100dvh - var(--start) - var(--reserve));
     overflow-y: auto;
-    background: rgba(8, 10, 15, 0.78);
+    background: var(--panel);
     scrollbar-width: thin;
+    scrollbar-color: var(--ink-dim) transparent;
+    overscroll-behavior: contain;
   }
   body.cmp #word {
-    --reserve: 174px;
+    --reserve: 194px;
+  }
+  #word.more::after,
+  #cmp.more::after {
+    content: "↓";
+    display: block;
+    position: sticky;
+    bottom: -8px;
+    margin: -30px -10px 0;
+    height: 30px;
+    background: linear-gradient(transparent, var(--bg));
+    text-align: right;
+    padding-right: 2px;
+    font-size: var(--type-title);
+    color: var(--ice);
+    pointer-events: none;
+  }
+  #cmp.more::after {
+    margin-inline: 0;
+    bottom: -4px;
   }
   #word li {
     min-width: 0;
@@ -1018,13 +1055,31 @@
       --start: calc(var(--top) + 54px + var(--touch));
     }
   }
-  @media (min-width: 780px) and (max-height: 550px) {
+  @media (min-width: 568px) and (max-height: 550px) {
     body.word.cmp .info {
       margin-left: 380px;
-      width: min(270px, 100vw - 600px);
+      width: min(270px, 100vw - 604px);
     }
     body.cmp #word {
       --reserve: 24px;
+    }
+  }
+  @media (min-width: 568px) and (max-width: 779px) and (max-height: 550px) {
+    body.word.cmp #map:not(.open) {
+      --k: 0.29;
+    }
+    body.word.cmp .info {
+      margin-left: 49vw;
+      width: calc(51vw - 152px);
+    }
+    #word.two {
+      width: calc(49vw - 12px);
+    }
+  }
+  @media (max-width: 359px), (min-width: 568px) and (max-width: 779px) and (max-height: 550px) {
+    #word.two li button {
+      font-size: var(--type-meta);
+      padding-inline: 4px;
     }
   }
   @media (max-width: 840px) {
@@ -1054,10 +1109,20 @@
       margin-right: 70px;
     }
     #word {
-      --reserve: 174px;
+      --reserve: clamp(174px, 34dvh, 300px);
+    }
+    body.cmp #word {
+      --reserve: clamp(194px, 36dvh, 320px);
+    }
+    .info {
+      width: calc(100vw - 2 * var(--pad) - 154px);
+    }
+    #cmp .sim {
+      margin: 4px 6px;
+      font-size: var(--type-caption);
     }
   }
-  @media (max-width: 520px) {
+  @media (max-width: 540px) {
     #map {
       --k: 0.42;
       width: min(340px, calc(100vw - 24px));
