@@ -78,9 +78,16 @@ VAGUE = frozenset(
     helping spam coke dope pee arc libraries glasses dresses dishes buses wolves teeth mice skies beaches factories potatoes tomatoes
     watches clothes female solid binary vintage acoustic mini auto material product agent segment spectrum fraction layer platform
     portal hub outlet cricket gig idol bullet ammunition artillery cannon missile bomber trigger weapon liquor cigarette tobacco
-    alcohol poison underwear cocktail champagne
+    alcohol poison underwear cocktail champagne covering surface housing equipment stick landing mine terminal panel
     """.split()
 )
+
+# Pairs the generator tries first for a tier, in this order. Each is kept only if it passes every rule for that tier.
+PREFERRED = {
+    "easy": (("weather", "snow"), ("milk", "sugar"), ("fruit", "tree")),
+    "medium": (("oil", "plastic"), ("factory", "clothing"), ("diet", "candy")),
+    "hard": (("trash", "crystal"), ("palace", "laser"), ("pit", "universe"), ("snow", "ray")),
+}
 
 # Same-stem words (cat/cats, rain/rainbow) make a dull pair: reject a shared prefix this long, or one word starting the other.
 STEM_PREFIX = 5
@@ -91,28 +98,28 @@ def existing_pairs(source: str) -> set[frozenset[str]]:
     return {frozenset(m) for m in re.findall(r"\[\s*'([a-z]+)',\s*'([a-z]+)',\s*\[", source)}
 
 
-def bad_word(word: str) -> bool:
-    return word in BLOCKED
+def endpoint_failure(i: int, words, vocab, category, categories, senses) -> str | None:
+    """Why word i cannot be an endpoint, or None when it can: one lowercase alphabetic word of 3 to 10 letters from a concrete noun category."""
+    w = words[i]
+    if not (w.isascii() and w.isalpha() and w.islower() and 3 <= len(w) <= 10):
+        return "shape"
+    if categories[category[i]] not in CONCRETE:
+        return f"category {categories[category[i]]}"
+    if w in BLOCKED:
+        return "block list"
+    if w in VAGUE:
+        return "vague list"
+    if sum(categories[j] in ABSTRACT for j in senses[i]) > MAX_ABSTRACT_SENSES:
+        return "abstract senses " + ",".join(categories[j] for j in senses[i] if categories[j] in ABSTRACT)
+    if w.endswith("s") and w[:-1] in vocab:  # a plural of a more basic word
+        return "plural"
+    return None
 
 
 def endpoint_words(words: list[str], category: list[int], categories: list[str], senses: list[list[int]]) -> list[int]:
-    """Indices of recognisable concrete endpoints: one lowercase alphabetic word of 3 to 10 letters from a concrete noun category."""
-    concrete = {i for i, c in enumerate(categories) if c in CONCRETE}
-    abstract = {i for i, c in enumerate(categories) if c in ABSTRACT}
+    """Indices of recognisable concrete endpoints among the MAX_RANK most common words."""
     vocab = set(words)
-    out = []
-    for i in range(min(MAX_RANK, len(words))):
-        w = words[i]
-        if not (w.isascii() and w.isalpha() and w.islower() and 3 <= len(w) <= 10):
-            continue
-        if category[i] not in concrete or bad_word(w) or w in VAGUE:
-            continue
-        if sum(j in abstract for j in senses[i]) > MAX_ABSTRACT_SENSES:
-            continue
-        if w.endswith("s") and w[:-1] in vocab:  # a plural of a more basic word: skip it
-            continue
-        out.append(i)
-    return out
+    return [i for i in range(min(MAX_RANK, len(words))) if endpoint_failure(i, words, vocab, category, categories, senses) is None]
 
 
 def same_stem(a: str, b: str) -> bool:
@@ -299,12 +306,22 @@ def bits(mask: int, n_models: int) -> list[int]:
 
 
 SAME_CATEGORY_BONUS = 0.3
+LEAP_CATEGORY_BONUS = 0.15
+LEAP_HUB_WEIGHT = 0.5
 
 
-def rank_candidates(words, category, cand, dist_table, masks, near, closeness, n_models):
+def hubness(rows: list[np.ndarray], cand: np.ndarray) -> np.ndarray:
+    """How often each endpoint appears in other words' neighbour lists, averaged over models as log(1 + count), scaled to 0..1."""
+    n = rows[0].shape[0]
+    h = sum(np.log1p(np.bincount(r.reshape(-1), minlength=n)) for r in rows)[cand] / len(rows)
+    return h / h.max()
+
+
+def rank_candidates(words, category, cand, hub, dist_table, masks, near, closeness, n_models):
     """Per tier, every valid directed pair (>= 4 eligible models), best first.
     Score = eligible models / 28 + mean over models of 1 / hops - 0.5 * share of models where the words are direct neighbours
     + 0.5 * how common the two words are (1 at rank 0, 0 at the tier's rank limit) + 0.3 when both words share a WordNet category.
+    Hard instead scores: eligible models / 28 + 0.15 for different categories - 0.5 * (hubness of each word) - 0.5 * neighbour share.
     Close in many graphs reads as related; adjacent in many graphs reads as near-synonym; common words are easier to picture."""
     ranked = {}
     nbr = near | near.T
@@ -326,8 +343,17 @@ def rank_candidates(words, category, cand, dist_table, masks, near, closeness, n
             if same_stem(a, b):
                 continue
             common = 1 - (cand[g] + cand[s]) / (2 * limit)
-            same = SAME_CATEGORY_BONUS * (category[int(cand[g])] == category[int(cand[s])])
-            score = count[g, s] / n_models + closeness[g, s] / n_models - 0.5 * nbr_share[g, s] + 0.5 * common + same
+            same = category[int(cand[g])] == category[int(cand[s])]
+            if t == "hard":
+                # A leap between specific things, not between everyday hubs: robustly far (eligible models), unlike categories,
+                # and neither word a hub that sits in many neighbour lists.
+                score = (
+                    count[g, s] / n_models + LEAP_CATEGORY_BONUS * (not same) - LEAP_HUB_WEIGHT * (hub[g] + hub[s]) - 0.5 * nbr_share[g, s]
+                )
+            else:
+                score = (
+                    count[g, s] / n_models + closeness[g, s] / n_models - 0.5 * nbr_share[g, s] + 0.5 * common + SAME_CATEGORY_BONUS * same
+                )
             ms = bits(int(mask[g, s]), n_models)
             items.append(
                 {
@@ -349,6 +375,7 @@ def build(words, model_ids, ranked):
     index = {w: i for i, w in enumerate(words)}
     taken = {frozenset(index[w] for w in pair) for pair in existing_pairs(JOURNEY.read_text()) if all(w in index for w in pair)}
     uses: Counter = Counter()
+    ranked = {t: _preferred_first(words, t, ranked[t]) for t in TIERS}
     chosen = {t: pick_pairs(ranked[t], PER_TIER, uses, taken) for t in ("hard", "medium", "easy")}
     extra = {t: pick_pairs(ranked[t][_after(ranked[t], chosen[t]) :], EXTRA_CANDIDATES, uses, taken) for t in TIERS}
     pairs = [c for t in TIERS for c in chosen[t]]
@@ -359,10 +386,37 @@ def build(words, model_ids, ranked):
     return chosen, balance_models(eligible, len(model_ids), VARIANTS, targets), extra, targets
 
 
+def _preferred_first(words, tier: str, ranked_tier: list[dict]) -> list[dict]:
+    """The preferred pairs that are valid for the tier, in listed order, ahead of the scored list."""
+    index = {w: i for i, w in enumerate(words)}
+    want = [(index[a], index[b]) for a, b in PREFERRED[tier]]
+    front = [c for ab in want for c in ranked_tier if (c["from"], c["to"]) == ab]
+    return front + [c for c in ranked_tier if c not in front]
+
+
 def _after(ranked_tier: list[dict], chosen: list[dict]) -> int:
     """Position just past the last chosen pair in the ranked list, so extra candidates rank below the pool."""
     last = {(c["from"], c["to"]) for c in chosen}
     return max(i for i, c in enumerate(ranked_tier) if (c["from"], c["to"]) in last) + 1 if chosen else 0
+
+
+def preferred_status(words, tier, pair, chosen, ranked, cand, dist_table, masks, n_models) -> str:
+    """One line: whether a preferred pair is in the pool, or which rule it fails with its hops in all models."""
+    a, b = pair
+    ia, ib = words.index(a), words.index(b)
+    if any((c["from"], c["to"]) == (ia, ib) for c in chosen[tier]):
+        return "included"
+    ci = {int(w): i for i, w in enumerate(cand)}
+    if ia not in ci or ib not in ci:
+        return "not an endpoint candidate: " + ", ".join(w for w, i in ((a, ia), (b, ib)) if i not in ci)
+    g, s = ci[ib], ci[ia]
+    hops = "".join(str(min(9, int(dist_table[m, g, s]))) for m in range(n_models))
+    lo, hi, _ = TIERS[tier]
+    in_range = sum(lo <= int(dist_table[m, g, s]) <= hi for m in range(n_models))
+    valid = int(popcount(masks[tier][g : g + 1, s : s + 1])[0, 0])
+    if any((c["from"], c["to"]) == (ia, ib) for c in ranked[tier]):
+        return f"valid but dropped (endpoint cap or reverse); hops {hops}"
+    return f"fails: {in_range} models in {lo}-{hi} hops, {valid} also pass the tier's extra rules (need {VARIANTS}); hops {hops}"
 
 
 def main() -> None:
@@ -370,8 +424,13 @@ def main() -> None:
     words, category, categories, senses, model_ids, rows = load()
     cand, dist_table, masks, near, closeness = score_tables(words, category, categories, senses, rows)
     ci = {int(w): i for i, w in enumerate(cand)}
-    ranked = rank_candidates(words, category, cand, dist_table, masks, near, closeness, len(model_ids))
+    ranked = rank_candidates(words, category, cand, hubness(rows, cand), dist_table, masks, near, closeness, len(model_ids))
     chosen, assign, extra, targets = build(words, model_ids, ranked)
+    for t, pairs_t in PREFERRED.items():
+        for pair in pairs_t:
+            print(
+                f"preferred {t} {pair[0]} -> {pair[1]}: {preferred_status(words, t, pair, chosen, ranked, cand, dist_table, masks, len(model_ids))}"
+            )
     if assign is None:
         raise SystemExit("model balancing is infeasible for the chosen pool")
     tiers, k = {}, 0
