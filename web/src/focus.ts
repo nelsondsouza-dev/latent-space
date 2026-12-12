@@ -54,8 +54,6 @@ export class Focus {
     this.panel.mark(idx);
     this.changed();
     this.labels.hideHover();
-    this.cloud.setFocus([idx], [1]);
-    this.labels.showFocus(idx);
     this.card.open(idx);
     this.orbit.flyTo(this.wordPos(idx), this.orbit.goalDistance, this.reduced() || arrive !== 'fly');
     void this.showNeighbours(idx, arrive);
@@ -82,14 +80,25 @@ export class Focus {
     const slots = this.on.slots();
     const at = this.on.current();
     const pair = slots ?? [at];
-    let lists: number[][];
-    try {
-      lists = await Promise.all(pair.map((m) => loadNeighbours(models[m], this.words.words.length, idx)));
-    } catch (err) {
-      console.error(err);
-      return; // no data for it: the word stays focused on its own
-    }
+    // A model change keeps the word, but its previous neighbours no longer apply.
+    this.cloud.setFocus([idx], [1]);
+    this.labels.showFocus(idx);
+    this.card.status('Loading neighbours…');
+    const lists = await Promise.all(
+      pair.map((m) =>
+        loadNeighbours(models[m], this.words.words.length, idx).catch((err) => {
+          console.error(err);
+          return null;
+        }),
+      ),
+    );
     if (this.idx !== idx || this.on.current() !== at || this.on.slots() !== slots) return; // the view moved on meanwhile
+    if (!lists.every((list) => list !== null)) {
+      this.shown = null;
+      const failed = pair.filter((_, k) => lists[k] === null).map((m) => models[m].name);
+      this.card.status(`Neighbours unavailable for ${failed.join(' and ')}.`);
+      return;
+    }
     const mine = lists[pair.indexOf(at)];
     let marked = new Set<number>();
     let note = '';

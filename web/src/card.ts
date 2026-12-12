@@ -33,6 +33,7 @@ export class WordCard {
     head.append(this.dot, this.word, this.cat, closeButton('Clear word', onClose));
     this.also.className = 'note';
     this.note.className = 'note';
+    this.note.setAttribute('role', 'status');
     this.cols.className = 'cols';
     this.cols.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-w]');
@@ -49,10 +50,13 @@ export class WordCard {
     this.cat.textContent = this.category(word);
     const other = this.otherSenses(word);
     this.also.textContent = other.length ? `also ${other.slice(0, ALSO).join(', ')}${other.length > ALSO ? ` +${other.length - ALSO}` : ''}` : '';
-    this.note.textContent = '';
-    this.cols.replaceChildren();
     this.root.classList.add('on');
     this.root.inert = false;
+  }
+
+  status(message: string): void {
+    this.note.textContent = message;
+    this.cols.replaceChildren();
   }
 
   close(): void {
