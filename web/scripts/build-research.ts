@@ -17,6 +17,9 @@ const n = words.length,
 if (n > 65536 || new Set(words).size !== n || m < 2 || new Set(models.map((x) => x.id)).size !== m) throw new Error('Invalid vocabulary or model index');
 const out = process.argv[2] === '--check' ? null : process.argv[2] || 'public/research';
 const fake = catalog.models.every((x) => x.nn.startsWith('fake/'));
+const approved: unknown = json('approved.json');
+if (!Array.isArray(approved)) throw new Error('Expected a list of approved findings');
+if (fake && approved.length) throw new Error('Approved findings require published data');
 const hash = createHash('sha256')
   .update('research-1')
   .update(JSON.stringify([vocab, models]));
@@ -71,7 +74,7 @@ function approve(raw: unknown) {
   return result;
 }
 if (!fake) {
-  study.reviewed = json('approved.json').map(approve);
+  study.reviewed = approved.map(approve);
   for (const w of examples) study.examples[w].rows = rowsFor(w);
   if (words[study.examples.sicily.rows[ids[0]][0]] !== 'sickly') throw new Error('Revisit the Sicily question for this edition');
   words.forEach((w, j) => {
