@@ -1,0 +1,1991 @@
+{
+  "version": 1,
+  "tiers": {
+    "easy": [
+      {
+        "from": "island",
+        "to": "sea",
+        "variants": [
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 2
+          },
+          {
+            "m": "gemma-4-31b",
+            "optimum": 2
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 2
+          },
+          {
+            "m": "gpt2",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "sky",
+        "to": "river",
+        "variants": [
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 2
+          },
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 2
+          },
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 3
+          },
+          {
+            "m": "gpt2",
+            "optimum": 3
+          }
+        ]
+      },
+      {
+        "from": "beach",
+        "to": "river",
+        "variants": [
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 2
+          },
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 2
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 2
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "cheese",
+        "to": "coffee",
+        "variants": [
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 2
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 2
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 2
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 3
+          }
+        ]
+      },
+      {
+        "from": "eye",
+        "to": "neck",
+        "variants": [
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 2
+          },
+          {
+            "m": "phi-2",
+            "optimum": 3
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 2
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "iron",
+        "to": "wood",
+        "variants": [
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 2
+          },
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 2
+          },
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 2
+          },
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "island",
+        "to": "lake",
+        "variants": [
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 3
+          },
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 3
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 2
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 3
+          }
+        ]
+      },
+      {
+        "from": "skin",
+        "to": "eye",
+        "variants": [
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 3
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 3
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 3
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 3
+          }
+        ]
+      },
+      {
+        "from": "breakfast",
+        "to": "meal",
+        "variants": [
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 2
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 2
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 2
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "bowl",
+        "to": "bag",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-llama-70b",
+            "optimum": 3
+          },
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 2
+          },
+          {
+            "m": "phi-2",
+            "optimum": 2
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "sea",
+        "to": "hill",
+        "variants": [
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 3
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 3
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 3
+          },
+          {
+            "m": "phi-2",
+            "optimum": 3
+          }
+        ]
+      },
+      {
+        "from": "glass",
+        "to": "metal",
+        "variants": [
+          {
+            "m": "gemma-4-31b",
+            "optimum": 2
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 2
+          },
+          {
+            "m": "phi-2",
+            "optimum": 3
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "window",
+        "to": "car",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-llama-70b",
+            "optimum": 3
+          },
+          {
+            "m": "qwq-32b",
+            "optimum": 3
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 3
+          },
+          {
+            "m": "phi-2",
+            "optimum": 3
+          }
+        ]
+      },
+      {
+        "from": "glass",
+        "to": "iron",
+        "variants": [
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 2
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 2
+          },
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 2
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "bone",
+        "to": "hair",
+        "variants": [
+          {
+            "m": "gemma-4-31b",
+            "optimum": 2
+          },
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 2
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 3
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "chair",
+        "to": "bed",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 2
+          },
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 2
+          },
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 2
+          },
+          {
+            "m": "phi-2",
+            "optimum": 3
+          }
+        ]
+      },
+      {
+        "from": "chocolate",
+        "to": "beer",
+        "variants": [
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 2
+          },
+          {
+            "m": "qwq-32b",
+            "optimum": 2
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 2
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 3
+          }
+        ]
+      },
+      {
+        "from": "tank",
+        "to": "car",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 2
+          },
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 3
+          },
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 3
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 3
+          }
+        ]
+      },
+      {
+        "from": "chocolate",
+        "to": "wine",
+        "variants": [
+          {
+            "m": "gemma-4-31b",
+            "optimum": 2
+          },
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 2
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 2
+          },
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "skin",
+        "to": "brain",
+        "variants": [
+          {
+            "m": "qwq-32b",
+            "optimum": 2
+          },
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 3
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 3
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "plastic",
+        "to": "steel",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-llama-70b",
+            "optimum": 2
+          },
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 2
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 2
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "sky",
+        "to": "mountain",
+        "variants": [
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 2
+          },
+          {
+            "m": "qwq-32b",
+            "optimum": 2
+          },
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 3
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "lane",
+        "to": "highway",
+        "variants": [
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 2
+          },
+          {
+            "m": "phi-2",
+            "optimum": 2
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 2
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 3
+          }
+        ]
+      },
+      {
+        "from": "train",
+        "to": "boat",
+        "variants": [
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 2
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 2
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 2
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 3
+          }
+        ]
+      },
+      {
+        "from": "neck",
+        "to": "mouth",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-llama-70b",
+            "optimum": 2
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 2
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 2
+          },
+          {
+            "m": "gpt2",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "valley",
+        "to": "ocean",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-llama-70b",
+            "optimum": 2
+          },
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 3
+          },
+          {
+            "m": "qwq-32b",
+            "optimum": 2
+          },
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "sun",
+        "to": "ocean",
+        "variants": [
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 3
+          },
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 3
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 2
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "tea",
+        "to": "cheese",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 3
+          },
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 3
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 3
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 2
+          }
+        ]
+      },
+      {
+        "from": "mouth",
+        "to": "finger",
+        "variants": [
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 3
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 3
+          },
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 3
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 3
+          }
+        ]
+      },
+      {
+        "from": "garden",
+        "to": "bedroom",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 2
+          },
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 2
+          },
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 2
+          },
+          {
+            "m": "phi-2",
+            "optimum": 2
+          }
+        ]
+      }
+    ],
+    "medium": [
+      {
+        "from": "ship",
+        "to": "phone",
+        "variants": [
+          {
+            "m": "gemma-4-31b",
+            "optimum": 5
+          },
+          {
+            "m": "phi-2",
+            "optimum": 5
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 4
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "chair",
+        "to": "hotel",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 4
+          },
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 5
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 5
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "road",
+        "to": "restaurant",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-llama-70b",
+            "optimum": 4
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 4
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 5
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "street",
+        "to": "aircraft",
+        "variants": [
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 4
+          },
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 4
+          },
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 4
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "restaurant",
+        "to": "camp",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 4
+          },
+          {
+            "m": "qwq-32b",
+            "optimum": 4
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 5
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "bathroom",
+        "to": "housing",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-llama-70b",
+            "optimum": 5
+          },
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 5
+          },
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 5
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "farm",
+        "to": "housing",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 4
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 4
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 4
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "wall",
+        "to": "truck",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 5
+          },
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 5
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 5
+          },
+          {
+            "m": "gpt2",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "room",
+        "to": "vehicle",
+        "variants": [
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 5
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 4
+          },
+          {
+            "m": "phi-2",
+            "optimum": 4
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "world",
+        "to": "stone",
+        "variants": [
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 4
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 4
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 5
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "fuel",
+        "to": "protein",
+        "variants": [
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 5
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 5
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 4
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "door",
+        "to": "vehicle",
+        "variants": [
+          {
+            "m": "gemma-2-2b",
+            "optimum": 5
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 5
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 5
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "lake",
+        "to": "stone",
+        "variants": [
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 4
+          },
+          {
+            "m": "phi-2",
+            "optimum": 4
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 5
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "plane",
+        "to": "museum",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-llama-70b",
+            "optimum": 4
+          },
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 4
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 4
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "screen",
+        "to": "aircraft",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 5
+          },
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 5
+          },
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 5
+          },
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "hill",
+        "to": "earth",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 4
+          },
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 4
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 5
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "equipment",
+        "to": "shop",
+        "variants": [
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 5
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 5
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 4
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "engine",
+        "to": "store",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-llama-70b",
+            "optimum": 4
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 5
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 5
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "coffee",
+        "to": "meal",
+        "variants": [
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 4
+          },
+          {
+            "m": "qwq-32b",
+            "optimum": 4
+          },
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 4
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "circuit",
+        "to": "tool",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-llama-70b",
+            "optimum": 4
+          },
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 4
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 4
+          },
+          {
+            "m": "gpt2",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "stomach",
+        "to": "hair",
+        "variants": [
+          {
+            "m": "qwq-32b",
+            "optimum": 5
+          },
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 5
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 4
+          },
+          {
+            "m": "gpt2",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "bus",
+        "to": "machine",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-llama-70b",
+            "optimum": 5
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 5
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 4
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "fuel",
+        "to": "metal",
+        "variants": [
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 5
+          },
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 4
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 5
+          },
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "equipment",
+        "to": "laboratory",
+        "variants": [
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 5
+          },
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 5
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 4
+          },
+          {
+            "m": "phi-2",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "bedroom",
+        "to": "computer",
+        "variants": [
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 5
+          },
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 5
+          },
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 5
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "tool",
+        "to": "store",
+        "variants": [
+          {
+            "m": "qwq-32b",
+            "optimum": 4
+          },
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 4
+          },
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 4
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "beach",
+        "to": "planet",
+        "variants": [
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 4
+          },
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 4
+          },
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 5
+          },
+          {
+            "m": "phi-2",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "tube",
+        "to": "computer",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 4
+          },
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 4
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 4
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 4
+          }
+        ]
+      },
+      {
+        "from": "bathroom",
+        "to": "cup",
+        "variants": [
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 4
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 5
+          },
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 4
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 5
+          }
+        ]
+      },
+      {
+        "from": "house",
+        "to": "engine",
+        "variants": [
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 5
+          },
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 4
+          },
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 5
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 5
+          }
+        ]
+      }
+    ],
+    "hard": [
+      {
+        "from": "mine",
+        "to": "phone",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 7
+          },
+          {
+            "m": "gemma-3-27b-pt",
+            "optimum": 7
+          },
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 7
+          },
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 6
+          }
+        ]
+      },
+      {
+        "from": "building",
+        "to": "internet",
+        "variants": [
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 6
+          },
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 7
+          },
+          {
+            "m": "qwq-32b",
+            "optimum": 7
+          },
+          {
+            "m": "gemma-4-31b",
+            "optimum": 8
+          }
+        ]
+      },
+      {
+        "from": "building",
+        "to": "library",
+        "variants": [
+          {
+            "m": "qwq-32b",
+            "optimum": 7
+          },
+          {
+            "m": "gemma-4-31b",
+            "optimum": 7
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 7
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 8
+          }
+        ]
+      },
+      {
+        "from": "prison",
+        "to": "dress",
+        "variants": [
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 6
+          },
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 7
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 8
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "mine",
+        "to": "screen",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 6
+          },
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 6
+          },
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 7
+          },
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "prison",
+        "to": "surface",
+        "variants": [
+          {
+            "m": "qwq-32b",
+            "optimum": 7
+          },
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 7
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 7
+          },
+          {
+            "m": "gpt2",
+            "optimum": 8
+          }
+        ]
+      },
+      {
+        "from": "hospital",
+        "to": "mirror",
+        "variants": [
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 7
+          },
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 7
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 7
+          },
+          {
+            "m": "gpt2",
+            "optimum": 6
+          }
+        ]
+      },
+      {
+        "from": "jail",
+        "to": "surface",
+        "variants": [
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 7
+          },
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 7
+          },
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 8
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "covering",
+        "to": "earth",
+        "variants": [
+          {
+            "m": "qwq-32b",
+            "optimum": 7
+          },
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 7
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 7
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "house",
+        "to": "terminal",
+        "variants": [
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 6
+          },
+          {
+            "m": "llama-3.1-8b",
+            "optimum": 7
+          },
+          {
+            "m": "qwen2.5-coder-7b",
+            "optimum": 6
+          },
+          {
+            "m": "phi-4-mini-reasoning",
+            "optimum": 8
+          }
+        ]
+      },
+      {
+        "from": "museum",
+        "to": "stick",
+        "variants": [
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 6
+          },
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 7
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 7
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "hospital",
+        "to": "stick",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-llama-70b",
+            "optimum": 8
+          },
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 6
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 7
+          },
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 6
+          }
+        ]
+      },
+      {
+        "from": "airport",
+        "to": "mirror",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 6
+          },
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 7
+          },
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 7
+          },
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 6
+          }
+        ]
+      },
+      {
+        "from": "road",
+        "to": "uniform",
+        "variants": [
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 6
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 6
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 7
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "painting",
+        "to": "jail",
+        "variants": [
+          {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 7
+          },
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 6
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 7
+          },
+          {
+            "m": "gpt2",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "wall",
+        "to": "terminal",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 7
+          },
+          {
+            "m": "llama-3.1-70b",
+            "optimum": 6
+          },
+          {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 7
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 6
+          }
+        ]
+      },
+      {
+        "from": "airport",
+        "to": "fan",
+        "variants": [
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 6
+          },
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 7
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 6
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "ship",
+        "to": "uniform",
+        "variants": [
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 6
+          },
+          {
+            "m": "gemma-3-12b-pt",
+            "optimum": 7
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 6
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "garden",
+        "to": "flag",
+        "variants": [
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 7
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 6
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 6
+          },
+          {
+            "m": "gpt2",
+            "optimum": 6
+          }
+        ]
+      },
+      {
+        "from": "library",
+        "to": "mask",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 6
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 6
+          },
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 7
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "farm",
+        "to": "flag",
+        "variants": [
+          {
+            "m": "gemma-4-31b",
+            "optimum": 6
+          },
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 7
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 8
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 8
+          }
+        ]
+      },
+      {
+        "from": "water",
+        "to": "dna",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 6
+          },
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 7
+          },
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 7
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 6
+          }
+        ]
+      },
+      {
+        "from": "photo",
+        "to": "panel",
+        "variants": [
+          {
+            "m": "qwen2.5-72b",
+            "optimum": 6
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 6
+          },
+          {
+            "m": "gemma-4-31b",
+            "optimum": 6
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "covering",
+        "to": "planet",
+        "variants": [
+          {
+            "m": "gemma-4-31b",
+            "optimum": 8
+          },
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 8
+          },
+          {
+            "m": "qwen3-8b-base",
+            "optimum": 8
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "dress",
+        "to": "internet",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 6
+          },
+          {
+            "m": "gemma-4-31b",
+            "optimum": 6
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 7
+          },
+          {
+            "m": "gpt2",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "painting",
+        "to": "room",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 6
+          },
+          {
+            "m": "gemma-4-31b",
+            "optimum": 7
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 6
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 6
+          }
+        ]
+      },
+      {
+        "from": "wood",
+        "to": "dna",
+        "variants": [
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 7
+          },
+          {
+            "m": "llama-3.2-3b",
+            "optimum": 7
+          },
+          {
+            "m": "gpt2-xl",
+            "optimum": 8
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 7
+          }
+        ]
+      },
+      {
+        "from": "photo",
+        "to": "street",
+        "variants": [
+          {
+            "m": "gemma-4-31b",
+            "optimum": 7
+          },
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 7
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 6
+          },
+          {
+            "m": "gpt2",
+            "optimum": 6
+          }
+        ]
+      },
+      {
+        "from": "hotel",
+        "to": "fan",
+        "variants": [
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 6
+          },
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 6
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 6
+          },
+          {
+            "m": "gpt2",
+            "optimum": 6
+          }
+        ]
+      },
+      {
+        "from": "machine",
+        "to": "landing",
+        "variants": [
+          {
+            "m": "codellama-34b-hf",
+            "optimum": 7
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 7
+          },
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 7
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 6
+          }
+        ]
+      }
+    ]
+  }
+}

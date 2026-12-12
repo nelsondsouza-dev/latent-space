@@ -249,6 +249,7 @@ else
 fi
 if [ -f "$data/models.json" ]; then
   (cd "$EXPORT/web" && bun scripts/check-journeys.ts) || fail 7 "web/scripts/check-journeys.ts"
+  (cd "$EXPORT/web" && bun scripts/check-ladder.ts) || fail 7 "web/scripts/check-ladder.ts"
 else
   echo "no web/public/data/models.json: check-journeys skipped"
 fi
