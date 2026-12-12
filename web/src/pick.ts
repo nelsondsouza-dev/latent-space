@@ -38,30 +38,3 @@ export function pickNearest(
   }
   return best;
 }
-
-/** Indices of the k points nearest to point `of` in 3D, closest first, excluding itself. */
-export function nearestNeighbours(pos: Float32Array, of: number, k: number): number[] {
-  const n = pos.length / 3;
-  const ids: number[] = [];
-  const ds: number[] = [];
-  const ox = pos[of * 3];
-  const oy = pos[of * 3 + 1];
-  const oz = pos[of * 3 + 2];
-  for (let i = 0; i < n; i++) {
-    if (i === of) continue;
-    const dx = pos[i * 3] - ox;
-    const dy = pos[i * 3 + 1] - oy;
-    const dz = pos[i * 3 + 2] - oz;
-    const d = dx * dx + dy * dy + dz * dz;
-    if (ids.length === k && d >= ds[k - 1]) continue;
-    let j = ids.length < k ? ids.length : k - 1;
-    while (j > 0 && ds[j - 1] > d) {
-      ds[j] = ds[j - 1];
-      ids[j] = ids[j - 1];
-      j--;
-    }
-    ds[j] = d;
-    ids[j] = i;
-  }
-  return ids;
-}

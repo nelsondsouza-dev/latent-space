@@ -66,8 +66,8 @@ export class ComparePanel {
       el.classList.toggle('on', k === input.shown);
       el.toggleAttribute('aria-current', k === input.shown);
     }
-    const lead = input.shared === undefined ? [] : [Object.assign(document.createElement('b'), { textContent: `shares ${Math.round(input.shared * 10)} of a word's 10 nearest words` }), ' · '];
-    this.sim.replaceChildren(...lead, 'most moved');
+    const lead = input.shared === undefined ? [] : [Object.assign(document.createElement('b'), { textContent: `shares ${Math.round(input.shared * 10)} of a word's 10 nearest words` })];
+    this.sim.replaceChildren(...lead, Object.assign(document.createElement('span'), { textContent: `${lead.length ? ' · ' : ''}most moved` }));
     if (!fresh) return;
     this.list.replaceChildren(
       ...input.movers.map((m, k) => {

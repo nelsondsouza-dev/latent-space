@@ -38,6 +38,7 @@ export class Orbit {
     private el: HTMLElement,
     reducedMotion: boolean,
     private onTouch: () => void,
+    private onSideways: (dx: number) => void,
   ) {
     this.idling = !reducedMotion;
     el.addEventListener('pointerdown', this.down);
@@ -199,8 +200,10 @@ export class Orbit {
 
   private wheel = (e: WheelEvent) => {
     e.preventDefault();
-    this.touch();
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+    // a sideways swipe changes model; the camera is left alone
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return this.onSideways(e.deltaX * unit);
+    this.touch();
     this.zoomBy(Math.exp(e.deltaY * unit * (e.ctrlKey ? 0.01 : 0.0013)));
   };
 

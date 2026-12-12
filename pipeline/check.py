@@ -25,12 +25,18 @@ def main() -> None:
     assert shared.shape == (m, m) and shared.min() >= 0 and shared.max() <= 1 and np.allclose(shared, shared.T)
     assert np.allclose(np.diag(shared), 1)
     for e in models:
-        assert set(e) == {"id", "name", "lab", "family", "kind", "params", "layer", "pos", "file"}
+        assert set(e) == {"id", "name", "lab", "family", "kind", "params", "layer", "pos", "file", "nn"}
         assert len(e["pos"]) == 2 and all(-1 <= v <= 1 for v in e["pos"])
         assert isinstance(e["params"], int) and isinstance(e["layer"], int)
         raw = np.fromfile(D / e["file"], dtype="<i2")
         assert raw.size == n * 3, f"{e['file']}: {raw.size} != {n * 3}"
         assert raw.min() >= -32767, "int16 -32768 is outside [-1, 1]"
+        nn = np.fromfile(D / e["nn"], dtype="<u2")
+        assert nn.size == n * 10, f"{e['nn']}: {nn.size} != {n * 10}"
+        nn = nn.reshape(n, 10)
+        assert nn.max() < n, f"{e['nn']}: index out of range"
+        assert not (nn == np.arange(n)[:, None]).any(), f"{e['nn']}: a word is its own neighbour"
+        assert (np.sort(nn, axis=1)[:, 1:] != np.sort(nn, axis=1)[:, :-1]).all(), f"{e['nn']}: duplicate neighbour in a row"
         print(f"ok {e['file']}: {raw.size * 2} bytes, range [{raw.min() / 32767:.3f}, {raw.max() / 32767:.3f}]")
     print(f"contract ok: {n} words, {len(w['categories'])} categories, {m} models")
 

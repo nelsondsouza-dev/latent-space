@@ -44,8 +44,9 @@ pnpm preview
 `build.py` writes `web/public/data/`:
 
 - `words.json`: `{words, category, categories}`; point order is the word order everywhere.
-- `models.json`: per model `{id, name, lab, params, layer, pos, file}`, the model-to-model similarity matrix, and shared-neighbour counts.
+- `models.json`: per model `{id, name, lab, params, layer, pos, file, nn}`, the model-to-model similarity matrix, and shared-neighbour counts.
 - `<model-id>.bin`: little-endian Int16, `N * 3` values, `int16 / 32767` per coordinate, all models in the same frame.
+- `<model-id>.nn.bin` (`nn` in `models.json`): little-endian Uint16, `N * 10`; row i is word i's 10 nearest other words in that model at its chosen layer, nearest first.
 
 ## Layout
 

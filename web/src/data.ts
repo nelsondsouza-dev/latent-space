@@ -13,6 +13,8 @@ export interface Model {
   layer: number;
   pos: [number, number];
   file: string;
+  /** Neighbour file: Uint16 N * 10, row i = word i's 10 nearest other words in this model, nearest first. */
+  nn: string;
 }
 /** 596049920 -> "0.6B", 361821120 -> "360M", 70e9 -> "70B". */
 export function formatParams(n: number): string {
@@ -23,7 +25,7 @@ export function formatParams(n: number): string {
 export interface Models {
   models: Model[];
   similarity: number[][];
-  /** Mean share of a word's 10 nearest words two models agree on, [0, 1]. Absent in older data. */
+  /** Mean share of a word's 10 nearest words two models agree on, [0, 1]. */
   shared_neighbours?: number[][];
 }
 
@@ -48,25 +50,33 @@ export async function loadIndex(): Promise<{ words: Words; models: Models }> {
   throw new Error('no data found in data/ or data/fake/');
 }
 
-const inflight = new Map<string, Promise<Float32Array>>();
+/** Neighbours listed per word in an nn file. */
+export const NN = 10;
 
-// Contract: little-endian Int16 xyz per word, coordinate = int16 / 32767.
-export function loadPositions(model: Model): Promise<Float32Array> {
-  let p = inflight.get(model.id);
+// One fetch per file, kept for the session; a failed fetch is forgotten so it can be retried.
+const inflight = new Map<string, Promise<ArrayBuffer>>();
+function fetchOnce(file: string): Promise<ArrayBuffer> {
+  let p = inflight.get(file);
   if (!p) {
-    p = fetch(DATA + model.file)
-      .then((r) => {
-        if (!r.ok) throw new Error(`${model.file}: ${r.status}`);
-        return r.arrayBuffer();
-      })
-      .then((buf) => {
-        const raw = new Int16Array(buf);
-        const out = new Float32Array(raw.length);
-        for (let i = 0; i < raw.length; i++) out[i] = raw[i] / 32767;
-        return out;
-      });
-    p.catch(() => inflight.delete(model.id));
-    inflight.set(model.id, p);
+    p = fetch(DATA + file).then((r) => {
+      if (!r.ok) throw new Error(`${file}: ${r.status}`);
+      return r.arrayBuffer();
+    });
+    p.catch(() => inflight.delete(file));
+    inflight.set(file, p);
   }
   return p;
+}
+
+// Contract: little-endian Int16 xyz per word, coordinate = int16 / 32767.
+export async function loadPositions(model: Model): Promise<Float32Array> {
+  const raw = new Int16Array(await fetchOnce(model.file));
+  const out = new Float32Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw[i] / 32767;
+  return out;
+}
+
+/** A word's NN nearest words in this model, nearest first. Loaded when the first word is focused. */
+export async function loadNeighbours(model: Model, word: number): Promise<number[]> {
+  return Array.from(new Uint16Array(await fetchOnce(model.nn)).subarray(word * NN, (word + 1) * NN));
 }

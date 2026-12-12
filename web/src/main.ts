@@ -2,16 +2,20 @@ import './style.css';
 import { Matrix4, Scene, Vector3, WebGPURenderer } from 'three/webgpu';
 import { Cloud } from './cloud';
 import { FOV, Orbit } from './camera';
-import { formatParams, loadIndex, loadPositions } from './data';
+import { loadIndex, loadNeighbours, loadPositions, NN } from './data';
 import { ModelMap } from './map';
 import { categoryColors } from './palette';
-import { nearestNeighbours, pickNearest } from './pick';
+import { pickNearest } from './pick';
+import { Rail } from './rail';
+import { WordCard } from './card';
 import { topMovers, type Mover } from './compare';
 import { ComparePanel } from './panel';
 import { readView, writeView } from './url';
 
-const NEAR_COUNT = 24;
-const NEAR_LABELS = 4;
+// The camera frames this many of a word's true neighbours (8 of 10, nearest first).
+const FRAME_COUNT = 8;
+const LABEL_H = 18; // px; two labels closer than this in height may not overlap sideways
+const FRAME_MARGIN = 1.15; // room around the farthest of them, for their labels
 const HOVER_RADIUS = { mouse: 16, touch: 30 };
 const FIRST_MODEL = 0;
 const MOVERS = 7;
@@ -55,9 +59,7 @@ async function main(): Promise<void> {
   const scene = new Scene();
   scene.add(cloud.sprite);
 
-  const orbit = new Orbit(canvas, reduced, () => {
-    hideHover();
-  });
+  const orbit = new Orbit(canvas, reduced, () => hideHover(), (dx) => rail.nudge(dx));
   reducedQuery.addEventListener('change', () => {
     reduced = reducedQuery.matches;
     cloud.reducedMotion = reduced;
@@ -66,12 +68,16 @@ async function main(): Promise<void> {
 
   // On a portrait screen the panels cover a band of the canvas: centre the cloud in the rest.
   // Read from the DOM every frame because the map grows and the comparison list fills in.
-  const searchEl = document.getElementById('q')!;
-  const panelEls = [document.getElementById('map')!, document.querySelector('.info')!];
+  const mapEl = $('map');
+  const cmpEl = $('cmp');
+  const wordEl = $('word');
+  const searchEl = $('q');
+  const railEl = $('rail');
   const centreInFreeSpace = (instant = false) => {
     if (innerWidth >= innerHeight) return orbit.setCentreY(innerHeight / 2, instant);
-    const top = searchEl.getBoundingClientRect().bottom;
-    const bottom = Math.min(...panelEls.map((el) => el.getBoundingClientRect().top));
+    const shown = (el: HTMLElement) => el.classList.contains('on');
+    const top = Math.max(searchEl.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom, shown(wordEl) ? wordEl.getBoundingClientRect().bottom : 0);
+    const bottom = Math.min(mapEl.getBoundingClientRect().top, shown(cmpEl) ? cmpEl.getBoundingClientRect().top : innerHeight);
     orbit.setCentreY((top + bottom) / 2, instant);
   };
 
@@ -95,11 +101,6 @@ async function main(): Promise<void> {
   let slots: [number, number] | null = null;
   let movers: Mover[] = [];
   const cache = new Map<number, Float32Array>([[start, first]]);
-  const names = $('current');
-  const showName = (i: number) => {
-    const m = models.models[i];
-    names.replaceChildren(Object.assign(document.createElement('b'), { textContent: m.name }), `${m.lab} · ${formatParams(m.params)}`);
-  };
   const partnerOf = () => (slots ? (slots[0] === current ? slots[1] : slots[0]) : -1);
 
   // Keyboard-driven UI changes skip their CSS transitions: the change is applied with
@@ -131,6 +132,19 @@ async function main(): Promise<void> {
     }
   }
 
+  // The rail's order, which the arrow keys walk too: families left to right by the mean map x of
+  // their models, smallest model first inside a family.
+  const familyX = new Map<string, number[]>();
+  for (const m of models.models) familyX.set(m.family, [...(familyX.get(m.family) ?? []), m.pos[0]]);
+  const meanX = (f: string) => familyX.get(f)!.reduce((a, b) => a + b, 0) / familyX.get(f)!.length;
+  const order = models.models
+    .map((_, i) => i)
+    .sort((a, b) => {
+      const [x, y] = [models.models[a], models.models[b]];
+      return meanX(x.family) - meanX(y.family) || x.family.localeCompare(y.family) || x.params - y.params;
+    });
+  const prefetchAround = (i: number) => [stepFrom(i, 1), stepFrom(i, -1)].forEach(prefetch);
+  const rail = new Rail($('rail'), models.models, order, (i) => void select(i), prefetchAround);
   const modelMap = new ModelMap($('map'), models, (i, instant) => void select(i, instant), (i, instant) => void compareWith(i, instant), prefetch);
 
   const panel = new ComparePanel(
@@ -161,9 +175,13 @@ async function main(): Promise<void> {
   async function select(i: number, instant = false): Promise<void> {
     if (i === want || i < 0) return;
     want = i;
+    rail.setCurrent(i);
     const pos = await load(i);
     if (!pos) {
-      if (want === i) want = current;
+      if (want === i) {
+        want = current;
+        rail.setCurrent(current);
+      }
       return;
     }
     if (want !== i) return; // the user already chose another model
@@ -173,13 +191,15 @@ async function main(): Promise<void> {
     ui(instant, () => {
       modelMap.setCurrent(i);
       modelMap.setPartner(partnerOf());
-      showName(i);
       renderPanel(!flipped, !instant);
     });
     hideHover();
     cloud.retarget(pos);
-    if (focusIdx >= 0) focusWord(focusIdx, false);
-    for (const n of [stepFrom(i, 1), stepFrom(i, -1)]) prefetch(n);
+    if (focusIdx >= 0) {
+      orbit.follow(wordPos(focusIdx));
+      void showNeighbours(focusIdx);
+    }
+    prefetchAround(i);
     scheduleUrl();
   }
 
@@ -194,6 +214,7 @@ async function main(): Promise<void> {
       panel.show();
       renderPanel(true, !instant);
     });
+    if (focusIdx >= 0) void showNeighbours(focusIdx);
     scheduleUrl();
   }
 
@@ -205,11 +226,10 @@ async function main(): Promise<void> {
       document.body.classList.remove('cmp');
       panel.hide();
     });
+    if (focusIdx >= 0) void showNeighbours(focusIdx);
     scheduleUrl();
   }
 
-  // Left to right across the map, the order the arrow keys walk.
-  const order = models.models.map((_, i) => i).sort((a, b) => models.models[a].pos[0] - models.models[b].pos[0]);
   function stepFrom(i: number, dir: 1 | -1): number {
     return order[(order.indexOf(i) + dir + order.length) % order.length];
   }
@@ -241,12 +261,16 @@ async function main(): Promise<void> {
   };
   const hoverLabel = makeLabel();
   const focusLabel = makeLabel('focus');
-  const nearLabels = Array.from({ length: NEAR_LABELS }, () => makeLabel('near'));
+  const nearLabels = Array.from({ length: NN }, () => makeLabel('near'));
+  const linesEl = document.querySelector<SVGElement>('#lines')!;
+  const linePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  linesEl.append(linePath);
 
   const setLabel = (el: HTMLElement, idx: number) => {
     el.dataset.idx = String(idx);
     (el.lastChild as HTMLElement).textContent = words.words[idx];
     (el.firstChild as HTMLElement).style.background = cssColor(idx);
+    el.dataset.w = String(el.offsetWidth);
     el.classList.add('on');
   };
   const cssColor = (idx: number) => colors[words.category[idx] % colors.length].css;
@@ -302,6 +326,23 @@ async function main(): Promise<void> {
   // search
   const input = $<HTMLInputElement>('q');
   let focusIdx = -1;
+  const card = new WordCard(
+    wordEl,
+    words.words,
+    (w) => words.categories[words.category[w]],
+    (w) => cssColor(w),
+    (w) => {
+      input.value = words.words[w];
+      input.classList.remove('miss');
+      focusWord(w);
+    },
+    () => dismissWord(),
+  );
+  function dismissWord(): void {
+    input.value = '';
+    input.classList.remove('miss');
+    clearFocus();
+  }
   let lower: string[] | null = null;
   let exact: Map<string, number> | null = null;
   function find(q: string): number {
@@ -323,28 +364,85 @@ async function main(): Promise<void> {
   }
   const wordPos = (idx: number): [number, number, number] => [cloud.rest[idx * 3], cloud.rest[idx * 3 + 1], cloud.rest[idx * 3 + 2]];
 
-  function focusWord(idx: number, fly = true, jump = false): void {
+  // How the camera reaches a newly chosen word: fly, jump (shared link), or stay (the link carries its own view).
+  type Arrive = 'fly' | 'jump' | 'hold';
+  let neighbours: number[] = []; // the focused word's true neighbours in the model on screen
+  let shown: { word: number; model: number; ids: number[] } | null = null; // the last single-model list the card showed
+
+  /** Focus a word. Its neighbours come from the model's own data and appear when it arrives. */
+  function focusWord(idx: number, arrive: Arrive = 'fly'): void {
     focusIdx = idx;
+    neighbours = [];
+    document.body.classList.add('word');
     panel.mark(idx);
     scheduleUrl();
     hideHover();
-    const near = nearestNeighbours(cloud.rest, idx, NEAR_COUNT);
-    cloud.setFocus([idx, ...near], [1, ...near.map(() => 0.55)]);
+    cloud.setFocus([idx], [1]);
     setLabel(focusLabel, idx);
-    nearLabels.forEach((el, k) => setLabel(el, near[k]));
-    if (fly) {
-      const far = near[near.length - 1] * 3;
-      const d = Math.hypot(cloud.rest[far] - cloud.rest[idx * 3], cloud.rest[far + 1] - cloud.rest[idx * 3 + 1], cloud.rest[far + 2] - cloud.rest[idx * 3 + 2]);
-      orbit.flyTo(wordPos(idx), d * 5, reduced || jump);
-    }
-    else orbit.follow(wordPos(idx));
+    nearLabels.forEach(clearLabel);
+    card.open(idx);
+    orbit.flyTo(wordPos(idx), orbit.goalDistance, reduced || arrive !== 'fly');
+    void showNeighbours(idx, arrive);
   }
+
+  /**
+   * Load the focused word's neighbours in the shown model (and the partner's, when comparing),
+   * then highlight them, fill the card, and frame the camera if the word was just chosen.
+   */
+  async function showNeighbours(idx: number, arrive?: Arrive): Promise<void> {
+    const pair = slots ?? [current];
+    const sl = slots;
+    const at = current;
+    let lists: number[][];
+    try {
+      lists = await Promise.all(pair.map((m) => loadNeighbours(models.models[m], idx)));
+    } catch {
+      return; // no data for it: the word stays focused on its own
+    }
+    if (focusIdx !== idx || current !== at || slots !== sl) return; // the view moved on meanwhile
+    const mine = lists[pair.indexOf(current)];
+    let marked = new Set<number>();
+    let note = '';
+    if (lists.length === 2) {
+      const other = new Set(lists[1]);
+      marked = new Set(lists[0].filter((w) => other.has(w)));
+      note = `shares ${marked.size} of ${NN}`;
+    } else if (shown && shown.word === idx && shown.model !== current) {
+      const before = new Set(shown.ids);
+      marked = new Set(mine.filter((w) => !before.has(w)));
+      note = `${marked.size} new since ${models.models[shown.model].name}`;
+    }
+    shown = lists.length === 1 ? { word: idx, model: current, ids: mine } : null;
+    card.fill(
+      pair.map((m, k) => ({ name: models.models[m].name, ids: lists[k] })),
+      marked,
+      note,
+      arrive !== undefined,
+      !reduced && arrive === 'fly',
+    );
+    neighbours = mine;
+    cloud.setFocus([idx, ...mine], [1, ...mine.map(() => 0.55)]);
+    nearLabels.forEach((el, k) => (k < mine.length ? setLabel(el, mine[k]) : clearLabel(el)));
+    if (arrive && arrive !== 'hold') {
+      const [x, y, z] = wordPos(idx);
+      const d = mine
+        .map((w) => Math.hypot(cloud.rest[w * 3] - x, cloud.rest[w * 3 + 1] - y, cloud.rest[w * 3 + 2] - z))
+        .sort((p, q) => p - q)[FRAME_COUNT - 1];
+      const fit = (FRAME_MARGIN * d) / (Math.tan((FOV * Math.PI) / 360) * Math.min(1, innerWidth / innerHeight));
+      orbit.flyTo([x, y, z], fit, reduced || arrive === 'jump');
+    }
+  }
+
   function clearFocus(): void {
     focusIdx = -1;
+    neighbours = [];
+    shown = null;
+    document.body.classList.remove('word');
     panel.mark(-1);
     scheduleUrl();
     cloud.setFocus([], []);
     [focusLabel, ...nearLabels].forEach(clearLabel);
+    card.close();
     orbit.flyTo(null, undefined, reduced);
   }
 
@@ -384,18 +482,15 @@ async function main(): Promise<void> {
       void select(stepFrom(want, e.key === 'ArrowRight' ? 1 : -1), true);
     } else if (e.key === 'Escape' && !typing) {
       // one layer per press: the word, then the comparison, then the open map
-      if (focusIdx >= 0) {
-        input.value = '';
-        input.classList.remove('miss');
-        clearFocus();
-      } else if (slots) endCompare(true);
+      if (focusIdx >= 0) dismissWord();
+      else if (slots) endCompare(true);
       else if (modelMap.isOpen) ui(true, () => modelMap.close());
     }
   });
 
   // --- go ------------------------------------------------------------------
   modelMap.setCurrent(current);
-  showName(current);
+  rail.setCurrent(current, true);
   cloud.enter(first);
   document.body.classList.add('ready');
   // A shared link: word first (the camera jumps to it), then the exact camera, then the comparison.
@@ -403,7 +498,7 @@ async function main(): Promise<void> {
     const idx = find(view.w.toLowerCase());
     if (idx >= 0) {
       input.value = words.words[idx];
-      focusWord(idx, true, true);
+      focusWord(idx, view.v ? 'hold' : 'jump');
     }
   }
   if (view.v) orbit.setView(...view.v);
@@ -412,14 +507,22 @@ async function main(): Promise<void> {
   // Other models are fetched on hover or click only; idle time warms the first neighbour.
 
   const proj = new Vector3();
-  const place = (el: HTMLElement, idx: number) => {
-    if (idx < 0) return;
+  const screen = { x: 0, y: 0 };
+  /**
+   * Put a label at a word's place on screen; false when the word is off screen. A label that would
+   * land on one already placed (`taken`) stays hidden; its point is still lit and joined by its line.
+   */
+  const place = (el: HTMLElement, idx: number, taken?: number[][]): boolean => {
     proj.set(cloud.rest[idx * 3], cloud.rest[idx * 3 + 1], cloud.rest[idx * 3 + 2]).project(orbit.camera);
     const visible = proj.z < 1 && Math.abs(proj.x) < 1.05 && Math.abs(proj.y) < 1.05;
-    const x = (proj.x * 0.5 + 0.5) * innerWidth;
-    const y = (0.5 - proj.y * 0.5) * innerHeight;
-    el.style.transform = `translate3d(${x + 10}px, ${y - 28}px, 0)`;
-    el.style.visibility = visible ? 'visible' : 'hidden';
+    screen.x = (proj.x * 0.5 + 0.5) * innerWidth;
+    screen.y = (0.5 - proj.y * 0.5) * innerHeight;
+    const [left, top, width] = [screen.x + 10, screen.y - 28, Number(el.dataset.w) || 0];
+    el.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    const clear = !taken?.some(([l, t, w]) => left < l + w && l < left + width && Math.abs(top - t) < LABEL_H);
+    if (visible && clear) taken?.push([left, top, width]);
+    el.style.visibility = visible && clear ? 'visible' : 'hidden';
+    return visible;
   };
 
   let last = performance.now() / 1000;
@@ -441,14 +544,22 @@ async function main(): Promise<void> {
       hideHover();
     }
     if (hoverIdx >= 0) place(hoverLabel, hoverIdx);
-    if (focusIdx >= 0 && settled) {
-      place(focusLabel, focusIdx);
+    // The labels and the lines from the word to its neighbours wait for the morph to settle.
+    const showFocus = focusIdx >= 0 && settled;
+    linesEl.classList.toggle('on', showFocus && neighbours.length > 0);
+    if (showFocus) {
+      const taken: number[][] = [];
+      const visible = place(focusLabel, focusIdx, taken);
+      const [fx, fy] = [screen.x, screen.y];
       focusLabel.classList.add('on');
-      nearLabels.forEach((el, k) => {
+      let d = '';
+      nearLabels.forEach((el) => {
         const idx = Number(el.dataset.idx);
-        if (idx >= 0) place(el, idx);
-        el.classList.toggle('on', k >= 0);
+        if (idx < 0) return;
+        if (place(el, idx, taken) && visible) d += `M${fx.toFixed(1)} ${fy.toFixed(1)}L${screen.x.toFixed(1)} ${screen.y.toFixed(1)}`;
+        el.classList.add('on');
       });
+      linePath.setAttribute('d', d);
     } else if (focusIdx >= 0) {
       [focusLabel, ...nearLabels].forEach((el) => el.classList.remove('on'));
     }

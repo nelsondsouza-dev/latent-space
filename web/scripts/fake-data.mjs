@@ -69,6 +69,31 @@ const rotation = (a, b, c) => {
 
 const lab = ['Meta', 'Google', 'Alibaba', 'Mistral', 'Microsoft', 'AI2', 'DeepSeek', 'Stanford'];
 const family = ['Llama', 'Gemma', 'Qwen', 'Mistral', 'Phi', 'OLMo', 'DeepSeek', 'Pythia'];
+const NN = 10;
+
+// Ten nearest other words by distance in the model's own latent space, searched inside the word's
+// sub-cluster. Stand-in for the pipeline's true neighbours: they differ from the 3D picture.
+const nearest = (latent, groups) => {
+  const out = new Uint16Array(N * NN);
+  for (const g of groups) {
+    for (const i of g) {
+      const best = [];
+      for (const j of g) {
+        if (j === i) continue;
+        const d = (latent[i * 3] - latent[j * 3]) ** 2 + (latent[i * 3 + 1] - latent[j * 3 + 1]) ** 2 + (latent[i * 3 + 2] - latent[j * 3 + 2]) ** 2;
+        if (best.length < NN || d < best[NN - 1][0]) {
+          best.push([d, j]);
+          best.sort((a, b) => a[0] - b[0]);
+          if (best.length > NN) best.pop();
+        }
+      }
+      for (let k = 0; k < NN; k++) out[i * NN + k] = best[k]?.[1] ?? (i + k + 1) % N;
+    }
+  }
+  return out;
+};
+const groups = Array.from({ length: C * subs }, () => []);
+for (let i = 0; i < N; i++) groups[category[i] * subs + sub[i]].push(i);
 const models = [];
 const latents = [];
 for (let m = 0; m < M; m++) {
@@ -77,25 +102,31 @@ for (let m = 0; m < M; m++) {
   const jitterScale = 0.05 + 0.03 * m;
   const subJit = subOff.map(() => [gauss(), gauss(), gauss()].map((x) => x * jitterScale));
   const bin = new Int16Array(N * 3);
+  const latent = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     const j = subJit[category[i] * subs + sub[i]];
     const p = [0, 1, 2].map((k) => base[i * 3 + k] + j[k] + gauss() * 0.01);
+    latent.set(p, i * 3);
     for (let k = 0; k < 3; k++) {
       const v = R[k][0] * p[0] + R[k][1] * p[1] + R[k][2] * p[2];
       bin[i * 3 + k] = Math.max(-32767, Math.min(32767, Math.round(v * 32767 * 0.85)));
     }
   }
   writeFileSync(join(out, `${id}.bin`), Buffer.from(bin.buffer));
+  writeFileSync(join(out, `${id}.nn.bin`), Buffer.from(nearest(latent, groups).buffer));
   const a = (m / M) * Math.PI * 2 * 1.7 + rnd() * 0.5;
   const r = 0.35 + 0.55 * rnd();
   models.push({
     id,
     name: `${family[m % family.length]} ${1 + Math.floor(m / family.length)}`,
     lab: lab[m % lab.length],
-    params: `${[1, 3, 7, 8, 9, 14][m % 6]}B`,
+    family: family[m % family.length],
+    kind: 'base',
+    params: [1, 3, 7, 8, 9, 14][m % 6] * 1e9,
     layer: 12 + (m % 4) * 4,
     pos: [Math.cos(a) * r, Math.sin(a) * r],
     file: `fake/${id}.bin`,
+    nn: `fake/${id}.nn.bin`,
   });
   latents.push([Math.cos(a) * r, Math.sin(a) * r]);
 }

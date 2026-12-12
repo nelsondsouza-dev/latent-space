@@ -6,8 +6,11 @@ only as far as its neighbourhood changed), then compute linear CKA between
 models and a 2D model map from it, and the mean number of nearest neighbours each pair of
 models shares. Prints the evidence and writes cache/report.json.
 
-With --add-neighbours DIR it only adds the shared-neighbour matrix to DIR/models.json (the layers
-are the ones already written there) and leaves the layout untouched.
+Each model also gets DIR/<id>.nn.bin (little-endian Uint16, N * K: the K nearest other words of each
+word at the chosen layer, nearest first), named in its models.json entry as "nn".
+
+With --add-neighbours DIR it only adds the shared-neighbour matrix and the nn files to DIR (the layers
+are the ones already written in DIR/models.json) and leaves the layout untouched.
 """
 import argparse
 import hashlib
@@ -90,12 +93,20 @@ def chosen_neighbours(m: dict) -> np.ndarray:
     return np.load(folder / "knn100.npy")[:, :K].astype(np.int64)
 
 
+def write_nn(data: Path, model_id: str, nbrs: np.ndarray) -> str:
+    """Write the [N, K] neighbour indices as <id>.nn.bin and return its file name."""
+    name = f"{model_id}.nn.bin"
+    (data / name).write_bytes(nbrs.astype("<u2").tobytes())
+    return name
+
+
 def add_neighbours(data: Path) -> None:
-    """Add shared_neighbours to data/models.json, one model in memory at a time."""
+    """Add shared_neighbours and the nn files to data/models.json, one model in memory at a time."""
     mj = json.load(open(data / "models.json"))
     nbrs = []
     for m in mj["models"]:
         nbrs.append(chosen_neighbours(m))
+        m["nn"] = write_nn(data, m["id"], nbrs[-1])
         print(f"{m['id']}: layer {m['layer']}", flush=True)
     mj["shared_neighbours"] = shared_neighbours(nbrs).round(4).tolist()
     tmp = data / "models.json.tmp"
@@ -132,7 +143,7 @@ def summarise(m: dict, cat: np.ndarray, ncat: int, sha: str) -> tuple:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--models", help="comma-separated model slugs (folder names in cache/); default: every folder")
-    ap.add_argument("--add-neighbours", nargs="?", const=str(OUT), metavar="DIR", help="only add shared_neighbours to DIR/models.json (default: the data folder)")
+    ap.add_argument("--add-neighbours", nargs="?", const=str(OUT), metavar="DIR", help="only add shared_neighbours and the nn files to DIR (default: the data folder)")
     args = ap.parse_args()
     if args.add_neighbours:
         return add_neighbours(Path(args.add_neighbours))
@@ -271,11 +282,12 @@ def main() -> None:
         models.append({
             "id": m["id"], "name": m["name"], "lab": m["lab"], "family": m["family"], "kind": m["kind"], "params": m["params"],
             "layer": m["layer"], "pos": [round(float(v), 4) for v in p], "file": f"{m['id']}.bin",
+            "nn": write_nn(OUT, m["id"], hd_nbrs[m["id"]][:, :K]),
         })
     shared = shared_neighbours([hd_nbrs[m["id"]][:, :K] for m in metas])
     report["shared_neighbours"] = shared.round(4).tolist()
     json.dump({"models": models, "similarity": cka.round(4).tolist(), "shared_neighbours": shared.round(4).tolist()}, open(OUT / "models.json", "w"))
-    stale = sorted(p.name for p in OUT.glob("*.bin") if p.name not in {e["file"] for e in models})
+    stale = sorted(p.name for p in OUT.glob("*.bin") if p.name not in {e[k] for e in models for k in ("file", "nn")})
     if stale:
         print(f"\nstale files in {OUT}, not listed in models.json (delete before release): {' '.join(stale)}")
     json.dump(report, open(CACHE / "report.json", "w"), indent=1)
