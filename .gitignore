@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+
+# generated or machine-local
+pipeline/cache*/
+pipeline/colab/extract_big.ipynb
+web/public/data/
+web/node_modules/
+web/dist/
+web/.wrangler/
+web/.screenshots/

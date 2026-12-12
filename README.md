@@ -1,0 +1,74 @@
+# Latent space
+
+An interactive 3D map of about 30,000 English words, placed by the internal activations of open-weight language models. Pick a model and every word moves to where that model puts it, so you can see which concepts different models group alike and which they do not. Live at [adaptiveweights.com](https://adaptiveweights.com).
+
+## How it works
+
+1. **Word list.** The 30,000 most frequent English words (wordfreq) that WordNet knows. Each word gets a category: the WordNet lexicographer file of its most frequent sense (for example `noun.animal`, `verb.motion`).
+2. **Activations.** Each word is put in one template sentence, `The word is <word>`. The hidden state at the word's last token is read at every layer, embedding output included.
+3. **Layer choice.** For each model, the layer whose nearest words (cosine, leave-one-out, k = 10) best share a WordNet category with the word is used.
+4. **Layout.** All models are laid out together with one joint AlignedUMAP fit (3D, cosine), then scaled into one shared frame. A word moves between two models only as far as its neighbourhood changed.
+5. **Model map.** Linear CKA between models' chosen layers gives a similarity matrix, and an MDS embedding of it gives a 2D map of the models.
+6. **Static page.** A Vite and three.js app loads the word list and model map first and each model's coordinates lazily. There is no backend.
+
+## Run it
+
+### Pipeline (Python 3.12, Poetry)
+
+```
+cd pipeline
+poetry install --no-root
+poetry run python words.py                    # writes cache/words.json
+poetry run python extract.py Qwen/Qwen3-0.6B-Base --lab Alibaba --family Qwen --kind base   # one model, writes cache/<slug>/
+./run_all.sh                                  # every model in lineup.tsv, one at a time
+poetry run python build.py                    # layout, CKA, model map -> ../web/public/data/
+poetry run python check.py                    # validates the written files
+```
+
+`extract.py` runs on CPU or a local GPU through `transformers`; it stores activations for every layer, so `cache/` grows with model size. Models too large for a local machine are extracted on a rented GPU: `pipeline/colab/build_notebook.py` writes a Colab notebook (`extract_big.ipynb`) that reduces each model on the GPU and saves a compact folder that `build.py` reads like a local one. See [pipeline/colab/README.md](pipeline/colab/README.md).
+
+`build.py` fits all models in one UMAP run, so its time grows with the number of models.
+
+### Web (Node, pnpm)
+
+```
+cd web
+pnpm install
+pnpm dev            # dev server; needs web/public/data/ from build.py, or run `pnpm fake-data` for stand-in data
+pnpm build          # type-check and bundle to web/dist/
+pnpm preview
+```
+
+## Data files
+
+`build.py` writes `web/public/data/`:
+
+- `words.json`: `{words, category, categories}`; point order is the word order everywhere.
+- `models.json`: per model `{id, name, lab, params, layer, pos, file}`, the model-to-model similarity matrix, and shared-neighbour counts.
+- `<model-id>.bin`: little-endian Int16, `N * 3` values, `int16 / 32767` per coordinate, all models in the same frame.
+
+## Layout
+
+```
+pipeline/   Python: word list, extraction, layout and similarity build, checks
+  colab/    GPU extraction for large models (notebook generator, reduction, checks)
+web/        Vite + TypeScript static site (three.js)
+  deploy/   Cloudflare Workers settings for the hosted site
+```
+
+## Data and licences
+
+- Word frequencies: [wordfreq](https://github.com/rspeer/wordfreq) (code Apache-2.0; data CC BY-SA 4.0).
+- Categories: [WordNet](https://wordnet.princeton.edu/) via NLTK (WordNet licence).
+- Models: each model keeps its own licence, listed on its model card. The activations and layouts here are derived from public model weights. Models in `pipeline/lineup.tsv` and `pipeline/colab/lineup.json` are base, code or reasoning models; some are gated and need accepting their terms on Hugging Face.
+
+## Limitations
+
+- Each word is probed alone in one template sentence, so context-dependent meanings of a word are not separated.
+- One layer is used per model, chosen by WordNet-category agreement. Similarity between models depends on that layer, and a different layer would give a different map.
+- The 3D layout is a projection of high-dimensional neighbourhoods; distances in it are approximate. UMAP is stochastic, so a re-fit moves words slightly.
+- WordNet categories are coarse and the most-frequent-sense rule mislabels some words.
+
+## Licence
+
+MIT, copyright 2026 Nelson D'souza. See [LICENSE](LICENSE).

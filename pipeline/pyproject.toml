@@ -1,0 +1,25 @@
+[tool.poetry]
+name = "latent-space-pipeline"
+version = "0.1.0"
+description = "Extract word activations from open-weight LMs and write the Latent Space data files"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.12,<3.13"
+numpy = "*"
+scipy = "*"
+scikit-learn = "*"
+umap-learn = "*"
+transformers = "*"
+wordfreq = "*"
+nltk = "*"
+torch = { version = "*", source = "pytorch-cpu" }
+
+[[tool.poetry.source]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+priority = "explicit"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,30 @@
+HuggingFaceTB/SmolLM2-135M	Hugging Face	SmolLM	base
+google/gemma-3-270m	Google	Gemma	base
+Qwen/Qwen3-0.6B-Base	Alibaba	Qwen	base
+allenai/OLMo-2-0425-1B	Allen AI	OLMo	base
+TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T	TinyLlama	Llama	base
+google/gemma-3-1b-pt	Google	Gemma	base
+meta-llama/Llama-3.2-1B	Meta	Llama	base
+Qwen/Qwen2.5-Coder-1.5B	Alibaba	Qwen	code
+deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B	DeepSeek	DeepSeek	reasoning
+EleutherAI/pythia-1.4b	EleutherAI	Pythia	base
+Qwen/Qwen3-1.7B-Base	Alibaba	Qwen	base
+HuggingFaceTB/SmolLM2-1.7B	Hugging Face	SmolLM	base
+ibm-granite/granite-3.3-2b-base	IBM	Granite	base
+google/gemma-2-2b	Google	Gemma	base
+microsoft/phi-2	Microsoft	Phi	base
+HuggingFaceTB/SmolLM3-3B-Base	Hugging Face	SmolLM	base
+ibm-granite/granite-4.1-3b-base	IBM	Granite	base
+microsoft/Phi-4-mini-reasoning	Microsoft	Phi	reasoning
+Qwen/Qwen3-4B-Base	Alibaba	Qwen	base
+google/gemma-3-4b-pt	Google	Gemma	base
+Qwen/Qwen2.5-Coder-7B	Alibaba	Qwen	code
+mistralai/Mistral-7B-v0.1	Mistral AI	Mistral	base
+allenai/Olmo-3-1025-7B	Allen AI	OLMo	base
+allenai/Olmo-3-7B-Think	Allen AI	OLMo	reasoning
+meta-llama/Llama-3.1-8B	Meta	Llama	base
+Qwen/Qwen3-8B-Base	Alibaba	Qwen	base
+meta-llama/Llama-3.2-3B	Meta	Llama	base
+HuggingFaceTB/SmolLM2-360M	Hugging Face	SmolLM	base
+openai-community/gpt2	OpenAI	GPT	base
+openai-community/gpt2-xl	OpenAI	GPT	base

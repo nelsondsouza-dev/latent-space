@@ -1,0 +1,262 @@
+import { AddEquation, CustomBlending, InstancedBufferAttribute, OneFactor, OneMinusSrcColorFactor, Sprite, SpriteNodeMaterial } from 'three/webgpu';
+import {
+  cameraViewMatrix,
+  clamp,
+  exp,
+  float,
+  hash,
+  instanceIndex,
+  instancedBufferAttribute,
+  length,
+  mix,
+  negate,
+  select,
+  sin,
+  smoothstep,
+  uniform,
+  uv,
+  vec2,
+  vec3,
+  vec4,
+} from 'three/tsl';
+import { Spring } from './spring';
+
+// Share of the morph spent staggering departures. Point i starts when the
+// spring has covered delay_i * STAGGER and arrives together with the rest.
+const STAGGER = 0.42;
+const MORPH_OMEGA = 6.5;
+const POINT_PX = 4;
+
+export interface CloudOptions {
+  count: number;
+  colors: Float32Array; // linear rgb per point
+  reducedMotion: boolean;
+}
+
+export class Cloud {
+  readonly sprite: Sprite;
+  readonly spring = new Spring(1, 1, MORPH_OMEGA);
+  /** Positions the cloud is travelling to, or rests at. */
+  rest: Float32Array;
+
+  private from: Float32Array;
+  private delay: Float32Array;
+  private noise: Float32Array;
+  private glow: Float32Array;
+  private attrs: InstancedBufferAttribute[];
+  private fade = 0;
+  private fadeGoal = 1;
+  private pendingSwap: Float32Array | null = null;
+
+  readonly uX = uniform(1);
+  readonly uTime = uniform(0);
+  readonly uDist = uniform(3);
+  readonly uPxScale = uniform(0.002); // world units per pixel at unit depth
+  readonly uPx = uniform(POINT_PX);
+  readonly uFade = uniform(0);
+  readonly uDrift = uniform(1);
+  readonly uHover = uniform(-1);
+  readonly uHoverMix = uniform(0);
+  readonly uFocus = uniform(0);
+
+  private hoverSpring = new Spring(0, 0, 16);
+  private focusSpring = new Spring(0, 0, 7);
+  reducedMotion: boolean;
+  private n: number;
+
+  constructor(opts: CloudOptions) {
+    const n = (this.n = opts.count);
+    this.reducedMotion = opts.reducedMotion;
+    this.rest = new Float32Array(n * 3);
+    this.from = new Float32Array(n * 3);
+    this.delay = new Float32Array(n);
+    this.glow = new Float32Array(n);
+    this.noise = Float32Array.from({ length: n }, () => Math.random());
+
+    const fromA = new InstancedBufferAttribute(this.from, 3);
+    const toA = new InstancedBufferAttribute(this.rest, 3);
+    const delayA = new InstancedBufferAttribute(this.delay, 1);
+    const colorA = new InstancedBufferAttribute(opts.colors, 3);
+    const glowA = new InstancedBufferAttribute(this.glow, 1);
+    this.attrs = [fromA, toA, delayA, glowA];
+
+    const from = instancedBufferAttribute<'vec3'>(fromA, 'vec3');
+    const to = instancedBufferAttribute<'vec3'>(toA, 'vec3');
+    const delay = instancedBufferAttribute<'float'>(delayA, 'float');
+    const glow = instancedBufferAttribute<'float'>(glowA, 'float').toVarying();
+    const color = instancedBufferAttribute<'vec3'>(colorA, 'vec3').toVarying();
+
+    // The whole morph lives here: one scalar spring on the CPU, a per-point
+    // offset into it on the GPU.
+    const e = clamp(this.uX.sub(delay.mul(STAGGER)).div(1 - STAGGER), 0, 1);
+    const t = this.uTime;
+    const id = float(instanceIndex);
+    const phase = vec3(hash(id), hash(id.add(7919)), hash(id.add(104729))).mul(6.2831853);
+    const drift = vec3(sin(t.mul(0.31).add(phase.x)), sin(t.mul(0.27).add(phase.y)), sin(t.mul(0.37).add(phase.z))).mul(
+      this.uDrift.mul(0.006),
+    );
+    const breath = this.uDrift.mul(sin(t.mul(0.35)).mul(0.008)).add(1);
+    const position = mix(from, to, e).mul(breath).add(drift);
+
+    // Everything the fragment stage needs is computed once per vertex.
+    const depth = negate(cameraViewMatrix.mul(vec4(position, 1)).z);
+    const near = smoothstep(this.uDist.add(1.05), this.uDist.sub(0.95), depth).toVarying();
+    const hovered = select(id.equal(this.uHover), float(1), float(0)).mul(this.uHoverMix);
+    const focus = this.uFocus;
+    const sizeGlow = mix(float(1), mix(float(0.75), float(2.4), glow), focus);
+    const px = this.uPx.mul(near.mul(0.75).add(0.6)).mul(sizeGlow).mul(hovered.mul(1.6).add(1));
+    const bright = mix(float(1), mix(float(0.35), float(2.4), glow), focus).add(hovered.mul(2.0)).toVarying();
+
+    const material = new SpriteNodeMaterial();
+    material.sizeAttenuation = false;
+    material.positionNode = position;
+    material.scaleNode = vec2(px.mul(this.uPxScale));
+    const d = length(uv().sub(0.5)).mul(2);
+    const soft = exp(d.mul(d).mul(-3.6)).mul(smoothstep(1, 0.8, d));
+    const alpha = soft.mul(near.mul(0.7).add(0.3)).mul(1.0).mul(this.uFade);
+    material.colorNode = vec4(color.mul(bright).mul(alpha), alpha);
+    material.transparent = true;
+    material.depthWrite = false;
+    material.depthTest = false;
+    // Screen blend: 1 - (1 - src)(1 - dst). Overlaps brighten and glow but each
+    // channel saturates at the sprite's own colour instead of summing to white.
+    material.blending = CustomBlending;
+    material.blendEquation = AddEquation;
+    material.blendSrc = OneFactor;
+    material.blendDst = OneMinusSrcColorFactor;
+
+    this.sprite = new Sprite(material);
+    this.sprite.count = n;
+    this.sprite.frustumCulled = false;
+  }
+
+  /** First model: points rise out of a shrunken, noisy copy of themselves. */
+  enter(positions: Float32Array): void {
+    this.rest = positions;
+    this.setAttr(1, positions);
+    for (let i = 0; i < this.n; i++) {
+      const s = 0.18;
+      for (let k = 0; k < 3; k++) this.from[i * 3 + k] = positions[i * 3 + k] * s + (this.noise[(i + k * 977) % this.n] - 0.5) * 0.08;
+      this.delay[i] = this.noise[i];
+    }
+    if (this.reducedMotion) {
+      this.from.set(positions);
+    } else {
+      this.spring.x = 0;
+      this.spring.v = 0;
+    }
+    this.markAll();
+    this.fade = 0;
+    this.fadeGoal = 1;
+  }
+
+  /**
+   * Glide to a new model. Where every point is right now becomes the new
+   * origin, and the spring's velocity is carried over so a click in mid-flight
+   * bends the motion instead of restarting it.
+   */
+  retarget(next: Float32Array): void {
+    if (this.reducedMotion) {
+      this.pendingSwap = next;
+      this.fadeGoal = 0;
+      return;
+    }
+    const { from, rest, delay, n, spring } = this;
+    const xdot = spring.v / (1 - STAGGER);
+    const inflight = new Uint8Array(n);
+    const len = new Float32Array(n);
+    let num = 0;
+    let den = 0;
+    let maxLen = 1e-6;
+    for (let i = 0; i < n; i++) {
+      const u = (spring.x - delay[i] * STAGGER) / (1 - STAGGER);
+      const e = u < 0 ? 0 : u > 1 ? 1 : u;
+      const moving = u > 0 && u < 1;
+      let d2 = 0;
+      let dot = 0;
+      for (let k = 0; k < 3; k++) {
+        const j = i * 3 + k;
+        const a = from[j];
+        const b = rest[j];
+        const cur = a + (b - a) * e;
+        const p = next[j] - cur;
+        if (moving) dot += (b - a) * xdot * p;
+        d2 += p * p;
+        from[j] = cur;
+      }
+      len[i] = Math.sqrt(d2);
+      if (len[i] > maxLen) maxLen = len[i];
+      if (moving) {
+        inflight[i] = 1;
+        num += dot;
+        den += d2;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      // Far travellers leave first, near ones trail; points already moving keep going.
+      delay[i] = inflight[i] ? 0 : Math.min(1, 0.72 * (1 - Math.sqrt(len[i] / maxLen)) + 0.28 * this.noise[i]);
+    }
+    this.rest = next;
+    this.setAttr(1, next);
+    this.markAll();
+    spring.x = 0;
+    spring.v = den > 0 ? Math.max(0, (num / den) * (1 - STAGGER)) : 0;
+  }
+
+  setViewport(heightCss: number, fovDeg: number): void {
+    this.uPxScale.value = (2 * Math.tan((fovDeg * Math.PI) / 360)) / heightCss;
+  }
+
+  /** index < 0 clears hover. */
+  setHover(index: number): void {
+    if (index >= 0) this.uHover.value = index;
+    this.hoverSpring.goal = index >= 0 ? 1 : 0;
+  }
+
+  /** Highlight a set of points and dim the rest; empty clears. */
+  setFocus(indices: number[], weights: number[]): void {
+    this.glow.fill(0);
+    indices.forEach((idx, k) => (this.glow[idx] = weights[k]));
+    this.attrs[3].needsUpdate = true;
+    this.focusSpring.goal = indices.length ? 1 : 0;
+  }
+
+  get settled(): boolean {
+    return this.spring.settled && this.pendingSwap === null && this.fadeGoal === 1;
+  }
+
+  update(dt: number, time: number, camDist: number): void {
+    this.uTime.value = time;
+    this.uDist.value = camDist;
+    this.uPx.value = POINT_PX * Math.min(2.2, Math.max(0.6, Math.sqrt(2.45 / camDist)));
+    this.spring.step(dt);
+    this.uX.value = this.spring.x;
+    this.hoverSpring.step(dt);
+    this.uHoverMix.value = this.hoverSpring.x;
+    this.focusSpring.step(dt);
+    this.uFocus.value = this.focusSpring.x;
+    this.uDrift.value = this.reducedMotion ? 0 : 1;
+
+    const rate = this.fadeGoal > this.fade ? 7 : 22;
+    this.fade += (this.fadeGoal - this.fade) * (1 - Math.exp(-dt * rate));
+    this.uFade.value = this.fade;
+    if (this.pendingSwap && this.fade < 0.03) {
+      this.from.set(this.pendingSwap);
+      this.rest = this.pendingSwap;
+      this.setAttr(1, this.pendingSwap);
+      this.spring.x = 1;
+      this.spring.v = 0;
+      this.markAll();
+      this.pendingSwap = null;
+      this.fadeGoal = 1;
+    }
+  }
+
+  private setAttr(slot: number, data: Float32Array): void {
+    this.attrs[slot].array = data;
+  }
+
+  private markAll(): void {
+    for (const a of this.attrs) a.needsUpdate = true;
+  }
+}
