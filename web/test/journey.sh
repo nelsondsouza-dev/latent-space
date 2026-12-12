@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Browser check on a release build with the real word lists.
+set -euo pipefail
+base=${1:-http://127.0.0.1:4391}
+url="${base%/}/journey.html?from=moon&to=ocean&m=mixtral-8x7b-v0.1"
+browser() { agent-browser --session "journey-$$" "$@"; }
+trap 'browser close >/dev/null' EXIT
+browser open "$url"
+browser wait --fn 'document.querySelectorAll("#options button").length === 10'
+for size in "1280 720" "844 390" "375 667"; do
+  read -r w h <<<"$size"
+  browser set viewport "$w" "$h"
+  browser eval '(() => {
+    const buttons=[...document.querySelectorAll("#options button,.actions button")];
+    for (const b of buttons) {
+      const r=b.getBoundingClientRect();
+      if(r.width<1||r.height<44||r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight)
+        throw new Error(b.textContent+" outside play area");
+    }
+  })()'
+done
+browser click '#hint'
+browser press Enter
+browser wait --fn 'document.querySelector("#current").textContent === "sky"'
+browser click '#undo'
+browser click '#options .suggested'
+browser reload
+browser wait --fn 'document.querySelector("#current").textContent === "sky"'
+browser click '#hint'
+browser click '#options .suggested'
+browser click '#options .goal'
+browser wait --fn 'document.querySelector("#stats").textContent.includes("3 hops · 2 hints") && document.querySelector("#contrast").textContent.includes("2 of your 3")'
+browser eval '(() => {
+  const next=new URL(document.querySelector("#rematch").href);
+  const inspect=new URL(document.querySelector("#break").href);
+  if(next.searchParams.get("m")!=="llama-3.1-8b"||inspect.searchParams.get("w")!=="moon")throw new Error("Wrong comparison links");
+})()'
+echo "PASS layouts, keyboard hint, undo, save, solve and compare"
+browser network route '**/mixtral-8x7b-v0.1.nn.bin' --abort
+browser reload
+browser wait --fn 'document.querySelector("#loading").innerText.includes("unavailable") && document.querySelector("main").hidden'
+browser network unroute '**/mixtral-8x7b-v0.1.nn.bin'
+browser click '#loading a'
+browser wait --fn 'document.querySelector("#result").textContent.includes("Shortest route")'
+browser click '#reset'
+browser wait --fn 'document.querySelector("#count").textContent === "0 hops"'
+echo "PASS failed graph, retry, restored win and replay"

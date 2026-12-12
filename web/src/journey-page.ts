@@ -60,6 +60,26 @@ function notify(text: string) {
   }, 3000);
 }
 
+// A small burst at the goal. Only a fresh pointer win gets the celebration.
+function celebrate() {
+  const badge = document.querySelector('.badge');
+  if (!badge?.clientWidth) return;
+  for (let i = 0; i < 12; i++) {
+    const star = document.createElement('span');
+    star.textContent = '✦';
+    badge.append(star);
+    const ray = `rotate(${i * 30}deg)`;
+    const burst = star.animate(
+      [
+        { transform: `${ray} translateY(-36px)`, opacity: 1 },
+        { transform: `${ray} translateY(-${i % 2 ? 70 : 95}px)`, opacity: 0 },
+      ],
+      { duration: 540, easing: 'cubic-bezier(.23,1,.32,1)' },
+    );
+    burst.onfinish = () => star.remove();
+  }
+}
+
 async function share(text: string) {
   if (navigator.share) {
     try {
@@ -192,6 +212,7 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
         draw();
         if (e.detail === 0) options.querySelector('button')?.focus();
         else if (!reduced.matches) {
+          if (word === goal) celebrate();
           el(word === goal ? 'finish' : 'current').animate(
             [
               { opacity: 0.45, transform: 'scale(.94)' },
@@ -237,7 +258,7 @@ async function start() {
     const retry = document.createElement('a');
     retry.href = game ? location.href : 'journey.html';
     retry.textContent = game ? 'Try again' : 'Play today’s pair';
-    el('loading').replaceChildren(game ? 'Couldn’t load this route. ' : 'Unknown challenge. ', retry);
+    el('loading').replaceChildren(game ? 'Neighbours unavailable for this route. ' : 'Unknown challenge. ', retry);
   }
 }
 void start();

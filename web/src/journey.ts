@@ -127,6 +127,6 @@ export function restore(raw: string | null, rows: Uint16Array, dist: Int32Array,
 
 export function invitation(game: Challenge, progress: Progress, won: boolean, url: string): string {
   const { path, hints } = progress;
-  const score = won ? `${path.length - 1} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'}. Can you beat my route?` : 'Can you find a route?';
+  const score = won ? `${path.length - 1} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'}. How many hops will you need?` : 'Can you find a route?';
   return `Semantic Journey · ${game.from} → ${game.to}\n${score}\n${url}`;
 }
