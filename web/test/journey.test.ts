@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { challenges, choices, daily, distances, hint, invitation, query, resolveGame, restore } from '../src/journey';
+import { challenges, choices, daily, distances, friendTarget, hint, invitation, query, resolveGame, restore, shortestPath } from '../src/journey';
 import { NN } from '../src/validate';
 
 // 0 -> 1 -> 2 -> 3 -> 0, a shortcut from 1, and a one-way detour to an isolated component.
@@ -46,9 +46,20 @@ describe('Semantic Journey', () => {
     const progress = { path: [101, 102, 103, 104], best: 3, hints: [101] };
     for (const won of [true, false]) {
       const text = invitation(game, progress, won, query(game));
-      expect(text.endsWith(query(game))).toBe(true);
+      expect(text.endsWith(query(game) + (won ? '&score=3' : ''))).toBe(true);
       expect(text.includes('3 hops · 1 hint')).toBe(won);
       expect(text.includes('102')).toBe(false);
     }
+  });
+  test('a revealed route reaches the goal in the exact shortest distance', () => {
+    expect(shortestPath(rows, dist, 0)).toEqual([0, 1, 3]);
+    expect(shortestPath(rows, dist, 3)).toEqual([3]);
+    expect(shortestPath(rows, dist, 4)).toEqual([]);
+  });
+  test('a friend target cannot set an impossible or malformed score', () => {
+    for (const score of ['1', '0', '-4', '3.5', '03', '9999999', 'bogus']) expect(friendTarget(`${query(game)}&score=${score}`, 3)).toBeNull();
+    expect(friendTarget('?score=4', 3)).toBeNull();
+    expect(friendTarget(`${query(game)}&score=3`, 3)).toBe(3);
+    expect(friendTarget(`${query(game)}&score=5`, 3)).toBe(5);
   });
 });

@@ -30,6 +30,10 @@ browser click '#hint'
 browser click '#options .suggested'
 browser click '#options .goal'
 browser wait --fn 'document.querySelector("#stats").textContent.includes("3 hops · 2 hints") && document.querySelector("#contrast").textContent.includes("2 of your 3")'
+browser wait --fn 'document.querySelector("#stats").textContent.includes("Shortest 3 · Your best 3")'
+browser click '#reveal'
+browser wait --fn 'document.querySelector("#solution").open && document.querySelector("#optimal").textContent.split(" → ").length === 4'
+browser press Escape
 browser eval '(() => {
   const next=new URL(document.querySelector("#rematch").href);
   const inspect=new URL(document.querySelector("#break").href);
@@ -72,3 +76,9 @@ for size in "390 844" "320 568" "844 390" "1280 720"; do
   })()'
 done
 echo "PASS downpour stays on one line after ten hops, reload and rotation"
+browser open "$url&score=4"
+browser wait --fn 'document.querySelector("#edition").textContent.includes("target · 4 hops")'
+browser click '#hint'
+browser click '#options .suggested'
+browser wait --fn 'document.querySelector("#feedback.warm") && document.querySelector("#pulse.warm")'
+echo "PASS friend target, shortest route reveal and warm edge feedback"

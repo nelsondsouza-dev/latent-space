@@ -16,6 +16,18 @@ body {
   pointer-events: none;
   z-index: -1;
 }
+#pulse {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  color: var(--ice);
+  box-shadow: inset 0 0 9vmin 1vmin currentColor;
+}
+#pulse.warm,
+#feedback.warm {
+  color: var(--gold);
+}
 body :is(#board, #finish, main, button, a, p, div)[hidden] {
   display: none;
 }
@@ -290,6 +302,23 @@ h1 svg {
 #options .suggested {
   box-shadow: 0 0 25px #6ed9ff4d;
 }
+.score-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--gap);
+  flex-wrap: wrap;
+  font-size: var(--type-ui);
+}
+#reveal {
+  color: var(--ice);
+  padding: 0 4px;
+}
+#optimal {
+  color: var(--secondary);
+  font-size: var(--type-title);
+  line-height: 1.7;
+}
 #options .goal,
 .primary {
   background: var(--gold);
@@ -355,7 +384,7 @@ footer {
 #finish {
   text-align: center;
   align-content: center;
-  gap: var(--inset);
+  gap: clamp(4px, 6vh - 36px, var(--inset));
 }
 .badge {
   width: 72px;
@@ -364,7 +393,7 @@ footer {
   box-shadow: 0 0 56px #f9af4c66;
   font-size: var(--type-feature);
   border-color: var(--gold);
-  margin: 12px;
+  margin: var(--gap);
 }
 .badge::before {
   border-color: var(--gold);
@@ -562,6 +591,14 @@ textarea {
   }
   .actions {
     font-size: var(--type-meta);
+  }
+}
+@media (max-width: 639px) and (max-height: 620px) {
+  #finish {
+    min-height: max-content;
+  }
+  #finish .badge {
+    display: none;
   }
 }
 /* On a landscape phone keep all ten moves in reach while the route grows. */

@@ -104,6 +104,27 @@ export function hint(rows: Uint16Array, dist: Int32Array, at: number): number | 
   return choices(rows, at).find((i) => dist[i] === dist[at] - 1);
 }
 
+/** Follow one distance-decreasing edge at a time. Several equally short routes may exist. */
+export function shortestPath(rows: Uint16Array, dist: Int32Array, start: number): number[] {
+  const path = [start];
+  let at = start;
+  while (dist[at] > 0) {
+    const next = hint(rows, dist, at);
+    if (next === undefined) return [];
+    path.push(next);
+    at = next;
+  }
+  return dist[at] === 0 ? path : [];
+}
+
+/** A friend link sets a target, never a verified score or a personal record. */
+export function friendTarget(search: string, shortest: number): number | null {
+  const params = new URLSearchParams(search);
+  const value = params.get('score');
+  if (!params.has('from') || !value || !/^[1-9]\d{0,5}$/.test(value)) return null;
+  return Number(value) >= shortest ? Number(value) : null;
+}
+
 export interface Progress {
   path: number[];
   hints: number[];
@@ -128,5 +149,5 @@ export function restore(raw: string | null, rows: Uint16Array, dist: Int32Array,
 export function invitation(game: Challenge, progress: Progress, won: boolean, url: string): string {
   const { path, hints } = progress;
   const score = won ? `${path.length - 1} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'}. How many hops will you need?` : 'Can you find a route?';
-  return `Semantic Journey · ${game.from} → ${game.to}\n${score}\n${url}`;
+  return `Semantic Journey · ${game.from} → ${game.to}\n${score}\n${url}${won ? `&score=${path.length - 1}` : ''}`;
 }

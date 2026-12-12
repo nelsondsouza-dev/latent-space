@@ -14,6 +14,7 @@
 </head>
 <body>
   <canvas aria-hidden="true" id="stars"></canvas>
+  <div id="pulse" aria-hidden="true"></div>
   <header>
     <a class="brand" href="./">Latent space</a>
     <a class="mode-link" href="journey.html" aria-label="Semantic Journey">✦ <span>Semantic</span> Journey</a>
@@ -38,7 +39,10 @@
       <div class="badge" aria-hidden="true">✦</div>
       <h2 id="result" tabindex="-1"></h2>
       <p id="stats"></p>
-      <button id="score" class="primary">Share result ↗</button>
+      <div class="score-actions">
+        <button id="score" class="primary">Share result ↗</button>
+        <button id="reveal">See shortest path</button>
+      </div>
       <div id="cross">
         <p id="contrast" role="status"></p>
         <a id="break"></a>
@@ -60,6 +64,13 @@
       <div><a id="today" href="journey.html">Daily</a><a id="next">Another pair ↻</a></div>
     </footer>
   </main>
+  <dialog id="solution" aria-labelledby="solution-title">
+    <form method="dialog">
+      <h2 id="solution-title">A shortest path</h2>
+      <p id="optimal"></p>
+      <button class="primary">Done</button>
+    </form>
+  </dialog>
   <dialog id="rules">
     <form method="dialog">
       <h2>How to play</h2>
@@ -67,6 +78,7 @@
       <p>Pick one of the model’s ten nearest words. Numbers show rank, with 1 the nearest. Connections run one way, so going back may need Undo.</p>
       <p>Warmer means the shortest route got shorter. Hints highlight a next step. Undo removes a hop. Your final route and hints count toward your result.</p>
       <p>Everyone gets the same daily pair and model at midnight UTC. Progress stays in this browser. Sharing leaves out your route.</p>
+      <p>Share a result to set a friend a target. The link includes your hop count. Anyone can edit the target.</p>
       <button class="primary">Let’s play</button>
     </form>
   </dialog>

@@ -1,5 +1,5 @@
 import { loadIndex, loadNeighbourRows, type Model } from './data';
-import { type Challenge, challenges, choices, daily, distances, hint, invitation, query, resolveGame, restore } from './journey';
+import { type Challenge, challenges, choices, daily, distances, friendTarget, hint, invitation, query, resolveGame, restore, shortestPath } from './journey';
 
 const el = (id: string) => document.getElementById(id) as HTMLElement;
 const button = (id: string) => el(id) as HTMLButtonElement;
@@ -107,6 +107,7 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
   if (start === -1 || goal === -1) throw new Error('Missing endpoints');
   const dist = distances(rows, goal);
   if (dist[start] < 1) throw new Error('No path');
+  const target = friendTarget(location.search, dist[start]);
   const key = `journey:v1${query(game)}`;
   let saved = null;
   try {
@@ -120,7 +121,7 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
   link('next').href = query(alternatives[Math.floor(Math.random() * alternatives.length)]);
   link('today').hidden = game === today;
   const date = new Date().toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  el('edition').textContent = game === today ? `Daily journey  ·  ${date} UTC` : 'Open journey';
+  el('edition').textContent = target ? `Friend’s target · ${target} hops` : game === today ? `Daily journey  ·  ${date} UTC` : 'Open journey';
   el('from').textContent = game.from;
   el('to').textContent = game.to;
   el('model').textContent = `${model.name} · Layer ${model.layer}`;
@@ -129,6 +130,13 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
   const main = document.querySelector('main') as HTMLElement;
   main.hidden = false;
   const options = el('options');
+  let pulse: Animation | undefined;
+  button('reveal').onclick = () => {
+    el('optimal').textContent = shortestPath(rows, dist, start)
+      .map((i) => words[i])
+      .join(' → ');
+    dialog('solution').showModal();
+  };
 
   // Only fetch a second model once the route is complete.
   async function compareRoute() {
@@ -157,7 +165,8 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
     }
   }
 
-  function draw() {
+  function draw(moved = false) {
+    pulse?.cancel();
     const at = path[path.length - 1],
       hops = path.length - 1;
     const won = at === goal;
@@ -180,9 +189,9 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
     el('instruction').textContent = won ? '' : 'Pick a neighbour. Find the shortest route.';
     if (won) {
       el('feedback').textContent = '';
-      el('result').textContent = hops === dist[start] ? 'Shortest route!' : 'You made it!';
-      el('stats').textContent =
-        `${hops} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'}${hops === dist[start] ? '' : ` · Best ${progress.best} · Shortest ${dist[start]}`}`;
+      el('result').textContent =
+        hops === dist[start] ? 'Shortest route!' : target && hops <= target ? (hops === target ? 'Target matched!' : 'Target beaten!') : 'You made it!';
+      el('stats').textContent = `${hops} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'} · Shortest ${dist[start]} · Your best ${progress.best}`;
       el('result').focus({ preventScroll: true });
       void compareRoute();
       return;
@@ -192,6 +201,13 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
     const suggested = hints.includes(at) ? hint(rows, dist, at) : undefined;
     button('hint').disabled = dist[at] <= 1 || suggested !== undefined;
     const prev = dist[path[path.length - 2]];
+    const warmer = dist[at] >= 0 && dist[at] < prev;
+    el('feedback').classList.toggle('warm', warmer);
+    if (moved && !reduced.matches && dist[at] !== prev) {
+      const edge = el('pulse');
+      edge.classList.toggle('warm', warmer);
+      pulse = edge.animate([{ opacity: 0 }, { opacity: 0.36, offset: 0.2 }, { opacity: 0 }], { duration: 290 });
+    }
     let message = hops === 0 ? 'Ten neighbours, ranked by closeness' : dist[at] < prev ? 'Warmer ↑' : dist[at] > prev ? 'Colder ↓' : 'Same distance';
     if (suggested !== undefined) message = `Try “${words[suggested]}”`;
     if (dist[at] === 1) message = 'One hop away!';
@@ -210,7 +226,7 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
       b.onmouseleave = b.onblur = () => lines.children[i]?.classList.remove('active');
       b.onclick = (e) => {
         path.push(word);
-        draw();
+        draw(true);
         if (e.detail === 0) options.querySelector('button')?.focus();
         else if (!reduced.matches) {
           if (word === goal) celebrate();
