@@ -1,3 +1,4 @@
+import { mixedDistances } from './journey-mix';
 import { NN } from './validate';
 
 // Four verified takes on each pair. Keep the rotation fixed so a UTC day has one puzzle.
@@ -76,27 +77,7 @@ export function choices(rows: Uint16Array, word: number): Uint16Array {
 // One breadth-first search on reversed edges gives exact distances for every possible move.
 // A near neighbour is not necessarily mutual. Unreachable nodes stay at -1.
 export function distances(rows: Uint16Array, goal: number): Int32Array {
-  const n = rows.length / NN;
-  const offsets = new Uint32Array(n + 1);
-  for (const target of rows) offsets[target]++;
-  for (let i = 1; i <= n; i++) offsets[i] += offsets[i - 1];
-  const incoming = new Uint16Array(rows.length);
-  for (let i = 0; i < rows.length; i++) incoming[--offsets[rows[i]]] = Math.floor(i / NN);
-  const dist = new Int32Array(n).fill(-1);
-  dist[goal] = 0;
-  const queue = new Uint16Array(n);
-  queue[0] = goal;
-  let tail = 1;
-  for (let head = 0; head < tail; head++) {
-    const next = queue[head];
-    for (let j = offsets[next]; j < offsets[next + 1]; j++) {
-      const prev = incoming[j];
-      if (dist[prev] !== -1) continue;
-      dist[prev] = dist[next] + 1;
-      queue[tail++] = prev;
-    }
-  }
-  return dist;
+  return mixedDistances([rows], goal);
 }
 
 export function hint(rows: Uint16Array, dist: Int32Array, at: number): number | undefined {
@@ -129,18 +110,33 @@ export interface Progress {
   path: number[];
   hints: number[];
   best: number | null;
+  /** In a mix the original model is first, followed by the other variants in challenge order. */
+  mix?: { active: number; previous: number; via: number[] };
 }
 
-export function restore(raw: string | null, rows: Uint16Array, dist: Int32Array, start: number): Progress {
-  const fresh = { path: [start], hints: [], best: null };
+export function restore(raw: string | null, rows: Uint16Array | Uint16Array[], dist: Int32Array, start: number): Progress {
+  const fresh: Progress = { path: [start], hints: [], best: null };
+  if (Array.isArray(rows)) fresh.mix = { active: 0, previous: -1, via: [] };
   if (!raw) return fresh;
   try {
-    const { path, hints, best } = JSON.parse(raw);
+    const { path, hints, best, mix } = JSON.parse(raw);
     if (!Array.isArray(path) || path[0] !== start || !Array.isArray(hints)) return fresh;
-    if (!path.every((word, i) => i === 0 || (dist[path[i - 1]] > 0 && choices(rows, path[i - 1]).includes(word)))) return fresh;
+    if (Array.isArray(rows)) {
+      const valid = (i: number) => Number.isInteger(i) && i >= 0 && i < rows.length;
+      if (!valid(mix?.active) || (mix.previous !== -1 && !valid(mix.previous))) return fresh;
+      if (!Array.isArray(mix.via) || mix.via.length !== path.length - 1 || !mix.via.every(valid)) return fresh;
+    } else if (mix) return fresh;
+    if (
+      !path.every((word, i) => {
+        if (i === 0) return true;
+        const graph = Array.isArray(rows) ? rows[mix.via[i - 1]] : rows;
+        return dist[path[i - 1]] > 0 && choices(graph, path[i - 1]).includes(word);
+      })
+    )
+      return fresh;
     if (!hints.every((i) => Number.isInteger(i) && dist[i] > 0)) return fresh;
     if (best !== null && (!Number.isSafeInteger(best) || best < dist[start])) return fresh;
-    return { path, hints, best };
+    return { path, hints, best, ...(mix ? { mix } : {}) };
   } catch {
     return fresh;
   }
@@ -149,5 +145,5 @@ export function restore(raw: string | null, rows: Uint16Array, dist: Int32Array,
 export function invitation(game: Challenge, progress: Progress, won: boolean, url: string): string {
   const { path, hints } = progress;
   const score = won ? `${path.length - 1} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'}. How many hops will you need?` : 'Can you find a route?';
-  return `Semantic Journey · ${game.from} → ${game.to}\n${score}\n${url}${won ? `&score=${path.length - 1}` : ''}`;
+  return `Semantic Journey · ${game.from} → ${game.to}${progress.mix ? ' · Mixed models' : ''}\n${score}\n${url}${won ? `&score=${path.length - 1}` : ''}`;
 }

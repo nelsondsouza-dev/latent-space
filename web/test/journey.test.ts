@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { challenges, choices, daily, distances, friendTarget, hint, invitation, query, resolveGame, restore, shortestPath } from '../src/journey';
+import { mixedDistances } from '../src/journey-mix';
 import { NN } from '../src/validate';
 
 // 0 -> 1 -> 2 -> 3 -> 0, a shortcut from 1, and a one-way detour to an isolated component.
@@ -41,6 +42,22 @@ describe('Semantic Journey', () => {
     for (const bad of [{ path: [] }, { path: [1] }, { path: [0, 3] }, { path: [0, 1, 3, 0] }, { best: 1 }, { hints: [4] }]) {
       expect(restore(JSON.stringify({ ...valid, ...bad }), rows, dist, 0)).toEqual(empty);
     }
+  });
+  test('mixed progress checks the recorded model at every hop and keeps the original score separate', () => {
+    const second = new Uint16Array(rows);
+    second.fill(4, 0, NN);
+    second.fill(3, 4 * NN);
+    const graphs = [rows, second];
+    const union = mixedDistances(graphs, 3);
+    const mix = { active: 1, previous: 0, via: [0, 1] };
+    const progress = { path: [0, 4, 3], hints: [], best: 2, mix };
+    const read = (value: unknown) => restore(JSON.stringify({ ...progress, mix: value }), graphs, union, 0);
+    expect(read(mix)).toEqual(progress);
+    for (const invalid of [undefined, { via: [0, 0] }, { via: [1] }, { via: [0, 2] }, { active: -1 }, { previous: 2 }]) {
+      expect(read(invalid && { ...mix, ...invalid })).toEqual(restore(null, graphs, union, 0));
+    }
+    expect(restore(JSON.stringify({ ...progress, path: [0, 1, 3] }), rows, dist, 0)).toEqual(restore(null, rows, dist, 0));
+    expect(invitation(game, progress, true, `${query(game)}&mix=1`)).toContain('&mix=1&score=2');
   });
   test('only a finished challenge includes the score, and neither message leaks the route', () => {
     const progress = { path: [101, 102, 103, 104], best: 3, hints: [101] };

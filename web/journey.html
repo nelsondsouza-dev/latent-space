@@ -51,7 +51,7 @@
     </section>
     <div class="trail">
       <div id="feedback" role="status"></div>
-      <div class="route"><strong id="count"></strong><div id="path"></div></div>
+      <div class="route"><strong id="count"></strong><button id="path" aria-haspopup="dialog" title="Show full route"><bdi id="path-tail" dir="ltr"></bdi></button></div>
     </div>
     <div class="actions">
       <button id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-6 6 6 6M3 10h10q8 0 8 9"/></svg>Undo</button>
@@ -60,14 +60,34 @@
       <button id="share">Challenge a friend ↗</button>
     </div>
     <footer>
-      <span id="model"></span>
+      <div class="model-controls">
+        <button id="model" aria-haspopup="dialog" aria-controls="picker"><span id="model-name"></span></button>
+        <button id="previous" hidden>⇄</button>
+      </div>
       <div><a id="today" href="journey.html">Daily</a><a id="next">Another pair ↻</a></div>
     </footer>
   </main>
+  <dialog id="picker" aria-labelledby="picker-title">
+    <div class="picker-top">
+      <h2 id="picker-title">Switch model</h2>
+      <button id="ticks" aria-pressed="false">Sound off</button>
+    </div>
+    <p id="switch-note"></p>
+    <a id="resume" hidden>Resume saved mix ↗</a>
+    <div class="dial">
+      <div id="wheel" role="listbox" tabindex="0" aria-label="Models for this pair"></div>
+    </div>
+    <p id="switch-error" role="status"></p>
+    <div class="picker-actions">
+      <button id="cancel-model">Cancel</button>
+      <button id="use-model" class="primary">Switch</button>
+    </div>
+  </dialog>
   <dialog id="solution" aria-labelledby="solution-title">
     <form method="dialog">
       <h2 id="solution-title">A shortest path</h2>
       <p id="optimal"></p>
+      <p id="taken"></p>
       <button class="primary">Done</button>
     </form>
   </dialog>
@@ -77,6 +97,7 @@
       <p>Start at the blue word. Reach the gold word in as few hops as you can.</p>
       <p>Pick one of the model’s ten nearest words. Numbers show rank, with 1 the nearest. Connections run one way, so going back may need Undo.</p>
       <p>Warmer means the shortest route got shorter. Hints highlight a next step. Undo removes a hop. Your final route and hints count toward your result.</p>
+      <p>Tap the model below the board to mix four models. You keep your word and path. Mixed games have their own best score and shortest route. A hint can switch models.</p>
       <p>Everyone gets the same daily pair and model at midnight UTC. Progress stays in this browser. Sharing leaves out your route.</p>
       <p>Share a result to set a friend a target. The link includes your hop count. Anyone can edit the target.</p>
       <button class="primary">Let’s play</button>

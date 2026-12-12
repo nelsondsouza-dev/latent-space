@@ -1,5 +1,7 @@
 import { loadIndex, loadNeighbourRows, type Model } from './data';
 import { type Challenge, challenges, choices, daily, distances, friendTarget, hint, invitation, query, resolveGame, restore, shortestPath } from './journey';
+import { mixedDistances } from './journey-mix';
+import { modelWheel } from './journey-wheel';
 
 const el = (id: string) => document.getElementById(id) as HTMLElement;
 const button = (id: string) => el(id) as HTMLButtonElement;
@@ -8,7 +10,10 @@ const dialog = (id: string) => el(id) as HTMLDialogElement;
 const today = daily(new Date());
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
-button('help').onclick = () => dialog('rules').showModal();
+button('help').onclick = () => {
+  dialog('rules').showModal();
+  dialog('rules').scrollTop = 0;
+};
 
 // A quiet sky behind the graph. Painted only on resize, never an animation loop.
 function sky() {
@@ -101,44 +106,107 @@ async function share(text: string) {
   }
 }
 
-function play(game: Challenge, model: Model, models: Model[], words: string[], rows: Uint16Array) {
+function play(game: Challenge, models: Model[], words: string[], graphs: Uint16Array[]) {
   const start = words.indexOf(game.from),
     goal = words.indexOf(game.to);
   if (start === -1 || goal === -1) throw new Error('Missing endpoints');
-  const dist = distances(rows, goal);
+  let dist = graphs.length > 1 ? mixedDistances(graphs, goal) : distances(graphs[0], goal);
   if (dist[start] < 1) throw new Error('No path');
-  const target = friendTarget(location.search, dist[start]);
-  const key = `journey:v1${query(game)}`;
-  let saved = null;
-  try {
-    saved = localStorage.getItem(key);
-  } catch {
-    /* Storage may be turned off. */
+  let target = friendTarget(location.search, dist[start]);
+  const url = (mix: boolean) => query(game) + (mix ? '&mix=1' : '');
+  const key = (mix: boolean) => `journey:v1${url(mix)}`;
+  function saved(mixed: boolean) {
+    try {
+      return localStorage.getItem(key(mixed));
+    } catch {
+      return null;
+    }
   }
-  const progress = restore(saved, rows, dist, start);
+  const progress = restore(saved(graphs.length > 1), graphs.length > 1 ? graphs : graphs[0], dist, start);
   const { path, hints } = progress;
+  const active = () => progress.mix?.active ?? 0;
   const alternatives = challenges.filter((c) => c.from !== game.from);
   link('next').href = query(alternatives[Math.floor(Math.random() * alternatives.length)]);
-  link('today').hidden = game === today;
   const date = new Date().toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  el('edition').textContent = target ? `Friend’s target · ${target} hops` : game === today ? `Daily journey  ·  ${date} UTC` : 'Open journey';
   el('from').textContent = game.from;
   el('to').textContent = game.to;
-  el('model').textContent = `${model.name} · Layer ${model.layer}`;
   document.title = `${game.from} → ${game.to} · Semantic Journey`;
   el('loading').hidden = true;
   const main = document.querySelector('main') as HTMLElement;
   main.hidden = false;
   const options = el('options');
   let pulse: Animation | undefined;
-  button('reveal').onclick = () => {
-    el('optimal').textContent = shortestPath(rows, dist, start)
-      .map((i) => words[i])
-      .join(' → ');
-    dialog('solution').showModal();
+  function switchTo(index: number) {
+    const mix = progress.mix;
+    if (!mix || index < 0 || index === mix.active) return;
+    mix.previous = mix.active;
+    mix.active = index;
+  }
+  const openWheel = modelWheel(models, async (i, current) => {
+    if (!progress.mix) {
+      // Keep the original game intact. A mixed run has its own URL, saved state and optimum.
+      let all: Uint16Array[];
+      try {
+        all = await Promise.all(models.map((m) => loadNeighbourRows(m, words.length)));
+      } catch {
+        return false;
+      }
+      if (!current()) return false;
+      graphs = all;
+      dist = mixedDistances(graphs, goal);
+      progress.best = restore(saved(true), graphs, dist, start).best;
+      progress.mix = { active: 0, previous: -1, via: Array(path.length - 1).fill(0) };
+      target = null;
+      history.replaceState(null, '', url(true));
+    }
+    switchTo(i);
+    draw();
+    return true;
+  });
+  button('model').onclick = () => {
+    link('resume').hidden = !!progress.mix || !saved(true);
+    link('resume').href = url(true);
+    openWheel(active(), !!progress.mix);
   };
+  button('previous').onclick = () => {
+    switchTo(progress.mix?.previous ?? -1);
+    draw();
+  };
+  function bestStep(at: number) {
+    const index = graphs.findIndex((g) => hint(g, dist, at) !== undefined);
+    return { index, next: index < 0 ? undefined : hint(graphs[index], dist, at) };
+  }
+  function showRoute(reveal: boolean) {
+    el('solution-title').textContent = reveal ? 'A shortest path' : 'Your path';
+    el('optimal').hidden = !reveal;
+    el('taken').hidden = reveal && !progress.mix;
+    el('taken').textContent = path.map((i) => words[i]).join(' → ');
+    if (progress.mix) {
+      const moves = progress.mix.via.map((i, k) => `${models[i].name} → ${words[path[k + 1]]}`);
+      el('taken').textContent = [reveal ? 'Your path' : '', words[start], ...moves].filter(Boolean).join('\n');
+    }
+    if (reveal && progress.mix) {
+      const steps = [words[start]];
+      let at = start;
+      while (at !== goal) {
+        const { index, next } = bestStep(at);
+        if (next === undefined) break;
+        steps.push(`${models[index].name} → ${words[next]}`);
+        at = next;
+      }
+      el('optimal').textContent = steps.join('\n');
+    } else if (reveal) {
+      el('optimal').textContent = shortestPath(graphs[0], dist, start)
+        .map((i) => words[i])
+        .join(' → ');
+    }
+    dialog('solution').showModal();
+    dialog('solution').scrollTop = 0;
+  }
+  button('reveal').onclick = () => showRoute(true);
+  button('path').onclick = () => showRoute(false);
 
-  // Only fetch a second model once the route is complete.
+  // Single-model games fetch a second model only after a win.
   async function compareRoute() {
     const variants = challenges.filter((c) => c.from === game.from && c.to === game.to);
     const other = variants[(variants.indexOf(game) + 1) % variants.length];
@@ -147,7 +215,7 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
     if (!second) return;
     try {
       const nextRows = await loadNeighbourRows(second, words.length);
-      if (path.at(-1) !== goal || distances(nextRows, goal)[start] < 1) return;
+      if (progress.mix || path.at(-1) !== goal || distances(nextRows, goal)[start] < 1) return;
       const kept = path.slice(1).map((word, i) => choices(nextRows, path[i]).includes(word));
       const matches = kept.filter(Boolean).length;
       const missing = kept.indexOf(false);
@@ -170,9 +238,28 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
     const at = path[path.length - 1],
       hops = path.length - 1;
     const won = at === goal;
+    const { mix } = progress;
+    const model = models[active()];
+    const rows = graphs[active()];
+    const mode = mix ? 'Mixed journey' : game === today ? `Daily journey · ${date} UTC` : 'Open journey';
+    el('edition').textContent = target ? `${mix ? 'Mixed · ' : ''}Friend’s target · ${target} hops` : mode;
+    link('today').hidden = !mix && game === today;
+    if (mix) {
+      link('today').textContent = 'Original';
+      link('today').href = query(game);
+    }
+    el('model-name').textContent = `${model.name} · Layer ${model.layer}`;
+    button('model').setAttribute('aria-label', `${won ? '' : 'Switch model, '}${model.name}, layer ${model.layer}`);
+    button('model').disabled = won;
+    button('previous').hidden = won || !mix || mix.previous < 0;
+    if (mix && mix.previous >= 0) {
+      const label = `Back to ${models[mix.previous].name}`;
+      button('previous').title = label;
+      button('previous').setAttribute('aria-label', label);
+    }
     if (won) progress.best = Math.min(progress.best ?? hops, hops);
     try {
-      localStorage.setItem(key, JSON.stringify(progress));
+      localStorage.setItem(key(!!mix), JSON.stringify(progress));
     } catch {
       notify('Progress cannot be saved in this browser');
     }
@@ -184,8 +271,12 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
     button('reset').disabled = !hops && !hints.length;
     button('reset').textContent = won ? 'Play again' : 'Restart';
     el('count').textContent = `${hops} hop${hops === 1 ? '' : 's'}`;
-    el('path').textContent = path.map((i) => words[i]).join('  →  ');
-    el('path').scrollLeft = el('path').scrollWidth;
+    const tail = path
+      .slice(-3)
+      .map((i) => words[i])
+      .join(' → ');
+    el('path-tail').textContent = path.length > 3 ? `… → ${tail}` : tail;
+    button('path').setAttribute('aria-label', `Show full route, ${hops} hops to ${words[at]}`);
     el('instruction').textContent = won ? '' : 'Pick a neighbour. Find the shortest route.';
     if (won) {
       el('feedback').textContent = '';
@@ -193,13 +284,14 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
         hops === dist[start] ? 'Shortest route!' : target && hops <= target ? (hops === target ? 'Target matched!' : 'Target beaten!') : 'You made it!';
       el('stats').textContent = `${hops} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'} · Shortest ${dist[start]} · Your best ${progress.best}`;
       el('result').focus({ preventScroll: true });
-      void compareRoute();
+      if (!mix) void compareRoute();
+      else el('cross').hidden = true;
       return;
     }
     el('current').textContent = words[at];
     el('current').style.setProperty('--word-fit', `${10 / Math.max(5, words[at].length)}rem`);
     const suggested = hints.includes(at) ? hint(rows, dist, at) : undefined;
-    button('hint').disabled = dist[at] <= 1 || suggested !== undefined;
+    button('hint').disabled = dist[at] < 1 || suggested !== undefined || choices(rows, at).includes(goal);
     const prev = dist[path[path.length - 2]];
     const warmer = dist[at] >= 0 && dist[at] < prev;
     el('feedback').classList.toggle('warm', warmer);
@@ -210,7 +302,7 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
     }
     let message = hops === 0 ? 'Ten neighbours, ranked by closeness' : dist[at] < prev ? 'Warmer ↑' : dist[at] > prev ? 'Colder ↓' : 'Same distance';
     if (suggested !== undefined) message = `Try “${words[suggested]}”`;
-    if (dist[at] === 1) message = 'One hop away!';
+    if (dist[at] === 1) message = choices(rows, at).includes(goal) ? 'One hop away!' : 'One hop away on another model';
     if (dist[at] < 0) message = 'Dead end · Undo to get back on track';
     el('feedback').textContent = message;
     el('feedback').setAttribute('aria-label', `${words[at]}, ${hops} hops. ${message}`);
@@ -225,6 +317,7 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
       b.onmouseenter = b.onfocus = () => lines.children[i]?.classList.add('active');
       b.onmouseleave = b.onblur = () => lines.children[i]?.classList.remove('active');
       b.onclick = (e) => {
+        mix?.via.push(active());
         path.push(word);
         draw(true);
         if (e.detail === 0) options.querySelector('button')?.focus();
@@ -245,21 +338,31 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
   }
 
   button('undo').onclick = () => {
-    if (path.length > 1) path.pop();
+    if (path.length > 1) {
+      path.pop();
+      switchTo(progress.mix?.via.pop() ?? -1);
+    }
     draw();
   };
   button('reset').onclick = () => {
     path.length = 1;
     hints.length = 0;
+    if (progress.mix) progress.mix.via.length = 0;
     draw();
     options.querySelector('button')?.focus();
   };
   button('hint').onclick = () => {
-    hints.push(path[path.length - 1]);
+    const at = path[path.length - 1];
+    if (hint(graphs[active()], dist, at) === undefined) {
+      switchTo(bestStep(at).index);
+      notify(`Switched to ${models[active()].name}`);
+    }
+    if (!hints.includes(at)) hints.push(at);
     draw();
     options.querySelector<HTMLButtonElement>('.suggested, .goal')?.focus();
   };
-  button('score').onclick = button('share').onclick = () => share(invitation(game, progress, path.at(-1) === goal, new URL(query(game), location.href).href));
+  button('score').onclick = button('share').onclick = () =>
+    share(invitation(game, progress, path.at(-1) === goal, new URL(url(!!progress.mix), location.href).href));
   draw();
 }
 
@@ -268,9 +371,14 @@ async function start() {
   try {
     if (!game) throw new Error('Unknown challenge');
     const { words, models } = await loadIndex();
-    const model = models.models.find((m) => m.id === game.m);
-    if (!model) throw new Error('Unavailable model');
-    play(game, model, models.models, words.words, await loadNeighbourRows(model, words.words.length));
+    const variants = [game, ...challenges.filter((c) => c !== game && c.from === game.from && c.to === game.to)];
+    const group = variants.map(({ m }) => {
+      const model = models.models.find((item) => item.id === m);
+      if (!model) throw new Error('Unavailable model');
+      return model;
+    });
+    const needed = new URLSearchParams(location.search).get('mix') === '1' ? group : [group[0]];
+    play(game, group, words.words, await Promise.all(needed.map((m) => loadNeighbourRows(m, words.words.length))));
   } catch {
     const retry = document.createElement('a');
     retry.href = game ? location.href : 'journey.html';

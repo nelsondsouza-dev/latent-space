@@ -76,9 +76,41 @@ for size in "390 844" "320 568" "844 390" "1280 720"; do
   })()'
 done
 echo "PASS downpour stays on one line after ten hops, reload and rotation"
+browser focus '#path'
+browser press Enter
+browser wait --fn 'document.querySelector("#solution").open && document.querySelector("#taken").textContent.split(" → ").length === 11 && document.querySelector("#optimal").hidden'
+browser press Escape
 browser open "$url&score=4"
 browser wait --fn 'document.querySelector("#edition").textContent.includes("target · 4 hops")'
 browser click '#hint'
 browser click '#options .suggested'
 browser wait --fn 'document.querySelector("#feedback.warm") && document.querySelector("#pulse.warm")'
 echo "PASS friend target, shortest route reveal and warm edge feedback"
+browser network route '**/llama-3.1-8b.nn.bin' --abort
+browser click '#model'
+browser press ArrowDown
+browser press Enter
+browser wait --fn 'document.querySelector("#switch-error").textContent && !location.search.includes("&mix=1")'
+browser network unroute '**/llama-3.1-8b.nn.bin'
+browser click '#use-model'
+browser wait --fn 'location.search.endsWith("&mix=1") && document.querySelector("#model").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
+browser click '#previous'
+browser wait --fn 'document.querySelector("#model").textContent.includes("Mixtral")'
+browser click '#previous'
+browser click '#options button:first-child'
+browser click '#previous'
+browser reload
+browser wait --fn 'document.querySelector("#count").textContent === "2 hops"'
+browser click '#undo'
+browser wait --fn 'document.querySelector("#model").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
+browser click '#options .goal'
+browser wait --fn 'document.querySelector("#stats").textContent.includes("Shortest 2 · Your best 2")'
+browser click '#reveal'
+browser wait --fn 'document.querySelector("#taken").textContent.includes("Mixtral") && document.querySelector("#taken").textContent.includes("Llama")'
+browser press Escape
+browser click '#today'
+browser wait --fn 'document.querySelector("#current").textContent === "sky" && document.querySelector("#model").textContent.includes("Mixtral")'
+browser click '#model'
+browser click '#resume'
+browser wait --fn 'document.querySelector("#stats").textContent.includes("Shortest 2 · Your best 2")'
+echo "PASS route history, wheel retry, quick return, restore, Undo and independent mixed optimum"
