@@ -199,3 +199,21 @@ for tier in Easy Medium Hard; do
 done
 browser wait --fn 'document.querySelector("#edition").textContent.includes("Easy")'
 echo "PASS daily ladder and next pair after Hard"
+
+# A model change must preserve tap targets even when new controls appear.
+for size in "390 844" "844 390" "820 1180" "1180 820" "1440 900" "320 568"; do
+  read -r w h <<<"$size"
+  browser set viewport "$w" "$h"
+  browser eval 'localStorage.clear()'
+  browser open "${base%/}/journey.html?from=weather&to=snow&m=deepseek-r1-distill-llama-70b"
+  browser wait --fn 'document.querySelectorAll("#options button").length === 10'
+  browser eval 'window.boxes = () => [...document.querySelectorAll("#options button,#hub,.actions button,#ticks,#wheel,#next")].map(b => {
+    const {x,y,width,height} = b.getBoundingClientRect();
+    return [b.id,x,y,width,height];
+  }); window.before = JSON.stringify(window.boxes())'
+  browser focus '#wheel'
+  browser press ArrowDown
+  browser wait --fn 'location.search.endsWith("&mix=1")'
+  browser eval 'if (window.before !== JSON.stringify(window.boxes())) throw Error("Model switch moved a control at " + innerWidth)'
+done
+echo "PASS stationary game controls across the first model switch at six sizes"

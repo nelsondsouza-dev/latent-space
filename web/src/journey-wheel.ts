@@ -87,12 +87,12 @@ export function modelWheel(models: Model[], select: (index: number, current: () 
     mark(n + index);
     wheel.scrollTop = row * height;
   }
-  function align() {
+  function align(silent = false) {
     const i = Math.max(0, Math.min(options.length - 1, Math.round(wheel.scrollTop / height)));
     if (!wheel.offsetHeight) return;
     if (i !== row) {
       mark(i);
-      tick();
+      if (!silent) tick();
     } else if (i === n + active) return;
     status.textContent = '';
     const id = ++revision;
@@ -110,18 +110,17 @@ export function modelWheel(models: Model[], select: (index: number, current: () 
       }
     }, 120);
   }
-  function move(i: number) {
+  function move(i: number, silent = false) {
     wheel.scrollTop = i * height;
-    align();
+    align(silent);
   }
   wheel.onpointerdown = wheel.onwheel = unlock;
-  wheel.onscroll = align;
+  wheel.onscroll = () => align();
   wheel.onkeydown = (e) => {
     const next: Record<string, number> = { ArrowUp: row - 1, ArrowDown: row + 1, Home: n, End: 2 * n - 1 };
     if (!(e.key in next)) return;
     e.preventDefault();
-    unlock();
-    move(next[e.key]);
+    move(next[e.key], true);
   };
   return sync;
 }

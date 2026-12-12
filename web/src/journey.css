@@ -292,9 +292,11 @@ main {
   text-align: center;
 }
 .brief {
+  width: 100%;
   padding: clamp(8px, 2vh, 28px) 10px 0;
 }
 #edition {
+  width: 100%;
   font-size: var(--type-caption);
   font-weight: var(--weight-strong);
   letter-spacing: var(--tracking-label);
@@ -409,7 +411,7 @@ h1 svg {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template: repeat(5, 1fr) / 1fr 1fr;
+  grid-template: repeat(5, 1fr) / repeat(2, minmax(0, 1fr));
   align-items: center;
   pointer-events: none;
 }
@@ -422,9 +424,10 @@ h1 svg {
   border: 1px solid #324967;
   border-radius: var(--pill);
   font-size: var(--type-body);
-  width: max-content;
-  max-width: 56%;
-  padding: 6px 22px;
+  width: min(196px, 56%);
+  padding: 6px var(--inset);
+  display: grid;
+  grid-template-columns: 2ch 1fr;
   overflow-wrap: anywhere;
   gap: var(--inset);
   box-shadow: 0 3px 12px #0002;
@@ -438,7 +441,10 @@ h1 svg {
 }
 #options button:nth-child(even) {
   justify-self: end;
-  flex-direction: row-reverse;
+  grid-template-columns: 1fr 2ch;
+}
+#options button:nth-child(even) small {
+  order: 1;
 }
 #options button:nth-child(1),
 #options button:nth-child(9) {
@@ -499,12 +505,17 @@ h1 svg {
   color: inherit;
 }
 .trail {
+  width: 100%;
   gap: 6px;
   font-size: var(--type-ui);
 }
 #feedback {
   color: var(--ice);
-  min-height: 1.4em;
+}
+#feedback,
+#switch-error {
+  width: 100%;
+  line-height: 1.4;
 }
 #switch-error {
   color: var(--gold);
@@ -585,6 +596,11 @@ footer {
 #model-controls {
   flex: 1;
 }
+/* Reserve both slots before switching unlocks the return control. */
+.wheel-tools {
+  min-width: calc(2 * var(--touch));
+  justify-content: flex-end;
+}
 #model-name {
   overflow-wrap: anywhere;
 }
@@ -602,6 +618,8 @@ footer {
 }
 #layer {
   margin-left: var(--inset);
+  width: 4.5rem;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .dial {
@@ -622,6 +640,7 @@ footer {
   pointer-events: none;
 }
 #wheel {
+  outline-offset: -2px;
   height: calc(2 * var(--edge) + var(--row));
   padding-block: var(--edge);
   overflow-y: auto;
@@ -648,6 +667,9 @@ footer {
   transition: transform var(--quick) var(--ease-out);
   overflow-wrap: anywhere;
 }
+#wheel:focus-visible span {
+  transition: none;
+}
 #wheel div:has(+ .center) span {
   transform: translateY(8px) perspective(200px) rotateX(28deg) scale(0.92);
 }
@@ -658,8 +680,12 @@ footer {
 }
 .pairs {
   display: flex;
+  width: 18rem;
   flex-wrap: wrap;
   justify-content: end;
+}
+#today {
+  min-width: 5em;
 }
 #finish {
   text-align: center;
@@ -1014,21 +1040,27 @@ textarea {
     flex-shrink: 0;
   }
   .pairs {
-    width: 80px;
-    height: 88px;
+    width: calc(2 * var(--touch));
+    height: calc(2 * var(--touch));
     align-items: center;
-    justify-content: center;
+    justify-content: end;
   }
   .pairs:has(#resume:not([hidden])) {
     display: grid;
     grid-template-columns: var(--touch) var(--touch);
-    width: calc(2 * var(--touch));
+  }
+  #today {
+    min-width: var(--touch);
+  }
+  #next {
+    grid-column: 2;
   }
   #resume {
     grid-column: 1 / -1;
   }
   .wheel-tools {
     min-width: var(--touch);
+    height: calc(2 * var(--touch));
   }
   #layer,
   #next span {
@@ -1036,7 +1068,6 @@ textarea {
   }
 
   #wheel {
-    outline-offset: -2px;
     font-size: var(--type-meta);
   }
   footer {
@@ -1129,10 +1160,9 @@ textarea {
     gap: 0;
   }
   #options button:nth-child(n) {
-    width: max-content;
-    max-width: 63%;
+    width: 63%;
     font-size: var(--type-ui);
-    padding: 4px 12px;
+    padding: 4px var(--gap);
     gap: 6px;
     margin: 0;
   }
@@ -1221,6 +1251,7 @@ textarea {
   #options button[data-long] {
     font-size: var(--type-meta);
     padding: 2px var(--gap);
+    display: flex;
     flex-direction: column;
     gap: 0;
   }
@@ -1315,8 +1346,15 @@ textarea {
   .wheel-tools {
     flex-direction: row;
   }
-  .pairs {
-    width: auto;
+}
+@media (max-width: 567px) and (max-height: 650px), (min-width: 568px) and (max-width: 779px) and (max-height: 420px) {
+  #feedback,
+  #switch-error {
+    min-height: var(--touch);
+    align-content: center;
+  }
+  #wheel span {
+    line-height: 1;
   }
 }
 @media (min-width: 568px) and (max-width: 779px) and (max-height: 420px) {
@@ -1340,7 +1378,7 @@ textarea {
     top: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: auto;
+    width: 196px;
     height: auto;
     display: flex;
     flex-direction: row;
@@ -1359,6 +1397,8 @@ textarea {
   }
   .wheel-tools {
     flex-direction: column;
+    min-width: var(--touch);
+    height: calc(2 * var(--touch));
   }
   .trail:has(#feedback:not(:empty)) {
     flex-direction: row;
