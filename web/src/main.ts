@@ -113,11 +113,12 @@ async function main(): Promise<void> {
   const resize = () => {
     const w = innerWidth;
     const h = innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const pixelRatio = Math.min(devicePixelRatio, 2);
+    renderer.setPixelRatio(pixelRatio);
     renderer.setSize(w, h, false);
     orbit.setAspect(w, h);
     centreInFreeSpace(true);
-    cloud.setViewport(h, FOV);
+    cloud.setViewport(h, FOV, pixelRatio);
   };
   addEventListener('resize', resize);
 

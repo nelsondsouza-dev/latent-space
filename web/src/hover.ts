@@ -12,7 +12,7 @@ const hoverQuery = matchMedia('(hover: hover) and (pointer: fine)');
 /** Pointer to word: a hovering mouse or a tap names the nearest point; `update` runs once per frame. */
 export class Hover {
   private pointer = { x: 0, y: 0, inside: false, dirty: false };
-  private down = { x: 0, y: 0, t: 0 };
+  private down: { x: number; y: number; t: number } | null = null;
   private viewProj = new Matrix4();
 
   constructor(
@@ -22,23 +22,34 @@ export class Hover {
     private labels: Labels,
   ) {
     canvas.addEventListener('pointermove', (e) => {
+      if (this.down && Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > TAP_MOVE) this.down = null;
       if (e.pointerType !== 'mouse' || !hoverQuery.matches) return;
       this.pointer.x = e.clientX;
       this.pointer.y = e.clientY;
       this.pointer.inside = true;
       this.pointer.dirty = true;
     });
-    canvas.addEventListener('pointerleave', () => {
+    canvas.addEventListener('pointerleave', (e) => {
+      // A finger leaves immediately after pointerup. Keep the word it just picked.
+      if (e.pointerType !== 'mouse') return;
       this.pointer.inside = false;
       labels.hideHover();
     });
     // touch: a tap shows the nearest word, until the next tap or drag
     canvas.addEventListener('pointerdown', (e) => {
-      this.down = { x: e.clientX, y: e.clientY, t: performance.now() };
+      if (e.pointerType === 'mouse') return;
+      this.pointer.inside = false;
+      // A second contact cancels the tap for both fingers of a pinch.
+      this.down = e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+    });
+    canvas.addEventListener('pointercancel', () => {
+      this.down = null;
     });
     canvas.addEventListener('pointerup', (e) => {
-      if (e.pointerType === 'mouse') return;
-      if (Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > TAP_MOVE || performance.now() - this.down.t > TAP_MS) return;
+      if (e.pointerType === 'mouse' || !this.down) return;
+      const { x, y, t } = this.down;
+      this.down = null;
+      if (Math.hypot(e.clientX - x, e.clientY - y) > TAP_MOVE || performance.now() - t > TAP_MS) return;
       labels.setHover(this.pick(e.clientX, e.clientY, RADIUS.touch));
     });
   }

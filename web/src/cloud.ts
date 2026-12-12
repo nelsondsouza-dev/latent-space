@@ -48,6 +48,7 @@ export class Cloud {
   private fadeGoal = 1;
   private pendingSwap: Float32Array | null = null;
 
+  readonly uDpr = uniform(1);
   readonly uX = uniform(1);
   readonly uTime = uniform(0);
   readonly uDist = uniform(3);
@@ -99,7 +100,9 @@ export class Cloud {
 
     // Everything the fragment stage needs is computed once per vertex.
     const depth = negate(cameraViewMatrix.mul(vec4(position, 1)).z);
-    const near = smoothstep(this.uDist.add(1.05), this.uDist.sub(0.95), depth).toVarying();
+    const near = float(1)
+      .sub(smoothstep(this.uDist.sub(0.95), this.uDist.add(1.05), depth))
+      .toVarying();
     const hovered = select(id.equal(this.uHover), float(1), float(0)).mul(this.uHoverMix);
     const focus = this.uFocus;
     const sizeGlow = mix(float(1), mix(float(0.75), float(2.4), glow), focus);
@@ -113,9 +116,21 @@ export class Cloud {
     material.positionNode = position;
     material.scaleNode = vec2(px.mul(this.uPxScale));
     const d = length(uv().sub(0.5)).mul(2);
-    const soft = exp(d.mul(d).mul(-3.6)).mul(smoothstep(1, 0.8, d));
-    const alpha = soft.mul(near.mul(0.7).add(0.3)).mul(1.0).mul(this.uFade);
-    material.colorNode = vec4(color.mul(bright).mul(alpha), alpha);
+    // Give the core a one-device-pixel transition, even on a magnified word.
+    // A small minimum diameter keeps the far side of the cloud readable.
+    const aa = clamp(float(1.22).div(px.mul(this.uDpr)), 0.02, 0.55).toVarying();
+    const radius = clamp(float(1.26).div(px), 0.435, 0.56).toVarying();
+    const core = float(1).sub(smoothstep(radius.sub(aa), radius.add(aa), d));
+    const power = near.mul(0.57).add(0.41);
+    // Reserve the halo for the hovered word and the active neighbourhood.
+    const selected = clamp(glow.mul(focus).add(hovered.toVarying()), 0, 1);
+    const halo = exp(d.mul(d).mul(-3.6))
+      .mul(float(1).sub(smoothstep(0.8, 1, d)))
+      .mul(selected);
+    const alpha = clamp(core.mul(power).add(halo.mul(0.48)), 0, 1).mul(this.uFade);
+    const highlight = exp(d.mul(d).mul(-19)).mul(selected).mul(0.66);
+    const tint = mix(color, vec3(1, 1, 1), highlight);
+    material.colorNode = vec4(tint.mul(bright).mul(alpha), alpha);
     material.transparent = true;
     material.depthWrite = false;
     material.depthTest = false;
@@ -204,7 +219,8 @@ export class Cloud {
     spring.v = den > 0 ? Math.max(0, (num / den) * (1 - STAGGER)) : 0;
   }
 
-  setViewport(heightCss: number, fovDeg: number): void {
+  setViewport(heightCss: number, fovDeg: number, pixelRatio: number): void {
+    this.uDpr.value = pixelRatio;
     this.uPxScale.value = (2 * Math.tan((fovDeg * Math.PI) / 360)) / heightCss;
   }
 
