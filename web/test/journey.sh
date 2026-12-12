@@ -131,23 +131,23 @@ for size in "320 568" "390 844" "844 390" "820 1180" "1180 820" "1440 900"; do
 done
 browser network unroute '**/llama-3.1-8b.nn.bin'
 browser press ArrowDown
-browser wait --fn 'location.search.endsWith("&mix=1") && document.querySelector("#wheel .center").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
+browser wait --fn 'location.search.endsWith("&mix=1") && document.querySelector("#wheel [aria-selected=true]").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
 browser click '#previous'
-browser wait --fn 'document.querySelector("#wheel .center").textContent.includes("Mixtral")'
+browser wait --fn 'document.querySelector("#wheel [aria-selected=true]").textContent.includes("Mixtral")'
 browser click '#previous'
 browser click '#options button:first-child'
 browser click '#previous'
 browser reload
 browser wait --fn 'document.querySelector("#count").textContent === "2 hops"'
 browser click '#undo'
-browser wait --fn 'document.querySelector("#wheel .center").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
+browser wait --fn 'document.querySelector("#wheel [aria-selected=true]").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
 browser click '#options .goal'
 browser wait --fn 'document.querySelector("#stats").textContent.includes("2 hops · 1 hint · Mixed personal best")'
 browser click '#path'
 browser wait --fn 'document.querySelector("#reveal").hidden && document.querySelector("#taken").textContent.includes("Mixtral") && document.querySelector("#taken").textContent.includes("Llama")'
 browser press Escape
 browser click '#today'
-browser wait --fn 'document.querySelector("#current").textContent === "sky" && document.querySelector("#wheel .center").textContent.includes("Mixtral")'
+browser wait --fn 'document.querySelector("#current").textContent === "sky" && document.querySelector("#wheel [aria-selected=true]").textContent.includes("Mixtral")'
 browser click '#resume'
 browser wait --fn 'document.querySelector("#stats").textContent.includes("2 hops · 1 hint · Mixed personal best")'
 echo "PASS route history, wheel retry, quick return, restore, Undo and independent mixed optimum"
@@ -238,3 +238,47 @@ for size in "390 844" "844 390" "820 1180" "1180 820" "1440 900" "320 568"; do
   check_model_switch 'from=oil&to=plastic&m=gpt-oss-20b' saved
 done
 echo "PASS stationary game controls on fresh and saved model switches at six sizes"
+
+# Hidden words make some boards shorter, so a switch on the same word can change how many options there are.
+# The board keeps the ten-option layout either way.
+check_option_count() {
+  browser open "${base%/}/journey.html?from=trash&to=crystal&m=llama-3.1-70b"
+  browser wait --fn 'document.querySelectorAll("#options button").length > 0'
+  browser click '#options [aria-label^="rubbish,"]'
+  browser wait --fn 'document.querySelector("#current").textContent === "rubbish"'
+  browser eval 'window.spots = () => JSON.stringify(["#hub","#options button","#feedback",".actions","#wheel","#ticks","#next"].map(s => {
+    const {x,y} = document.querySelector(s).getBoundingClientRect();
+    return [s,x,y];
+  })); window.before = window.spots(); window.count = document.querySelectorAll("#options button").length'
+  browser focus '#wheel'
+  browser press ArrowDown
+  browser wait --fn 'location.search.endsWith("&mix=1") && document.querySelectorAll("#options button").length !== window.count && document.querySelector("#current").textContent === "rubbish"'
+  browser eval 'if (window.before !== window.spots()) throw Error("More options moved the board at " + innerWidth + ": " + window.spots())'
+  browser press ArrowUp
+  browser wait --fn 'document.querySelectorAll("#options button").length === window.count'
+  browser eval 'if (window.before !== window.spots()) throw Error("Fewer options moved the board at " + innerWidth + ": " + window.spots())'
+}
+for size in "390 844" "320 568" "844 390" "1280 744"; do
+  read -r w h <<<"$size"
+  browser set viewport "$w" "$h"
+  browser eval 'localStorage.clear()'
+  check_option_count
+done
+echo "PASS board stays put when a switch changes the number of options"
+
+# The wheel has ends: a notch past the first model springs back, one notch moves one model, keys stop at the ends.
+browser set viewport 1280 744
+browser open "$url"
+browser wait --fn 'document.querySelectorAll("#options button").length === 10'
+read -r x y < <(browser eval '(() => { const r = document.querySelector("#wheel").getBoundingClientRect(); return `${r.x + r.width / 2} ${r.y + r.height / 2}`; })()' | grep -v -e '---' | tr -d '"')
+browser mouse move "$x" "$y"
+browser mouse wheel -100
+browser wait 800
+browser eval 'if (document.querySelector("#wheel [aria-selected=true]").id !== "wheel-0" || location.search.includes("mix=1")) throw Error("Scrolled past the first model")'
+browser mouse wheel 100
+browser wait --fn 'location.search.endsWith("&mix=1") && document.querySelector("#wheel [aria-selected=true]").id === "wheel-1"'
+browser focus '#wheel'
+browser press End
+browser press ArrowDown
+browser wait --fn 'document.querySelector("#wheel [aria-selected=true]") === document.querySelector("#wheel [role=option]:last-child") && !document.querySelector("#switch-error").textContent'
+echo "PASS wheel ends, one notch per model and keys at the ends"

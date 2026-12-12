@@ -638,30 +638,32 @@ footer {
   border-radius: var(--radius);
   pointer-events: none;
 }
+/* The wheel is not a native scroller: one spring moves the list (a transform), so touch is handled by script. */
 #wheel {
   outline-offset: -2px;
   height: calc(2 * var(--edge) + var(--row));
   padding-block: var(--edge);
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
+  overflow: hidden;
+  touch-action: none;
   border-radius: var(--radius);
   text-align: center;
   font-size: var(--type-ui);
 }
 #wheel > div {
+  will-change: transform;
+}
+#wheel [role="option"] {
   height: var(--row);
   display: grid;
   place-items: center;
   padding: 0 4px;
   cursor: pointer;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
   user-select: none;
   color: var(--ink-dim);
 }
+/* One weight for every row: emphasis is colour and transform only, so a row passing the centre never reflows. */
 #wheel span {
+  font-weight: var(--weight-strong);
   transform: translateY(-8px) perspective(200px) rotateX(-28deg) scale(0.92);
   transition: transform var(--quick) var(--ease-out);
   overflow-wrap: anywhere;
@@ -669,12 +671,11 @@ footer {
 #wheel:focus-visible span {
   transition: none;
 }
-#wheel div:has(+ .center) span {
+#wheel [role="option"]:has(+ [aria-selected]) span {
   transform: translateY(8px) perspective(200px) rotateX(28deg) scale(0.92);
 }
-#wheel .center span {
+#wheel [aria-selected] span {
   transform: none;
-  font-weight: var(--weight-strong);
   color: var(--ice);
 }
 .pairs {
@@ -1002,7 +1003,8 @@ textarea {
     position: relative;
     width: 100%;
     gap: 6px 16px;
-    grid-template-rows: auto;
+    /* Always five rows: a board with fewer options leaves them empty, so the hub and the options never move. */
+    grid-template-rows: repeat(5, 1fr);
   }
   #options button:nth-child(n) {
     margin: 0;
