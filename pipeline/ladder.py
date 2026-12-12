@@ -79,7 +79,7 @@ HIDDEN = frozenset(
     bondage lolita busty arse asses assholes bastards bitching bitchy boobies cunts dickhead dicks dumbass jackass faggots
     fags fucked fucker fuckers fucks goddamn goddamned motherfuckers niggas niggers negroes piss pissed pisses pornographic
     raped rapes rapists retard retards retarded shite shithead shits shitting sluts wanker whores hookers orgasms orgies
-    pedophiles pedophilia pussies molestation molested dyke dykes jap wop
+    pedophiles pedophilia pussies molestation molested dyke dykes jap wop blowjobs douche bugger fanny erotica
     """.split()
 )
 

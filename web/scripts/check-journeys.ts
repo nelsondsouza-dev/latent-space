@@ -15,8 +15,10 @@ const lengths = new Map<number, number>();
 let count = 0;
 for (const model of models) {
   const games = challenges.filter((c) => c.m === model.id);
-  if (!games.length) continue;
   const rows = hideWords(checkNeighbours(await Bun.file(new URL(model.nn, dir)).arrayBuffer(), words.length, model.nn), hidden);
+  // The filter must not strand a word that had ten real options.
+  for (let i = 0; i < words.length; i++)
+    if (!hidden.has(i) && choices(rows, i).every((w) => w === i)) throw new Error(`${model.id}: ${words[i]} has no options left`);
   rows.forEach((w, k) => {
     if (hidden.has(w) && w !== Math.floor(k / NN)) throw new Error(`${model.id}: ${words[Math.floor(k / NN)]} still offers ${words[w]}`);
   });
