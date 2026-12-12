@@ -4,8 +4,10 @@
 #   index   = index-*.js plus every shared chunk, i.e. every assets/*.js that is not journey-*.js
 #             230557 (index-*.js) + 1274 (data-*.js) = 231831, + 1600 allowance (the growth one feature commit added:
 #             228310 at 1e03750 over 226710 at 7d992e5) = 233431
+#             Re-measured at 14ecf9a on 2026-12-12 (layer slider, explorer layout fixes, sentence trace): 233748,
+#             + the same 1600 allowance = 235348.
 #   journey = journey-*.js
 #             6962 at 98084e8 on 2026-12-12 (shortest-route reveal, personal bests, friend targets, edge feedback,
 #             model wheel, mixed-model scores), + 10% (696.2, rounded up to 697) = 7659. Was 5143 (4675 + 10%).
-index	233431
+index	235348
 journey	7659
