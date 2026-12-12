@@ -19,6 +19,23 @@ browser click '#read-trace'
 browser wait --fn 'document.querySelector("#trace-guide[open] article h2") && document.querySelector("#trace-guide article strong")'
 browser press Escape
 browser wait --fn '!document.querySelector("#trace-guide").open && document.activeElement.id === "read-trace" && document.querySelector("#sentence").value.includes("river")'
+for line in 'cat sat on mat over city rain lights dog falls' 'telecommunications characteristically disproportionately misrepresentation commercialization counterproductive'; do
+  browser fill '#sentence' "$line"
+  for size in "844 390" "320 568" "390 844"; do
+    read -r w h <<<"$size"
+    browser set viewport "$w" "$h"
+    browser wait --fn '(() => {
+      const labels = [...document.querySelectorAll(".near.on")];
+      if (labels.length !== document.querySelector("#sentence").value.split(" ").length) return false;
+      const bounds = labels.map(el => el.getBoundingClientRect());
+      return bounds.every((r,i) => getComputedStyle(labels[i]).visibility === "visible" &&
+        r.left >= 0 && r.right <= innerWidth && r.top >= document.querySelector("#depth").getBoundingClientRect().bottom &&
+        r.bottom <= document.querySelector("#examples").getBoundingClientRect().top &&
+        !bounds.slice(0,i).some(b => r.top < b.bottom && b.top < r.bottom && r.left < b.right && b.left < r.right));
+    })()'
+  done
+done
+echo "PASS all sentence steps visible and separated after rotation, including long words"
 browser click '#trace-example'
 browser wait --fn 'document.querySelectorAll(".near.on").length === 5 && document.querySelector("#lines path").getAttribute("d").includes("L")'
 browser fill '#sentence' 'rain mistzz city lights'

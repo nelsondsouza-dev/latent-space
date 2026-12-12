@@ -156,7 +156,7 @@ browser open "${base%/}/journey.html?from=robot&to=human&m=llama-3.1-70b"
 browser wait --fn 'document.querySelector("#current").textContent === "robot"'
 browser click '#options button[aria-label^="robotics,"]'
 browser click '#options button[aria-label^="electronics,"]'
-for size in "320 568" "390 844" "640 360" "844 390" "820 1180" "1180 820" "1440 900"; do
+for size in "320 568" "390 844" "568 320" "640 360" "844 390" "820 1180" "1180 820" "1440 900"; do
   read -r w h <<<"$size"
   browser set viewport "$w" "$h"
   browser eval '(async () => {
@@ -178,7 +178,7 @@ for size in "320 568" "390 844" "640 360" "844 390" "820 1180" "1180 820" "1440 
     if (route.scrollWidth > route.clientWidth) throw Error("Route text clipped");
   })()'
 done
-echo "PASS long options and ranks, route summary and touch targets at seven sizes"
+echo "PASS long options and ranks, route summary and touch targets at eight sizes"
 
 browser set viewport 320 568
 browser open "${base%/}/journey.html"

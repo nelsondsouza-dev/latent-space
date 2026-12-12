@@ -205,6 +205,7 @@
   }
   .trace-input:focus-within {
     border-color: var(--ice);
+    box-shadow: 0 1px var(--ice);
   }
   .trace-status {
     justify-content: space-between;
@@ -335,11 +336,28 @@
   #trace-guide p {
     margin: var(--gap) 0 0;
   }
-  .tracing #lines path {
+  .tracing #lines path:not(.leaders) {
     stroke: var(--gold);
     stroke-width: 1.5px;
     stroke-dasharray: 4 4;
     marker: url("#stop");
+  }
+  .tracing #lines .leaders {
+    stroke: var(--gold);
+    opacity: 0.6;
+  }
+  .tracing .label.near.compact {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .tracing .label.near.compact > * {
+    display: none;
+  }
+  .tracing .label.near.compact::before {
+    content: attr(data-step);
   }
   .tracing .label.near {
     color: var(--gold);
@@ -652,7 +670,7 @@
   }
   #word .hd b {
     min-width: 0;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
     font-size: var(--type-title);
     font-weight: var(--weight-medium);
   }
@@ -1263,7 +1281,8 @@
 
   /* Reserve space for the rail, then split the left edge between the two readouts. */
   #cmp .summary {
-    max-height: 170px;
+    /* Keep one mover and its heading below the model rail on short phones. */
+    max-height: min(170px, 100dvh - var(--top) - 142px);
     padding: 4px;
     overflow-y: auto;
     scrollbar-width: thin;
@@ -1312,7 +1331,7 @@
   }
   #word li button {
     max-width: 100%;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
   @media (max-width: 1400px) {
     #word {
@@ -1354,6 +1373,15 @@
     #word.two li button {
       font-size: var(--type-meta);
       padding-inline: 4px;
+    }
+  }
+  @media (min-width: 568px) and (max-width: 619px) and (max-height: 550px) {
+    #word.two li button {
+      padding-inline: 2px;
+      font-size: var(--type-caption);
+    }
+    #word.two .hd b {
+      font-size: var(--type-body);
     }
   }
   @media (max-width: 840px) {

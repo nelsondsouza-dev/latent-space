@@ -75,7 +75,12 @@ export class Orbit {
   }
 
   setReducedMotion(on: boolean): void {
-    if (on) this.idling = false;
+    if (on) this.stopIdle();
+  }
+
+  stopIdle(): void {
+    this.idling = false;
+    this.idle = 0;
   }
 
   /** The cloud's bounding sphere must fit the width, so narrow screens back off. */
@@ -158,10 +163,7 @@ export class Orbit {
   }
 
   private touch(): void {
-    if (this.idling) {
-      this.idling = false;
-      this.idle = 0;
-    }
+    this.stopIdle();
     this.onTouch();
   }
 

@@ -1,6 +1,6 @@
 ## How to read a sentence trace
 
-Each dot is a word. The **number** marks its place in your sentence. The gold line connects the dots in reading order. A gap means a word is missing from the map or outside your view.
+Each dot is a word. The **number** marks its place in your sentence. The dashed gold line follows reading order. Short solid lines connect labels to their dots. In a crowd, you may see just the number. A gap means a word is missing from the map or outside your view.
 
 ### Try the two sentences with “banks”
 

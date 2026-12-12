@@ -25,6 +25,13 @@ check_view() {
     const heading = document.querySelector("#word b");
     if (heading.scrollWidth > heading.clientWidth || heading.scrollHeight > heading.clientHeight)
       throw new Error("Focused word clipped");
+    for (const b of document.querySelectorAll("#word li button")) {
+      const range = document.createRange();
+      range.selectNodeContents(b);
+      const r = range.getBoundingClientRect(), pill = b.getBoundingClientRect();
+      if (range.getClientRects().length !== 1 || r.left < pill.left || r.right > pill.right)
+        throw new Error("Split or clipped neighbour " + b.textContent);
+    }
     for (const target of document.querySelectorAll("#word li button, #word .x, #cmp .x, #q, .about summary, #partner, #rail button, .journey")) {
       const r=target.getBoundingClientRect();
       if (r.height < 44 || r.width < 44) throw new Error("Small target " + target.outerHTML);
@@ -58,5 +65,6 @@ check_view 844 390 life
 check_view 844 390 telecommunications
 check_view 768 1024 telecommunications
 check_view 320 568 telecommunications
+check_view 568 320 telecommunication
 check_view 375 667 life
 exit "$failed"

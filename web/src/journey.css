@@ -428,7 +428,7 @@ h1 svg {
   padding: 6px var(--inset);
   display: grid;
   grid-template-columns: 2ch 1fr;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   gap: var(--inset);
   box-shadow: 0 3px 12px #0002;
 }
@@ -489,7 +489,6 @@ h1 svg {
 #optimal,
 #taken {
   white-space: pre-line;
-  overflow-wrap: anywhere;
   color: var(--secondary);
   font-size: var(--type-title);
   line-height: 1.7;
@@ -1256,13 +1255,16 @@ textarea {
   gap: 4px;
   font-size: var(--type-ui);
 }
-@media (max-width: 399px), (min-width: 780px) and (max-height: 660px) {
+@media (max-width: 399px), (min-width: 568px) and (max-height: 660px) {
   #options button[data-long] {
     font-size: var(--type-meta);
     padding: 2px var(--gap);
     display: flex;
     flex-direction: column;
     gap: 0;
+  }
+  #options button[data-long] small {
+    order: 0;
   }
 }
 @media (max-width: 567px) and (max-height: 620px) {

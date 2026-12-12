@@ -35,6 +35,7 @@ export class Labels {
   private el = requireEl('#labels');
   private lines = requireEl<SVGElement>('#lines');
   private path = document.createElementNS(SVG, 'path');
+  private leaders = document.createElementNS(SVG, 'path');
   private hover = this.make();
   private focus = this.make('focus');
   private near = Array.from({ length: NN }, () => this.make('near'));
@@ -59,7 +60,8 @@ export class Labels {
     /** The word in focus, or -1: it is not hovered, and zoom labels give way to it. */
     private focused: () => number,
   ) {
-    this.lines.append(this.path);
+    this.leaders.classList.add('leaders');
+    this.lines.append(this.path, this.leaders);
     for (const l of [this.hover, this.focus, ...this.near]) this.clear(l);
   }
 
@@ -109,14 +111,18 @@ export class Labels {
       found.map(() => 1),
     );
     ids.forEach((id, i) => {
-      if (id >= 0) this.set(this.near[i], id, `${i + 1} · ${this.words[id]}`);
+      if (id < 0) return;
+      this.near[i].el.dataset.step = String(i + 1);
+      this.set(this.near[i], id, `${i + 1} · ${this.words[id]}`);
     });
   }
 
   private drawTrail(settled: boolean): void {
     const taken: number[][] = [];
     let path = '';
+    let leaders = '';
     let join = false;
+    const points = this.trail.map((id) => (id >= 0 && this.project(id) ? { ...this.screen } : null));
     for (const [i, id] of this.trail.entries()) {
       if (id < 0) {
         join = false;
@@ -124,14 +130,52 @@ export class Labels {
       }
       const label = this.near[i];
       label.el.classList.toggle('on', settled);
-      if (!settled || !this.place(label, id, taken)) {
+      const point = points[i];
+      if (!settled || !point) {
+        label.el.style.visibility = 'hidden';
         join = false;
         continue;
       }
-      path += `${join ? 'L' : 'M'}${this.screen.x.toFixed(1)} ${this.screen.y.toFixed(1)}`;
+      const { x, y } = point;
+      const anchor = `${x.toFixed(1)} ${y.toFixed(1)}`;
+      path += `${join ? 'L' : 'M'}${anchor}`;
       join = true;
+      // Keep the gold path on the actual words. Move captions around the dots,
+      // falling back to a numbered stop when there isn't room for the full word.
+      const { el } = label;
+      const full = Number(el.dataset.w);
+      const fits = (a: number, b: number, w: number) =>
+        !taken.some(([l, t, width]) => a < l + width + 2 && l < a + w + 2 && Math.abs(b - t) < 26) &&
+        !points.some((p) => p && p.x > a - 5 && p.x < a + w + 5 && p.y > b - 5 && p.y < b + 29);
+      let best = Infinity;
+      let left = 0,
+        top = 0,
+        width = full;
+      for (const w of [full, 24]) {
+        if (best < 48) break;
+        const anchors = [x + 8, x - w - 8, x - w / 2, ...taken.flatMap(([l, , size]) => [l - w - 3, l + size + 3])];
+        for (let b = this.labelTop; b + 24 <= this.labelBottom; b += 26) {
+          const dy = b + 12 - y;
+          if (Math.abs(dy) >= best) continue;
+          for (const a of anchors) {
+            const l = Math.max(3, Math.min(a, innerWidth - w - 3));
+            const distance = Math.hypot(Math.max(0, l + 12 - x, x - l - w + 12), dy);
+            if (distance >= best || !fits(l, b, w)) continue;
+            best = distance;
+            left = l;
+            top = b;
+            width = w;
+          }
+        }
+      }
+      el.classList.toggle('compact', width !== full);
+      el.style.visibility = Number.isFinite(best) ? 'visible' : 'hidden';
+      el.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+      taken.push([left, top, width]);
+      leaders += `M${anchor}L${Math.max(left + 12, Math.min(x, left + width - 12))} ${top + 12}`;
     }
     this.path.setAttribute('d', path);
+    this.leaders.setAttribute('d', leaders);
   }
 
   /** Place every visible label for this frame. The focus labels and lines wait for the morph to `settled`. */
@@ -184,12 +228,21 @@ export class Labels {
 
   private clear({ el }: Label): void {
     el.dataset.idx = '-1';
-    el.classList.remove('on');
+    el.classList.remove('on', 'compact');
   }
 
   private clearNear(): void {
     for (const l of this.near) this.clear(l);
+    this.leaders.removeAttribute('d');
     this.nearCount = 0;
+  }
+
+  private project(idx: number): boolean {
+    const { rest } = this.cloud;
+    this.proj.set(rest[idx * 3], rest[idx * 3 + 1], rest[idx * 3 + 2]).project(this.orbit.camera);
+    this.screen.x = (this.proj.x * 0.5 + 0.5) * innerWidth;
+    this.screen.y = (0.5 - this.proj.y * 0.5) * innerHeight;
+    return this.proj.z < 1 && Math.abs(this.proj.x) < 1.05 && Math.abs(this.proj.y) < 1.05;
   }
 
   /**
@@ -197,22 +250,19 @@ export class Labels {
    * land on one already placed (`taken`) stays hidden; its point is still lit and joined by its line.
    */
   private place({ el }: Label, idx: number, taken?: number[][]): boolean {
-    const { rest } = this.cloud;
-    this.proj.set(rest[idx * 3], rest[idx * 3 + 1], rest[idx * 3 + 2]).project(this.orbit.camera);
-    const visible = this.proj.z < 1 && Math.abs(this.proj.x) < 1.05 && Math.abs(this.proj.y) < 1.05;
-    this.screen.x = (this.proj.x * 0.5 + 0.5) * innerWidth;
-    this.screen.y = (0.5 - this.proj.y * 0.5) * innerHeight;
+    const visible = this.project(idx);
     const { x, y } = this.screen;
     const width = Number(el.dataset.w) || 0;
-    let left = x + 10;
-    let top = y - 28;
-    const clearAt = (a: number, b: number) => !taken?.some(([l, t, w]) => a < l + w && l < a + width && Math.abs(b - t) < (this.trail.length ? 26 : LABEL_H));
-    if (taken && (this.trail.length || innerWidth <= 540)) {
+    const right = innerWidth - width - 4;
+    let left = Math.max(4, Math.min(x + 10 > right ? x - width - 10 : x + 10, right));
+    let top = Math.max(2, Math.min(y - 28, innerHeight - 28));
+    const clearAt = (a: number, b: number) => !taken?.some(([l, t, w]) => a < l + w && l < a + width && Math.abs(b - t) < LABEL_H);
+    if (taken && innerWidth <= 540) {
       // Try each quadrant before hiding a crowded label. Keep the path anchored to the point.
       const place = [
-        [Math.min(left, innerWidth - width - 4), top],
+        [Math.min(x + 10, right), top],
         [x - width - 10, top],
-        [Math.min(left, innerWidth - width - 4), y + 6],
+        [Math.min(x + 10, right), y + 6],
         [x - width - 10, y + 6],
       ].find(([a, b]) => a >= 2 && a + width <= innerWidth - 2 && b >= this.labelTop && b + 26 <= this.labelBottom && clearAt(a, b));
       if (!place) {
@@ -261,7 +311,9 @@ export class Labels {
         el.dataset.w = String(el.offsetWidth);
       }
       const { el } = this.zoom[s];
-      const [left, top, width] = [central.x[k] + 8, central.y[k] - LABEL_H / 2, Number(el.dataset.w)];
+      const width = Number(el.dataset.w);
+      const left = Math.min(central.x[k] + 8, innerWidth - width - 4);
+      const top = central.y[k] - LABEL_H / 2;
       el.style.transform = `translate3d(${left}px, ${top}px, 0)`;
       const clear = !taken.some(([l, t, w]) => left < l + w && l < left + width && Math.abs(top - t) < LABEL_H);
       if (clear) taken.push([left, top, width]);

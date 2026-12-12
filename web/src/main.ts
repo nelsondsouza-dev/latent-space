@@ -339,6 +339,8 @@ async function main(): Promise<void> {
     () => {
       pendingPartner++;
       search.dismiss();
+      // Stop the idle turn so the reading order stays still between sentences.
+      orbit.stopIdle();
     },
     (ids) => labels.trace(ids),
   );
