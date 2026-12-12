@@ -1352,6 +1352,15 @@
       --reserve: 24px;
     }
   }
+  @media (min-width: 568px) and (max-width: 739px) and (max-height: 429px) {
+    /* Keep the focus point and its label between the word card and the folded map. */
+    #word:not(.two) {
+      max-width: calc(50vw - var(--pad) - 12px);
+    }
+    body.word #map:not(.open) {
+      --k: 0.29;
+    }
+  }
   @media (min-width: 568px) and (max-width: 779px) and (max-height: 550px) {
     body.cmp #map:not(.open) {
       --k: 0.29;

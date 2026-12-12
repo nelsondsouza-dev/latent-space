@@ -61,3 +61,16 @@ browser eval '(() => {
   if (q.scrollWidth > q.clientWidth) throw Error("Focused word clipped in search");
 })()'
 echo "PASS narrow focus label, search and failed layer track"
+
+browser set viewport 568 320
+browser open "$base/?m=qwen2.5-72b&w=telecommunications"
+browser wait --fn 'document.querySelector(".focus.on")?.style.visibility === "visible"'
+browser eval '(async () => {
+  await document.fonts.ready;
+  await Promise.all(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {})));
+  const box = s => document.querySelector(s).getBoundingClientRect();
+  const pill = box(".focus"), card = box("#word"), map = box("#map");
+  if (pill.top < box("#depth").bottom || pill.left < card.right || (pill.right > map.left && pill.bottom > map.top))
+    throw Error("Landscape focus label obscured");
+})()'
+echo "PASS landscape focus clears the slider, word card and folded map"

@@ -89,8 +89,10 @@ async function main(): Promise<void> {
   const railEl = requireEl('#rail');
   const examples = requireEl('#examples');
   const centreInFreeSpace = (instant = false) => {
-    // A focused word is framed where it always was; the whole cloud sits in the middle of the space below the search field and rail.
-    if (innerWidth >= innerHeight && focus.idx >= 0) return orbit.setCentreY(innerHeight / 2, instant);
+    if (innerWidth >= innerHeight && focus.idx >= 0) {
+      // The focus label rises 28px above its point. Leave another 6px under the layer slider.
+      return orbit.setCentreY(Math.max(innerHeight / 2, depth.root.getBoundingClientRect().bottom + 34), instant);
+    }
     const shown = (el: HTMLElement) => el.classList.contains('on');
     const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom, depth.root.getBoundingClientRect().bottom);
     labels.labelTop = chrome + 2;
