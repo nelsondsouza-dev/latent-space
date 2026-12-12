@@ -7,6 +7,7 @@ const link = (id: string) => el(id) as HTMLAnchorElement;
 const dialog = (id: string) => el(id) as HTMLDialogElement;
 const today = daily(new Date());
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
 button('help').onclick = () => dialog('rules').showModal();
 
 // A quiet sky behind the graph. Painted only on resize, never an animation loop.
@@ -74,7 +75,7 @@ function celebrate() {
         { transform: `${ray} translateY(-36px)`, opacity: 1 },
         { transform: `${ray} translateY(-${i % 2 ? 70 : 95}px)`, opacity: 0 },
       ],
-      { duration: 540, easing: 'cubic-bezier(.23,1,.32,1)' },
+      { duration: 540, easing },
     );
     burst.onfinish = () => star.remove();
   }
@@ -187,7 +188,7 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
       return;
     }
     el('current').textContent = words[at];
-    el('current').style.fontSize = `min(2rem, ${10 / Math.max(5, words[at].length)}rem)`;
+    el('current').style.setProperty('--word-fit', `${10 / Math.max(5, words[at].length)}rem`);
     const suggested = hints.includes(at) ? hint(rows, dist, at) : undefined;
     button('hint').disabled = dist[at] <= 1 || suggested !== undefined;
     const prev = dist[path[path.length - 2]];
@@ -218,7 +219,7 @@ function play(game: Challenge, model: Model, models: Model[], words: string[], r
               { opacity: 0.45, transform: 'scale(.94)' },
               { opacity: 1, transform: 'scale(1)' },
             ],
-            { duration: 200, easing: 'cubic-bezier(.23,1,.32,1)' },
+            { duration: 200, easing },
           );
         }
       };

@@ -1,0 +1,112 @@
+/* Shared foundations for the explorer and Semantic Journey. Keep diagram geometry local. */
+@layer foundations {
+  :root {
+    color-scheme: dark;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+
+    --bg: #07080c;
+    --ink: #e9ecf5;
+    --ink-dim: #a2afc6;
+    --secondary: #c2cede;
+    --line: rgba(233, 236, 245, 0.14);
+    --panel: rgba(9, 11, 17, 0.92);
+    --ice: #a6dcff;
+    --gold: #ffd593;
+    --accent: #c9d3ff;
+
+    /* Type roles are shared even when page layouts diverge. */
+    --type-caption: 0.6875rem;
+    --type-meta: 0.75rem;
+    --type-small: 0.8125rem;
+    --type-ui: 0.875rem;
+    --type-body: 1rem;
+    --type-title: 1.125rem;
+    --type-heading: 1.25rem;
+    --type-feature: 2rem;
+    --type-display: clamp(2.375rem, 5vw, 4.25rem);
+    --type-result: clamp(1.75rem, 4vw, 2.625rem);
+    --weight-normal: 400;
+    --weight-medium: 500;
+    --weight-strong: 600;
+    --tracking-label: 0.14em;
+    --tracking-title: -0.04em;
+
+    --gap: 8px;
+    --inset: 12px;
+    --pad: max(16px, env(safe-area-inset-left));
+    --touch: 44px;
+    --brand-width: 7.75rem;
+    --radius: 8px;
+    --card-radius: 14px;
+    --dialog-radius: 22px;
+    --pill: 999px;
+    --press: scale(0.97);
+    --quick: 140ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    background: var(--bg);
+    color: var(--ink);
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ice);
+    outline-offset: 3px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    width: var(--brand-width);
+    min-height: var(--touch);
+    color: var(--ink-dim);
+    font-size: var(--type-meta);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .mode-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--touch);
+    padding: 0 var(--gap);
+    font-size: var(--type-ui);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    color: var(--gold);
+    transition:
+      transform var(--quick) var(--ease-out),
+      color var(--quick) ease;
+  }
+  @media (max-width: 840px) {
+    .brand {
+      display: none;
+    }
+  }
+  @media (max-width: 540px) {
+    .mode-link {
+      font-size: var(--type-small);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --quick: 0ms;
+      --press: none;
+    }
+  }
+}

@@ -1,17 +1,5 @@
-* {
-  box-sizing: border-box;
-}
-:root {
-  font-family: ui-sans-serif, system-ui, sans-serif;
-  color-scheme: dark;
-  --ice: #99ddff;
-  --gold: #ffd593;
-  --muted: #a2afc6;
-  --line: #ffffff24;
-  --ease: cubic-bezier(0.23, 1, 0.32, 1);
-  color: #edf5ff;
-  background: #060914;
-}
+@import "./design.css";
+
 body {
   margin: 0;
   min-height: 100svh;
@@ -32,12 +20,12 @@ body :is(#board, #finish, main, button, a, p, div)[hidden] {
   display: none;
 }
 button,
-a {
+a:where(:not(.brand, .mode-link)) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 44px;
+  min-height: var(--touch);
   border: 0;
   background: none;
   color: inherit;
@@ -46,23 +34,20 @@ a {
   cursor: pointer;
   padding: 0 10px;
   transition:
-    color 0.15s,
-    background-color 0.15s,
-    border-color 0.15s,
-    transform 0.12s var(--ease);
+    color var(--quick),
+    background-color var(--quick),
+    border-color var(--quick),
+    transform var(--quick) var(--ease-out);
   touch-action: manipulation;
 }
 button:disabled {
   opacity: 0.48;
   cursor: default;
 }
-:focus-visible {
-  outline: 2px solid var(--ice);
-  outline-offset: 3px;
-}
+
 button:enabled:active,
 a:active {
-  transform: scale(0.97);
+  transform: var(--press);
 }
 header,
 footer,
@@ -81,18 +66,16 @@ footer {
   justify-content: space-between;
   gap: 10px;
   padding: 12px 3.5%;
-  font-size: 14px;
-  color: var(--muted);
+  font-size: var(--type-ui);
+  color: var(--ink-dim);
 }
+
 header {
-  padding-top: max(12px, env(safe-area-inset-top));
+  padding: max(11px, env(safe-area-inset-top)) var(--pad) 11px;
+  gap: 0;
 }
-.logo {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  color: white;
-  gap: 10px;
+header nav {
+  margin-left: auto;
 }
 svg {
   stroke: currentColor;
@@ -101,15 +84,6 @@ svg {
   stroke-linejoin: round;
   fill: none;
   width: 18px;
-}
-.logo svg {
-  width: 34px;
-  color: var(--ice);
-  fill: #0a0d19;
-}
-.spark {
-  fill: var(--gold);
-  stroke: none;
 }
 #explore {
   margin-left: 12px;
@@ -145,11 +119,11 @@ main {
   padding: clamp(8px, 2vh, 28px) 10px 0;
 }
 #edition {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ink-dim);
 }
 h1,
 h2,
@@ -157,17 +131,17 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(38px, 5vw, 68px);
-  letter-spacing: -0.06em;
+  font-size: var(--type-display);
+  letter-spacing: var(--tracking-title);
   line-height: 1.2;
   margin: 6px 0 10px;
   gap: 0.37em;
-  font-weight: 540;
+  font-weight: var(--weight-medium);
   color: #cef0ff;
 }
 h1 svg {
   width: 1.4em;
-  color: #a3b6ce;
+  color: var(--ink-dim);
 }
 #to,
 #result {
@@ -176,9 +150,9 @@ h1 svg {
 #instruction,
 #stats,
 #contrast {
-  font-size: 15px;
+  font-size: var(--type-ui);
   line-height: 1.5;
-  color: #bac6d7;
+  color: var(--secondary);
 }
 #board,
 #finish {
@@ -239,8 +213,9 @@ h1 svg {
   border-color: #92daff18;
 }
 #current {
-  font-weight: 570;
-  letter-spacing: -0.04em;
+  font-size: min(var(--type-feature), var(--word-fit));
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-title);
   overflow-wrap: anywhere;
   text-align: center;
   max-width: 95%;
@@ -257,22 +232,22 @@ h1 svg {
   pointer-events: auto;
   position: relative;
   justify-self: start;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   background: #101c30;
   border: 1px solid #324967;
-  border-radius: 30px;
-  font-size: 17px;
+  border-radius: var(--pill);
+  font-size: var(--type-body);
   width: max-content;
   max-width: 56%;
   padding: 6px 22px;
   overflow-wrap: anywhere;
-  gap: 12px;
+  gap: var(--inset);
   box-shadow: 0 3px 12px #0002;
 }
 #options small {
   font-variant-numeric: tabular-nums;
-  color: #9bb5d1;
-  font-size: 11px;
+  color: var(--ink-dim);
+  font-size: var(--type-caption);
 }
 #options button:nth-child(even) {
   justify-self: end;
@@ -295,7 +270,7 @@ h1 svg {
   margin-right: 9%;
 }
 #options .visited {
-  color: #a0aec2;
+  color: var(--ink-dim);
   border-style: dashed;
 }
 #options .suggested,
@@ -318,7 +293,7 @@ h1 svg {
 }
 .trail {
   gap: 6px;
-  font-size: 14px;
+  font-size: var(--type-ui);
 }
 #feedback {
   color: var(--ice);
@@ -328,18 +303,18 @@ h1 svg {
   display: none;
 }
 .route {
-  gap: 12px;
+  gap: var(--inset);
   max-width: 90vw;
-  font-size: 15px;
+  font-size: var(--type-ui);
 }
 #count {
-  color: #d2def0;
+  color: var(--secondary);
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--type-small);
   font-variant-numeric: tabular-nums;
 }
 #path {
-  color: var(--muted);
+  color: var(--ink-dim);
   overflow: auto;
   white-space: pre;
   border-left: 1px solid var(--line);
@@ -347,13 +322,13 @@ h1 svg {
 }
 .actions {
   margin: 18px 0 6px;
-  gap: 8px;
-  font-size: 14px;
+  gap: var(--gap);
+  font-size: var(--type-ui);
 }
 .actions button,
 .primary,
 dialog button {
-  border-radius: 24px;
+  border-radius: var(--pill);
   border: 1px solid var(--line);
   padding: 0 18px;
 }
@@ -362,7 +337,7 @@ dialog button {
 }
 footer {
   width: 100%;
-  font-size: 13px;
+  font-size: var(--type-small);
   padding-bottom: max(8px, env(safe-area-inset-bottom));
 }
 #model {
@@ -371,14 +346,14 @@ footer {
 #finish {
   text-align: center;
   align-content: center;
-  gap: 12px;
+  gap: var(--inset);
 }
 .badge {
   width: 72px;
   background: #482e19;
   color: var(--gold);
   box-shadow: 0 0 56px #f9af4c66;
-  font-size: 34px;
+  font-size: var(--type-feature);
   border-color: var(--gold);
   margin: 12px;
 }
@@ -388,17 +363,17 @@ footer {
 .badge span {
   position: absolute;
   pointer-events: none;
-  font-size: 15px;
+  font-size: var(--type-ui);
 }
 h2 {
-  font-size: clamp(28px, 4vw, 42px);
-  letter-spacing: -0.045em;
+  font-size: var(--type-result);
+  letter-spacing: var(--tracking-title);
 }
 #result {
   outline: none;
 }
 .primary {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   margin: 5px 0;
 }
 #cross {
@@ -408,15 +383,15 @@ h2 {
 }
 #break {
   color: var(--gold);
-  font-size: 14px;
+  font-size: var(--type-ui);
 }
 dialog {
-  border-radius: 22px;
+  border-radius: var(--dialog-radius);
   padding: 26px;
   max-width: min(440px, 92vw);
-  background: #101b30;
+  background: var(--panel);
   border: 1px solid #456585;
-  color: #f3f7ff;
+  color: var(--ink);
 }
 dialog::backdrop {
   background: #030815cc;
@@ -424,7 +399,7 @@ dialog::backdrop {
 dialog p {
   margin: 14px 0;
   line-height: 1.5;
-  color: #c5d1e4;
+  color: var(--secondary);
 }
 textarea {
   width: 100%;
@@ -439,8 +414,8 @@ textarea {
   padding: 12px 20px;
   background: #d5ecff;
   color: #102542;
-  font-size: 14px;
-  border-radius: 24px;
+  font-size: var(--type-ui);
+  border-radius: var(--pill);
   width: max-content;
   max-width: 94%;
   text-align: center;
@@ -464,16 +439,16 @@ textarea {
 @media (max-width: 700px) {
   header,
   footer {
-    font-size: 12px;
+    font-size: var(--type-meta);
     padding: 5px 10px;
   }
-  .logo {
-    font-size: 14px;
-    gap: 5px;
-    padding: 0;
+
+  header {
+    gap: 2px;
+    padding: 11px var(--pad);
   }
-  .logo svg {
-    width: 25px;
+  header .mode-link {
+    padding: 0;
   }
   nav button,
   #explore {
@@ -481,7 +456,7 @@ textarea {
   }
   #explore {
     margin-left: 3px;
-    min-height: 44px;
+    min-height: var(--touch);
     border: 0;
   }
   #explore span {
@@ -491,7 +466,7 @@ textarea {
     padding: 6px 8px 0;
   }
   h1 {
-    font-size: clamp(25px, 7vw, 39px);
+    font-size: clamp(1.5625rem, 7vw, 2.4375rem);
     margin: 4px auto;
   }
   h1 svg {
@@ -500,13 +475,13 @@ textarea {
   #instruction,
   #stats,
   #contrast {
-    font-size: 13px;
+    font-size: var(--type-small);
   }
   #board {
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;
-    gap: 8px;
+    gap: var(--gap);
     min-height: max-content;
     margin: 10px auto;
   }
@@ -514,7 +489,7 @@ textarea {
     width: auto;
     min-width: 126px;
     aspect-ratio: auto;
-    border-radius: 50px;
+    border-radius: var(--pill);
     padding: 7px 18px;
     min-height: 46px;
     box-shadow: 0 0 24px #359aff50;
@@ -533,7 +508,7 @@ textarea {
     margin: 0;
     width: 100%;
     max-width: 100%;
-    font-size: 15px;
+    font-size: var(--type-ui);
     padding: 5px 6px;
     gap: 7px;
   }
@@ -542,7 +517,7 @@ textarea {
   }
   .actions {
     gap: 4px;
-    font-size: 13px;
+    font-size: var(--type-small);
     margin: 10px 0 4px;
   }
   .actions button {
@@ -556,7 +531,7 @@ textarea {
   }
   #feedback,
   .route {
-    font-size: 13px;
+    font-size: var(--type-small);
   }
   footer div {
     display: flex;
@@ -571,14 +546,15 @@ textarea {
   }
 }
 @media (max-width: 359px) {
-  .logo svg {
+  .mode-link span {
     display: none;
   }
+
   .actions button {
     padding: 0 6px;
   }
   .actions {
-    font-size: 12px;
+    font-size: var(--type-meta);
   }
 }
 /* On a landscape phone keep all ten moves in reach while the route grows. */
@@ -586,11 +562,9 @@ textarea {
   header,
   footer {
     padding: 0 12px;
-    font-size: 12px;
+    font-size: var(--type-meta);
   }
-  header .logo {
-    font-size: 14px;
-  }
+
   main {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 32%;
@@ -603,10 +577,10 @@ textarea {
     align-self: end;
   }
   #edition {
-    font-size: 10px;
+    font-size: var(--type-caption);
   }
   h1 {
-    font-size: clamp(20px, 2.8vw, 32px);
+    font-size: clamp(var(--type-heading), 2.8vw, var(--type-feature));
     gap: 0.25em;
     margin: 4px auto;
   }
@@ -619,7 +593,7 @@ textarea {
   #contrast,
   #break,
   #rematch {
-    font-size: 13px;
+    font-size: var(--type-small);
   }
   #board,
   #finish {
@@ -640,7 +614,7 @@ textarea {
   #options button:nth-child(n) {
     width: max-content;
     max-width: 63%;
-    font-size: 14px;
+    font-size: var(--type-ui);
     padding: 4px 12px;
     gap: 6px;
     margin: 0;
@@ -667,7 +641,7 @@ textarea {
   .route {
     max-width: 29vw;
     gap: 6px;
-    font-size: 13px;
+    font-size: var(--type-small);
   }
   #path {
     padding-left: 6px;
@@ -677,7 +651,7 @@ textarea {
     flex-wrap: wrap;
     margin: 0;
     gap: 4px;
-    font-size: 13px;
+    font-size: var(--type-small);
   }
   .actions button {
     padding: 0 9px;

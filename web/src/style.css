@@ -1,31 +1,17 @@
+@import "./design.css";
+
 @layer app {
   :root {
-    --bg: #07080c;
-    --ink: #e9ecf5;
-    --ink-dim: rgba(233, 236, 245, 0.52);
-    --line: rgba(233, 236, 245, 0.1);
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-    --pad: max(16px, env(safe-area-inset-left));
     --top: calc(max(16px, env(safe-area-inset-top)) + 46px); /* below the search field */
     --w: 208px; /* a model's width in the rail */
-    font-family: ui-sans-serif, "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-    color-scheme: dark;
-  }
-
-  * {
-    box-sizing: border-box;
   }
 
   html,
   body {
-    margin: 0;
     height: 100%;
     overflow: hidden;
     background: radial-gradient(120% 100% at 50% 42%, #0d1018 0%, var(--bg) 58%, #040508 100%);
     color: var(--ink);
-    -webkit-font-smoothing: antialiased;
-    -webkit-tap-highlight-color: transparent;
   }
 
   #gl {
@@ -50,7 +36,7 @@
     height: 6px;
     margin: -3px 0 0 -3px;
     border-radius: 50%;
-    background: #c9d3ff;
+    background: var(--accent);
     opacity: 0.5;
     animation: breathe 1.8s ease-in-out infinite alternate;
     transition: opacity 240ms ease-out;
@@ -80,11 +66,7 @@
   .brand {
     position: absolute;
     left: 0;
-    top: 8px;
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-dim);
+    top: -5px;
   }
 
   .journey,
@@ -92,21 +74,21 @@
     pointer-events: auto;
     position: absolute;
     top: -5px;
-    padding: 12px 8px;
-    min-height: 44px;
-    font-size: 14px;
-    color: #ffd593;
-    text-decoration: none;
+
     transition:
-      transform 130ms var(--ease-out),
-      color 140ms ease;
+      transform var(--quick) var(--ease-out),
+      color var(--quick) ease;
   }
   .journey {
-    left: 124px;
+    left: var(--brand-width);
   }
   .compare-picker {
     right: 76px;
-    color: #c9d3ff;
+    padding: var(--inset) var(--gap);
+    min-height: var(--touch);
+    font-size: var(--type-ui);
+    font-weight: var(--weight-medium);
+    color: var(--accent);
   }
   #partner {
     position: absolute;
@@ -116,7 +98,7 @@
     cursor: pointer;
   }
   .compare-picker:focus-within {
-    outline: 2px solid #c9d3ff;
+    outline: 2px solid var(--accent);
     border-radius: 12px;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -128,7 +110,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .journey:active,
     .compare-picker:active {
-      transform: scale(0.97);
+      transform: var(--press);
     }
   }
   #q {
@@ -136,10 +118,10 @@
     width: min(300px, 100% - 104px);
     padding: 8px 2px;
     font: inherit;
-    font-size: 16px;
+    font-size: var(--type-body);
     text-align: center;
     color: var(--ink);
-    caret-color: #c9d3ff;
+    caret-color: var(--accent);
     background: none;
     border: 0;
     border-bottom: 1px solid var(--line);
@@ -265,7 +247,7 @@
     }
   }
   #rail button:focus-visible {
-    outline: 1px solid #c9d3ff;
+    outline: 1px solid var(--accent);
     outline-offset: -3px;
   }
   #rail b,
@@ -277,8 +259,8 @@
   }
   /* a name is shrunk until it fits the item (about 0.56 em per character), never below 11px; below that it wraps at its hyphens */
   #rail b {
-    font-size: clamp(11px, calc((var(--w) - 20px) / (var(--n) * 0.56)), 14px);
-    font-weight: 500;
+    font-size: clamp(var(--type-caption), calc((var(--w) - 20px) / (var(--n) * 0.56)), var(--type-ui));
+    font-weight: var(--weight-medium);
     line-height: 1.3;
     white-space: normal;
     text-wrap: balance;
@@ -321,7 +303,7 @@
     transform: rotate(-135deg);
   }
   .chev:focus-visible {
-    outline: 1px solid #c9d3ff;
+    outline: 1px solid var(--accent);
     opacity: 0.7;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -330,7 +312,7 @@
     }
   }
   #rail small {
-    font-size: 11px;
+    font-size: var(--type-caption);
     line-height: 1.4;
     color: var(--ink-dim);
   }
@@ -343,7 +325,7 @@
     width: 280px;
     max-width: calc(100vw - 2 * var(--pad));
     padding: 10px 12px 12px;
-    border-radius: 14px;
+    border-radius: var(--card-radius);
     opacity: 0;
     transform: translateY(-4px);
     pointer-events: none;
@@ -362,7 +344,7 @@
   #word .hd {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--gap);
     min-width: 0;
   }
   #word .hd i {
@@ -376,12 +358,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 17px;
-    font-weight: 500;
+    font-size: var(--type-title);
+    font-weight: var(--weight-medium);
   }
   #word .hd span {
     flex: none;
-    font-size: 12px;
+    font-size: var(--type-meta);
     color: var(--ink-dim);
   }
   #word .x {
@@ -391,18 +373,18 @@
     margin: -4px -6px -4px auto;
     padding: 0;
     font: inherit;
-    font-size: 18px;
+    font-size: var(--type-title);
     line-height: 1;
     color: var(--ink-dim);
     background: none;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius);
     cursor: pointer;
     touch-action: manipulation;
   }
   #word .note {
     margin: 6px 0 0;
-    font-size: 12px;
+    font-size: var(--type-meta);
     color: var(--ink-dim);
   }
   #word .note:not(:empty) + .note {
@@ -415,7 +397,7 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: var(--inset);
     margin-top: 8px;
   }
   #word h3 {
@@ -423,8 +405,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 11px;
-    font-weight: 400;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-normal);
     color: var(--ink-dim);
   }
   #word ol {
@@ -438,12 +420,12 @@
   #word li button {
     padding: 4px 9px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--type-small);
     line-height: 1.3;
     color: rgba(233, 236, 245, 0.7);
     background: none;
     border: 1px solid transparent;
-    border-radius: 999px;
+    border-radius: var(--pill);
     cursor: pointer;
     touch-action: manipulation;
     opacity: 0;
@@ -451,7 +433,7 @@
     transition:
       opacity 200ms var(--ease-out) calc(var(--i) * 25ms),
       transform 200ms var(--ease-out) calc(var(--i) * 25ms),
-      color 140ms ease;
+      color var(--quick) ease;
   }
   #word li button.in {
     opacity: 1;
@@ -463,7 +445,7 @@
     animation: pop 260ms var(--ease-out);
   }
   #word li button:active {
-    transform: scale(0.97);
+    transform: var(--press);
     transition-delay: 0s;
     transition-duration: 100ms;
   }
@@ -503,7 +485,7 @@
     pointer-events: auto;
     padding: 4px;
     margin: 0 -4px -4px;
-    border-radius: 14px;
+    border-radius: var(--card-radius);
     background: rgba(8, 10, 15, 0.72);
   }
   #cmp.on {
@@ -520,7 +502,7 @@
     min-height: 32px;
     padding: 0 10px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--type-small);
     text-align: left;
     white-space: nowrap;
     overflow: hidden;
@@ -528,13 +510,13 @@
     color: var(--ink-dim);
     background: none;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius);
     cursor: pointer;
     touch-action: manipulation;
     transition:
-      transform 140ms var(--ease-out),
-      color 140ms var(--ease-out),
-      background-color 140ms var(--ease-out);
+      transform var(--quick) var(--ease-out),
+      color var(--quick) var(--ease-out),
+      background-color var(--quick) var(--ease-out);
   }
   #cmp .m.on {
     color: var(--ink);
@@ -548,28 +530,28 @@
     height: 32px;
     padding: 0;
     font: inherit;
-    font-size: 18px;
+    font-size: var(--type-title);
     line-height: 1;
     color: var(--ink-dim);
     background: none;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius);
     cursor: pointer;
     touch-action: manipulation;
-    transition: transform 140ms var(--ease-out);
+    transition: transform var(--quick) var(--ease-out);
   }
   #cmp .m:active:not(.on),
   #cmp .x:active {
-    transform: scale(0.97);
+    transform: var(--press);
   }
   #cmp .sim {
     margin: 8px 10px 4px;
-    font-size: 12px;
+    font-size: var(--type-meta);
     color: var(--ink-dim);
   }
   #cmp .sim b {
-    font-size: 15px;
-    font-weight: 500;
+    font-size: var(--type-ui);
+    font-weight: var(--weight-medium);
     color: var(--ink);
   }
   #cmp ol {
@@ -580,17 +562,17 @@
   #cmp li button {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--gap);
     width: 100%;
     min-height: 34px;
     padding: 0 10px;
     font: inherit;
-    font-size: 14px;
+    font-size: var(--type-ui);
     text-align: left;
     color: var(--ink);
     background: none;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius);
     cursor: pointer;
     touch-action: manipulation;
     opacity: 0;
@@ -604,7 +586,7 @@
     transform: none;
   }
   #cmp li button:active {
-    transform: scale(0.98);
+    transform: var(--press);
     transition-delay: 0s;
     transition-duration: 100ms;
   }
@@ -628,7 +610,7 @@
     height: 340px;
     pointer-events: auto;
     touch-action: manipulation;
-    border-radius: 22px;
+    border-radius: var(--dialog-radius);
     background: rgba(9, 11, 17, 0.6);
     box-shadow: inset 0 0 0 1.5px var(--line);
     transform-origin: 100% 100%;
@@ -639,7 +621,7 @@
   }
   #map.open {
     transform: none;
-    background: rgba(9, 11, 17, 0.9);
+    background: var(--panel);
   }
   #map .hd {
     position: absolute;
@@ -647,11 +629,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--gap);
     padding: 10px 10px 0 16px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 140ms var(--ease-out);
+    transition: opacity var(--quick) var(--ease-out);
   }
   #map.open .hd {
     opacity: 1;
@@ -660,19 +642,19 @@
   }
   #map .nm {
     min-width: 0;
-    font-size: 13px;
+    font-size: var(--type-small);
     line-height: 1.3;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: color 140ms ease;
+    transition: color var(--quick) ease;
   }
   #map .nm.dim {
     color: var(--ink-dim);
   }
   #map .nm small {
     margin-left: 8px;
-    font-size: 11px;
+    font-size: var(--type-caption);
     color: var(--ink-dim);
   }
   #map .cmp {
@@ -680,20 +662,20 @@
     min-height: 32px;
     padding: 0 12px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--type-meta);
     color: var(--ink-dim);
     background: none;
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: var(--pill);
     cursor: pointer;
     touch-action: manipulation;
     transition:
-      transform 140ms var(--ease-out),
-      color 140ms ease,
-      border-color 140ms ease;
+      transform var(--quick) var(--ease-out),
+      color var(--quick) ease,
+      border-color var(--quick) ease;
   }
   #map .cmp:active {
-    transform: scale(0.97);
+    transform: var(--press);
   }
   #map .cmp[aria-pressed="true"] {
     color: var(--ink);
@@ -738,7 +720,7 @@
     opacity: 0.85;
     pointer-events: none;
     transition:
-      transform 140ms var(--ease-out),
+      transform var(--quick) var(--ease-out),
       opacity 160ms ease;
   }
   #map .plane > button.code {
@@ -753,7 +735,7 @@
     opacity: 1;
   }
   #map .plane > button:focus-visible {
-    outline: 1px solid #c9d3ff;
+    outline: 1px solid var(--accent);
     outline-offset: 4px;
   }
   #map .plane > button.loading {
@@ -802,11 +784,11 @@
     align-items: center;
     gap: 6px;
     padding: 3px 8px 3px 7px;
-    font-size: 13px;
+    font-size: var(--type-small);
     line-height: 1.2;
     white-space: nowrap;
     color: var(--ink);
-    border-radius: 999px;
+    border-radius: var(--pill);
     background: rgba(8, 10, 15, 0.78);
     border: 1px solid var(--line);
     opacity: 0;
@@ -822,7 +804,7 @@
     border-radius: 50%;
   }
   .label.near {
-    font-size: 11px;
+    font-size: var(--type-caption);
     color: var(--ink-dim);
     background: none;
     border-color: transparent;
@@ -832,7 +814,7 @@
   }
   .label.zoom {
     padding: 3px 4px;
-    font-size: 12px;
+    font-size: var(--type-meta);
     color: rgba(233, 236, 245, 0.78);
     text-shadow:
       0 0 5px var(--bg),
@@ -845,7 +827,7 @@
     display: none;
   }
   .label.focus {
-    font-size: 15px;
+    font-size: var(--type-ui);
   }
 
   /* about: attribution and one sentence on what the page shows */
@@ -858,11 +840,11 @@
   .about summary {
     list-style: none;
     cursor: pointer;
-    font-size: 12px;
-    letter-spacing: 0.14em;
+    font-size: var(--type-meta);
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
     color: var(--ink-dim);
-    transition: color 140ms ease;
+    transition: color var(--quick) ease;
   }
   .about summary::-webkit-details-marker {
     display: none;
@@ -877,9 +859,9 @@
     top: 28px;
     width: min(300px, calc(100vw - 2 * var(--pad)));
     padding: 12px 14px;
-    border-radius: 14px;
-    background: rgba(9, 11, 17, 0.9);
-    font-size: 13px;
+    border-radius: var(--card-radius);
+    background: var(--panel);
+    font-size: var(--type-small);
     line-height: 1.5;
     color: var(--ink-dim);
   }
@@ -897,7 +879,7 @@
 
   .about .support {
     margin-top: 10px;
-    font-size: 11px;
+    font-size: var(--type-caption);
   }
   .about .support a {
     color: inherit;
@@ -911,17 +893,17 @@
     padding: 24px;
     background: var(--bg);
     color: var(--ink-dim);
-    font-size: 14px;
+    font-size: var(--type-ui);
     line-height: 1.55;
   }
   .seo h1 {
-    font-size: 20px;
-    font-weight: 500;
+    font-size: var(--type-heading);
+    font-weight: var(--weight-medium);
     color: var(--ink);
   }
   .seo h2 {
-    font-size: 15px;
-    font-weight: 500;
+    font-size: var(--type-ui);
+    font-weight: var(--weight-medium);
     color: var(--ink);
   }
   html.js .seo:not(.show) {
@@ -991,11 +973,9 @@
     }
   }
   @media (max-width: 840px) {
-    .brand {
-      display: none;
-    }
     .journey {
-      left: -6px;
+      left: 0;
+      padding-inline: 0;
     }
     #q {
       width: min(300px, 100% - 352px);
@@ -1007,11 +987,11 @@
     }
     .compare-picker {
       right: 48px;
-      font-size: 12px;
+      font-size: var(--type-meta);
       padding-inline: 4px;
     }
     .about summary {
-      font-size: 10px;
+      font-size: var(--type-caption);
       letter-spacing: 0.08em;
     }
     #q {
