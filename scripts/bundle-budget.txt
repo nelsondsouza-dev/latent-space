@@ -9,5 +9,7 @@
 #   journey = journey-*.js
 #             6962 at 98084e8 on 2026-12-12 (shortest-route reveal, personal bests, friend targets, edge feedback,
 #             model wheel, mixed-model scores), + 10% (696.2, rounded up to 697) = 7659. Was 5143 (4675 + 10%).
+#             8808 at d8bcdc7 on 2026-12-12 (difficulty ladder, inline model wheel with sound, distinct finishes,
+#             shareable postcard), + 10% (880.8, rounded up to 881) = 9689.
 index	235348
-journey	7659
+journey	9689
