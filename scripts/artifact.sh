@@ -49,9 +49,18 @@ DIST="$EXPORT/web/dist"
 mkdir -p "$OUT/data"
 for f in index.html journey.html _headers favicon.svg og.png robots.txt sitemap.xml; do
   [ -f "$DIST/$f" ] || refuse "build output lacks $f"
-  cp "$DIST/$f" "$OUT/$f"
+  cp "$DIST/$f" "$OUT/$f" || refuse "cannot copy $f"
 done
-cp -r "$DIST/assets" "$OUT/assets"
+# assets/: exactly the bundles the two pages reference (scripts, styles, preloads), nothing else.
+mkdir "$OUT/assets" || refuse "cannot create assets/"
+mapfile -t asset_files < <(grep -ohE 'assets/[A-Za-z0-9._-]+\.(js|css)' "$DIST/index.html" "$DIST/journey.html" | LC_ALL=C sort -u)
+[ ${#asset_files[@]} -gt 0 ] || refuse "the pages reference no bundles"
+for f in "${asset_files[@]}"; do
+  [ -f "$DIST/$f" ] || refuse "a page references $f but the build did not emit it"
+  cp "$DIST/$f" "$OUT/$f" || refuse "cannot copy $f"
+done
+extra=$(cd "$DIST" && find assets -type f | LC_ALL=C sort | comm -23 - <(printf '%s\n' "${asset_files[@]}"))
+[ -z "$extra" ] || refuse "the build emitted bundles no page references: ${extra//$'\n'/ }"
 data_files=(words.json models.json)
 while IFS= read -r f; do data_files+=("$f"); done < <(python3 -I -c '
 import json, sys
@@ -59,20 +68,17 @@ for m in json.load(open(sys.argv[1]))["models"]:
     print(m["file"]); print(m["nn"])' "$DIST/data/models.json")
 for f in "${data_files[@]}"; do
   [ -f "$DIST/data/$f" ] || refuse "build output lacks data/$f"
-  cp "$DIST/data/$f" "$OUT/data/$f"
+  cp "$DIST/data/$f" "$OUT/data/$f" || refuse "cannot copy data/$f"
 done
 if [ $preview -eq 1 ]; then printf 'User-agent: *\nDisallow: /\n' >"$OUT/robots.txt"; fi
 
-# Allowlist: only the files above, assets/ without source maps or dotfiles, under the per-file limit.
+# Allowlist: only the files above and the referenced bundles, under the per-file limit.
 declare -A allowed=([index.html]=1 [journey.html]=1 [_headers]=1 [favicon.svg]=1 [og.png]=1 [robots.txt]=1 [sitemap.xml]=1)
 for f in "${data_files[@]}"; do allowed["data/$f"]=1; done
+for f in "${asset_files[@]}"; do allowed["$f"]=1; done
 while IFS= read -r -d '' p; do
   p=${p#./}
-  base=${p##*/}
-  case "$p" in
-    assets/*) case "$base" in .* | *.map) refuse "not allowed in the artifact: $p" ;; esac ;;
-    *) [ -n "${allowed[$p]:-}" ] || refuse "not allowed in the artifact: $p" ;;
-  esac
+  [ -n "${allowed[$p]:-}" ] || refuse "not allowed in the artifact: $p"
   [ "$(stat -c %s "$OUT/$p")" -le "$MAX_FILE" ] || refuse "$p is over the 25 MiB per-file limit of Workers static assets"
 done < <(cd "$OUT" && find . -mindepth 1 \( -type f -o -type l -o -type p -o -type s \) -print0)
 [ -z "$(find "$OUT" -type l -print -quit)" ] || refuse "symlink in the artifact"
