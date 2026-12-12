@@ -9,6 +9,16 @@ browser open "${base%/}/?m=qwen2.5-72b"
 browser wait --fn 'document.body.classList.contains("ready")'
 browser wait --load networkidle
 browser click '#start-trace'
+browser fill '#sentence' 'mistzz'
+browser wait --fn 'document.querySelector("#matches").textContent.includes("0 of 1") && document.querySelectorAll("#examples button").length === 3'
+browser click '#examples button:nth-child(2)'
+browser wait --fn 'document.querySelector("#matches").textContent === "4 of 4 mapped"'
+browser click '#examples button:nth-child(3)'
+browser wait --fn 'document.querySelector("#matches").textContent === "5 of 5 mapped" && document.querySelector("#examples [aria-pressed=true]").textContent.includes("river")'
+browser click '#read-trace'
+browser wait --fn 'document.querySelector("#trace-guide[open] article h2") && document.querySelector("#trace-guide article strong")'
+browser press Escape
+browser wait --fn '!document.querySelector("#trace-guide").open && document.activeElement.id === "read-trace" && document.querySelector("#sentence").value.includes("river")'
 browser click '#trace-example'
 browser wait --fn 'document.querySelectorAll(".near.on").length === 5 && document.querySelector("#lines path").getAttribute("d").includes("L")'
 browser fill '#sentence' 'rain mistzz city lights'

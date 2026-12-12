@@ -158,7 +158,8 @@
     display: none;
   }
   #start-trace,
-  #trace button {
+  #trace button,
+  #trace-guide button {
     cursor: pointer;
     min-height: var(--touch);
     pointer-events: auto;
@@ -169,17 +170,19 @@
       color var(--quick);
   }
   #start-trace:active,
-  #trace button:active {
+  #trace button:active,
+  #trace-guide button:active {
     transform: var(--press);
   }
   @media (hover: hover) and (pointer: fine) {
     #start-trace:hover,
-    #trace button:hover {
+    #trace button:hover,
+    #trace-guide button:hover {
       color: var(--ink);
     }
   }
   .tracing {
-    --top: calc(max(8px, env(safe-area-inset-top)) + 112px);
+    --top: calc(max(8px, env(safe-area-inset-top)) + 92px);
   }
   #trace {
     position: fixed;
@@ -192,27 +195,47 @@
     font-size: var(--type-meta);
     color: var(--ink-dim);
   }
-  #trace div {
+  .trace-input,
+  .trace-status {
     display: flex;
+    align-items: center;
+  }
+  .trace-input {
     border-bottom: 1px solid var(--line);
   }
-  #trace div:focus-within {
+  .trace-input:focus-within {
     border-color: var(--ice);
+  }
+  .trace-status {
+    justify-content: space-between;
+    gap: var(--gap);
+    text-align: left;
+  }
+  .trace-status button {
+    flex: none;
+  }
+  #matches:empty,
+  #trace-note:has(+ #matches:not(:empty)) {
+    display: none;
   }
   #trace p {
     margin: 0;
     line-height: 20px;
   }
-  #trace button,
+  .trace-status button,
+  .trace-input button,
+  #trace-guide button,
   #sentence {
     border: 0;
     background: none;
   }
-  #trace #end-trace {
+  #trace #end-trace,
+  #trace-guide button {
     width: var(--touch);
     font-size: var(--type-heading);
   }
   #sentence {
+    min-height: var(--touch);
     min-width: 0;
     flex: 1;
     text-align: center;
@@ -225,6 +248,92 @@
     overflow: auto;
     overflow-wrap: anywhere;
     color: var(--gold);
+  }
+  #examples {
+    position: fixed;
+    inset: auto var(--pad) max(12px, env(safe-area-inset-bottom));
+    margin: auto;
+    max-width: 760px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--gap);
+  }
+  #examples button {
+    padding: 4px var(--gap);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    text-wrap: balance;
+  }
+  #examples button[aria-pressed="true"] {
+    color: var(--gold);
+    border-color: currentColor;
+    background: #261e14;
+  }
+  @media (max-width: 619px) and (orientation: portrait) {
+    #examples {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+  #trace-guide {
+    width: min(490px, 100% - 2 * var(--pad));
+    max-height: calc(100dvh - 2 * var(--pad));
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--dialog-radius);
+    background: #101520;
+    color: var(--secondary);
+    font-size: var(--type-ui);
+    line-height: 1.55;
+  }
+  #trace-guide[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  #trace-guide::backdrop {
+    background: #03050bc9;
+  }
+  #trace-guide form,
+  .trace-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  #trace-guide form {
+    padding: 6px var(--gap) 6px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .trace-legend {
+    color: var(--gold);
+    font-size: var(--type-small);
+  }
+  .trace-legend i {
+    width: 1em;
+    border-top: 1px dashed currentColor;
+  }
+  #trace-guide article {
+    padding: 20px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    outline-offset: -3px;
+  }
+  #trace-guide :is(h2, h3, strong) {
+    color: var(--ink);
+    font-weight: var(--weight-strong);
+  }
+  #trace-guide h2 {
+    font-size: var(--type-heading);
+    line-height: 1.25;
+    margin: 0;
+  }
+  #trace-guide h3 {
+    margin: 1.4em 0 0;
+    font-size: var(--type-body);
+  }
+  #trace-guide p {
+    margin: var(--gap) 0 0;
   }
   .tracing #lines path {
     stroke: var(--gold);
@@ -243,20 +352,17 @@
   }
   @media (min-width: 560px) and (max-height: 550px) {
     .tracing {
-      --top: calc(max(8px, env(safe-area-inset-top)) + 68px);
+      --top: calc(max(8px, env(safe-area-inset-top)) + 48px);
     }
     #trace:not([hidden]) {
       display: grid;
-      grid-template-columns: minmax(280px, 1fr) 42%;
+      width: min(880px, 100% - 2 * var(--pad));
+      grid-template-columns: 45% 1fr;
       align-items: center;
       column-gap: var(--gap);
     }
     #trace-note {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
-    #matches:empty {
-      display: none;
+      line-height: 14px;
     }
   }
   @media (max-width: 359px) {

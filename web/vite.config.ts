@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { marked } from 'marked';
 import { defineConfig, type Plugin } from 'vite';
 
 // Where the support link in the About panel points. While it still holds the placeholder the link is not rendered.
@@ -20,11 +21,15 @@ function pageFromData(dataDir: string): Plugin {
       const preload = [`models.json`, `words.json`, models[0].file]
         .map((f) => `<link rel="preload" as="fetch" crossorigin href="/data/${f}" />`)
         .join('\n    ');
-      return html
-        .replace('<!--MODEL_COUNT-->', String(models.length))
-        .replace('<!--MODEL_LIST-->', list)
-        .replace('<!--SUPPORT-->', support)
-        .replace('<!--PRELOAD-->', preload);
+      return (
+        html
+          // Only the checked-in guide is rendered. Trace input stays plain text in the browser.
+          .replace('<!--TRACE_GUIDE-->', () => marked.parse(readFileSync(new URL('./src/trace-guide.md', import.meta.url), 'utf8'), { async: false }))
+          .replace('<!--MODEL_COUNT-->', String(models.length))
+          .replace('<!--MODEL_LIST-->', list)
+          .replace('<!--SUPPORT-->', support)
+          .replace('<!--PRELOAD-->', preload)
+      );
     },
   };
 }

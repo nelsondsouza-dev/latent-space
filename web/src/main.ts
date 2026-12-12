@@ -87,6 +87,7 @@ async function main(): Promise<void> {
   const wordEl = requireEl('#word');
   const input = requireEl<HTMLInputElement>('#q');
   const railEl = requireEl('#rail');
+  const examples = requireEl('#examples');
   const centreInFreeSpace = (instant = false) => {
     // A focused word is framed where it always was; the whole cloud sits in the middle of the space below the search field and rail.
     if (innerWidth >= innerHeight && focus.idx >= 0) return orbit.setCentreY(innerHeight / 2, instant);
@@ -94,7 +95,12 @@ async function main(): Promise<void> {
     const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom, depth.root.getBoundingClientRect().bottom);
     labels.labelTop = chrome + 2;
     labels.labelBottom = innerHeight;
-    if (innerWidth >= innerHeight || document.body.classList.contains('tracing')) return orbit.setCentreY((chrome + innerHeight) / 2, instant);
+    if (document.body.classList.contains('tracing')) {
+      const edge = examples.getBoundingClientRect().top;
+      labels.labelBottom = edge - 2;
+      return orbit.setCentreY((chrome + edge) / 2, instant);
+    }
+    if (innerWidth >= innerHeight) return orbit.setCentreY((chrome + innerHeight) / 2, instant);
     const top = Math.max(chrome, shown(wordEl) ? wordEl.getBoundingClientRect().bottom : 0);
     const bottom = Math.min(mapEl.getBoundingClientRect().top, shown(cmpEl) ? cmpEl.getBoundingClientRect().top : innerHeight);
     labels.labelTop = top + 2;

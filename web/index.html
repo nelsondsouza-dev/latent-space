@@ -88,14 +88,30 @@
     </header>
 
     <section id="trace" hidden aria-label="Trace a sentence">
-      <div>
-        <input id="sentence" aria-label="Trace up to ten words" placeholder="Type up to 10 words" maxlength="140" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="trace-note" />
+      <div class="trace-input">
+        <input id="sentence" aria-label="Trace up to ten words" placeholder="Type up to 10 words" autocorrect="off" maxlength="140" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="trace-note" />
         <button id="end-trace" aria-label="Close sentence trace">×</button>
       </div>
-      <p id="trace-note">Lines follow word order. Text stays on this device.</p>
-      <button id="trace-example">Try “rain falls over city lights” ↗</button>
-      <p id="matches" role="status"></p>
+      <div class="trace-status">
+        <p id="trace-note">Choose a sentence below or type your own.</p>
+        <p id="matches" role="status"></p>
+        <button id="read-trace" aria-haspopup="dialog" aria-controls="trace-guide">How it works</button>
+      </div>
+      <div id="examples" role="group" aria-label="Try a sentence from the word library">
+        <button id="trace-example">Rain falls over city lights</button>
+        <button>Money flows between banks</button>
+        <button>Birds rest along river banks</button>
+      </div>
     </section>
+    <dialog id="trace-guide" aria-label="How to read a sentence trace">
+      <form method="dialog">
+        <div class="trace-legend" aria-hidden="true">
+          <span>1 · Rain</span><i></i><span>2 · falls</span><i></i><span>3 · over</span>
+        </div>
+        <button aria-label="Close guide" autofocus>×</button>
+      </form>
+      <article tabindex="0" aria-label="Trace guide"><!--TRACE_GUIDE--></article>
+    </dialog>
 
     <div id="rail" role="group" aria-label="Model strip"></div>
     <div id="depth" hidden>

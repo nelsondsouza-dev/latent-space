@@ -15,12 +15,17 @@ export function sentenceTrace(index: WordIndex, start: () => void, highlight: (i
   const open = requireEl('#start-trace');
   const panel = requireEl('#trace');
   const input = requireEl<HTMLInputElement>('#sentence');
-  const example = requireEl('#trace-example');
+  const examples = document.querySelectorAll<HTMLButtonElement>('#examples button');
+  const guide = requireEl<HTMLDialogElement>('#trace-guide');
+  requireEl('#read-trace').onclick = () => {
+    guide.showModal();
+    requireEl('article', guide).scrollTop = 0;
+  };
   const status = requireEl('#matches');
   function update() {
     const { ids, missing, limited } = traceWords(input.value, index);
     highlight(ids);
-    example.hidden = ids.length > 0;
+    for (const option of examples) option.setAttribute('aria-pressed', String(input.value === option.textContent));
     status.textContent = !ids.length
       ? ''
       : [limited ? 'First 10 only' : '', `${ids.length - missing.length} of ${ids.length} mapped`, missing.length ? `Missing “${missing.join('”, “')}”` : '']
@@ -28,11 +33,14 @@ export function sentenceTrace(index: WordIndex, start: () => void, highlight: (i
           .join(' · ');
   }
   open.hidden = false;
-  open.onclick = () => {
+  open.onclick = (event) => {
     start();
     document.body.classList.add('tracing');
     panel.hidden = false;
-    input.focus();
+    update();
+    // Keep the three choices above the fold without opening a software keyboard.
+    if (!event.detail || matchMedia('(pointer: fine)').matches) input.focus();
+    else examples[0].focus({ preventScroll: true });
   };
   const close = () => {
     input.value = '';
@@ -46,12 +54,15 @@ export function sentenceTrace(index: WordIndex, start: () => void, highlight: (i
   input.onkeydown = (e) => {
     if (e.key === 'Enter') input.blur();
   };
-  example.onclick = () => {
-    input.value = 'rain falls over city lights';
-    update();
-    input.blur();
-  };
+  for (const option of examples) {
+    option.onclick = () => {
+      input.value = option.textContent ?? '';
+      input.blur();
+      update();
+    };
+  }
   return (e: KeyboardEvent) => {
+    if (guide.open) return true;
     if (panel.hidden) return false;
     if (e.key === 'Escape') close();
     else if (document.activeElement === input) return true;
