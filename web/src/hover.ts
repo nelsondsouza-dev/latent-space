@@ -5,52 +5,68 @@ import type { Labels } from './labels';
 import { pickNearest } from './pick';
 
 const RADIUS = { mouse: 16, touch: 30 }; // px; how far from a point the pointer may be and still pick it
-const TAP_MOVE = 8; // px; a touch that moves farther is a drag
-const TAP_MS = 350; // a touch held longer is not a tap
+const TAP_MOVE = 8; // px; a pointer that moves farther is a drag
+const TAP_MS = 350; // a press held longer is not a tap
 const hoverQuery = matchMedia('(hover: hover) and (pointer: fine)');
 
-/** Pointer to word: a hovering mouse or a tap names the nearest point; `update` runs once per frame. */
+/** Pointer to word: hover previews a word. A click or tap selects the word under the initial press. */
 export class Hover {
   private pointer = { x: 0, y: 0, inside: false, dirty: false };
-  private down: { x: number; y: number; t: number } | null = null;
+  private down: { x: number; y: number; t: number; word: number } | null = null;
   private viewProj = new Matrix4();
 
   constructor(
-    canvas: HTMLElement,
+    space: HTMLElement,
     private cloud: Cloud,
     private orbit: Orbit,
     private labels: Labels,
+    selectWord: (word: number) => void,
   ) {
-    canvas.addEventListener('pointermove', (e) => {
+    space.addEventListener('pointermove', (e) => {
       if (this.down && Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > TAP_MOVE) this.down = null;
       if (e.pointerType !== 'mouse' || !hoverQuery.matches) return;
+      // Let the label under the pointer take priority over dots behind it.
+      const label = (e.target as HTMLElement).dataset.idx;
+      this.pointer.inside = label === undefined;
+      if (label !== undefined) {
+        if (Number(label) !== labels.hoverIdx) labels.hideHover();
+        return;
+      }
       this.pointer.x = e.clientX;
       this.pointer.y = e.clientY;
-      this.pointer.inside = true;
       this.pointer.dirty = true;
     });
-    canvas.addEventListener('pointerleave', (e) => {
-      // A finger leaves immediately after pointerup. Keep the word it just picked.
+    space.addEventListener('pointerleave', (e) => {
+      // Keep a touch preview in sentence trace after finger lift.
       if (e.pointerType !== 'mouse') return;
       this.pointer.inside = false;
       labels.hideHover();
     });
-    // touch: a tap shows the nearest word, until the next tap or drag
-    canvas.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse') return;
-      this.pointer.inside = false;
-      // A second contact cancels the tap for both fingers of a pinch.
-      this.down = e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
-    });
-    canvas.addEventListener('pointercancel', () => {
+    // Capture before Orbit clears the hover label and starts rotating the view.
+    space.addEventListener(
+      'pointerdown',
+      (e) => {
+        this.pointer.inside = false;
+        this.down = null;
+        if (!e.isPrimary || e.button !== 0 || !this.cloud.settled) return;
+        const x = e.clientX;
+        const y = e.clientY;
+        const label = (e.target as HTMLElement).dataset.idx;
+        const word = label === undefined ? this.pick(x, y, e.pointerType === 'mouse' ? RADIUS.mouse : RADIUS.touch) : Number(label);
+        if (word >= 0) this.down = { x, y, word, t: performance.now() };
+      },
+      true,
+    );
+    space.addEventListener('pointercancel', () => {
       this.down = null;
     });
-    canvas.addEventListener('pointerup', (e) => {
-      if (e.pointerType === 'mouse' || !this.down) return;
-      const { x, y, t } = this.down;
+    space.addEventListener('pointerup', (e) => {
+      if (!this.down) return;
+      const { x, y, t, word } = this.down;
       this.down = null;
       if (Math.hypot(e.clientX - x, e.clientY - y) > TAP_MOVE || performance.now() - t > TAP_MS) return;
-      labels.setHover(this.pick(e.clientX, e.clientY, RADIUS.touch));
+      this.pointer.inside = false;
+      if (this.cloud.settled) selectWord(word);
     });
   }
 

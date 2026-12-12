@@ -85,6 +85,7 @@ export class Search {
 
   /** Show a word in the field without searching (it was chosen elsewhere). */
   show(word: number): void {
+    clearTimeout(this.timer);
     this.input.value = this.words[word];
     this.input.classList.remove('miss');
   }

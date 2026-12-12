@@ -307,6 +307,7 @@ export class Labels {
         if (s < 0) continue;
         zoomIdx[s] = idx;
         const { el, text } = this.zoom[s];
+        el.dataset.idx = String(idx);
         text.textContent = this.words[idx];
         el.dataset.w = String(el.offsetWidth);
       }

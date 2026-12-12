@@ -68,8 +68,9 @@ async function main(): Promise<void> {
   const scene = new Scene();
   scene.add(cloud.sprite);
 
+  const space = requireEl('#space');
   const orbit = new Orbit(
-    canvas,
+    space,
     reduced,
     () => labels.hideHover(),
     (dx) => rail.nudge(dx),
@@ -194,11 +195,14 @@ async function main(): Promise<void> {
     focus: (w) => focus.focusWord(w),
     clear: () => focus.clear(),
   });
-  const hover = new Hover(canvas, cloud, orbit, labels);
   const chooseWord = (w: number) => {
     search.show(w);
     focus.focusWord(w);
   };
+  const hover = new Hover(space, cloud, orbit, labels, (w) => {
+    if (document.body.classList.contains('tracing')) labels.setHover(w);
+    else chooseWord(w);
+  });
   const card = new WordCard(
     wordEl,
     words.words,
