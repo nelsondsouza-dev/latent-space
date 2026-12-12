@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Usage: bash web/test/panel-overlap.sh http://127.0.0.1:4391
+# 28-model build. Check both collisions and a passing portrait control.
+set -euo pipefail
+base=${1:-http://127.0.0.1:4391}
+browser() { agent-browser --session "compare-layout-$$" "$@"; }
+trap 'browser close >/dev/null' EXIT
+failed=0
+check_view() {
+  local width=$1 height=$2 word=$3
+  echo "$width×$height $word"
+  browser set viewport "$width" "$height" >/dev/null
+  browser open "${base%/}/?m=llama-3.2-1b&w=$word&vs=llama-3.1-70b" >/dev/null
+  browser wait --fn "document.querySelector('#word b')?.textContent === '$word' && document.querySelectorAll('#word li').length === 20 && document.querySelector('#cmp')?.classList.contains('on')" >/dev/null
+  browser wait --load networkidle >/dev/null
+  if ! browser eval '(async () => {
+    await document.fonts.ready;
+    await Promise.all(document.getAnimations().filter(a=>a instanceof CSSTransition).map(a=>a.finished.catch(()=>{})));
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    const word = box("#word"), panel = box("#cmp"), brand = box(".brand");
+    const overlap = (x,y) => Math.min(x.right,y.right) > Math.max(x.left,y.left)
+      ? Math.max(0,Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)) : 0;
+    const result = {width:innerWidth,height:innerHeight,wordBottom:word.bottom,panelTop:panel.top,
+      wordOverlap:overlap(word,panel),brandOverlap:overlap(brand,panel)};
+    if(!word.height || !panel.height || result.wordOverlap || result.brandOverlap)
+      throw new Error(JSON.stringify(result));
+    return result;
+  })()'; then
+    failed=1
+  fi
+}
+check_view 1280 720 responsibility
+check_view 844 390 life
+check_view 375 667 life
+exit "$failed"

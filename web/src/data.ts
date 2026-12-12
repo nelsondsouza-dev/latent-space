@@ -85,8 +85,12 @@ export function loadPositions(model: Model, words: number): Promise<Float32Array
   });
 }
 
+export function loadNeighbourRows(model: Model, words: number): Promise<Uint16Array> {
+  return once(model.nn, (buf) => checkNeighbours(buf, words, model.nn));
+}
+
 /** A word's NN nearest words in this model, nearest first. Loaded when the first word is focused. */
 export async function loadNeighbours(model: Model, words: number, word: number): Promise<number[]> {
-  const rows = await once(model.nn, (buf) => checkNeighbours(buf, words, model.nn));
+  const rows = await loadNeighbourRows(model, words);
   return Array.from(rows.subarray(word * NN, (word + 1) * NN));
 }

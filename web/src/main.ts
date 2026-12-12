@@ -208,7 +208,25 @@ async function main(): Promise<void> {
     () => scheduleUrl(),
   );
 
+  const picker = requireEl<HTMLSelectElement>('#partner');
+  picker.add(new Option('Compare with…', ''));
+  picker.options[0].disabled = true;
+  models.models.forEach((model, i) => {
+    picker.add(new Option(model.name, String(i)));
+  });
+  picker.disabled = models.models.length < 2;
+  function syncPicker() {
+    models.models.forEach((_, i) => {
+      picker.options[i + 1].disabled = i === current;
+    });
+    picker.value = slots ? String(partnerOf()) : '';
+  }
+  syncPicker();
+  picker.onchange = () => void compareWith(Number(picker.value), true);
+  picker.onkeydown = (e) => e.stopPropagation();
+
   function renderPanel(fresh: boolean, animate: boolean): void {
+    syncPicker();
     if (!slots) return;
     const [a, b] = slots;
     const pos = [cache.get(a), cache.get(b)];
@@ -233,6 +251,7 @@ async function main(): Promise<void> {
     const flipped = slots?.includes(i) ?? false;
     if (slots && !flipped) slots = slots[0] === current ? [i, slots[1]] : [slots[0], i]; // the shown slot takes the new model
     current = i;
+    pendingPartner++;
     orbit.setHomeCentre(homeCentre(i, pos), reduced);
     ui(instant, () => {
       modelMap.setCurrent(i);
@@ -249,10 +268,13 @@ async function main(): Promise<void> {
     scheduleUrl();
   }
 
+  let pendingPartner = 0;
   async function compareWith(j: number, instant = false): Promise<void> {
     if (j === current) return;
+    const request = ++pendingPartner;
     const pos = await load(j);
-    if (!pos) return;
+    if (request !== pendingPartner) return;
+    if (!pos) return syncPicker();
     slots = [current, j];
     ui(instant, () => {
       modelMap.setPartner(j);
@@ -265,8 +287,10 @@ async function main(): Promise<void> {
   }
 
   function endCompare(instant: boolean): void {
+    pendingPartner++;
     if (!slots) return;
     slots = null;
+    syncPicker();
     ui(instant, () => {
       modelMap.setPartner(-1);
       document.body.classList.remove('cmp');

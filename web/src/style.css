@@ -87,6 +87,50 @@
     color: var(--ink-dim);
   }
 
+  .journey,
+  .compare-picker {
+    pointer-events: auto;
+    position: absolute;
+    top: -5px;
+    padding: 12px 8px;
+    min-height: 44px;
+    font-size: 14px;
+    color: #ffd593;
+    text-decoration: none;
+    transition:
+      transform 130ms var(--ease-out),
+      color 140ms ease;
+  }
+  .journey {
+    left: 124px;
+  }
+  .compare-picker {
+    right: 76px;
+    color: #c9d3ff;
+  }
+  #partner {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .compare-picker:focus-within {
+    outline: 2px solid #c9d3ff;
+    border-radius: 12px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .journey:hover,
+    .compare-picker:hover {
+      color: white;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .journey:active,
+    .compare-picker:active {
+      transform: scale(0.97);
+    }
+  }
   #q {
     pointer-events: auto;
     width: min(300px, 100% - 104px);
@@ -306,17 +350,6 @@
     transition:
       opacity 180ms var(--ease-out),
       transform 180ms var(--ease-out);
-  }
-  /* the backdrop is a blurred plate, so it has no box edge on the cloud */
-  #word::before {
-    content: "";
-    position: absolute;
-    inset: -8px;
-    z-index: -1;
-    border-radius: 24px;
-    background: rgba(8, 10, 15, 0.8);
-    filter: blur(12px);
-    pointer-events: none;
   }
   #word.on {
     opacity: 1;
@@ -912,21 +945,90 @@
     color: var(--ink-dim);
   }
 
-  @media (max-width: 520px) {
+  /* Reserve space for the rail, then split the left edge between the two readouts. */
+  #cmp {
+    max-height: calc(100dvh - var(--top) - 78px);
+    overflow-y: auto;
+  }
+  body.word #cmp {
+    max-height: 150px;
+  }
+  body.word #cmp ol,
+  body.word #cmp .sim span {
+    display: none;
+  }
+  #word {
+    --start: var(--top);
+    --reserve: 24px;
+    top: var(--start);
+    max-height: calc(100dvh - var(--start) - var(--reserve));
+    overflow-y: auto;
+    background: rgba(8, 10, 15, 0.78);
+    scrollbar-width: thin;
+  }
+  body.cmp #word {
+    --reserve: 174px;
+  }
+  #word li {
+    min-width: 0;
+  }
+  #word li button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 1400px) {
+    #word {
+      --start: calc(var(--top) + 54px);
+    }
+  }
+  @media (min-width: 780px) and (max-height: 550px) {
+    body.word.cmp .info {
+      margin-left: 380px;
+      width: min(270px, 100vw - 600px);
+    }
+    body.cmp #word {
+      --reserve: 24px;
+    }
+  }
+  @media (max-width: 840px) {
     .brand {
       display: none;
     }
+    .journey {
+      left: -6px;
+    }
+    #q {
+      width: min(300px, 100% - 352px);
+    }
+  }
+  @media (max-width: 540px) {
+    .journey span {
+      display: none;
+    }
+    .compare-picker {
+      right: 48px;
+      font-size: 12px;
+      padding-inline: 4px;
+    }
+    .about summary {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+    #q {
+      width: calc(100% - 186px);
+      margin-right: 70px;
+    }
+    #word {
+      --reserve: 174px;
+    }
+  }
+  @media (max-width: 520px) {
     #map {
       --k: 0.42;
       width: min(340px, calc(100vw - 24px));
     }
     :root {
       --w: 156px; /* a model's width in the rail */
-    }
-    /* a focused word's card says more than the list of most-moved words, and the cloud needs the room */
-    body.word #cmp ol,
-    body.word #cmp .sim span {
-      display: none;
     }
     /* the card sits under the rail, across the width */
     #word,

@@ -45,6 +45,7 @@ export class WordCard {
 
   /** A word was chosen: show it now, its neighbours follow when they arrive. */
   open(word: number): void {
+    this.root.scrollTop = 0;
     this.dot.style.background = this.cssColor(word);
     this.word.textContent = this.words[word];
     this.cat.textContent = this.category(word);

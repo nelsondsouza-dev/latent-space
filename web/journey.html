@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#080b17" />
+  <title>Semantic Journey · Latent space</title>
+  <meta name="description" content="A daily word game through the neighbourhoods of open-weight language models. Pick a nearby word and find the shortest route to the goal." />
+  <meta property="og:title" content="Semantic Journey · Can you find a shorter path?" />
+  <meta property="og:description" content="Ten neighbouring words. One destination. A new challenge every day." />
+  <meta property="og:image" content="https://adaptiveweights.com/og.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/journey.css" />
+</head>
+<body>
+  <canvas aria-hidden="true" id="stars"></canvas>
+  <header>
+    <a href="journey.html" class="logo">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 24 16 9l6 17 9-15"/><circle cx="6" cy="24" r="3"/><circle cx="16" cy="9" r="3"/><circle cx="22" cy="26" r="3"/><path class="spark" d="m31 4 1.5 5 4 1.5-4 1.5-1.5 5-1.5-5-5-1.5 5-1.5Z"/></svg>
+      Semantic Journey
+    </a>
+    <nav>
+      <button id="help">How to play</button>
+      <a id="explore" href="./">Explore<span> map</span> ↗</a>
+    </nav>
+  </header>
+  <p id="loading" role="status">Finding a route…</p>
+  <main hidden>
+    <section class="brief">
+      <div id="edition"></div>
+      <h1><span id="from"></span><svg viewBox="0 0 88 24" aria-hidden="true"><circle cx="4" cy="12" r="3"/><path d="M13 12h65" stroke-dasharray="2 6"/><path d="m74 5 8 7-8 7"/></svg><span id="to"></span></h1>
+      <p id="instruction"></p>
+    </section>
+    <div id="board" role="group" aria-label="Choose your next word">
+      <svg id="links" aria-hidden="true"></svg>
+      <div id="hub"><span id="current"></span></div>
+      <div id="options"></div>
+    </div>
+    <section id="finish" hidden>
+      <div class="badge" aria-hidden="true">✦</div>
+      <h2 id="result" tabindex="-1"></h2>
+      <p id="stats"></p>
+      <button id="score" class="primary">Share result ↗</button>
+      <div id="cross">
+        <p id="contrast" role="status"></p>
+        <a id="break"></a>
+        <a id="rematch"></a>
+      </div>
+    </section>
+    <div class="trail">
+      <div id="feedback" role="status"></div>
+      <div class="route"><strong id="count"></strong><div id="path"></div></div>
+    </div>
+    <div class="actions">
+      <button id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-6 6 6 6M3 10h10q8 0 8 9"/></svg>Undo</button>
+      <button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg>Hint</button>
+      <button id="reset">Restart</button>
+      <button id="share">Challenge a friend ↗</button>
+    </div>
+    <footer>
+      <span id="model"></span>
+      <div><a id="today" href="journey.html">Daily</a><a id="next">Another pair ↻</a></div>
+    </footer>
+  </main>
+  <dialog id="rules">
+    <form method="dialog">
+      <h2>How to play</h2>
+      <p>Start at the blue word. Reach the gold word in as few hops as you can.</p>
+      <p>Pick one of the model’s ten nearest words. Numbers show rank, with 1 the nearest. Connections run one way, so going back may need Undo.</p>
+      <p>Warmer means the shortest route got shorter. Hints highlight a next step. Undo removes a hop. Your final route and hints count toward your result.</p>
+      <p>Everyone gets the same daily pair and model at midnight UTC. Progress stays in this browser. Sharing leaves out your route.</p>
+      <button class="primary">Let’s play</button>
+    </form>
+  </dialog>
+  <dialog id="copy">
+    <form method="dialog">
+      <h2>Challenge a friend</h2>
+      <textarea aria-label="Challenge text and link" readonly rows="5"></textarea>
+      <button>Close</button>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script type="module" src="/src/journey-page.ts"></script>
+</body>
+</html>

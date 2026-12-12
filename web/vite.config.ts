@@ -30,6 +30,6 @@ function pageFromData(dataDir: string): Plugin {
 }
 
 export default defineConfig({
-  build: { target: 'es2022' },
+  build: { target: 'es2022', rolldownOptions: { input: ['index.html', 'journey.html'] } },
   plugins: [pageFromData(`${import.meta.dirname}/public/data`)],
 });
