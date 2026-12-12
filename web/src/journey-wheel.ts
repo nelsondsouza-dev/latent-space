@@ -101,7 +101,10 @@ export function modelWheel(models: Model[], select: (index: number, current: () 
     if (!current()) return;
     resetLoading();
     if (ok) dialog.close();
-    else if (dialog.open) error.textContent = 'Couldn’t load the models. Try again.';
+    else {
+      error.textContent = 'Models unavailable. Try again.';
+      wheel.focus();
+    }
   };
 
   return (index: number, mixed: boolean) => {

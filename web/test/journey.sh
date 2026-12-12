@@ -90,7 +90,7 @@ browser network route '**/llama-3.1-8b.nn.bin' --abort
 browser click '#model'
 browser press ArrowDown
 browser press Enter
-browser wait --fn 'document.querySelector("#switch-error").textContent && !location.search.includes("&mix=1")'
+browser wait --fn 'document.querySelector("#switch-error").textContent && document.activeElement.id === "wheel" && !location.search.includes("&mix=1")'
 browser network unroute '**/llama-3.1-8b.nn.bin'
 browser click '#use-model'
 browser wait --fn 'location.search.endsWith("&mix=1") && document.querySelector("#model").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
@@ -104,7 +104,7 @@ browser wait --fn 'document.querySelector("#count").textContent === "2 hops"'
 browser click '#undo'
 browser wait --fn 'document.querySelector("#model").textContent.includes("Llama") && document.querySelector("#current").textContent === "sky"'
 browser click '#options .goal'
-browser wait --fn 'document.querySelector("#stats").textContent.includes("Shortest 2 · Your best 2")'
+browser wait --fn 'document.querySelector("#stats").textContent.includes("Mixed shortest 2 · Your best 2")'
 browser click '#reveal'
 browser wait --fn 'document.querySelector("#taken").textContent.includes("Mixtral") && document.querySelector("#taken").textContent.includes("Llama")'
 browser press Escape
@@ -112,5 +112,32 @@ browser click '#today'
 browser wait --fn 'document.querySelector("#current").textContent === "sky" && document.querySelector("#model").textContent.includes("Mixtral")'
 browser click '#model'
 browser click '#resume'
-browser wait --fn 'document.querySelector("#stats").textContent.includes("Shortest 2 · Your best 2")'
+browser wait --fn 'document.querySelector("#stats").textContent.includes("Mixed shortest 2 · Your best 2")'
 echo "PASS route history, wheel retry, quick return, restore, Undo and independent mixed optimum"
+
+browser open "${base%/}/journey.html?from=robot&to=human&m=llama-3.1-70b"
+browser wait --fn 'document.querySelector("#current").textContent === "robot"'
+browser click '#options button[aria-label^="robotics,"]'
+browser click '#options button[aria-label^="electronics,"]'
+for size in "320 568" "390 844" "640 360" "844 390" "820 1180" "1180 820" "1440 900"; do
+  read -r w h <<<"$size"
+  browser set viewport "$w" "$h"
+  browser eval '(() => {
+    if (!document.querySelector("#options [aria-label^=telecommunications]")) throw Error("Missing long option");
+    for (const b of document.querySelectorAll("#options button")) {
+      for (const node of b.childNodes) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const rect = range.getBoundingClientRect(), pill = b.getBoundingClientRect();
+        if (range.getClientRects().length !== 1 || rect.left < pill.left || rect.right > pill.right)
+          throw Error("Split rank or option " + b.innerText);
+      }
+    }
+    for (const b of document.querySelectorAll("button, a")) {
+      if (b.offsetWidth && Math.min(b.offsetWidth, b.offsetHeight) < 44) throw Error("Small control " + b.id);
+    }
+    const route = document.querySelector("#path");
+    if (route.scrollWidth > route.clientWidth) throw Error("Route text clipped");
+  })()'
+done
+echo "PASS long options and ranks, route summary and touch targets at seven sizes"

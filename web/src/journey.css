@@ -38,6 +38,7 @@ a:where(:not(.brand, .mode-link)) {
   justify-content: center;
   gap: 7px;
   min-height: var(--touch);
+  min-width: var(--touch);
   border: 0;
   background: none;
   color: inherit;
@@ -266,6 +267,8 @@ h1 svg {
   box-shadow: 0 3px 12px #0002;
 }
 #options small {
+  flex: none;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--ink-dim);
   font-size: var(--type-caption);
@@ -360,15 +363,13 @@ h1 svg {
   max-width: 100%;
   color: var(--ink-dim);
   overflow: hidden;
-  direction: rtl;
-  text-overflow: ellipsis;
   white-space: nowrap;
   border-left: 1px solid var(--line);
   padding-left: 12px;
 }
-#path::before {
+#path::after {
   content: "↗";
-  margin-inline-end: 5px;
+  margin-inline-start: 5px;
   color: var(--ice);
 }
 .actions {
@@ -474,6 +475,7 @@ footer {
   align-items: center;
   cursor: pointer;
   scroll-snap-align: center;
+  scroll-snap-stop: always;
   user-select: none;
   color: var(--ink-dim);
 }
@@ -486,10 +488,9 @@ footer {
   font-weight: var(--weight-strong);
   color: var(--ice);
 }
-#switch-error:empty {
-  display: none;
-}
 #switch-error {
+  min-height: 1.5em;
+  margin: 0;
   color: var(--gold);
 }
 @media (max-height: 450px) {
@@ -554,6 +555,18 @@ dialog {
 dialog::backdrop {
   background: #030815cc;
 }
+#solution form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 100px);
+  gap: var(--gap);
+}
+#route-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-dim) transparent;
+}
 dialog p {
   margin: 14px 0;
   line-height: 1.5;
@@ -577,6 +590,7 @@ textarea {
   width: max-content;
   max-width: 94%;
   text-align: center;
+  pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
   a:hover,
@@ -727,7 +741,7 @@ textarea {
   }
 }
 /* On a landscape phone keep all ten moves in reach while the route grows. */
-@media (min-width: 640px) and (max-height: 555px) {
+@media (min-width: 568px) and (max-height: 555px) {
   header,
   footer {
     padding: 0 12px;
@@ -795,7 +809,7 @@ textarea {
     padding: 0 var(--gap);
   }
   #current {
-    zoom: 0.8;
+    font-size: clamp(var(--type-body), var(--word-fit), var(--type-heading));
   }
   #finish {
     gap: 3px;
@@ -834,12 +848,75 @@ textarea {
     grid-column: 1 / -1;
   }
 }
+/* On short landscapes there isn't room between two long choices for a third word. */
+@media (min-width: 568px) and (max-width: 779px) and (max-height: 555px) {
+  #board {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 268px;
+    justify-content: center;
+  }
+  #hub {
+    height: var(--touch);
+    min-height: var(--touch);
+  }
+  #hub::before,
+  #hub::after {
+    display: none;
+  }
+  #options {
+    position: relative;
+    width: 100%;
+    gap: 0 var(--gap);
+  }
+  #options button:nth-child(n) {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 4px;
+  }
+}
+#options button[data-long] {
+  padding-inline: 6px;
+  gap: 4px;
+  font-size: var(--type-ui);
+}
+@media (max-width: 399px), (min-width: 780px) and (max-height: 555px) {
+  #options button[data-long] {
+    font-size: var(--type-meta);
+    padding: 2px var(--gap);
+    flex-direction: column;
+    gap: 0;
+  }
+}
+@media (max-width: 567px) and (max-height: 620px) {
+  header,
+  footer,
+  .brief {
+    padding-block: 0;
+  }
+  #board {
+    margin: 4px auto;
+    gap: 4px;
+  }
+  #options {
+    row-gap: 2px;
+  }
+  .actions {
+    margin: 0;
+  }
+  .trail {
+    gap: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   button,
+  #wheel span,
   a {
     transition: none;
   }
   button:enabled:active,
+  #wheel span,
   a:active {
     transform: none;
   }

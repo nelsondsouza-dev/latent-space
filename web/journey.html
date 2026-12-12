@@ -86,8 +86,10 @@
   <dialog id="solution" aria-labelledby="solution-title">
     <form method="dialog">
       <h2 id="solution-title">A shortest path</h2>
-      <p id="optimal"></p>
-      <p id="taken"></p>
+      <div id="route-body" tabindex="0" role="region" aria-labelledby="solution-title">
+        <p id="optimal"></p>
+        <p id="taken"></p>
+      </div>
       <button class="primary">Done</button>
     </form>
   </dialog>
