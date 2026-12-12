@@ -61,15 +61,23 @@ for f in index.html journey.html _headers favicon.svg og.png robots.txt sitemap.
   [ -f "$DIST/$f" ] || refuse "build output lacks $f"
   cp "$DIST/$f" "$OUT/$f" || refuse "cannot copy $f"
 done
-# assets/: exactly the bundles the two pages reference (scripts, styles, preloads), nothing else.
+# assets/: page bundles and the verified pair list referenced by Journey.
 mkdir "$OUT/assets" || refuse "cannot create assets/"
 mapfile -t asset_files < <(grep -ohE 'assets/[A-Za-z0-9._-]+\.(js|css)' "$DIST/index.html" "$DIST/journey.html" | LC_ALL=C sort -u)
 [ ${#asset_files[@]} -gt 0 ] || refuse "the pages reference no bundles"
+# Older builds have no ladder. Never admit an arbitrary JSON asset or a second list.
+mapfile -t ladders < <(grep -ohE 'assets/ladder-[A-Za-z0-9_-]+\.json' "$DIST"/assets/journey-*.js | LC_ALL=C sort -u)
+if [ ${#ladders[@]} -gt 0 ]; then
+  [ ${#ladders[@]} -eq 1 ] || refuse "Journey references multiple ladders"
+  cmp -s "$DIST/${ladders[0]}" "$EXPORT/web/src/ladder.json" || refuse "Journey ladder differs from the tracked pool"
+  (cd "$EXPORT/web" && bun scripts/check-ladder.ts) || refuse "check-ladder failed"
+  asset_files+=("${ladders[0]}")
+fi
 for f in "${asset_files[@]}"; do
   [ -f "$DIST/$f" ] || refuse "a page references $f but the build did not emit it"
   cp "$DIST/$f" "$OUT/$f" || refuse "cannot copy $f"
 done
-extra=$(cd "$DIST" && find assets -type f | LC_ALL=C sort | comm -23 - <(printf '%s\n' "${asset_files[@]}"))
+extra=$(cd "$DIST" && find assets -type f | LC_ALL=C sort | comm -23 - <(printf '%s\n' "${asset_files[@]}" | LC_ALL=C sort))
 [ -z "$extra" ] || refuse "the build emitted bundles no page references: ${extra//$'\n'/ }"
 data_files=(words.json models.json)
 while IFS= read -r f; do data_files+=("$f"); done < <(python3 -I -c '
