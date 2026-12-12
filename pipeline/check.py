@@ -18,6 +18,25 @@ def check_neighbours(nn: np.ndarray, name: str, n: int) -> None:
     assert (np.sort(nn, axis=-1)[..., 1:] != np.sort(nn, axis=-1)[..., :-1]).all(), f"{name}: duplicate neighbour in a row"
 
 
+def check_depth(e: dict, raw: np.ndarray, nn: np.ndarray, n: int) -> None:
+    """The depth files of one model: ascending layers containing the chosen one, and the chosen step is the published layout."""
+    d = e["depth"]
+    assert set(d) == {"layers", "file", "nn"}
+    layers = d["layers"]
+    assert layers == sorted(set(layers)) and e["layer"] in layers and layers[0] >= 0
+    pos = np.fromfile(D / d["file"], dtype="<i2")
+    assert pos.size == len(layers) * n * 3, f"{d['file']}: {pos.size} != {len(layers) * n * 3}"
+    assert pos.min() >= -32767, f"{d['file']}: int16 -32768 is outside [-1, 1]"
+    ci = layers.index(e["layer"])
+    assert (pos.reshape(len(layers), n * 3)[ci] == raw).all(), f"{d['file']}: chosen step differs from {e['file']}"
+    dnn = np.fromfile(D / d["nn"], dtype="<u2")
+    assert dnn.size == len(layers) * n * 10, f"{d['nn']}: {dnn.size} != {len(layers) * n * 10}"
+    dnn = dnn.reshape(len(layers), n, 10)
+    check_neighbours(dnn, d["nn"], n)
+    assert (dnn[ci] == nn).all(), f"{d['nn']}: chosen step differs from {e['nn']}"
+    print(f"ok depth {e['id']}: layers {layers}")
+
+
 def main() -> None:
     w = json.loads((D / "words.json").read_text())
     n = len(w["words"])
@@ -41,7 +60,7 @@ def main() -> None:
     assert np.allclose(np.diag(shared), 1)
     neighbours = []
     for e in models:
-        assert set(e) == {"id", "name", "lab", "family", "kind", "params", "layer", "pos", "file", "nn"}
+        assert set(e) - {"depth"} == {"id", "name", "lab", "family", "kind", "params", "layer", "pos", "file", "nn"}
         assert len(e["pos"]) == 2 and all(-1 <= v <= 1 for v in e["pos"])
         assert isinstance(e["params"], int) and isinstance(e["layer"], int)
         raw = np.fromfile(D / e["file"], dtype="<i2")
@@ -52,6 +71,8 @@ def main() -> None:
         nn = nn.reshape(n, 10)
         check_neighbours(nn, e["nn"], n)
         neighbours.append(nn)
+        if "depth" in e:
+            check_depth(e, raw, nn, n)
         print(f"ok {e['file']}: {raw.size * 2} bytes, range [{raw.min() / 32767:.3f}, {raw.max() / 32767:.3f}]")
     # The pair average must describe the lists the word card actually loads.
     # Each row is unique, so each equal pair contributes one shared neighbour.
