@@ -163,15 +163,15 @@
             "optimum": 2
           },
           {
-            "m": "codellama-34b-hf",
-            "optimum": 2
-          },
-          {
             "m": "smollm2-1.7b",
             "optimum": 2
           },
           {
             "m": "gpt2-xl",
+            "optimum": 3
+          },
+          {
+            "m": "gpt2",
             "optimum": 3
           }
         ]
@@ -181,15 +181,15 @@
         "to": "tree",
         "variants": [
           {
-            "m": "qwq-32b",
-            "optimum": 3
-          },
-          {
             "m": "gemma-3-27b-pt",
             "optimum": 3
           },
           {
             "m": "mistral-small-24b-base-2501",
+            "optimum": 3
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
             "optimum": 3
           },
           {
@@ -887,6 +887,10 @@
         "to": "hospital",
         "variants": [
           {
+            "m": "mistral-small-24b-base-2501",
+            "optimum": 4
+          },
+          {
             "m": "qwen3-8b-base",
             "optimum": 5
           },
@@ -897,10 +901,6 @@
           {
             "m": "smollm2-1.7b",
             "optimum": 5
-          },
-          {
-            "m": "gpt2",
-            "optimum": 4
           }
         ]
       },
@@ -921,8 +921,8 @@
             "optimum": 4
           },
           {
-            "m": "mistral-7b-v0.1",
-            "optimum": 5
+            "m": "gpt2",
+            "optimum": 4
           }
         ]
       },
@@ -1743,11 +1743,37 @@
         ]
       },
       {
+        "from": "sandwich",
+        "to": "seal",
+        "variants": [
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 6
+          },
+          {
+            "m": "phi-2",
+            "optimum": 8
+          },
+          {
+            "m": "llama-3.2-1b",
+            "optimum": 6
+          },
+          {
+            "m": "gpt2",
+            "optimum": 7
+          }
+        ]
+      },
+      {
         "from": "footage",
         "to": "nerve",
         "variants": [
           {
-            "m": "qwen3-8b-base",
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 7
+          },
+          {
+            "m": "gemma-4-31b",
             "optimum": 6
           },
           {
@@ -1755,12 +1781,8 @@
             "optimum": 6
           },
           {
-            "m": "llama-3.2-3b",
+            "m": "phi-2",
             "optimum": 6
-          },
-          {
-            "m": "gpt2",
-            "optimum": 8
           }
         ]
       },
@@ -1769,11 +1791,7 @@
         "to": "sketch",
         "variants": [
           {
-            "m": "mixtral-8x7b-v0.1",
-            "optimum": 7
-          },
-          {
-            "m": "gemma-4-31b",
+            "m": "phi-4-reasoning",
             "optimum": 7
           },
           {
@@ -1781,8 +1799,12 @@
             "optimum": 7
           },
           {
-            "m": "phi-2",
-            "optimum": 7
+            "m": "llama-3.2-3b",
+            "optimum": 8
+          },
+          {
+            "m": "gpt2",
+            "optimum": 8
           }
         ]
       },
@@ -1791,20 +1813,20 @@
         "to": "vault",
         "variants": [
           {
-            "m": "gpt-oss-20b",
+            "m": "qwen3-8b-base",
             "optimum": 6
           },
           {
-            "m": "mistral-nemo-base-2407",
+            "m": "gemma-2-2b",
+            "optimum": 7
+          },
+          {
+            "m": "smollm2-1.7b",
             "optimum": 6
           },
           {
-            "m": "mistral-7b-v0.1",
-            "optimum": 7
-          },
-          {
-            "m": "llama-3.2-3b",
-            "optimum": 7
+            "m": "gemma-3-1b-pt",
+            "optimum": 6
           }
         ]
       },
@@ -1813,20 +1835,20 @@
         "to": "vault",
         "variants": [
           {
-            "m": "qwen3-8b-base",
-            "optimum": 8
-          },
-          {
-            "m": "phi-2",
-            "optimum": 7
-          },
-          {
-            "m": "deepseek-r1-distill-qwen-1.5b",
-            "optimum": 7
-          },
-          {
-            "m": "llama-3.2-1b",
+            "m": "gemma-4-31b",
             "optimum": 6
+          },
+          {
+            "m": "phi-4-reasoning",
+            "optimum": 7
+          },
+          {
+            "m": "gemma-2-2b",
+            "optimum": 7
+          },
+          {
+            "m": "smollm2-1.7b",
+            "optimum": 8
           }
         ]
       },
@@ -1835,20 +1857,20 @@
         "to": "cloud",
         "variants": [
           {
-            "m": "deepseek-r1-distill-qwen-32b",
+            "m": "qwq-32b",
             "optimum": 7
           },
           {
-            "m": "mistral-nemo-base-2407",
-            "optimum": 8
-          },
-          {
-            "m": "qwen3-8b-base",
+            "m": "gpt-oss-20b",
             "optimum": 7
           },
           {
-            "m": "deepseek-r1-distill-qwen-1.5b",
-            "optimum": 7
+            "m": "gemma-3-1b-pt",
+            "optimum": 6
+          },
+          {
+            "m": "gpt2",
+            "optimum": 6
           }
         ]
       },
@@ -1857,20 +1879,20 @@
         "to": "uniform",
         "variants": [
           {
-            "m": "qwen2.5-72b",
+            "m": "mistral-nemo-base-2407",
             "optimum": 7
           },
           {
-            "m": "gpt-oss-20b",
-            "optimum": 8
+            "m": "qwen2.5-coder-7b",
+            "optimum": 7
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 6
           },
           {
             "m": "llama-3.2-1b",
             "optimum": 6
-          },
-          {
-            "m": "gemma-3-1b-pt",
-            "optimum": 8
           }
         ]
       },
@@ -1879,20 +1901,20 @@
         "to": "hardware",
         "variants": [
           {
-            "m": "qwq-32b",
+            "m": "qwen2.5-72b",
             "optimum": 7
           },
           {
-            "m": "qwen2.5-coder-7b",
-            "optimum": 6
+            "m": "qwen3-8b-base",
+            "optimum": 8
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 7
           },
           {
             "m": "deepseek-r1-distill-qwen-1.5b",
             "optimum": 6
-          },
-          {
-            "m": "gemma-3-1b-pt",
-            "optimum": 7
           }
         ]
       },
@@ -1901,42 +1923,20 @@
         "to": "circuit",
         "variants": [
           {
-            "m": "deepseek-r1-distill-llama-70b",
-            "optimum": 6
-          },
-          {
-            "m": "gemma-2-2b",
-            "optimum": 8
-          },
-          {
-            "m": "smollm2-1.7b",
-            "optimum": 6
-          },
-          {
-            "m": "gpt2",
-            "optimum": 7
-          }
-        ]
-      },
-      {
-        "from": "sandwich",
-        "to": "chrome",
-        "variants": [
-          {
-            "m": "mixtral-8x7b-v0.1",
-            "optimum": 7
-          },
-          {
-            "m": "qwq-32b",
-            "optimum": 7
-          },
-          {
             "m": "gemma-4-31b",
-            "optimum": 7
+            "optimum": 6
           },
           {
             "m": "qwen2.5-coder-7b",
-            "optimum": 8
+            "optimum": 7
+          },
+          {
+            "m": "mistral-7b-v0.1",
+            "optimum": 6
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 6
           }
         ]
       },
@@ -1945,6 +1945,10 @@
         "to": "chrome",
         "variants": [
           {
+            "m": "mixtral-8x7b-v0.1",
+            "optimum": 6
+          },
+          {
             "m": "mistral-nemo-base-2407",
             "optimum": 7
           },
@@ -1955,10 +1959,6 @@
           {
             "m": "gemma-2-2b",
             "optimum": 8
-          },
-          {
-            "m": "smollm2-1.7b",
-            "optimum": 7
           }
         ]
       },
@@ -1967,20 +1967,20 @@
         "to": "gravity",
         "variants": [
           {
-            "m": "gemma-4-31b",
-            "optimum": 6
-          },
-          {
             "m": "mistral-nemo-base-2407",
             "optimum": 8
           },
           {
-            "m": "gemma-3-1b-pt",
-            "optimum": 7
+            "m": "qwen3-8b-base",
+            "optimum": 8
           },
           {
-            "m": "gpt2",
-            "optimum": 8
+            "m": "llama-3.2-3b",
+            "optimum": 6
+          },
+          {
+            "m": "gemma-3-1b-pt",
+            "optimum": 7
           }
         ]
       },
@@ -1989,19 +1989,19 @@
         "to": "dish",
         "variants": [
           {
+            "m": "deepseek-r1-distill-qwen-32b",
+            "optimum": 6
+          },
+          {
+            "m": "mistral-nemo-base-2407",
+            "optimum": 7
+          },
+          {
             "m": "mistral-7b-v0.1",
             "optimum": 7
           },
           {
-            "m": "deepseek-r1-distill-qwen-1.5b",
-            "optimum": 6
-          },
-          {
             "m": "gemma-3-1b-pt",
-            "optimum": 7
-          },
-          {
-            "m": "gpt2",
             "optimum": 7
           }
         ]
@@ -2015,7 +2015,7 @@
             "optimum": 6
           },
           {
-            "m": "gemma-2-2b",
+            "m": "qwq-32b",
             "optimum": 7
           },
           {
@@ -2033,12 +2033,12 @@
         "to": "drone",
         "variants": [
           {
-            "m": "phi-4-reasoning",
+            "m": "deepseek-r1-distill-llama-70b",
             "optimum": 6
           },
           {
-            "m": "mistral-7b-v0.1",
-            "optimum": 7
+            "m": "phi-4-reasoning",
+            "optimum": 6
           },
           {
             "m": "gemma-3-1b-pt",
@@ -2051,12 +2051,34 @@
         ]
       },
       {
+        "from": "ranch",
+        "to": "chrome",
+        "variants": [
+          {
+            "m": "qwq-32b",
+            "optimum": 7
+          },
+          {
+            "m": "gpt-oss-20b",
+            "optimum": 7
+          },
+          {
+            "m": "deepseek-r1-distill-qwen-1.5b",
+            "optimum": 6
+          },
+          {
+            "m": "gpt2",
+            "optimum": 7
+          }
+        ]
+      },
+      {
         "from": "crop",
         "to": "telegraph",
         "variants": [
           {
-            "m": "phi-4-reasoning",
-            "optimum": 6
+            "m": "codellama-34b-hf",
+            "optimum": 7
           },
           {
             "m": "mistral-7b-v0.1",
@@ -2077,42 +2099,20 @@
         "to": "umbrella",
         "variants": [
           {
-            "m": "mistral-small-24b-base-2501",
-            "optimum": 7
-          },
-          {
-            "m": "phi-4-reasoning",
-            "optimum": 6
-          },
-          {
-            "m": "deepseek-r1-distill-qwen-1.5b",
-            "optimum": 7
-          },
-          {
-            "m": "gpt2",
-            "optimum": 7
-          }
-        ]
-      },
-      {
-        "from": "turkey",
-        "to": "organ",
-        "variants": [
-          {
             "m": "qwen2.5-72b",
-            "optimum": 6
-          },
-          {
-            "m": "phi-4-reasoning",
             "optimum": 8
           },
           {
+            "m": "phi-4-reasoning",
+            "optimum": 6
+          },
+          {
             "m": "deepseek-r1-distill-qwen-1.5b",
             "optimum": 7
           },
           {
             "m": "gpt2",
-            "optimum": 6
+            "optimum": 7
           }
         ]
       }

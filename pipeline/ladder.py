@@ -4,6 +4,10 @@ A pair is a start word and a goal word. Each pair has four variants, one per mod
 route over that model's 10-nearest-neighbour graph (the optimum) must fall inside the tier's hop range.
 Deterministic: the same data and seed give a byte-identical file. Run from pipeline/:  poetry run python ladder.py
 The verifier web/scripts/check-ladder.ts re-checks every rule against the real graphs.
+
+The tiers in the committed file were generated on 2026-12-12 before HIDDEN existed and are kept as they are, so
+that links to those pairs keep resolving; only the "hidden" list was added to that file. check-ladder.ts verifies
+them on the filtered graphs. Running this script now selects on the filtered graphs and replaces some pairs.
 """
 
 import json
