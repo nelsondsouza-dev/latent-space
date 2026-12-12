@@ -1,6 +1,6 @@
 import { loadIndex, loadNeighbourRows, type Model } from './data';
 import { choices, distances, friendTarget, hint, invitation, query, restore, shortestPath } from './journey';
-import { mixedDistances } from './journey-mix';
+import { hideWords, mixedDistances } from './journey-mix';
 import { postcard } from './journey-postcard';
 import { modelWheel } from './journey-wheel';
 import { loadLadder, type Round, roundFor } from './round';
@@ -92,7 +92,7 @@ async function share(text: string, status: Element, copy = false) {
   }
 }
 
-function play(round: Round, models: Model[], words: string[], graphs: Uint16Array[]) {
+function play(round: Round, models: Model[], words: string[], graphs: Uint16Array[], hidden: Set<number>) {
   const { game, other } = round;
   const start = words.indexOf(game.from),
     goal = words.indexOf(game.to);
@@ -137,7 +137,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       // Keep the original game intact. A mixed run has its own URL, saved state and optimum.
       let all: Uint16Array[];
       try {
-        all = await Promise.all(models.map((m) => loadNeighbourRows(m, words.length)));
+        all = await Promise.all(models.map((m) => loadNeighbourRows(m, words.length).then((rows) => hideWords(rows, hidden))));
       } catch {
         return false;
       }
@@ -212,7 +212,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     el('cross').hidden = true;
     if (!second) return;
     try {
-      const nextRows = await loadNeighbourRows(second, words.length);
+      const nextRows = hideWords(await loadNeighbourRows(second, words.length), hidden);
       if (progress.mix || path.at(-1) !== goal || distances(nextRows, goal)[start] < 1) return;
       const kept = path.slice(1).map((word, i) => choices(nextRows, path[i]).includes(word));
       const matches = kept.filter(Boolean).length;
@@ -318,7 +318,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       const scene = el(edge.className) as HTMLTemplateElement;
       edge.append(scene.content.cloneNode(true));
     }
-    let message = hops === 0 ? 'Ten neighbours, ranked by closeness' : dist[at] < prev ? 'Warmer ↑' : dist[at] > prev ? 'Colder ↓' : 'Same distance';
+    let message = hops === 0 ? 'Nearest neighbours, ranked by closeness' : dist[at] < prev ? 'Warmer ↑' : dist[at] > prev ? 'Colder ↓' : 'Same distance';
     if (suggested !== undefined) message = `Try “${words[suggested]}”`;
     if (dist[at] === 1) message = choices(rows, at).includes(goal) ? 'One hop away!' : 'One hop away on another model';
     if (dist[at] < 0) message = 'Dead end · Undo to get back on track';
@@ -328,35 +328,37 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     routeSummary();
     el('feedback').setAttribute('aria-label', `${words[at]}, ${hops} hops. ${message}`);
     options.replaceChildren();
-    choices(rows, at).forEach((word, i) => {
-      const b = document.createElement('button');
-      const rank = document.createElement('small');
-      rank.textContent = String(i + 1).padStart(2, '0');
-      b.append(rank, words[word]);
-      if (words[word].length >= 12) b.dataset.long = '';
-      b.setAttribute('aria-label', `${words[word]}, rank ${i + 1}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`);
-      b.className = word === goal ? 'goal' : suggested === word ? 'suggested' : path.includes(word) ? 'visited' : '';
-      b.onmouseenter = b.onfocus = () => lines.children[i]?.classList.add('active');
-      b.onmouseleave = b.onblur = () => lines.children[i]?.classList.remove('active');
-      b.onclick = (e) => {
-        unsavedMix = false;
-        mix?.via.push(active());
-        path.push(word);
-        draw(e.detail !== 0);
-        if (word === goal) el('finish').classList.add('celebrate');
-        else if (e.detail === 0) options.querySelector('button')?.focus();
-        else if (!reduced.matches) {
-          el('current').animate(
-            [
-              { opacity: 0.45, transform: 'scale(.94)' },
-              { opacity: 1, transform: 'scale(1)' },
-            ],
-            { duration: 200, easing },
-          );
-        }
-      };
-      options.append(b);
-    });
+    choices(rows, at)
+      .filter((word) => word !== at)
+      .forEach((word, i) => {
+        const b = document.createElement('button');
+        const rank = document.createElement('small');
+        rank.textContent = String(i + 1).padStart(2, '0');
+        b.append(rank, words[word]);
+        if (words[word].length >= 12) b.dataset.long = '';
+        b.setAttribute('aria-label', `${words[word]}, rank ${i + 1}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`);
+        b.className = word === goal ? 'goal' : suggested === word ? 'suggested' : path.includes(word) ? 'visited' : '';
+        b.onmouseenter = b.onfocus = () => lines.children[i]?.classList.add('active');
+        b.onmouseleave = b.onblur = () => lines.children[i]?.classList.remove('active');
+        b.onclick = (e) => {
+          unsavedMix = false;
+          mix?.via.push(active());
+          path.push(word);
+          draw(e.detail !== 0);
+          if (word === goal) el('finish').classList.add('celebrate');
+          else if (e.detail === 0) options.querySelector('button')?.focus();
+          else if (!reduced.matches) {
+            el('current').animate(
+              [
+                { opacity: 0.45, transform: 'scale(.94)' },
+                { opacity: 1, transform: 'scale(1)' },
+              ],
+              { duration: 200, easing },
+            );
+          }
+        };
+        options.append(b);
+      });
     connect();
   }
 
@@ -393,7 +395,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
 }
 
 async function start() {
-  const [tiers, index] = await Promise.all([loadLadder(), loadIndex().catch(() => null)]);
+  const [{ tiers, hidden }, index] = await Promise.all([loadLadder(), loadIndex().catch(() => null)]);
   const round = roundFor(location.search, now, tiers);
   try {
     if (!round || !index) throw new Error('Unavailable challenge');
@@ -406,7 +408,9 @@ async function start() {
       return model;
     });
     const needed = new URLSearchParams(location.search).get('mix') === '1' ? group : [group[0]];
-    play(round, group, words.words, await Promise.all(needed.map((m) => loadNeighbourRows(m, words.words.length))));
+    const hide = new Set(hidden.map((w) => words.words.indexOf(w)).filter((i) => i >= 0));
+    const rows = await Promise.all(needed.map((m) => loadNeighbourRows(m, words.words.length).then((r) => hideWords(r, hide))));
+    play(round, group, words.words, rows, hide);
     if (!tiers.length) notify('Daily list unavailable · Playing a classic pair');
   } catch {
     const retry = document.createElement('a');

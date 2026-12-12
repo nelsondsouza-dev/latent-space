@@ -46,3 +46,7 @@ test('older links retain their model order with and without the daily list', () 
   expect(roundFor('?m=unknown', day(0), tiers)).toBeUndefined();
   expect(() => readLadder({ ...data, version: 2 })).toThrow();
 });
+
+test('a ladder without a hidden-word list is refused', () => {
+  expect(() => readLadder({ ...data, hidden: undefined as never })).toThrow();
+});

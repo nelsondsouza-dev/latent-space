@@ -88,3 +88,11 @@ def test_pick_pairs_skips_reverses_and_overused_endpoints():
         (1, 2),
         (1, 3),
     ]  # (2,1) is a reverse, (1,4) would use word 1 a third time, (5,6) is taken
+
+
+def test_hidden_neighbours_become_self_links_and_never_shorten_a_route():
+    rows = np.array([[1, 2], [2, 0], [3, 3], [3, 3]], dtype=np.int64)  # 0 -> {1, 2}; 2 -> 3
+    shown = ladder.hide_words(rows, np.array([2]))
+    assert shown.tolist() == [[1, 0], [1, 0], [3, 3], [3, 3]]
+    indptr, indices = ladder.reverse_csr(shown)
+    assert ladder.bfs_distances(indptr, indices, 3)[0] == -1

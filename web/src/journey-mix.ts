@@ -25,3 +25,11 @@ export function mixedDistances(graphs: Uint16Array[], goal: number): Int32Array 
   }
   return dist;
 }
+
+// Hidden words are never offered: each one in a word's list becomes a link to the word itself. A self-link never
+// shortens a route, is never a hint, and the options skip it.
+export function hideWords(rows: Uint16Array, hidden: Set<number>): Uint16Array {
+  const shown = rows.slice();
+  for (let k = 0; k < shown.length; k++) if (hidden.has(shown[k])) shown[k] = Math.floor(k / NN);
+  return shown;
+}

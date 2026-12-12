@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { distances } from '../src/journey';
-import { mixedDistances } from '../src/journey-mix';
+import { choices, distances, hint } from '../src/journey';
+import { hideWords, mixedDistances } from '../src/journey-mix';
 import { NN } from '../src/validate';
 
 // A graph of n words where every neighbour of word i is next[i].
@@ -59,5 +59,29 @@ describe('mixed-model distances', () => {
 
   test('the order of the graphs does not matter', () => {
     expect([...mixedDistances([a, b], 3)]).toEqual([...mixedDistances([b, a], 3)]);
+  });
+});
+
+describe('hidden words', () => {
+  // Word 0 lists 1 and 2, and 1 and 2 both lead to goal 3. Hiding 1 leaves 2 as the only way through.
+  const rows = graph([0, 1, 2, 3]);
+  rows.set([1, 2], 0);
+  rows.set([3, 3], NN);
+  rows.set([3, 3], 2 * NN);
+
+  test('a hidden neighbour becomes a self-link and the input is untouched', () => {
+    const shown = hideWords(rows, new Set([1]));
+    expect([...choices(shown, 0).slice(0, 2)]).toEqual([0, 2]);
+    expect([...choices(rows, 0).slice(0, 2)]).toEqual([1, 2]);
+    expect([...hideWords(rows, new Set())]).toEqual([...rows]);
+  });
+
+  test('a self-link is never a hint and never shortens a route', () => {
+    const shown = hideWords(rows, new Set([1, 2]));
+    expect(distances(shown, 3)[0]).toBe(-1);
+    expect(hint(shown, distances(shown, 3), 0)).toBeUndefined();
+    const one = hideWords(rows, new Set([1]));
+    expect(distances(one, 3)[0]).toBe(2);
+    expect(hint(one, distances(one, 3), 0)).toBe(2);
   });
 });

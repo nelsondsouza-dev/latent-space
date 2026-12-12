@@ -4,12 +4,13 @@ const levels = ['easy', 'medium', 'hard'] as const;
 const names = ['Easy', 'Medium', 'Hard'];
 interface Ladder {
   version: number;
+  hidden: string[];
   tiers: Record<(typeof levels)[number], { from: string; to: string; variants: { m: string }[] }[]>;
 }
 
 // The publishing gate verifies endpoints, models and optima on the real graphs.
 export function readLadder(data: Ladder): Challenge[][] {
-  if (data.version !== 1) throw Error('Unsupported ladder');
+  if (data.version !== 1 || !Array.isArray(data.hidden)) throw Error('Unsupported ladder');
   return levels.map((tier) => {
     const pairs = data.tiers[tier];
     if (pairs.length !== 30) throw Error('Incomplete ladder');
@@ -23,11 +24,14 @@ export function readLadder(data: Ladder): Challenge[][] {
 export async function loadLadder() {
   try {
     const res = await fetch(new URL('./ladder.json', import.meta.url));
-    if (res.ok) return readLadder(await res.json());
+    if (res.ok) {
+      const data: Ladder = await res.json();
+      return { tiers: readLadder(data), hidden: data.hidden };
+    }
   } catch {
     // Older links can still play from the built-in list.
   }
-  return [];
+  return { tiers: [], hidden: [] };
 }
 
 export function roundFor(search: string, now: Date, tiers: Challenge[][]) {

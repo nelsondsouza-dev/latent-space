@@ -65,6 +65,7 @@ web/        Vite + TypeScript static site (three.js)
 
 - Word frequencies: [wordfreq](https://github.com/rspeer/wordfreq) (code Apache-2.0; data CC BY-SA 4.0).
 - Categories: [WordNet](https://wordnet.princeton.edu/) via NLTK (WordNet licence).
+- Hidden words: the list in `pipeline/ladder.py` that the game never offers starts from the [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) English list (CC BY 4.0).
 - Models: each model keeps its own licence, listed on its model card. The activations and layouts here are derived from public model weights. Models in `pipeline/lineup.tsv` and `pipeline/colab/lineup.json` are base, code or reasoning models; some are gated and need accepting their terms on Hugging Face.
 
 ## Limitations

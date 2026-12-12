@@ -67,6 +67,22 @@ BLOCKED = frozenset(
     """.split()
 )
 
+# Words the game never offers as an option and never uses as an endpoint (the Explorer still shows them). The words are
+# exact matches with the LDNOOBW English list (https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words,
+# CC BY 4.0), minus ordinary or clinical words, plus inflections and slurs the list misses that were found in the vocabulary.
+HIDDEN = frozenset(
+    """
+    shit fuck fucking ass bitch dick porn rape bullshit asshole pussy cock cum shitty tits anal boobs bastard cunt whore
+    bitches horny slut xxx negro hooker orgasm pornography nigga rapist motherfucker pissing raping faggot tit cocks
+    masturbation boob dildo incest porno blowjob nigger threesome fag masturbating pedophile twat orgy titties boner
+    masturbate clit bollocks coon fingering titty sodomy wank ejaculation smut humping paedophile arsehole sexy erotic kinky
+    bondage lolita busty arse asses assholes bastards bitching bitchy boobies cunts dickhead dicks dumbass jackass faggots
+    fags fucked fucker fuckers fucks goddamn goddamned motherfuckers niggas niggers negroes piss pissed pisses pornographic
+    raped rapes rapists retard retards retarded shite shithead shits shitting sluts wanker whores hookers orgasms orgies
+    pedophiles pedophilia pussies molestation molested dyke dykes jap wop
+    """.split()
+)
+
 # Not recognisable or not a picture-able thing, found by reading every word that passed the filters above: first names and
 # place names, irregular plurals, inflected verbs, adjectives, and vague, digital or violent terms the sense filter missed.
 VAGUE = frozenset(
@@ -105,7 +121,7 @@ def endpoint_failure(i: int, words, vocab, category, categories, senses) -> str 
         return "shape"
     if categories[category[i]] not in CONCRETE:
         return f"category {categories[category[i]]}"
-    if w in BLOCKED:
+    if w in BLOCKED or w in HIDDEN:
         return "block list"
     if w in VAGUE:
         return "vague list"
@@ -252,11 +268,17 @@ def pick_pairs(ranked: list[dict], count: int, uses: Counter, taken: set[frozens
     return chosen
 
 
+def hide_words(rows: np.ndarray, hidden: np.ndarray) -> np.ndarray:
+    """What the game offers: every hidden neighbour of word i becomes i itself, a self-link that never shortens a route."""
+    return np.where(np.isin(rows, hidden), np.arange(len(rows))[:, None], rows)
+
+
 def load() -> tuple[list[str], list[int], list[str], list[list[int]], list[str], list[np.ndarray]]:
     w = json.loads((DATA / "words.json").read_text())
     models = json.loads((DATA / "models.json").read_text())["models"]
     n = len(w["words"])
-    rows = [np.fromfile(DATA / m["nn"], dtype="<u2").reshape(n, NN).astype(np.int64) for m in models]
+    hidden = np.array([i for i, word in enumerate(w["words"]) if word in HIDDEN])
+    rows = [hide_words(np.fromfile(DATA / m["nn"], dtype="<u2").reshape(n, NN).astype(np.int64), hidden) for m in models]
     return w["words"], w["category"], w["categories"], w["senses"], [m["id"] for m in models], rows
 
 
@@ -313,7 +335,8 @@ LEAP_HUB_WEIGHT = 0.5
 def hubness(rows: list[np.ndarray], cand: np.ndarray) -> np.ndarray:
     """How often each endpoint appears in other words' neighbour lists, averaged over models as log(1 + count), scaled to 0..1."""
     n = rows[0].shape[0]
-    h = sum(np.log1p(np.bincount(r.reshape(-1), minlength=n)) for r in rows)[cand] / len(rows)
+    own = np.arange(n)[:, None]  # a self-link left by hide_words is not an appearance in another word's list
+    h = sum(np.log1p(np.bincount(r[r != own], minlength=n)) for r in rows)[cand] / len(rows)
     return h / h.max()
 
 
@@ -448,7 +471,7 @@ def main() -> None:
             k += 1
         if len(tiers[t]) < PER_TIER:
             print(f"SHORTFALL {t}: {len(tiers[t])} of {PER_TIER}")
-    OUT.write_text(json.dumps({"version": 1, "tiers": tiers}, indent=2) + "\n")
+    OUT.write_text(json.dumps({"version": 1, "hidden": sorted(HIDDEN), "tiers": tiers}, indent=2) + "\n")
     side = {
         t: [
             {
