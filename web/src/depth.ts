@@ -44,7 +44,7 @@ export class Depth {
     const layer = this.layer ?? String(model.layer);
     this.range.valueAsNumber = this.step < 0 ? model.depth.layers.indexOf(model.layer) : this.step;
     this.range.setAttribute('aria-valuetext', `Layer ${layer}`);
-    this.label.textContent = failed ? `Failed to load · Still on layer ${layer}` : `Layer ${layer}`;
+    this.label.textContent = failed ? `Failed\nAt layer ${layer}` : `Layer ${layer}`;
     this.reset.disabled = this.step < 0;
     this.reset.textContent = this.reset.disabled ? 'Default' : `Reset to ${model.layer}`;
   }

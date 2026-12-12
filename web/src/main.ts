@@ -92,10 +92,13 @@ async function main(): Promise<void> {
     if (innerWidth >= innerHeight && focus.idx >= 0) return orbit.setCentreY(innerHeight / 2, instant);
     const shown = (el: HTMLElement) => el.classList.contains('on');
     const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom, depth.root.getBoundingClientRect().bottom);
-    labels.traceTop = chrome + 2;
+    labels.labelTop = chrome + 2;
+    labels.labelBottom = innerHeight;
     if (innerWidth >= innerHeight || document.body.classList.contains('tracing')) return orbit.setCentreY((chrome + innerHeight) / 2, instant);
     const top = Math.max(chrome, shown(wordEl) ? wordEl.getBoundingClientRect().bottom : 0);
     const bottom = Math.min(mapEl.getBoundingClientRect().top, shown(cmpEl) ? cmpEl.getBoundingClientRect().top : innerHeight);
+    labels.labelTop = top + 2;
+    labels.labelBottom = bottom - 2;
     orbit.setCentreY((top + bottom) / 2, instant);
   };
 

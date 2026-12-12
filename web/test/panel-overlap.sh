@@ -25,7 +25,7 @@ check_view() {
     const heading = document.querySelector("#word b");
     if (heading.scrollWidth > heading.clientWidth || heading.scrollHeight > heading.clientHeight)
       throw new Error("Focused word clipped");
-    for (const target of document.querySelectorAll("#word li button, #word .x, #cmp .x, #q, .about summary, #partner")) {
+    for (const target of document.querySelectorAll("#word li button, #word .x, #cmp .x, #q, .about summary, #partner, #rail button, .journey")) {
       const r=target.getBoundingClientRect();
       if (r.height < 44 || r.width < 44) throw new Error("Small target " + target.outerHTML);
     }
@@ -42,6 +42,12 @@ check_view() {
     }
     if(!word.height || !panel.height || result.wordOverlap || result.brandOverlap)
       throw new Error(JSON.stringify(result));
+    const pair = box("#cmp .pair");
+    document.querySelector("#word .x").click();
+    const after = box("#cmp .pair");
+    if (Math.abs(pair.top-after.top) > 1 || (innerHeight > 550 && Math.abs(pair.left-after.left) > 1))
+      throw Error("Comparison controls moved after clearing the word");
+    if (box("#cmp ol").top < box("#rail").bottom) throw Error("Movers cover the rail");
     return result;
   })()'; then
     failed=1

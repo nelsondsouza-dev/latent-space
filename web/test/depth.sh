@@ -46,3 +46,18 @@ browser focus '#layer'
 browser press Home
 browser wait --fn 'document.querySelector("output").textContent === "Layer 0" && document.querySelectorAll("#word .mark").length === 8'
 echo "PASS failed layer link keeps the published list and retry succeeds"
+
+browser set viewport 320 568
+browser network route '**/qwen2.5-72b.depth.bin' --abort
+browser open "$base/?m=qwen2.5-72b&w=characteristically&layer=0"
+browser wait --fn 'document.querySelector("output").textContent.includes("Failed") && document.querySelector(".focus.on")?.style.visibility === "visible"'
+browser eval '(() => {
+  const box = s => document.querySelector(s).getBoundingClientRect();
+  if (box("#layer").width < 90) throw Error("Error collapsed the slider");
+  const focus = box(".focus");
+  if (focus.top < box("#word").bottom || focus.bottom > box("#map").top || focus.right > innerWidth)
+    throw Error("Long focus label obscured");
+  const q = document.querySelector("#q");
+  if (q.scrollWidth > q.clientWidth) throw Error("Focused word clipped in search");
+})()'
+echo "PASS narrow focus label, search and failed layer track"

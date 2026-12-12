@@ -40,7 +40,8 @@ export class Labels {
   private near = Array.from({ length: NN }, () => this.make('near'));
   private nearCount = 0;
   private trail: number[] = [];
-  traceTop = 0;
+  labelTop = 0;
+  labelBottom = Infinity;
   private zoom = Array.from({ length: ZOOM_POOL }, () => this.make('zoom'));
   private zoomIdx = new Int32Array(ZOOM_POOL).fill(-1); // the word each element carries
   private zoomFree = new Float64Array(ZOOM_POOL); // when a fading element may be given a new word
@@ -206,14 +207,14 @@ export class Labels {
     let left = x + 10;
     let top = y - 28;
     const clearAt = (a: number, b: number) => !taken?.some(([l, t, w]) => a < l + w && l < a + width && Math.abs(b - t) < (this.trail.length ? 26 : LABEL_H));
-    if (this.trail.length && taken) {
+    if (taken && (this.trail.length || innerWidth <= 540)) {
       // Try each quadrant before hiding a crowded label. Keep the path anchored to the point.
       const place = [
         [Math.min(left, innerWidth - width - 4), top],
         [x - width - 10, top],
         [Math.min(left, innerWidth - width - 4), y + 6],
         [x - width - 10, y + 6],
-      ].find(([a, b]) => a >= 2 && a + width <= innerWidth - 2 && b >= this.traceTop && b + 24 <= innerHeight && clearAt(a, b));
+      ].find(([a, b]) => a >= 2 && a + width <= innerWidth - 2 && b >= this.labelTop && b + 26 <= this.labelBottom && clearAt(a, b));
       if (!place) {
         el.style.visibility = 'hidden';
         return visible;

@@ -41,8 +41,13 @@ export class ComparePanel {
     pair.className = 'pair';
     pair.append(this.a, this.b, closeButton('Stop comparing', onClose));
     root.inert = true;
-    root.append(pair, this.sim, this.list);
-    scrollCue(root);
+    this.list.setAttribute('aria-label', 'Largest moves in 3D');
+    const summary = document.createElement('div');
+    summary.className = 'summary';
+    summary.append(pair, this.sim);
+    root.append(this.list, summary);
+    scrollCue(summary);
+    scrollCue(this.list);
   }
 
   show(): void {
@@ -72,8 +77,8 @@ export class ComparePanel {
         Object.assign(document.createElement('b'), { textContent: `${mean} of ${NN} neighbours shared` }),
       );
     }
-    this.sim.append(Object.assign(document.createElement('span'), { textContent: `${input.shared === undefined ? '' : ' · '}most moved` }));
     if (!fresh) return;
+    this.list.scrollTop = 0;
     this.list.replaceChildren(
       ...input.movers.map((m, k) => {
         const li = document.createElement('li');

@@ -59,7 +59,9 @@ export class Rail {
       b.setAttribute('aria-label', `${models[m].name}, ${models[m].lab}, ${formatParams(models[m].params)}`);
       const name = Object.assign(document.createElement('b'), { textContent: models[m].name });
       name.style.setProperty('--n', String(models[m].name.length)); // long names shrink to fit
-      b.append(name, Object.assign(document.createElement('small'), { textContent: `${models[m].lab} · ${formatParams(models[m].params)}` }));
+      const label = document.createElement('span');
+      label.append(name, Object.assign(document.createElement('small'), { textContent: `${models[m].lab} · ${formatParams(models[m].params)}` }));
+      b.append(label);
       b.addEventListener('click', () => this.go(k, true));
       return b;
     });

@@ -135,6 +135,7 @@
   }
   #q:focus {
     border-bottom-color: rgba(201, 211, 255, 0.55);
+    box-shadow: 0 1px var(--ice);
   }
   #q.miss {
     color: var(--ink-dim);
@@ -338,6 +339,9 @@
     translate: var(--over, 0px); /* the pull past an end of the strip (rail.ts); not part of layout */
     contain: layout style; /* a fixed box: nothing inside it moves its neighbours */
   }
+  #rail button span {
+    display: block;
+  }
   /* The centred model is emphasised by a smooth function of how far its box is from the strip's centre, written as
      opacity and scale only (no layout, no class flip). Distance d is in item widths: f = 1 / (1 + 2.2 d^2), so a
      neighbour (d = 1) is at 0.31 and the second neighbour (d = 2) at 0.10. Opacity runs .4 to 1, scale .8 to 1.
@@ -368,6 +372,8 @@
     }
     #rail button {
       view-timeline: --item inline;
+    }
+    #rail button span {
       animation: emphasis both;
       animation-timeline: --item; /* after the shorthand: the shorthand resets it */
       animation-timing-function: ease-in-out;
@@ -377,6 +383,8 @@
   @supports not (animation-timeline: view()) {
     #rail button {
       --d: 3;
+    }
+    #rail button span {
       --f: calc(1 / (1 + 2.2 * var(--d) * var(--d)));
       opacity: calc(0.4 + 0.6 * var(--f));
       transform: scale(calc(0.8 + 0.2 * var(--f)));
@@ -410,7 +418,8 @@
     border-radius: var(--pill);
   }
   #depth output {
-    min-width: 4.5rem;
+    flex: 0 0 4.5rem;
+    white-space: pre-line;
     color: var(--ice);
   }
   #layer {
@@ -661,13 +670,13 @@
 
   /* Compare: the pair, how alike, the words that moved most. */
   #cmp {
+    position: relative;
     opacity: 0;
     transform: translateY(6px);
     transition:
       opacity 180ms var(--ease-out),
       transform 180ms var(--ease-out);
     pointer-events: auto;
-    padding: 4px;
     margin: 0 -4px -4px;
     border-radius: var(--card-radius);
     background: var(--panel);
@@ -737,9 +746,36 @@
     color: var(--ink);
   }
   #cmp ol {
+    position: absolute;
+    inset: auto 0 calc(100% + 4px);
+    max-height: min(38dvh, calc(100dvh - var(--top) - 78px - 100%));
+    background: var(--panel);
+    border-radius: var(--card-radius);
+    overflow: auto;
+    min-height: var(--touch);
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-dim) transparent;
     margin: 0;
-    padding: 0;
+    padding: 4px;
     list-style: none;
+  }
+  #cmp ol::before {
+    content: attr(aria-label);
+    display: block;
+    margin: 4px 10px;
+    color: var(--ink-dim);
+    font-size: var(--type-meta);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    body:not(.word, .instant) #cmp.on ol {
+      animation: show-movers 160ms var(--ease-out);
+    }
+    @keyframes show-movers {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+    }
   }
   #cmp li button {
     display: flex;
@@ -1062,6 +1098,7 @@
   .about a {
     display: inline-flex;
     align-items: center;
+    min-width: var(--touch);
     min-height: var(--touch);
     color: var(--ink);
     text-decoration-color: var(--line);
@@ -1119,17 +1156,14 @@
   }
 
   /* Reserve space for the rail, then split the left edge between the two readouts. */
-  #cmp {
-    max-height: calc(100dvh - var(--top) - 78px);
+  #cmp .summary {
+    max-height: 170px;
+    padding: 4px;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--ink-dim) transparent;
   }
-  body.word #cmp {
-    max-height: 170px;
-  }
-  body.word #cmp ol,
-  body.word #cmp .sim span {
+  body.word #cmp ol {
     display: none;
   }
   #word {
@@ -1147,7 +1181,8 @@
     --reserve: 194px;
   }
   #word.more::after,
-  #cmp.more::after {
+  #cmp .summary.more::after,
+  #cmp ol.more::after {
     content: "↓";
     display: block;
     position: sticky;
@@ -1161,7 +1196,8 @@
     color: var(--ice);
     pointer-events: none;
   }
-  #cmp.more::after {
+  #cmp .summary.more::after,
+  #cmp ol.more::after {
     margin-inline: 0;
     bottom: -4px;
   }
@@ -1183,20 +1219,25 @@
     }
   }
   @media (min-width: 568px) and (max-height: 550px) {
-    body.word.cmp .info {
-      margin-left: 380px;
+    body.cmp .info {
+      --card-space: 380px;
       width: min(270px, 100vw - 604px);
+      transition: transform var(--quick) var(--ease-out);
+    }
+    /* Leave the centre of the cloud clear when the word card closes. */
+    body.word.cmp .info {
+      transform: translateX(var(--card-space));
     }
     body.cmp #word {
       --reserve: 24px;
     }
   }
   @media (min-width: 568px) and (max-width: 779px) and (max-height: 550px) {
-    body.word.cmp #map:not(.open) {
+    body.cmp #map:not(.open) {
       --k: 0.29;
     }
-    body.word.cmp .info {
-      margin-left: 49vw;
+    body.cmp .info {
+      --card-space: 49vw;
       width: calc(51vw - 152px);
     }
     #word.two {
@@ -1212,6 +1253,7 @@
   @media (max-width: 840px) {
     .journey {
       left: 0;
+      min-width: var(--touch);
       padding-inline: 0;
     }
     #q {
@@ -1236,10 +1278,10 @@
       margin-right: 70px;
     }
     #word {
-      --reserve: clamp(174px, 34dvh, 300px);
+      --reserve: clamp(256px, 34dvh, 300px);
     }
     body.cmp #word {
-      --reserve: clamp(194px, 36dvh, 320px);
+      --reserve: clamp(280px, 36dvh, 320px);
     }
     .info {
       width: calc(100vw - 2 * var(--pad) - 154px);
@@ -1247,6 +1289,26 @@
     #cmp .sim {
       margin: 4px 6px;
       font-size: var(--type-caption);
+    }
+  }
+  @media (max-width: 399px) {
+    .top {
+      inset-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+    }
+    .compare-picker {
+      right: var(--touch);
+      width: var(--touch);
+      text-align: center;
+    }
+    .compare-picker span {
+      display: none;
+    }
+    .compare-picker::before {
+      content: "vs";
+    }
+    #q {
+      width: calc(100% - 3 * var(--touch));
+      margin-right: var(--touch);
     }
   }
   @media (max-width: 540px) {
