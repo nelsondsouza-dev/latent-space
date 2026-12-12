@@ -1,6 +1,7 @@
 import type { Mover } from './compare';
 import type { Model } from './data';
 import { closeButton } from './dom';
+import { NN } from './validate';
 
 export interface PanelInput {
   a: Model;
@@ -61,11 +62,16 @@ export class ComparePanel {
       el.classList.toggle('on', k === input.shown);
       el.toggleAttribute('aria-current', k === input.shown);
     }
-    const lead =
-      input.shared === undefined
-        ? []
-        : [Object.assign(document.createElement('b'), { textContent: `shares ${Math.round(input.shared * 10)} of a word's 10 nearest words` })];
-    this.sim.replaceChildren(...lead, Object.assign(document.createElement('span'), { textContent: `${lead.length ? ' · ' : ''}most moved` }));
+    this.sim.replaceChildren();
+    if (input.shared !== undefined) {
+      const mean = (input.shared * NN).toFixed(2);
+      this.sim.append(
+        `Average across ${this.words.length.toLocaleString('en-US')} words`,
+        document.createElement('br'),
+        Object.assign(document.createElement('b'), { textContent: `${mean} of ${NN} neighbours shared` }),
+      );
+    }
+    this.sim.append(Object.assign(document.createElement('span'), { textContent: `${input.shared === undefined ? '' : ' · '}most moved` }));
     if (!fresh) return;
     this.list.replaceChildren(
       ...input.movers.map((m, k) => {
