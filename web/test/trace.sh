@@ -36,6 +36,19 @@ for line in 'cat sat on mat over city rain lights dog falls' 'telecommunications
   done
 done
 echo "PASS all sentence steps visible and separated after rotation, including long words"
+browser fill '#sentence' 'cat aaaaazz bbbbbzz ccccczz dddddzz eeeeezz fffffzz gggggzz hhhhhzz rain'
+for size in "320 568" "568 320" "844 390" "390 844"; do
+  read -r w h <<<"$size"
+  browser set viewport "$w" "$h"
+  browser wait --fn '(() => {
+    const status = document.querySelector("#matches");
+    const rect = id => document.querySelector(id).getBoundingClientRect();
+    return status.textContent.includes(innerHeight <= 400 ? "steps 2, 3, 4, 5, 6, 7, 8, 9" : "hhhhhzz") &&
+      status.scrollHeight <= status.clientHeight && rect("#trace").bottom <= rect("#rail").top &&
+      rect("#examples").top - rect("#depth").bottom > 60;
+  })()'
+done
+echo "PASS long missing-word feedback fits above the map in both orientations"
 browser click '#trace-example'
 browser wait --fn 'document.querySelectorAll(".near.on").length === 5 && document.querySelector("#lines path").getAttribute("d").includes("L")'
 browser fill '#sentence' 'rain mistzz city lights'

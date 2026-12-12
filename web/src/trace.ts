@@ -14,6 +14,10 @@ export function traceWords(sentence: string, index: WordIndex) {
 export function sentenceTrace(index: WordIndex, start: () => void, highlight: (ids: number[]) => void) {
   const open = requireEl('#start-trace');
   const panel = requireEl('#trace');
+  // Leave room below every line of the missing-word list, including after rotation.
+  new ResizeObserver(() => {
+    if (!panel.hidden) document.body.style.setProperty('--trace-height', `${panel.offsetHeight + 3}px`);
+  }).observe(panel);
   const input = requireEl<HTMLInputElement>('#sentence');
   const examples = document.querySelectorAll<HTMLButtonElement>('#examples button');
   const guide = requireEl<HTMLDialogElement>('#trace-guide');
@@ -22,13 +26,21 @@ export function sentenceTrace(index: WordIndex, start: () => void, highlight: (i
     requireEl('article', guide).scrollTop = 0;
   };
   const status = requireEl('#matches');
+  const short = matchMedia('(max-height: 400px)');
+  short.onchange = () => {
+    if (!panel.hidden) update();
+  };
   function update() {
     const { ids, missing, limited } = traceWords(input.value, index);
     highlight(ids);
     for (const option of examples) option.setAttribute('aria-pressed', String(input.value === option.textContent));
+    // On a short landscape screen, identify long omissions by step number
+    // so the message doesn't consume the whole map.
+    const list = missing.join('”, “');
+    const gaps = short.matches && list.length > 42 ? `steps ${ids.flatMap((id, i) => (id < 0 ? [i + 1] : [])).join(', ')}` : `“${list}”`;
     status.textContent = !ids.length
       ? ''
-      : [limited ? 'First 10 only' : '', `${ids.length - missing.length} of ${ids.length} mapped`, missing.length ? `Missing “${missing.join('”, “')}”` : '']
+      : [limited ? 'First 10 only' : '', `${ids.length - missing.length} of ${ids.length} mapped`, missing.length ? `Missing ${gaps}` : '']
           .filter(Boolean)
           .join(' · ');
   }

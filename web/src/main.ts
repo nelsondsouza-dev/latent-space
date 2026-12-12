@@ -98,7 +98,7 @@ async function main(): Promise<void> {
     if (document.body.classList.contains('tracing')) {
       const edge = examples.getBoundingClientRect().top;
       labels.labelBottom = edge - 2;
-      return orbit.setCentreY((chrome + edge) / 2, instant);
+      return orbit.setCentreY((chrome + edge) / 2, instant, edge - chrome);
     }
     if (innerWidth >= innerHeight) return orbit.setCentreY((chrome + innerHeight) / 2, instant);
     const top = Math.max(chrome, shown(wordEl) ? wordEl.getBoundingClientRect().bottom : 0);
@@ -405,7 +405,7 @@ async function main(): Promise<void> {
     const now = performance.now() / 1000;
     const dt = Math.min(now - last, 1 / 20);
     last = now;
-    centreInFreeSpace();
+    centreInFreeSpace(reduced);
     orbit.update(dt);
     cloud.update(dt, now, orbit.distance);
     if (focus.idx >= 0) orbit.follow(focus.wordPos(focus.idx));

@@ -30,6 +30,7 @@ export class Orbit {
   private idle = 0;
   idling: boolean;
   private home = HOME_DIST;
+  private framed = HOME_DIST;
   private homing = true;
   private homeCentre: [number, number, number] = [0, 0, 0]; // what the camera looks at when no word is focused
   dragging = false;
@@ -91,13 +92,21 @@ export class Orbit {
     const focal = h / 2 / Math.tan((FOV * Math.PI) / 360);
     const fit = CLOUD_RADIUS / Math.sin(Math.atan(w / 2 / focal));
     this.home = Math.max(HOME_DIST, fit);
-    if (this.homing) this.dist.goal = this.dist.x = this.home;
+    if (this.homing) this.dist.goal = this.dist.x = this.framed = this.home;
   }
 
   /** Move the view centre to this y (CSS px) so the cloud sits in the space the UI leaves free. */
-  setCentreY(y: number, instant = false): void {
+  setCentreY(y: number, instant = false, height = Infinity): void {
+    // Back off between the trace controls on short screens. Keep a user's own zoom.
+    if (this.homing && (this.dist.goal === this.framed || this.dist.goal === this.home)) {
+      this.dist.goal = this.framed = Math.min(MAX_DIST, Math.max(this.home, (2 * this.size.h) / Math.max(1, height)));
+      if (instant) {
+        this.dist.x = this.dist.goal;
+        this.dist.v = 0;
+      }
+    }
     this.shiftY.goal = y - this.size.h / 2;
-    if (instant) {
+    if (instant && !this.shiftY.settled) {
       this.shiftY.x = this.shiftY.goal;
       this.shiftY.v = 0;
       this.applyView();
