@@ -22,6 +22,7 @@ function pageFromData(dataDir: string): Plugin {
       return (
         html
           // Only the checked-in guide is rendered. Trace input stays plain text in the browser.
+          .replace('<!--RESEARCH_NAV-->', () => readFileSync(new URL('./src/research-nav.html', import.meta.url), 'utf8'))
           .replace('<!--TRACE_GUIDE-->', () => marked.parse(readFileSync(new URL('./src/trace-guide.md', import.meta.url), 'utf8'), { async: false }))
           .replace('<!--MODEL_COUNT-->', String(models.length))
           .replace('<!--MODEL_LIST-->', list)
@@ -33,6 +34,7 @@ function pageFromData(dataDir: string): Plugin {
 }
 
 export default defineConfig({
-  build: { target: 'es2022', rolldownOptions: { input: ['index.html', 'journey.html'] } },
+  // Keep native preload hints. A separate preload shim on every entry would consume the map’s remaining budget.
+  build: { target: 'es2022', modulePreload: { polyfill: false }, rolldownOptions: { input: ['index.html', 'journey.html', 'compare.html', 'learnings.html'] } },
   plugins: [pageFromData(`${import.meta.dirname}/public/data`)],
 });

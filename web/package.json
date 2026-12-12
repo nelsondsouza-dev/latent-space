@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "bun scripts/build-research.ts && vite",
+    "build": "tsc --noEmit && bun scripts/build-research.ts && vite build",
     "preview": "vite preview",
     "fake-data": "bun scripts/fake-data.mjs",
     "lint": "biome ci --error-on-warnings .",

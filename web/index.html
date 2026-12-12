@@ -81,10 +81,12 @@
       <span class="brand">latent space</span>
       <a class="journey mode-link" href="./journey.html" aria-label="Play Semantic Journey">✦ Play<span>Journey</span></a>
       <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="search a word" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search a word" />
-      <label class="compare-picker"><span>Compare</span> ▾<select id="partner" aria-label="Compare with another model" disabled></select></label>
+      <a id="compare-lists" class="mode-link" href="./compare.html">Compare</a>
+      <label class="compare-picker" title="Compare on the map">vs ▾<select id="partner" aria-label="Compare with another model" disabled></select></label>
       <details class="about">
         <summary>about</summary>
         <div>
+          <p><a href="./learnings.html">Learnings</a> · Test a finding or open your notebook.</p>
           <p>Search for one of 30,000 words, then slide through sampled layers to follow its neighbours. At layer 0, words ending in the same token can have identical embeddings and tie for first place.</p>
           <p>Lists use cosine similarity in the model. The 3D map is an approximation. Compare and Journey use each model’s default layer, where neighbours most often share a WordNet category.</p>
           <p>Word list: <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> by Robyn Speer, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Categories: <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">WordNet</a>.</p>

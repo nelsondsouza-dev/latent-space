@@ -227,18 +227,18 @@ else
 fi
 (cd "$EXPORT/web" && bun run build >/dev/null) || fail 7 "web build"
 DIST="$EXPORT/web/dist"
-for f in index.html journey.html _headers; do [ -f "$DIST/$f" ] || fail 7 "dist/$f is missing from the build"; done
-# One budget per entry (scripts/bundle-budget.txt): journey = journey-*.js, index = every other assets/*.js.
-declare -A budget=() gz=([index]=0 [journey]=0)
+for f in index.html journey.html compare.html learnings.html research/index.json _headers; do [ -f "$DIST/$f" ] || fail 7 "dist/$f is missing from the build"; done
+# One budget per entry (scripts/bundle-budget.txt): journey = journey-*.js, research = research-*.js, index includes shared chunks.
+declare -A budget=() gz=([index]=0 [journey]=0 [research]=0)
 while IFS=$'\t' read -r name bytes; do
-  case "$name" in index | journey) [[ "$bytes" =~ ^[0-9]+$ ]] && budget[$name]=$bytes ;; esac
+  case "$name" in index | journey | research) [[ "$bytes" =~ ^[0-9]+$ ]] && budget[$name]=$bytes ;; esac
 done <scripts/bundle-budget.txt
-for name in index journey; do [ -n "${budget[$name]:-}" ] || fail 7 "scripts/bundle-budget.txt has no '$name<TAB>bytes' line"; done
+for name in index journey research; do [ -n "${budget[$name]:-}" ] || fail 7 "scripts/bundle-budget.txt has no '$name<TAB>bytes' line"; done
 for f in "$DIST"/assets/*.js; do
-  case "${f##*/}" in journey-*) name=journey ;; *) name=index ;; esac
+  case "${f##*/}" in journey-*) name=journey ;; research-*) name=research ;; *) name=index ;; esac
   gz[$name]=$((${gz[$name]} + $(gzip -9c "$f" | wc -c)))
 done
-for name in index journey; do
+for name in index journey research; do
   echo "JS gzip $name: ${gz[$name]} bytes (budget ${budget[$name]})"
   [ "${gz[$name]}" -le "${budget[$name]}" ] || fail 7 "JS bundle '$name' is ${gz[$name]} bytes gzip, over its budget ${budget[$name]} (scripts/bundle-budget.txt)"
 done

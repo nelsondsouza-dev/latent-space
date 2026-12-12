@@ -110,7 +110,18 @@
   .journey {
     left: var(--brand-width);
   }
+  #compare-lists {
+    pointer-events: auto;
+    position: absolute;
+    top: -5px;
+    right: 120px;
+    color: var(--accent);
+    padding: 0;
+  }
   .compare-picker {
+    width: var(--touch);
+    text-align: center;
+    white-space: nowrap;
     right: 76px;
     padding: var(--inset) var(--gap);
     min-height: var(--touch);
@@ -1429,7 +1440,8 @@
       padding-inline: 0;
     }
     #q {
-      width: min(300px, 100% - 352px);
+      width: min(300px, 100% - 336px);
+      margin-right: 68px;
     }
   }
   @media (max-width: 540px) {
@@ -1446,8 +1458,11 @@
       letter-spacing: 0.08em;
     }
     #q {
-      width: calc(100% - 186px);
-      margin-right: 70px;
+      width: calc(100% - 218px);
+      margin-right: 100px;
+    }
+    #compare-lists {
+      right: 92px;
     }
     #word {
       --reserve: clamp(256px, 34dvh, 300px);
@@ -1472,15 +1487,13 @@
       width: var(--touch);
       text-align: center;
     }
-    .compare-picker span {
-      display: none;
-    }
-    .compare-picker::before {
-      content: "vs";
+    #compare-lists {
+      right: 88px;
+      font-size: var(--type-meta);
     }
     #q {
-      width: calc(100% - 3 * var(--touch));
-      margin-right: var(--touch);
+      width: calc(100% - 200px);
+      margin-right: 100px;
     }
   }
   @media (max-width: 540px) {

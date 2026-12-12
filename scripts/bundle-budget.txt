@@ -1,7 +1,7 @@
 # Maximum gzip -9 size, in bytes, of the JavaScript in web/dist/assets, one budget per entry: name<TAB>bytes.
 # The gate measures each file with `gzip -9c` and sums per entry. Built on stand-in data (as the gate does) and
 # measured at 513d8b1 on 2026-12-12.
-#   index   = index-*.js plus every shared chunk, i.e. every assets/*.js that is not journey-*.js
+#   index   = index-*.js plus every shared chunk, i.e. every assets/*.js that is neither journey-*.js nor research-*.js
 #             230557 (index-*.js) + 1274 (data-*.js) = 231831, + 1600 allowance (the growth one feature commit added:
 #             228310 at 1e03750 over 226710 at 7d992e5) = 233431
 #             Re-measured at 14ecf9a on 2026-12-12 (layer slider, explorer layout fixes, sentence trace): 233748,
@@ -13,3 +13,5 @@
 #             shareable postcard), + 10% (880.8, rounded up to 881) = 9689.
 index	235348
 journey	9689
+#   research = research-*.js, shared by Compare and Learnings. 7620 bytes plus room for review.
+research	9000

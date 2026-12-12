@@ -57,13 +57,40 @@ venv=$(poetry -C "$REPO/pipeline" env list --full-path 2>/dev/null | head -1 | s
 
 DIST="$EXPORT/web/dist"
 mkdir -p "$OUT/data"
-for f in index.html journey.html _headers favicon.svg og.png robots.txt sitemap.xml; do
+pages=(index.html journey.html)
+research_files=()
+if [ -f "$EXPORT/web/compare.html" ]; then
+  pages+=(compare.html learnings.html)
+  # Enumerate exactly the blocks implied by this edition. Rebuild from the checked data before packing.
+  (cd "$EXPORT/web" && bun scripts/build-research.ts "$WORK/research") || refuse "cannot regenerate research files"
+  diff -qr "$WORK/research" "$DIST/research" || refuse "research data differs from the verified build"
+  files=$(python3 - "$WORK/research/index.json" <<'PY'
+import json, re, sys
+index = json.load(open(sys.argv[1]))
+v = index["version"]
+if not re.fullmatch("[0-9a-f]{16}",v):
+    sys.exit(1)
+print("research/index.json")
+print(f"research/{v}-study.json")
+for block in range((len(index["words"]) + 127) // 128):
+    print(f"research/{v}-{block}.bin")
+PY
+  ) || refuse "invalid research index"
+  mapfile -t research_files <<<"$files"
+  mkdir "$OUT/research" || refuse "cannot create research/"
+  for f in "${research_files[@]}"; do
+    cp "$WORK/$f" "$OUT/$f" || refuse "cannot copy $f"
+  done
+fi
+for f in "${pages[@]}" _headers favicon.svg og.png robots.txt sitemap.xml; do
   [ -f "$DIST/$f" ] || refuse "build output lacks $f"
   cp "$DIST/$f" "$OUT/$f" || refuse "cannot copy $f"
 done
 # assets/: page bundles and the verified pair list referenced by Journey.
 mkdir "$OUT/assets" || refuse "cannot create assets/"
-mapfile -t asset_files < <(grep -ohE 'assets/[A-Za-z0-9._-]+\.(js|css)' "$DIST/index.html" "$DIST/journey.html" | LC_ALL=C sort -u)
+html_files=()
+for f in "${pages[@]}"; do html_files+=("$DIST/$f"); done
+mapfile -t asset_files < <(grep -ohE 'assets/[A-Za-z0-9._-]+\.(js|css)' "${html_files[@]}" | LC_ALL=C sort -u)
 [ ${#asset_files[@]} -gt 0 ] || refuse "the pages reference no bundles"
 # Older builds have no ladder. Never admit an arbitrary JSON asset or a second list.
 mapfile -t ladders < <(grep -ohE 'assets/ladder-[A-Za-z0-9_-]+\.json' "$DIST"/assets/journey-*.js | LC_ALL=C sort -u)
@@ -94,6 +121,7 @@ if [ $preview -eq 1 ]; then printf 'User-agent: *\nDisallow: /\n' >"$OUT/robots.
 
 # Allowlist: only the files above and the referenced bundles, under the per-file limit.
 declare -A allowed=([index.html]=1 [journey.html]=1 [_headers]=1 [favicon.svg]=1 [og.png]=1 [robots.txt]=1 [sitemap.xml]=1)
+for f in "${pages[@]}" "${research_files[@]}"; do allowed["$f"]=1; done
 for f in "${data_files[@]}"; do allowed["data/$f"]=1; done
 for f in "${asset_files[@]}"; do allowed["$f"]=1; done
 while IFS= read -r -d '' p; do

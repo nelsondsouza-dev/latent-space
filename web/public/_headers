@@ -11,3 +11,8 @@
   Cache-Control: public, max-age=0, must-revalidate
   Cross-Origin-Resource-Policy: same-origin
   X-Robots-Tag: noindex, nosnippet
+
+/research/*
+  Cache-Control: public, max-age=0, must-revalidate
+  Cross-Origin-Resource-Policy: same-origin
+  X-Robots-Tag: noindex, nosnippet
