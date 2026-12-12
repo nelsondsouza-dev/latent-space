@@ -70,6 +70,7 @@ web/        Vite + TypeScript static site (three.js)
 ## Limitations
 
 - Each word is probed alone in one template sentence, so context-dependent meanings of a word are not separated.
+- The template matters about as much as the model. Measured on Llama-3.2-1B, Gemma-3-1B and SmolLM2-1.7B at their chosen layers: a carrier sentence with different wording shares 5.7 to 6.0 of a word's 10 neighbours with the template used here, and the bare word shares 3.3 to 4.3. Two different models share a median of 4.6 (2.5 to 7.5 across all pairs). So a gap of one or two shared neighbours between two models is within template noise; only one alternative sentence and three models were measured.
 - The map, the similarity between models, Compare and Journey use one layer per model, chosen by WordNet-category agreement. They depend on that layer, and a different layer would give a different map. The layer slider shows one model's other sampled layers and does not change those figures.
 - The 3D layout is a projection of high-dimensional neighbourhoods; distances in it are approximate. UMAP is stochastic, so a re-fit moves words slightly.
 - WordNet categories are coarse and the most-frequent-sense rule mislabels some words.
