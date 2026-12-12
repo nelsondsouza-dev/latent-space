@@ -23,3 +23,27 @@ priority = "explicit"
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "ruff (>=0.17.7,<0.18.0)",
+    "pytest (>=9.2.0,<10.0.0)"
+]
+
+[tool.ruff]
+line-length = 140
+extend-exclude = ["cache*"]
+
+[tool.ruff.lint]
+# ruff defaults (E4, E7, E9, F), flake8-bugbear (B) and the bandit-derived security rules (S).
+select = ["E4", "E7", "E9", "F", "B", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# The validators exist to assert on the written data; they are scripts, not a security boundary.
+"check.py" = ["S101"]
+"colab/check_*.py" = ["S101"]
+"tests/*" = ["S101"]  # pytest reports a failed assert with its values; that is the point
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

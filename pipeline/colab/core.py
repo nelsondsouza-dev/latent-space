@@ -12,6 +12,7 @@ then
   - PCA scores of the z-scores, top d components, as float16.
 At the layer with the best accuracy also: PCA top d_hi scores and the exact k=100 neighbours.
 """
+
 import gc
 import hashlib
 import json
@@ -36,6 +37,7 @@ def words_sha(words: dict) -> str:
 
 # ---------------------------------------------------------------- extraction
 
+
 def batches(lengths: np.ndarray, max_tokens: int, max_batch: int) -> list:
     """Word indices grouped by similar length; each batch has at most max_tokens padded tokens."""
     order = np.argsort(lengths, kind="stable")
@@ -56,7 +58,8 @@ def extract(model, tok, words: list, out_path: Path, device, max_tokens=MAX_TOKE
         tok.pad_token = tok.eos_token
     tok.padding_side = "right"
     prefix, suffix = TEMPLATE.split("{}")
-    assert suffix == ""
+    if suffix:
+        raise ValueError("TEMPLATE must end with the word placeholder")
     word_start = len(prefix)
     enc = tok([TEMPLATE.format(w) for w in words], return_offsets_mapping=True, add_special_tokens=True)
     lengths = np.array([len(i) for i in enc["input_ids"]])
@@ -105,7 +108,10 @@ def extract(model, tok, words: list, out_path: Path, device, max_tokens=MAX_TOKE
             state["scale"] = (dev / 1024).clamp_min(1e-12)[:, None, None]  # [L, 1, 1]
         full = (pooled - state["offset"][:, None]) / state["scale"]
         out = full.half()
-        assert torch.isfinite(out).all(), f"float16 overflow or NaN in pooled activations (nan {int(full.isnan().sum())}, max abs {float(full.nan_to_num(0).abs().max()):.3g})"
+        if not torch.isfinite(out).all():
+            raise FloatingPointError(
+                f"float16 overflow or NaN in pooled activations (nan {int(full.isnan().sum())}, max abs {float(full.nan_to_num(0).abs().max()):.3g})"
+            )
         mm[:, idx, :] = out.cpu().numpy()
         state["word_tokens"] += n_span
 
@@ -117,15 +123,20 @@ def extract(model, tok, words: list, out_path: Path, device, max_tokens=MAX_TOKE
             log(f"  extract {b + 1}/{len(todo)} batches, {time.perf_counter() - t0:.0f}s")
     wall = time.perf_counter() - t0
     mm.flush()
-    del mm
     return {
-        "layers": n_layers, "dim": dim, "word_tokens": state["word_tokens"], "total_tokens": int(lengths.sum()),
-        "extract_seconds": round(wall, 1), "tokens_per_s": round(int(lengths.sum()) / wall, 1),
-        "ooms_split": state["ooms"], "offset": state["offset"].cpu().numpy(),
+        "layers": n_layers,
+        "dim": dim,
+        "word_tokens": state["word_tokens"],
+        "total_tokens": int(lengths.sum()),
+        "extract_seconds": round(wall, 1),
+        "tokens_per_s": round(int(lengths.sum()) / wall, 1),
+        "ooms_split": state["ooms"],
+        "offset": state["offset"].cpu().numpy(),
     }
 
 
 # ----------------------------------------------------------------- reduction
+
 
 def zscore(x: torch.Tensor) -> torch.Tensor:
     x = x.float()
@@ -172,35 +183,45 @@ def reduce_model(read_layer, n_layers: int, cat: np.ndarray, device, d: int = D,
     knn10 = np.zeros((n_layers, N, K), np.uint16)
     acc, kept = [], []
     t0 = time.perf_counter()
-    for l in range(n_layers):
-        z = zscore(read_layer(l).to(device))
+    for i in range(n_layers):
+        z = zscore(read_layer(i).to(device))
         nb = knn(unit(z), K)
         acc.append(knn_accuracy(nb, cat_t, ncat))
-        knn10[l] = nb.cpu().numpy()
+        knn10[i] = nb.cpu().numpy()
         s, frac = pca_scores(z, d)
         s = s.half()
-        assert torch.isfinite(s).all(), f"layer {l}: float16 overflow in scores"
-        scores[l] = s.cpu().numpy()
+        if not torch.isfinite(s).all():
+            raise FloatingPointError(f"layer {i}: float16 overflow in scores")
+        scores[i] = s.cpu().numpy()
         kept.append(frac)
-        if l % 10 == 0:
-            log(f"  reduce layer {l}/{n_layers - 1} acc {acc[-1]:.3f} kept {frac:.3f} {time.perf_counter() - t0:.0f}s")
+        if i % 10 == 0:
+            log(f"  reduce layer {i}/{n_layers - 1} acc {acc[-1]:.3f} kept {frac:.3f} {time.perf_counter() - t0:.0f}s")
     best = int(np.argmax(acc))
     z = zscore(read_layer(best).to(device))
     nb100 = knn(unit(z), K_WIDE).cpu().numpy().astype(np.uint16)
     hi, kept_hi = pca_scores(z, d_hi)
     return {
-        "scores": scores, "knn10": knn10, "knn100": nb100, "hi": hi.half().cpu().numpy(),
-        "accuracy_by_layer": acc, "layer": best, "kept_variance_by_layer": kept, "kept_variance_hi": kept_hi,
-        "d": d, "d_hi": d_hi, "reduce_seconds": round(time.perf_counter() - t0, 1),
+        "scores": scores,
+        "knn10": knn10,
+        "knn100": nb100,
+        "hi": hi.half().cpu().numpy(),
+        "accuracy_by_layer": acc,
+        "layer": best,
+        "kept_variance_by_layer": kept,
+        "kept_variance_hi": kept_hi,
+        "d": d,
+        "d_hi": d_hi,
+        "reduce_seconds": round(time.perf_counter() - t0, 1),
     }
 
 
 def layer_reader(raw_path: Path):
     raw = np.load(raw_path, mmap_mode="r")
-    return raw.shape[0], (lambda l: torch.from_numpy(np.ascontiguousarray(raw[l])))
+    return raw.shape[0], (lambda i: torch.from_numpy(np.ascontiguousarray(raw[i])))
 
 
 # ------------------------------------------------------------ one model, end to end
+
 
 def save_result(out_dir: Path, red: dict, meta: dict) -> None:
     """Write into out_dir; meta.json last, so its presence means the model is finished."""

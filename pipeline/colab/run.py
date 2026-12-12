@@ -1,4 +1,5 @@
 """Orchestration for the Colab run: preflight, one model end to end, the loop. Uses core.py."""
+
 import json
 import os
 import shutil
@@ -45,8 +46,11 @@ def hub_size(hf_id: str, token: str) -> dict:
     from huggingface_hub import HfApi
 
     info = HfApi().model_info(hf_id, files_metadata=True, token=token)
-    keep = [s for s in info.siblings if any(fnmatch(s.rfilename, p) for p in WEIGHT_FILES)
-            and not any(fnmatch(s.rfilename, p) for p in SKIP_FILES)]
+    keep = [
+        s
+        for s in info.siblings
+        if any(fnmatch(s.rfilename, p) for p in WEIGHT_FILES) and not any(fnmatch(s.rfilename, p) for p in SKIP_FILES)
+    ]
     return {"download_bytes": sum(s.size or 0 for s in keep), "params": info.safetensors.total if info.safetensors else None}
 
 
@@ -78,8 +82,9 @@ def load(hf_id: str, mode: str, cache: Path, token: str, sysi: dict, max_memory=
     return AutoModelForCausalLM.from_pretrained(hf_id, **kw).eval(), torch.device("cuda:0")
 
 
-def process(spec: dict, words: dict, out_root: Path, work: Path, token: str, sysi: dict, mode: str = "auto",
-            max_memory=None, log=print) -> dict:
+def process(
+    spec: dict, words: dict, out_root: Path, work: Path, token: str, sysi: dict, mode: str = "auto", max_memory=None, log=print
+) -> dict:
     """One model end to end. spec: {hf_id, lab, family, kind}. Returns the meta that was written."""
     from huggingface_hub import snapshot_download
     from transformers import AutoTokenizer
@@ -101,7 +106,9 @@ def process(spec: dict, words: dict, out_root: Path, work: Path, token: str, sys
         t = time.perf_counter()
         for attempt in (1, 2, 3):  # Hub 429 / CAS errors are transient; finished files are kept, so a retry resumes
             try:
-                snapshot_download(hf_id, cache_dir=cache, token=token, allow_patterns=WEIGHT_FILES, ignore_patterns=SKIP_FILES, max_workers=16)
+                snapshot_download(
+                    hf_id, cache_dir=cache, token=token, allow_patterns=WEIGHT_FILES, ignore_patterns=SKIP_FILES, max_workers=16
+                )
                 break
             except Exception as e:
                 if attempt == 3:
@@ -126,23 +133,50 @@ def process(spec: dict, words: dict, out_root: Path, work: Path, token: str, sys
         core.forget(cache)
 
         n_layers, read = core.layer_reader(raw)
-        red = core.reduce_model(read, n_layers, np.array(words["category"]), torch.device("cuda" if torch.cuda.is_available() else "cpu"), log=log)
+        red = core.reduce_model(
+            read, n_layers, np.array(words["category"]), torch.device("cuda" if torch.cuda.is_available() else "cpu"), log=log
+        )
         meta = {
-            "schema": core.SCHEMA, "id": sid, "hf_id": hf_id, "name": hf_id.split("/")[-1], "lab": spec["lab"],
-            "family": spec["family"], "kind": spec["kind"], "params": params, "layers": n_layers, "dim": ex["dim"],
-            "words": len(words["words"]), "words_sha": sha, "template": core.TEMPLATE, "pooling": core.POOLING, "d": red["d"], "d_hi": red["d_hi"],
-            "layer": red["layer"], "accuracy_by_layer": [round(a, 4) for a in red["accuracy_by_layer"]],
-            "kept_variance_by_layer": [round(a, 4) for a in red["kept_variance_by_layer"]], "kept_variance_hi": round(red["kept_variance_hi"], 4),
-            "mode": mode, "gpu": sysi["name"], "word_tokens": ex["word_tokens"], "total_tokens": ex["total_tokens"],
-            "ooms_split": ex["ooms_split"], "download_gb": round(dl_bytes / 1e9, 2), "download_seconds": round(dl_s, 1),
-            "download_mb_per_s": round(dl_bytes / 1e6 / max(dl_s, 1e-9), 1), "load_seconds": round(load_s, 1),
-            "extract_seconds": ex["extract_seconds"], "tokens_per_s": ex["tokens_per_s"], "reduce_seconds": red["reduce_seconds"],
+            "schema": core.SCHEMA,
+            "id": sid,
+            "hf_id": hf_id,
+            "name": hf_id.split("/")[-1],
+            "lab": spec["lab"],
+            "family": spec["family"],
+            "kind": spec["kind"],
+            "params": params,
+            "layers": n_layers,
+            "dim": ex["dim"],
+            "words": len(words["words"]),
+            "words_sha": sha,
+            "template": core.TEMPLATE,
+            "pooling": core.POOLING,
+            "d": red["d"],
+            "d_hi": red["d_hi"],
+            "layer": red["layer"],
+            "accuracy_by_layer": [round(a, 4) for a in red["accuracy_by_layer"]],
+            "kept_variance_by_layer": [round(a, 4) for a in red["kept_variance_by_layer"]],
+            "kept_variance_hi": round(red["kept_variance_hi"], 4),
+            "mode": mode,
+            "gpu": sysi["name"],
+            "word_tokens": ex["word_tokens"],
+            "total_tokens": ex["total_tokens"],
+            "ooms_split": ex["ooms_split"],
+            "download_gb": round(dl_bytes / 1e9, 2),
+            "download_seconds": round(dl_s, 1),
+            "download_mb_per_s": round(dl_bytes / 1e6 / max(dl_s, 1e-9), 1),
+            "load_seconds": round(load_s, 1),
+            "extract_seconds": ex["extract_seconds"],
+            "tokens_per_s": ex["tokens_per_s"],
+            "reduce_seconds": red["reduce_seconds"],
             "torch": torch.__version__,
         }
         meta["total_seconds"] = round(time.perf_counter() - t_all, 1)
         meta["units_estimate"] = round(meta["total_seconds"] / 3600 * sysi["units_per_hour"], 2)
         core.save_result(out_dir, red, meta)
-        log(f"[{sid}] done in {meta['total_seconds']:.0f}s, about {meta['units_estimate']} units; best layer {meta['layer']} acc {max(meta['accuracy_by_layer']):.3f}")
+        log(
+            f"[{sid}] done in {meta['total_seconds']:.0f}s, about {meta['units_estimate']} units; best layer {meta['layer']} acc {max(meta['accuracy_by_layer']):.3f}"
+        )
         return meta
     finally:
         core.free_cuda()
@@ -154,7 +188,9 @@ def run_all(models: list, words: dict, out_root: Path, token: str, max_units: fl
     """Every model not yet finished, in order. Errors are logged and the loop goes on. Stops when max_units is spent."""
     out_root.mkdir(parents=True, exist_ok=True)
     sysi = system_info()
-    log(f"{sysi['name']}: VRAM {sysi['vram'] / 2**30:.0f} GiB, RAM {sysi['ram'] / 2**30:.0f} GiB, free disk {sysi['disk_free'] / 1e9:.0f} GB, {sysi['units_per_hour']} units/h")
+    log(
+        f"{sysi['name']}: VRAM {sysi['vram'] / 2**30:.0f} GiB, RAM {sysi['ram'] / 2**30:.0f} GiB, free disk {sysi['disk_free'] / 1e9:.0f} GB, {sysi['units_per_hour']} units/h"
+    )
     sha, spent, t0 = core.words_sha(words), 0.0, time.perf_counter()
     history = out_root / "run_log.jsonl"
 
@@ -199,4 +235,6 @@ def preflight(models: list, token: str, bw_mb_s: float, log=print) -> None:
         mode = choose_mode(h["params"], sysi)
         fits = h["download_bytes"] / 1e9 + raw_gb + 10 <= sysi["disk_free"] / 1e9
         dl_min = h["download_bytes"] / 1e6 / bw_mb_s / 60
-        log(f"{spec['hf_id']:45s} {h['params'] / 1e9:6.1f}B {h['download_bytes'] / 1e9:6.1f} {mode:>8s} {raw_gb:7.1f} {'ok' if fits else 'NO':>5s} {dl_min:6.1f} {dl_min / 60 * sysi['units_per_hour']:8.2f}")
+        log(
+            f"{spec['hf_id']:45s} {h['params'] / 1e9:6.1f}B {h['download_bytes'] / 1e9:6.1f} {mode:>8s} {raw_gb:7.1f} {'ok' if fits else 'NO':>5s} {dl_min:6.1f} {dl_min / 60 * sysi['units_per_hour']:8.2f}"
+        )

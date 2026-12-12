@@ -3,6 +3,7 @@
 usage (from pipeline/colab/): python build_notebook.py
 The notebook holds no logic of its own: core.py and run.py are written out by %%writefile cells.
 """
+
 import base64
 import gzip
 import json
@@ -17,7 +18,13 @@ MAX_UNITS = 50
 
 
 def code(src: str) -> dict:
-    return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": src.strip("\n").splitlines(keepends=True)}
+    return {
+        "cell_type": "code",
+        "metadata": {},
+        "execution_count": None,
+        "outputs": [],
+        "source": src.strip("\n").splitlines(keepends=True),
+    }
 
 
 def md(src: str) -> dict:
@@ -76,7 +83,7 @@ if USE_DRIVE:
 import core, run
 '''),
         md("## Smoke test: a 135M model, 2000 words, three load paths (GPU bf16, forced CPU offload, 8-bit). Must end with SMOKE OK."),
-        code('''
+        code("""
 import time, torch
 sub = {"words": words["words"][:2000], "category": words["category"][:2000], "categories": words["categories"]}
 spec = {"hf_id": "HuggingFaceTB/SmolLM2-135M", "lab": "smoke", "family": "smoke", "kind": "base"}
@@ -96,9 +103,9 @@ import numpy as np
 majority = np.bincount(sub["category"]).max() / len(sub["category"])
 assert all(v[1] > majority for v in ok.values()), f"accuracy not above the majority-class rate {majority:.3f}"
 print("SMOKE OK")
-'''),
+"""),
         md("## Bandwidth probe: one shard of a public model, then deleted. The plan below uses the measured rate for its time estimates."),
-        code('''
+        code("""
 import shutil
 from huggingface_hub import HfApi, hf_hub_download
 shard = sorted(s for s in HfApi().list_repo_files("Qwen/Qwen3-14B-Base") if s.endswith(".safetensors"))[0]
@@ -106,22 +113,29 @@ t = time.perf_counter(); p = hf_hub_download("Qwen/Qwen3-14B-Base", shard, cache
 sz = os.path.getsize(p); dt = time.perf_counter() - t
 print(f"{sz / 1e9:.1f} GB in {dt:.0f}s = {sz / 1e6 / dt:.0f} MB/s"); BW = sz / 1e6 / dt
 shutil.rmtree("/content/probe", ignore_errors=True)
-'''),
+"""),
         md("## Plan: size, load mode, disk fit and time estimate per model"),
         code("run.preflight(MODELS, TOKEN, BW)"),
-        md("## Run. Rerun this cell after an interruption; finished models are skipped. The runtime is released at the end when `RELEASE` is set."),
-        code('''
+        md(
+            "## Run. Rerun this cell after an interruption; finished models are skipped. The runtime is released at the end when `RELEASE` is set."
+        ),
+        code("""
 try:
     run.run_all(MODELS, words, Path(OUT), TOKEN, MAX_UNITS)
 finally:
     if RELEASE:
         from google.colab import runtime
         runtime.unassign()
-'''),
+"""),
     ]
     nb = {
         "cells": cells,
-        "metadata": {"accelerator": "GPU", "colab": {"provenance": []}, "kernelspec": {"display_name": "Python 3", "name": "python3"}, "language_info": {"name": "python"}},
+        "metadata": {
+            "accelerator": "GPU",
+            "colab": {"provenance": []},
+            "kernelspec": {"display_name": "Python 3", "name": "python3"},
+            "language_info": {"name": "python"},
+        },
         "nbformat": 4,
         "nbformat_minor": 5,
     }

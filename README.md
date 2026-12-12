@@ -22,7 +22,6 @@ poetry run python words.py                    # writes cache/words.json
 poetry run python extract.py Qwen/Qwen3-0.6B-Base --lab Alibaba --family Qwen --kind base   # one model, writes cache/<slug>/
 ./run_all.sh                                  # every model in lineup.tsv, one at a time
 poetry run python build.py                    # layout, CKA, model map -> ../web/public/data/
-poetry run python depth.py                    # per-layer layouts for the depth slider -> ../web/public/data/ (after build.py)
 poetry run python check.py                    # validates the written files
 ```
 
@@ -47,10 +46,9 @@ bun run preview
 `build.py` writes `web/public/data/`:
 
 - `words.json`: `{words, category, categories, senses}`; point order is the word order everywhere. `senses[i]` lists the category indices of word i's other WordNet senses (distinct, in sense-frequency order, primary category left out; empty when there are none).
-- `models.json`: per model `{id, name, lab, params, layer, pos, file, nn}`, the model-to-model similarity matrix, and shared-neighbour counts.
+- `models.json`: per model `{id, name, lab, family, kind, params, layer, pos, file, nn}`, the model-to-model similarity matrix, and shared-neighbour counts.
 - `<model-id>.bin`: little-endian Int16, `N * 3` values, `int16 / 32767` per coordinate, all models in the same frame.
 - `<model-id>.nn.bin` (`nn` in `models.json`): little-endian Uint16, `N * 10`; row i is word i's 10 nearest other words in that model at its chosen layer, nearest first.
-- `depth.py` adds `depth: {layers, file, nn}` to each model in `models.json`. `layers` ascends: 8 layers evenly spaced from the first to the last, plus the chosen layer. `<model-id>.depth.bin` (`file`) is little-endian Int16, `D * N * 3`, same scale and frame as `<model-id>.bin`; the chosen layer's step is byte-identical to it. `<model-id>.depth.nn.bin` (`nn`) is little-endian Uint16, `D * N * 10`, the 10 nearest words at each step.
 
 ## Layout
 
@@ -70,7 +68,7 @@ web/        Vite + TypeScript static site (three.js)
 ## Limitations
 
 - Each word is probed alone in one template sentence, so context-dependent meanings of a word are not separated.
-- One layer is used per model, chosen by WordNet-category agreement. Similarity between models depends on that layer, and a different layer would give a different map. The depth slider shows the other layers, laid out so that words move only as AlignedUMAP moved them; far from the chosen layer a layout carries the chosen layer's local arrangement, so its neighbours match the true ones less well (its `depth.nn.bin` rows are the true ones).
+- One layer is used per model, chosen by WordNet-category agreement. Similarity between models depends on that layer, and a different layer would give a different map.
 - The 3D layout is a projection of high-dimensional neighbourhoods; distances in it are approximate. UMAP is stochastic, so a re-fit moves words slightly.
 - WordNet categories are coarse and the most-frequent-sense rule mislabels some words.
 
@@ -83,6 +81,10 @@ git config core.hooksPath .githooks
 ```
 
 Every push then runs `scripts/gate.sh`, which checks the push target, forbidden files, secrets, private content, dependency advisories, lint and security rules, and the build. Only `public` may be pushed, to `main`. Run it by hand with `scripts/gate.sh </dev/null`.
+
+The gate also refuses anything that would add billed Cloudflare compute (Worker code, bindings, Pages Functions) and keeps one gzip budget per bundle entry in `scripts/bundle-budget.txt`.
+
+To build a release artifact, run `scripts/artifact.sh <commit> <out-dir>` (add `--preview` for a disallow-all `robots.txt`). It builds that commit against the real data, checks it, writes only allowlisted files to `<out-dir>` and a sha256 manifest to `<out-dir>.manifest`. It does not deploy.
 
 ## Licence
 

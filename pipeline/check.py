@@ -1,4 +1,5 @@
 """Validate web/public/data/ against the data contract described in README.md."""
+
 import json
 from pathlib import Path
 
@@ -6,17 +7,31 @@ import numpy as np
 
 D = Path("../web/public/data")
 
+if not __debug__:
+    raise SystemExit("check.py is made of asserts and python -O strips them; run it without -O")
+
+
+def check_neighbours(nn: np.ndarray, name: str, n: int) -> None:
+    """nn: [..., N, 10] neighbour indices; every row 10 distinct other words."""
+    assert nn.max() < n, f"{name}: index out of range"
+    assert not (nn == np.arange(n)[:, None]).any(), f"{name}: a word is its own neighbour"
+    assert (np.sort(nn, axis=-1)[..., 1:] != np.sort(nn, axis=-1)[..., :-1]).all(), f"{name}: duplicate neighbour in a row"
+
 
 def main() -> None:
-    w = json.load(open(D / "words.json"))
+    w = json.loads((D / "words.json").read_text())
     n = len(w["words"])
-    assert set(w) == {"words", "category", "categories"}
+    assert set(w) == {"words", "category", "categories", "senses"}
     assert len(w["category"]) == n and n > 0
     assert len(set(w["words"])) == n, "duplicate words"
     assert all(wd.isalpha() and wd.islower() for wd in w["words"])
     assert all(0 <= c < len(w["categories"]) for c in w["category"])
 
-    mj = json.load(open(D / "models.json"))
+    assert len(w["senses"]) == n
+    for c, ss in zip(w["category"], w["senses"], strict=True):
+        assert all(0 <= j < len(w["categories"]) for j in ss) and c not in ss and len(set(ss)) == len(ss), "bad senses row"
+
+    mj = json.loads((D / "models.json").read_text())
     models, sim = mj["models"], np.array(mj["similarity"])
     m = len(models)
     assert sim.shape == (m, m) and sim.min() >= 0 and sim.max() <= 1 and np.allclose(sim, sim.T)
@@ -24,6 +39,7 @@ def main() -> None:
     shared = np.array(mj["shared_neighbours"])
     assert shared.shape == (m, m) and shared.min() >= 0 and shared.max() <= 1 and np.allclose(shared, shared.T)
     assert np.allclose(np.diag(shared), 1)
+    neighbours = []
     for e in models:
         assert set(e) == {"id", "name", "lab", "family", "kind", "params", "layer", "pos", "file", "nn"}
         assert len(e["pos"]) == 2 and all(-1 <= v <= 1 for v in e["pos"])
@@ -34,10 +50,20 @@ def main() -> None:
         nn = np.fromfile(D / e["nn"], dtype="<u2")
         assert nn.size == n * 10, f"{e['nn']}: {nn.size} != {n * 10}"
         nn = nn.reshape(n, 10)
-        assert nn.max() < n, f"{e['nn']}: index out of range"
-        assert not (nn == np.arange(n)[:, None]).any(), f"{e['nn']}: a word is its own neighbour"
-        assert (np.sort(nn, axis=1)[:, 1:] != np.sort(nn, axis=1)[:, :-1]).all(), f"{e['nn']}: duplicate neighbour in a row"
+        check_neighbours(nn, e["nn"], n)
+        neighbours.append(nn)
         print(f"ok {e['file']}: {raw.size * 2} bytes, range [{raw.min() / 32767:.3f}, {raw.max() / 32767:.3f}]")
+    # The pair average must describe the lists the word card actually loads.
+    # Each row is unique, so each equal pair contributes one shared neighbour.
+    for i, left in enumerate(neighbours):
+        for j in range(i):
+            matches = (left[:, :, None] == neighbours[j][:, None, :]).sum(axis=(1, 2))
+            expected = (matches.mean() / left.shape[1]).round(4)  # build.py manifest precision
+            assert shared[i, j] == shared[j, i] == expected, (
+                f"{models[j]['id']} / {models[i]['id']}: shared_neighbours "
+                f"{shared[j, i]} / {shared[i, j]} differs from exported lists ({expected})"
+            )
+    print(f"ok shared_neighbours: {m * (m - 1) // 2} model pairs")
     print(f"contract ok: {n} words, {len(w['categories'])} categories, {m} models")
 
 

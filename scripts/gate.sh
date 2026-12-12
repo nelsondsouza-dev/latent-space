@@ -68,6 +68,32 @@ echo ok
 mkdir -p "$EXPORT"
 git archive "$local_sha" | tar -x -C "$EXPORT"
 
+# ---- 2b cost guard -------------------------------------------------------------------
+# The site must stay an assets-only Cloudflare deployment: static asset requests are free, Worker invocations are billed.
+step 2b "cost guard (assets-only deployment)"
+bad=0
+while IFS= read -r -d '' p; do
+  base=${p##*/}
+  case "$base" in
+    wrangler.*) echo "wrangler config (adds a Worker): $p"; bad=1 ;;
+    _worker.js) echo "Pages advanced-mode Worker: $p"; bad=1 ;;
+  esac
+  case "/$p/" in
+    */functions/*) echo "Pages Functions directory: $p"; bad=1 ;;
+    */_worker.js/*) echo "Pages advanced-mode Worker: $p"; bad=1 ;;
+  esac
+  case "$p" in
+    web/deploy/*) [ "$base" = cloudflare.config.ts ] || { echo "unexpected file in web/deploy (only cloudflare.config.ts): $p"; bad=1; } ;;
+  esac
+done < <(git ls-tree -r --name-only -z "$local_sha")
+configs=()
+while IFS= read -r -d '' f; do configs+=("$f"); done < <(find "$EXPORT" -name 'cloudflare.config.*' -type f -print0)
+if [ ${#configs[@]} -gt 0 ]; then
+  (cd "$EXPORT/web" && bun "$EXPORT/scripts/check-deploy-config.ts" "${configs[@]}") || bad=1
+fi
+[ $bad -eq 0 ] || fail 2b "billed compute in the pushed tree (only name, compatibilityDate, domains and workersDev are allowed in a deploy config)"
+echo ok
+
 # ---- 3 secrets ----------------------------------------------------------------------
 step 3 "secrets (gitleaks)"
 gitleaks git --no-banner --redact --log-opts="$RANGE" "$REPO" || fail 3 "gitleaks found a secret in the pushed commits"
@@ -184,8 +210,8 @@ venv_path() { poetry -C "$REPO/pipeline" env list --full-path 2>/dev/null | head
 [ -x "$(venv_path)/bin/ruff" ] || poetry -C "$REPO/pipeline" install --only dev --no-root >/dev/null
 VENV=$(venv_path)
 # Linters run on the export, never on the working tree; --no-cache keeps them from writing into it.
-(cd "$EXPORT/pipeline" && "$VENV/bin/ruff" check --no-cache . && "$VENV/bin/ruff" format --check --no-cache .) \
-  || fail 6 "ruff (lint with security rules, or format)"
+(cd "$EXPORT/pipeline" && "$VENV/bin/ruff" check --no-cache . && "$VENV/bin/ruff" format --check --no-cache . && "$VENV/bin/python" -m pytest -q -p no:cacheprovider) \
+  || fail 6 "ruff (lint with security rules, or format) or pytest"
 (cd "$EXPORT/web" && bun run typecheck && bun run lint && bun test) || fail 6 "tsc, biome or bun test"
 # semgrep is not used: its rules come from semgrep.dev at every run, so it is not offline-capable.
 echo ok
@@ -200,14 +226,30 @@ else
   (cd "$EXPORT/web" && bun run fake-data >/dev/null && cp public/data/fake/models.json public/data/fake/words.json public/data/)
 fi
 (cd "$EXPORT/web" && bun run build >/dev/null) || fail 7 "web build"
-size=0
-for f in "$EXPORT"/web/dist/assets/*.js; do size=$((size + $(gzip -9c "$f" | wc -c))); done
-budget=$(grep -E '^[0-9]+$' scripts/bundle-budget.txt | head -1)
-echo "JS gzip: $size bytes (budget $budget)"
-[ "$size" -le "$budget" ] || fail 7 "JS bundle $size bytes gzip exceeds the budget $budget (scripts/bundle-budget.txt)"
+DIST="$EXPORT/web/dist"
+for f in index.html journey.html _headers; do [ -f "$DIST/$f" ] || fail 7 "dist/$f is missing from the build"; done
+# One budget per entry (scripts/bundle-budget.txt): journey = journey-*.js, index = every other assets/*.js.
+declare -A budget=() gz=([index]=0 [journey]=0)
+while IFS=$'\t' read -r name bytes; do
+  case "$name" in index | journey) [[ "$bytes" =~ ^[0-9]+$ ]] && budget[$name]=$bytes ;; esac
+done <scripts/bundle-budget.txt
+for name in index journey; do [ -n "${budget[$name]:-}" ] || fail 7 "scripts/bundle-budget.txt has no '$name<TAB>bytes' line"; done
+for f in "$DIST"/assets/*.js; do
+  case "${f##*/}" in journey-*) name=journey ;; *) name=index ;; esac
+  gz[$name]=$((${gz[$name]} + $(gzip -9c "$f" | wc -c)))
+done
+for name in index journey; do
+  echo "JS gzip $name: ${gz[$name]} bytes (budget ${budget[$name]})"
+  [ "${gz[$name]}" -le "${budget[$name]}" ] || fail 7 "JS bundle '$name' is ${gz[$name]} bytes gzip, over its budget ${budget[$name]} (scripts/bundle-budget.txt)"
+done
 if [ -f "$data/models.json" ]; then
   (cd "$EXPORT/pipeline" && "$VENV/bin/python" check.py) || fail 7 "pipeline/check.py"
 else
   echo "no web/public/data/models.json: pipeline/check.py skipped"
+fi
+if [ -f "$data/models.json" ]; then
+  (cd "$EXPORT/web" && bun scripts/check-journeys.ts) || fail 7 "web/scripts/check-journeys.ts"
+else
+  echo "no web/public/data/models.json: check-journeys skipped"
 fi
 printf '\nGATE PASSED\n'

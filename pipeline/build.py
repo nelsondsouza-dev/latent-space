@@ -12,14 +12,15 @@ word at the chosen layer, nearest first), named in its models.json entry as "nn"
 With --add-neighbours DIR it only adds the shared-neighbour matrix and the nn files to DIR (the layers
 are the ones already written in DIR/models.json) and leaves the layout untouched.
 """
+
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 import torch
-import umap
 from umap.aligned_umap import AlignedUMAP
 from scipy.linalg import orthogonal_procrustes
 from scipy.stats import spearmanr
@@ -32,7 +33,6 @@ K = 10  # neighbours for accuracy, overlap and neighbour-set change
 K_WIDE = 100  # wider neighbour sets, a less noisy measure of neighbourhood change
 PCA_DIMS = 50
 ALIGNMENT = 1.0  # AlignedUMAP alignment_regularisation, chosen from a measured sweep
-BOX = 10.0  # UMAP rescales an init array to this max |coordinate|; use it everywhere
 TRUST_SAMPLE = 5000
 
 
@@ -41,10 +41,6 @@ def zscore(x: np.ndarray) -> np.ndarray:
     x -= x.mean(0)
     sd = x.std(0)
     return x / np.where(sd > 0, sd, 1)
-
-
-def fit_box(lay: np.ndarray) -> np.ndarray:
-    return lay * BOX / np.abs(lay).max()
 
 
 def unit(x: np.ndarray) -> np.ndarray:
@@ -71,7 +67,7 @@ def knn_accuracy(nbrs: np.ndarray, cat: np.ndarray, ncat: int) -> float:
 
 def overlap(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """Per-row |a ∩ b| / k for two [N, k] neighbour index arrays."""
-    return np.array([len(set(x) & set(y)) for x, y in zip(a, b)]) / a.shape[1]
+    return np.array([len(set(x) & set(y)) for x, y in zip(a, b, strict=True)]) / a.shape[1]
 
 
 def shared_neighbours(nbrs: list) -> np.ndarray:
@@ -93,25 +89,30 @@ def chosen_neighbours(m: dict) -> np.ndarray:
     return np.load(folder / "knn100.npy")[:, :K].astype(np.int64)
 
 
+def write_atomic(path: Path, data: bytes) -> None:
+    """Write to a temporary sibling, then rename into place, so a reader never sees a half-written file."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(data)
+    os.replace(tmp, path)
+
+
 def write_nn(data: Path, model_id: str, nbrs: np.ndarray) -> str:
     """Write the [N, K] neighbour indices as <id>.nn.bin and return its file name."""
     name = f"{model_id}.nn.bin"
-    (data / name).write_bytes(nbrs.astype("<u2").tobytes())
+    write_atomic(data / name, nbrs.astype("<u2").tobytes())
     return name
 
 
 def add_neighbours(data: Path) -> None:
     """Add shared_neighbours and the nn files to data/models.json, one model in memory at a time."""
-    mj = json.load(open(data / "models.json"))
+    mj = json.loads((data / "models.json").read_text())
     nbrs = []
     for m in mj["models"]:
         nbrs.append(chosen_neighbours(m))
         m["nn"] = write_nn(data, m["id"], nbrs[-1])
         print(f"{m['id']}: layer {m['layer']}", flush=True)
     mj["shared_neighbours"] = shared_neighbours(nbrs).round(4).tolist()
-    tmp = data / "models.json.tmp"
-    json.dump(mj, open(tmp, "w"))
-    tmp.rename(data / "models.json")
+    write_atomic(data / "models.json", json.dumps(mj).encode())
 
 
 def linear_cka(x: np.ndarray, y: np.ndarray) -> float:
@@ -131,7 +132,7 @@ def summarise(m: dict, cat: np.ndarray, ncat: int, sha: str) -> tuple:
     folder = CACHE / m["id"]
     if (folder / "acts.npy").exists():
         acts = np.load(folder / "acts.npy", mmap_mode="r")
-        curve = [knn_accuracy(knn(unit(zscore(acts[:, l])), K, cosine=True), cat, ncat) for l in range(acts.shape[1])]
+        curve = [knn_accuracy(knn(unit(zscore(acts[:, i])), K, cosine=True), cat, ncat) for i in range(acts.shape[1])]
         feats = zscore(acts[:, int(np.argmax(curve))])
         return curve, feats, knn(unit(feats), K_WIDE, cosine=True)
     if m.get("words_sha") != sha:
@@ -143,17 +144,21 @@ def summarise(m: dict, cat: np.ndarray, ncat: int, sha: str) -> tuple:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--models", help="comma-separated model slugs (folder names in cache/); default: every folder")
-    ap.add_argument("--add-neighbours", nargs="?", const=str(OUT), metavar="DIR", help="only add shared_neighbours and the nn files to DIR (default: the data folder)")
+    ap.add_argument(
+        "--add-neighbours",
+        nargs="?",
+        const=str(OUT),
+        metavar="DIR",
+        help="only add shared_neighbours and the nn files to DIR (default: the data folder)",
+    )
     args = ap.parse_args()
     if args.add_neighbours:
         return add_neighbours(Path(args.add_neighbours))
-    words = json.load(open(CACHE / "words.json"))
+    words = json.loads((CACHE / "words.json").read_text())
     cat = np.array(words["category"])
     ncat = len(words["categories"])
     sha = hashlib.sha256(json.dumps(words["words"], ensure_ascii=False).encode()).hexdigest()[:16]  # colab/core.words_sha
-    metas = sorted(
-        (json.load(open(p)) for p in CACHE.glob("*/meta.json")), key=lambda m: (-m["params"], m["id"])
-    )
+    metas = sorted((json.loads(p.read_text()) for p in CACHE.glob("*/meta.json")), key=lambda m: (-m["params"], m["id"]))
     if args.models:
         want = args.models.split(",")
         unknown = sorted(set(want) - {m["id"] for m in metas})
@@ -162,7 +167,9 @@ def main() -> None:
         metas = [m for m in metas if m["id"] in want]
     settings = {(m.get("template"), m.get("pooling")) for m in metas}
     if len(settings) != 1 or None in next(iter(settings)):
-        raise SystemExit(f"cached models must all share one (template, pooling), found {sorted(settings, key=str)}; re-extract the odd ones")
+        raise SystemExit(
+            f"cached models must all share one (template, pooling), found {sorted(settings, key=str)}; re-extract the odd ones"
+        )
     ref = metas[0]  # the largest model is the reference for the movement checks
     report: dict = {"reference": ref["id"], "majority_baseline": float(np.bincount(cat).max() / len(cat))}
 
@@ -181,8 +188,12 @@ def main() -> None:
     def align(datasets: list, seed: int = 0) -> list:
         relations = [{i: i for i in range(len(cat))}] * (len(datasets) - 1)
         fit = AlignedUMAP(
-            n_components=3, n_neighbors=15, min_dist=0.1, metric="cosine",
-            alignment_regularisation=ALIGNMENT, random_state=seed,
+            n_components=3,
+            n_neighbors=15,
+            min_dist=0.1,
+            metric="cosine",
+            alignment_regularisation=ALIGNMENT,
+            random_state=seed,
         ).fit(datasets, relations=relations)
         return fit.embeddings_
 
@@ -190,7 +201,7 @@ def main() -> None:
     for m in metas:
         pcs[m["id"]] = PCA(PCA_DIMS, random_state=0).fit_transform(feats[m["id"]])
         pca3[m["id"]] = pcs[m["id"]][:, :3]
-    layouts = dict(zip((m["id"] for m in metas), align([pcs[m["id"]] for m in metas])))
+    layouts = dict(zip((m["id"] for m in metas), align([pcs[m["id"]] for m in metas]), strict=True))
     # Procrustes-align the PCA baseline to the reference so its movement is comparable.
     for m in metas[1:]:
         a, b = pca3[m["id"]], pca3[ref["id"]]
@@ -200,16 +211,16 @@ def main() -> None:
     # Common frame: every layout is centred on its median and scaled to the same RMS radius
     # (so the cloud does not inflate or shrink on a morph). Then one shared shift and one
     # shared scale fit all clouds together exactly into [-1, 1]^3.
-    def centred(l: np.ndarray) -> np.ndarray:
-        l = l - np.median(l, axis=0)
-        return l / np.sqrt((l**2).sum(1).mean())
+    def centred(lay: np.ndarray) -> np.ndarray:
+        lay = lay - np.median(lay, axis=0)
+        return lay / np.sqrt((lay**2).sum(1).mean())
 
-    equal = {k: centred(l) for k, l in layouts.items()}
+    equal = {k: centred(lay) for k, lay in layouts.items()}
     pooled = np.concatenate(list(equal.values()))
     shift = (pooled.min(0) + pooled.max(0)) / 2
     scale = np.abs(pooled - shift).max()
-    final = {k: (l - shift) / scale for k, l in equal.items()}
-    report["rms_radius_by_model"] = {k: float(np.sqrt((l**2).sum(1).mean())) for k, l in final.items()}
+    final = {k: (lay - shift) / scale for k, lay in equal.items()}
+    report["rms_radius_by_model"] = {k: float(np.sqrt((lay**2).sum(1).mean())) for k, lay in final.items()}
 
     # Check 4a: how well do 3D layouts keep the high-dimensional neighbours?
     sample = np.random.default_rng(0).choice(len(cat), TRUST_SAMPLE, replace=False)
@@ -220,9 +231,7 @@ def main() -> None:
         for name, lay in (("umap", final[i]), ("pca3", pca3[i])):
             row[name] = {
                 "knn_overlap": float(overlap(hd_nbrs[i][:, :K], knn(lay, K, cosine=False)).mean()),
-                "trustworthiness": float(
-                    trustworthiness(unit(feats[i])[sample], lay[sample], n_neighbors=K)
-                ),
+                "trustworthiness": float(trustworthiness(unit(feats[i])[sample], lay[sample], n_neighbors=K)),
             }
         report[i]["layout_quality"] = row
         print(f"  {i}: " + "  ".join(f"{n} overlap {v['knn_overlap']:.3f} trust {v['trustworthiness']:.3f}" for n, v in row.items()))
@@ -242,7 +251,9 @@ def main() -> None:
             move = np.linalg.norm(lays[i] - lays[r], axis=1)
             res[name] = {f"spearman_k{k}": float(spearmanr(move, changes[k])[0]) for k in changes}
         report["movement_vs_neighbour_change"][f"{i}~{r}"] = res
-        print(f"  {i}~{r}: mean neighbour change k{K} {res[f'mean_neighbour_change_k{K}']:.3f}, k{K_WIDE} {res[f'mean_neighbour_change_k{K_WIDE}']:.3f}")
+        print(
+            f"  {i}~{r}: mean neighbour change k{K} {res[f'mean_neighbour_change_k{K}']:.3f}, k{K_WIDE} {res[f'mean_neighbour_change_k{K_WIDE}']:.3f}"
+        )
         for n in ("umap", "pca3"):
             print(f"    {n}: " + "  ".join(f"rho {k} {v:.3f}" for k, v in res[n].items()))
 
@@ -257,7 +268,12 @@ def main() -> None:
     report["median_movement_vs_reference"] = {
         m["id"]: float(np.median(np.linalg.norm(final[m["id"]] - final[ref["id"]], axis=1))) for m in metas[1:]
     }
-    print("\nnoise floor, model vs itself (3D move):", json.dumps(report["noise_floor"]), "\nmedian move vs reference:", report["median_movement_vs_reference"])
+    print(
+        "\nnoise floor, model vs itself (3D move):",
+        json.dumps(report["noise_floor"]),
+        "\nmedian move vs reference:",
+        report["median_movement_vs_reference"],
+    )
 
     # Model map: linear CKA between chosen layers, 2D positions by MDS.
     M = len(metas)
@@ -275,22 +291,32 @@ def main() -> None:
     print("\nlinear CKA between chosen layers:", cka.round(4).tolist())
 
     OUT.mkdir(parents=True, exist_ok=True)
-    json.dump(words, open(OUT / "words.json", "w"))
+    write_atomic(OUT / "words.json", json.dumps(words).encode())
     models = []
-    for m, p in zip(metas, pos):
-        (OUT / f"{m['id']}.bin").write_bytes(np.round(final[m["id"]] * 32767).astype("<i2").tobytes())
-        models.append({
-            "id": m["id"], "name": m["name"], "lab": m["lab"], "family": m["family"], "kind": m["kind"], "params": m["params"],
-            "layer": m["layer"], "pos": [round(float(v), 4) for v in p], "file": f"{m['id']}.bin",
-            "nn": write_nn(OUT, m["id"], hd_nbrs[m["id"]][:, :K]),
-        })
+    for m, p in zip(metas, pos, strict=True):
+        write_atomic(OUT / f"{m['id']}.bin", np.round(final[m["id"]] * 32767).astype("<i2").tobytes())
+        models.append(
+            {
+                "id": m["id"],
+                "name": m["name"],
+                "lab": m["lab"],
+                "family": m["family"],
+                "kind": m["kind"],
+                "params": m["params"],
+                "layer": m["layer"],
+                "pos": [round(float(v), 4) for v in p],
+                "file": f"{m['id']}.bin",
+                "nn": write_nn(OUT, m["id"], hd_nbrs[m["id"]][:, :K]),
+            }
+        )
     shared = shared_neighbours([hd_nbrs[m["id"]][:, :K] for m in metas])
     report["shared_neighbours"] = shared.round(4).tolist()
-    json.dump({"models": models, "similarity": cka.round(4).tolist(), "shared_neighbours": shared.round(4).tolist()}, open(OUT / "models.json", "w"))
+    manifest = {"models": models, "similarity": cka.round(4).tolist(), "shared_neighbours": shared.round(4).tolist()}
+    write_atomic(OUT / "models.json", json.dumps(manifest).encode())  # last: it names the files above
     stale = sorted(p.name for p in OUT.glob("*.bin") if p.name not in {e[k] for e in models for k in ("file", "nn")})
     if stale:
         print(f"\nstale files in {OUT}, not listed in models.json (delete before release): {' '.join(stale)}")
-    json.dump(report, open(CACHE / "report.json", "w"), indent=1)
+    (CACHE / "report.json").write_text(json.dumps(report, indent=1))
 
 
 if __name__ == "__main__":

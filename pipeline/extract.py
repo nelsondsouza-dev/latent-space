@@ -7,6 +7,7 @@ token (the only position in a causal model that has read the whole word), taken 
 layer (embedding output included).
 Writes cache/<slug>/acts.npy (float16, [N, layers+1, dim]) and meta.json.
 """
+
 import argparse
 import json
 import time
@@ -49,7 +50,8 @@ def main() -> None:
     dim = model.config.hidden_size
 
     prefix, suffix = TEMPLATE.split("{}")
-    assert suffix == ""
+    if suffix:
+        raise ValueError("TEMPLATE must end with the word placeholder")
     texts = [TEMPLATE.format(w) for w in words]
     word_start = len(prefix)
     enc = tok(texts, return_offsets_mapping=True, add_special_tokens=True)
@@ -79,7 +81,8 @@ def main() -> None:
             if (s // BATCH) % 20 == 0:
                 print(f"{s}/{len(order)} {time.perf_counter() - t0:.0f}s", flush=True)
     wall = time.perf_counter() - t0
-    assert np.isfinite(acts).all(), "fp16 overflow or NaN in activations"
+    if not np.isfinite(acts).all():
+        raise FloatingPointError("fp16 overflow or NaN in activations")
 
     np.save(out / "acts.npy", acts)
     json.dump(
