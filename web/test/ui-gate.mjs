@@ -87,6 +87,7 @@ async function exercise(page, path) {
           return [x, y, width, height];
         }),
       );
+    assert(await page.locator('#rank').evaluate((button) => button.hidden), 'static build exposed the local score service');
     const before = await positions();
     assert.equal(before.length, 3);
     await page.locator('#wheel').press('ArrowDown');

@@ -43,8 +43,10 @@ function pageFromData(dataDir: string): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // Only the local preview connects to the emulator. No score service in the static release.
+  server: mode === 'leaderboard' ? { proxy: { '/api/score': 'http://127.0.0.1:8789' } } : undefined,
   // Keep native preload hints. A separate preload shim on every entry would consume the map’s remaining budget.
   build: { target: 'es2022', modulePreload: { polyfill: false }, rolldownOptions: { input: ['index.html', 'journey.html', 'compare.html', 'learnings.html'] } },
   plugins: [pageFromData(`${import.meta.dirname}/public/data`)],
-});
+}));

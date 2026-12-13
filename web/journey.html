@@ -82,8 +82,9 @@
       <h2 id="result" tabindex="-1"></h2>
       <p id="stats"></p>
       <div class="score-actions">
-        <button id="score">Share postcard ↗</button>
-        <button id="reveal">See shortest path</button>
+        <button id="score"><span>Share<b> postcard</b> ↗</span></button>
+        <button id="rank" aria-haspopup="dialog" hidden>Leaderboard</button>
+        <button id="reveal"><span><b>See </b>shortest path</span></button>
       </div>
       <div id="cross">
         <p id="contrast" role="status"></p>
@@ -124,6 +125,25 @@
       </div>
     </footer>
   </main>
+  <dialog id="standings" aria-labelledby="rank-title">
+    <div class="rank-head">
+      <h2 id="rank-title">Leaderboard</h2>
+      <button id="rank-close" aria-label="Close leaderboard">×</button>
+    </div>
+    <p id="rank-puzzle"></p>
+    <p id="rank-state" role="status" tabindex="-1"></p>
+    <ol id="leaders" aria-label="Top five scores"></ol>
+    <button id="edit-player" hidden>Edit or remove score</button>
+    <form id="rank-form" novalidate>
+      <label for="nickname">Username <span>(optional)</span></label>
+      <input id="nickname" type="text" maxlength="16" placeholder="Anonymous" aria-describedby="rank-help" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <p id="rank-help">We check your route. Your best score and chosen name are public until midnight UTC. Leave blank to stay anonymous.</p>
+      <div class="score-actions">
+        <button type="button" id="withdraw" hidden>Remove score</button>
+        <button class="primary" id="join">Join leaderboard</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="postcard" aria-label="Share your constellation">
     <form method="dialog">
       <canvas width="1200" height="900" role="img"></canvas>

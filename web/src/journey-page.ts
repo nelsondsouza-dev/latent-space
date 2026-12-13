@@ -5,6 +5,7 @@ import { hideWords, mixedDistances } from './journey-mix';
 import { postcard } from './journey-postcard';
 import { modelWheel } from './journey-wheel';
 import { loadLadder, type Round, roundFor } from './round';
+import { leaderboard } from './scores/dialog';
 
 const el = (id: string) => document.getElementById(id) as HTMLElement;
 const button = (id: string) => el(id) as HTMLButtonElement;
@@ -192,6 +193,13 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     dialog('solution').showModal();
     dialog('solution').scrollTop = 0;
     el('route-body').scrollTop = 0;
+  }
+  if (import.meta.env.DEV && import.meta.env.MODE === 'leaderboard') {
+    leaderboard(() => ({
+      board: progress.mix ? `?${new URLSearchParams({ from: game.from, to: game.to, mix: '1' })}` : url(false),
+      path: [...path],
+      label: progress.mix ? 'Mixed' : models[0].name,
+    }));
   }
   button('reveal').onclick = () => showRoute(true);
   button('path').onclick = () => showRoute(false);
