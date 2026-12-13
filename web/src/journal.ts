@@ -88,7 +88,9 @@ export function journal(index: Index, study: Study) {
     const title = word[0].toUpperCase() + word.slice(1);
     get('#intro').innerHTML = `<h2>${word === 'sicily' ? 'Why is “sickly” so close to “Sicily”?' : `What changes with “${title}”?`}</h2>
   <p>For ${title}, DeepSeek ranks <b>${words[a[0]]}</b> first. Gemma puts <b>${words[b[0]]}</b> first. Could the last two letters matter?</p>`;
-    for (const el of document.querySelectorAll('#words button')) el.setAttribute('aria-pressed', String(el.textContent === word));
+    exampleButtons.forEach((el, i) => {
+      el.setAttribute('aria-pressed', String(examples[i] === word));
+    });
     get('#pair').innerHTML = ids
       .map((i) => `<div><div class="model"><b>${name(models[i])}</b><small>Layer ${models[i].layer}</small></div>${illustrate(rows[i])}</div>`)
       .join('');
@@ -112,11 +114,14 @@ export function journal(index: Index, study: Study) {
       paint();
     });
   }
-  for (const el of document.querySelectorAll<HTMLButtonElement>('#words button'))
+  const exampleButtons = document.querySelectorAll<HTMLButtonElement>('#words button');
+  exampleButtons.forEach((el, i) => {
+    const example = examples[i];
     el.onclick = () => {
-      word = el.textContent ?? word;
+      word = example;
       show();
     };
+  });
   for (const el of document.querySelectorAll<HTMLButtonElement>('#threshold button'))
     el.onclick = () => {
       threshold = Number(el.textContent);
