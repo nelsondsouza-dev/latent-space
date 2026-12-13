@@ -212,6 +212,11 @@ async function exercise() {
   await fresh.locator('[data-way=no]').click();
   await fresh.locator('#compare-lists').click();
   await fresh.waitForSelector('#trail[data-step=stuck][data-from=house][data-to=home]');
+  for (const index of [3, 4, 2, 1, 0]) await fresh.locator('.site-bar nav a').nth(index).click();
+  await fresh.waitForSelector('.pin');
+  assert.equal(await fresh.locator('body').getAttribute('data-page'), 'Map');
+  assert.equal(new URL(fresh.url()).searchParams.get('from'), 'house');
+  assert.equal(new URL(fresh.url()).searchParams.get('to'), 'home');
   await fresh.close();
   console.log(
     'Passed touch and keyboard routes, direction, drag, tab reloads, model, cutoff, history, resume, fresh link, edition mismatch and legacy entry.',

@@ -21,7 +21,6 @@
     paused = false,
     change = 0,
     pointAt = null;
-  const words = ['home', 'house', 'household', 'kitchen'];
   const svg = (d) =>
     `<svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const arrow = svg('M4 12h16m-6-6 6 6-6 6');
@@ -135,31 +134,21 @@
       ...patch,
     };
   }
-  function pathWord(a, b) {
-    const r = rank(a, b);
-    return `${word(a)} <span aria-hidden="true">→</span> ${word(b)} <small>${label(r)}</small>`;
-  }
   function changeTo(i, updates = {}, push = true) {
     if (updates.step && updates.step !== S.step) Object.assign(S, { flip: false, miss: '' });
     Object.assign(S, updates);
-    const animate = !instant && !reduced.matches && !paused && document.startViewTransition;
-    const run = () => {
-      tab = i;
-      sync(push);
-      render();
-      scrollTo(0, 0);
-      $('h1')?.focus({ preventScroll: true });
-    };
-    if (animate) {
-      const transition = document.startViewTransition(run);
-      // A second navigation can skip the visual transition before its snapshot is ready.
-      transition.ready.catch((err) => {
-        if (err.name !== 'AbortError') throw err;
-      });
-      transition.finished.catch((err) => {
-        if (err.name !== 'AbortError') throw err;
-      });
-    } else run();
+    // Commit before animating. A new tap replaces only the incoming view, never the navigation controls.
+    tab = i;
+    sync(push);
+    render();
+    scrollTo(0, 0);
+    $('h1')?.focus({ preventScroll: true });
+    if (!instant && !reduced.matches && !paused) {
+      $('.view').animate(
+        [{ opacity: 0.48, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 180, easing: 'cubic-bezier(.2,.75,.25,1)' },
+      );
+    }
   }
   const top = () =>
     `<div class="trail-tools">${btn('overview', `<i></i>The way home ${svg('M7 10l5 5 5-5')}`, 'context', 'aria-haspopup="dialog"')}<span class="rule">Phi-4 Mini <span>· Layer ${model.layer}</span> · Top ${S.limit}</span>${btn('share', svg('M12 16V3m-5 5 5-5 5 5M5 13H3v8h18v-8h-2'), 'only', 'aria-label="Share this view" title="Share this view"')}</div>`;
