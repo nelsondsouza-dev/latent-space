@@ -11,6 +11,15 @@ try {
   p.setDefaultTimeout(5000);
   await p.goto(new URL('learnings.html#fields', process.argv[2] || 'http://127.0.0.1:4173/').href);
   await p.waitForSelector('#fields');
+  // A translated button label must not change the selected example.
+  const italy = p.locator('#words button').nth(1);
+  await italy.evaluate((el) => {
+    el.textContent = 'Italia';
+  });
+  await italy.click();
+  assert.equal(await italy.getAttribute('aria-pressed'), 'true');
+  assert.equal(new URL(await p.locator('#compare').getAttribute('href'), p.url()).searchParams.get('w'), 'italy');
+  assert.match(await p.locator('#intro h2').textContent(), /Italy/);
   let total = 0;
   for (const [i, s] of studies.entries()) {
     const section = p.locator('#fields .field').nth(i);
