@@ -14,6 +14,8 @@ wrangler dev --config "$preview/wrangler.json" --local --ip 127.0.0.1 --port 878
 
 In a second terminal, run `bun run dev --mode leaderboard --host 127.0.0.1 --port 4481 --strictPort` from `web/`. Open the [leaderboard](http://127.0.0.1:4481/leaderboard.html) directly or follow the link above the word pair in [Journey](http://127.0.0.1:4481/journey.html). Choose Post score after finishing to join. The first submission requires a deliberate choice, including when the name is blank. Run `node test/score-preview.mjs` against a fresh preview to exercise the flow in Chromium. The SQL and service tests run with `bun test` without a Worker login.
 
+From a puzzle, **Back to game** and the Journey tab return to that puzzle even after browsing other difficulties. **Play this pair** opens the puzzle shown on a different board. Switching boards keeps a single browser history entry. Run `node test/score-navigation.mjs` to check returns, saved progress and mixed runs using simulated rankings without posting scores.
+
 ## Scoring
 
 - Each UTC day has a board per word pair and model. Switching models enters a separate board for that pair, shared by all four starting models.

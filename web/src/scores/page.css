@@ -160,3 +160,48 @@ tbody tr:first-child td:first-child {
     margin-top: 16px;
   }
 }
+
+main:has(#back:not([hidden])) {
+  margin-top: clamp(4px, 2vh, 20px);
+}
+#back {
+  position: sticky;
+  top: max(6px, env(safe-area-inset-top));
+  z-index: 1;
+  gap: 7px;
+  max-width: 100%;
+  margin-bottom: clamp(10px, 2vh, 20px);
+  padding: 6px 15px;
+  border-radius: var(--pill);
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+#back svg {
+  flex: none;
+}
+#original:empty {
+  display: none;
+}
+#original {
+  color: var(--secondary);
+  font-size: var(--type-small);
+  border-left: 1px solid var(--edge);
+  padding-left: 10px;
+  margin-left: 3px;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 500px) {
+  #back {
+    margin-bottom: 6px;
+  }
+}
+
+#puzzle #play {
+  margin-top: 14px;
+}
+.actions:not(:has(a:not([hidden]))) {
+  display: none;
+}
+.note {
+  margin-top: 18px;
+}

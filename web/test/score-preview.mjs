@@ -34,7 +34,7 @@ try {
       assert.equal(requests.length, 1);
       assert.equal(requests[0].postDataJSON().action, 'view');
       assert.equal(requests[0].postDataJSON().key, undefined);
-      await use('#play');
+      await use('#back');
       await page.waitForSelector('#options button');
       requests.length = 0;
     }
@@ -96,9 +96,12 @@ try {
       await page.getByRole('link', { name: 'Hard', exact: true }).click();
       await page.locator('#games [aria-current]').filter({ hasText: 'Hard' }).waitFor();
       await page.waitForFunction(() => !document.querySelector('#message').textContent.includes('Loading'));
+      assert.equal(await page.getAttribute('#back', 'href'), await page.getAttribute('.site-bar .journey', 'href'));
+      assert.match(await page.getAttribute('#back', 'href'), /from=moon&to=ocean/);
+      assert.notEqual(await page.getAttribute('#play', 'href'), await page.getAttribute('#back', 'href'));
       await page.getByRole('link', { name: 'This pair', exact: true }).click();
       await page.locator('tr.mine').waitFor();
-      await use('#play');
+      await use('#back');
       await page.waitForSelector('#rank');
       await use('#rank');
       assert.equal(requests.filter((r) => r.postDataJSON().action === 'view').length, 3);

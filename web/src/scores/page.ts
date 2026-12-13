@@ -61,21 +61,43 @@ async function openBoard() {
   const custom = mixed || !games.includes(round.game);
   if (custom) boards.unshift({ game: round.game, label: mixed ? 'Mixed' : 'This pair', usingMix: mixed });
   const selected = boards.find((b) => b.label === params.get('daily')) ?? boards.find((b) => b.game === round.game) ?? boards[0];
+  const pinned = params.has('from');
+  const original = selected.game === round.game && selected.usingMix === mixed;
+  if (pinned) {
+    const back = element<HTMLAnchorElement>('back');
+    const score = params.get('score');
+    const target = score && /^[1-9]\d{0,5}$/.test(score) ? `&score=${score}` : '';
+    const draft = mixed && location.hash === '#continue' ? '#continue' : '';
+    const returnUrl = `./journey.html${query(round.game)}${mixed ? '&mix=1' : ''}${target}${draft}`;
+    back.href = returnUrl;
+    back.hidden = false;
+    if (!original) element('original').textContent = `${round.game.from} → ${round.game.to}`;
+    const journey = document.querySelector<HTMLAnchorElement>('.site-bar .journey');
+    if (journey) journey.href = returnUrl;
+  }
   for (const board of boards) {
     const { label } = board;
     const tab = document.createElement('a');
     const search = new URLSearchParams(location.search);
     search.set('daily', label);
-    tab.href = `?${search}`;
+    tab.href = `?${search}${location.hash === '#continue' ? '#continue' : ''}`;
     tab.textContent = label;
     if (board === selected) tab.setAttribute('aria-current', 'page');
+    // Browsing rankings occupies one history entry. Keep native open-in-new-tab gestures.
+    tab.onclick = (event) => {
+      if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      if (board !== selected) location.replace(tab.href);
+    };
     element('games').append(tab);
   }
   const { game, usingMix } = selected;
   const board = usingMix ? `?${new URLSearchParams({ from: game.from, to: game.to, mix: '1' })}` : query(game);
   const play = element<HTMLAnchorElement>('play');
   play.href = `./journey.html${query(game)}${usingMix ? '&mix=1' : ''}`;
+  play.hidden = pinned && original;
   play.textContent = 'Play this pair →';
+  if (pinned && !original) element('puzzle').append(play);
   element('start').textContent = game.from;
   element('goal').textContent = game.to;
   element('puzzle').hidden = false;
