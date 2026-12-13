@@ -17,7 +17,7 @@ The required **Public repository gate** runs Chromium against a production build
 | Accessibility | Serious or critical axe findings on the narrow phone and desktop in either theme |
 | Page interactions | Failure to clear a missed search, board displacement after a Journey model change, failure to select a Compare neighbour or open and close a Learnings investigation |
 
-The touch runs request reduced motion. Desktop uses a mouse and normal motion. A deliberately broken page checks the detectors. CI adapts synthetic rows in memory to exercise the game and study screens. Only a real export can verify the research and puzzles.
+The touch runs request reduced motion. Desktop uses a mouse and normal motion. A deliberately broken page verifies detection of contrast, layout, zoom, navigation, target size, mobile input and transition defects. Keyboard and recovery checks run on the built pages. CI adapts synthetic rows in memory to exercise the game and study screens. Only a real export can verify the research and puzzles.
 
 ## Independent preview review
 

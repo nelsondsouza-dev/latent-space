@@ -45,18 +45,29 @@ async function audit(page) {
 // Negative controls run in a disposable document so broken rules cannot silently go green.
 async function verifyDetectors(context) {
   const page = await context.newPage();
-  await page.setContent(`<style>
-    html, body { background:white; color:white }
-    button { width:30px; height:30px; transition:all .4s ease-in, left .2s, transform .1s }
+  await page.setContent(`<meta name="viewport" content="user-scalable=no"><style>
+    html, body { background:white; color:white; width:110vw }
+    button { position:absolute; left:-1px; width:30px; height:30px; transition:all .4s ease-in, left .2s, transform .1s }
     aside { position:fixed; inset:0 }
-    </style><header class="site-bar"><button id="bad">Open</button></header>
-    <p>Invisible</p><aside></aside>`);
+    </style><header class="site-bar"><button id="bad">Open</button><button id="other">Close</button></header>
+    <input id="tiny" type="text" style="font-size:12px"><p>Invisible</p><aside></aside>`);
   const { issues } = await page.evaluate(inspectUI);
-  for (const rule of ['transition all', 'slow feedback', 'ease-in', 'animates layout', 'motion with reduced motion', 'small target', 'obstructed'])
-    assert.ok(
-      issues.some((issue) => issue.startsWith(`bad: ${rule}`)),
-      `Failed to detect ${rule}`,
-    );
+  for (const rule of [
+    'horizontal overflow',
+    'zoom disabled',
+    'incorrect navigation',
+    'tiny: small mobile input',
+    'bad: transition all',
+    'bad: slow feedback on all',
+    'bad: ease-in delays feedback',
+    'bad: animates layout via left',
+    'bad: motion with reduced motion',
+    'bad: small target',
+    'bad: clipped',
+    'bad: obstructed',
+    'other: overlaps bad',
+  ])
+    assert.ok(issues.includes(rule), `Failed to detect ${rule}`);
   await assert.rejects(page.evaluate(contrast), /text p#/);
   await page.close();
 }
