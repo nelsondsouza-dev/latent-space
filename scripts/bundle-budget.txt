@@ -6,12 +6,14 @@
 #             228310 at 1e03750 over 226710 at 7d992e5) = 233431
 #             Re-measured at 14ecf9a on 2026-12-12 (layer slider, explorer layout fixes, sentence trace): 233748,
 #             + the same 1600 allowance = 235348.
+#             Re-measured at 2696852 (shared navigation, map controls and themes): 235113,
+#             + the same 1600 allowance for model motion and sound = 236713.
 #   journey = journey-*.js
 #             6962 at 98084e8 on 2026-12-12 (shortest-route reveal, personal bests, friend targets, edge feedback,
 #             model wheel, mixed-model scores), + 10% (696.2, rounded up to 697) = 7659. Was 5143 (4675 + 10%).
 #             8808 at d8bcdc7 on 2026-12-12 (difficulty ladder, inline model wheel with sound, distinct finishes,
 #             shareable postcard), + 10% (880.8, rounded up to 881) = 9689.
-index	235348
+index	236713
 journey	9689
 #   research = research-*.js, shared by Compare and Learnings. 7827 bytes plus room for review.
 research	9000
