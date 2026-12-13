@@ -9,18 +9,16 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
   const main = get('main');
   const selected = [q.get('m') || pair[0], q.get('vs') || pair[1]];
   if (!q.get('vs') && selected[0] === selected[1]) selected[1] = pair[0];
-  const [a, b] = selected.map((id) => models.findIndex((m) => m.id === id));
+  let [a, b] = selected.map((id) => models.findIndex((m) => m.id === id));
   if ((q.has('version') && q.get('version') !== version) || a < 0 || b < 0 || a === b || !words.includes(word)) {
     main.innerHTML =
       '<h1>This comparison is unavailable.</h1><p>Check the word, models and data edition in your link.</p><a class="solid" href="./compare.html">Start a new comparison</a>';
     return;
   }
   const rows = await load(word);
-  const left = rows[a],
-    right = rows[b];
-  const shared = left.filter((id) => right.includes(id));
+  const firstShared = rows[a].find((id) => rows[b].includes(id));
   const track = q.get('track');
-  let active = track ? words.indexOf(track) : (shared[0] ?? left[0]);
+  let active = track ? words.indexOf(track) : (firstShared ?? rows[a][0]);
   if (!rows.some((row) => row.includes(active))) {
     q.delete('track');
     main.innerHTML = '<h1>That neighbour isn’t in these lists.</h1><a class="solid">Open the two lists</a>';
@@ -28,32 +26,15 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
     return;
   }
   const query = (w: string, i = a, j = b) => `?${new URLSearchParams({ w, m: models[i].id, vs: models[j].id, version })}`;
-  get<HTMLAnchorElement>('#explore').href = `./${query(word)}`;
-  const list = (row: number[]) =>
-    row
-      .map(
-        (id, i) =>
-          `<button aria-label="${words[id]}, rank ${i + 1} in ${name(models[row === left ? a : b])}" data-id="${id}" class="${shared.includes(id) ? 'both' : ''}"><small>${String(i + 1).padStart(2, '0')}</small><span>${words[id]}</span></button>`,
-      )
-      .join('');
-  const picker = (i: number, j: number) =>
-    `<label><span aria-hidden="true">${name(models[i])}</span><select aria-label="${i === a ? 'Left' : 'Right'} model">${models.map((m, k) => `<option value="${k}" ${k === j ? 'disabled' : ''} ${k === i ? 'selected' : ''}>${name(m)}</option>`).join('')}</select><small>Layer ${models[i].layer}</small></label>`;
-  const lines = shared
-    .map((id, i) => {
-      const y = left.indexOf(id) * 44 + 22,
-        z = right.indexOf(id) * 44 + 22;
-      return `<g data-link="${id}" class="c${i % 4}"><path d="M0 ${y} C140 ${y} 200 ${z} 340 ${z}"/><circle cy="${y}" r="4"/><circle cx="340" cy="${z}" r="4"/></g>`;
-    })
-    .join('');
+  const picker = (i: number) =>
+    `<label><span aria-hidden="true"></span><select aria-label="${i === a ? 'Left' : 'Right'} model">${models.map((m, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${name(m)}</option>`).join('')}</select><small></small></label>`;
   main.innerHTML = `<section id="question">
  <h1>Closest words to <button id="anchor" aria-label="Change word, currently ${word}" aria-expanded="false">${word}</button></h1>
  <form id="search" hidden><input type="search" autocomplete="off" aria-label="Search for a word" placeholder="Type a word" spellcheck="false"><div id="matches"></div></form>
- <p>${shared.length === 1 ? `Only <b>${words[shared[0]]}</b> appears in both lists.` : shared.length ? `They share <b>${shared.length} of 10</b> neighbours.` : 'These lists have no words in common.'}
- ${left[0] === right[0] ? `Both rank <b>${words[left[0]]}</b> first.` : `The closest words are <b>${words[left[0]]}</b> and <b>${words[right[0]]}</b>.`}</p>
+ <div class="summary"><p id="overlap"></p><p id="outside" role="note"></p></div>
  </section>
- <p id="outside" role="note"></p>
- <div class="pickers">${picker(a, b)}${picker(b, a)}</div>
- <div id="chart" class="${[...left, ...right].some((id) => words[id].length >= 12) ? 'long' : ''}"><div>${list(left)}</div><svg aria-hidden="true" viewBox="0 0 340 440" preserveAspectRatio="none">${lines}</svg><div>${list(right)}</div></div>
+ <div class="pickers">${picker(a)}${picker(b)}</div>
+ <div id="chart"></div>
  <small>Select a word to see its rank across all ${models.length} models.</small>
  <div id="result" aria-live="polite"></div>
  <details id="all"><summary>See all ${models.length} models</summary><div></div></details>
@@ -98,26 +79,71 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
   document.addEventListener('click', (e) => {
     if (e.target instanceof Node && !form.contains(e.target) && !anchor.contains(e.target)) close();
   });
-  document.querySelectorAll('select').forEach((s, side) => {
+  const status = get('main [role=status]');
+  const pickers = document.querySelectorAll<HTMLSelectElement>('.pickers select');
+  pickers.forEach((s, side) => {
     s.onchange = () => {
-      const i = side === 0 ? +s.value : a;
-      const j = side === 0 ? b : +s.value;
-      location.replace(`${query(word, i, j)}&track=${words[active]}`);
+      if (side === 0) a = +s.value;
+      else b = +s.value;
+      draw();
     };
   });
-  const status = get('main [role=status]');
-  const buttons = document.querySelectorAll<HTMLButtonElement>('#chart button');
-  function update() {
+  // All models are in the loaded block. Keep both native controls mounted and focused.
+  function draw() {
+    const left = rows[a],
+      right = rows[b];
+    const shared = left.filter((id) => right.includes(id));
+    pickers.forEach((s, side) => {
+      const model = models[side === 0 ? a : b];
+      const label = s.labels[0];
+      get('span', label).textContent = name(model);
+      get('small', label).textContent = `Layer ${model.layer}`;
+      for (const option of s.options) option.disabled = option.index === (side === 0 ? b : a);
+    });
+    get<HTMLAnchorElement>('#explore').href = `./${query(word)}`;
+    const list = (row: number[]) =>
+      row
+        .map(
+          (id, i) =>
+            `<button aria-label="${words[id]}, rank ${i + 1} in ${name(models[row === left ? a : b])}" data-id="${id}" class="${shared.includes(id) ? 'both' : ''}"><small>${String(i + 1).padStart(2, '0')}</small><span>${words[id]}</span></button>`,
+        )
+        .join('');
+    const lines = shared
+      .map((id, i) => {
+        const y = left.indexOf(id) * 44 + 22,
+          z = right.indexOf(id) * 44 + 22;
+        return `<g data-link="${id}" class="c${i % 4}"><path d="M0 ${y} C140 ${y} 200 ${z} 340 ${z}"/><circle cy="${y}" r="4"/><circle cx="340" cy="${z}" r="4"/></g>`;
+      })
+      .join('');
+    get('#overlap').innerHTML =
+      `${shared.length === 1 ? `Only <b>${words[shared[0]]}</b> appears in both lists.` : shared.length ? `They share <b>${shared.length} of 10</b> neighbours.` : 'These lists have no words in common.'}
+ ${left[0] === right[0] ? `Both rank <b>${words[left[0]]}</b> first.` : `The closest words are <b>${words[left[0]]}</b> and <b>${words[right[0]]}</b>.`}`;
+    const chart = get('#chart');
+    chart.classList.toggle(
+      'long',
+      [...left, ...right].some((id) => words[id].length >= 12),
+    );
+    chart.innerHTML = `<div>${list(left)}</div><svg aria-hidden="true" viewBox="0 0 340 440" preserveAspectRatio="none">${lines}</svg><div>${list(right)}</div>`;
+    for (const btn of chart.querySelectorAll('button')) {
+      btn.onclick = () => {
+        active = Number(btn.dataset.id);
+        update(shared.length);
+      };
+    }
+    update(shared.length);
+  }
+  function update(sharedCount: number) {
     const f: Finding = { version, word, models: [models[a].id, models[b].id], track: words[active] };
-    const inPair = left.includes(active) || right.includes(active);
+    const inPair = rows[a].includes(active) || rows[b].includes(active);
     const saveButton = get<HTMLButtonElement>('#save');
     saveButton.disabled = !inPair;
     const ranks = rows.map((row) => row.indexOf(active) + 1);
     const { seen, first } = inPair ? evidence(index, rows, f) : { seen: ranks.filter(Boolean).length, first: ranks.filter((r) => r === 1).length };
     history.replaceState(null, '', link(f).replace('./compare.html', location.pathname));
     status.textContent = inPair ? '' : 'Choose a word in either list to save this comparison.';
-    get('#outside').textContent = inPair ? '' : `Neither model puts “${f.track}” in its top ten. Choose another word below or switch models.`;
-    for (const btn of buttons) btn.setAttribute('aria-pressed', String(Number(btn.dataset.id) === active));
+    get('#outside').textContent = inPair ? '' : `They share ${sharedCount} of 10. Neither list includes “${f.track}”.`;
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('#chart button'))
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.id) === active));
     for (const g of document.querySelectorAll('[data-link]')) g.classList.toggle('selected', g.getAttribute('data-link') === String(active));
     get('#result').innerHTML =
       `<p><b>${f.track}</b> makes the top ten for <b>${word}</b> in <b>${seen} of ${models.length}</b> models. ${first === 1 ? 'One ranks' : `${first} rank`} it first.</p>
@@ -147,15 +173,5 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
       }
     };
   }
-  for (const btn of buttons)
-    btn.onclick = () => {
-      active = Number(btn.dataset.id);
-      update();
-      const result = get('#all summary');
-      const tabs = get('.site-bar nav');
-      const edge = getComputedStyle(tabs).position === 'fixed' ? tabs.getBoundingClientRect().top : innerHeight;
-      if (result.getBoundingClientRect().bottom > edge)
-        result.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    };
-  update();
+  draw();
 }

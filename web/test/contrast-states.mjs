@@ -123,14 +123,41 @@ try {
         });
         assert.deepEqual(split, [], `Long word layout at ${w}px`);
       }
+      if (width === 390) {
+        for (const size of [
+          { width: 320, height: 568 },
+          { width: 844, height: 390 },
+        ]) {
+          await p.setViewportSize(size);
+          await p.goto(`${base}compare.html`);
+          const row = p.locator('#chart button').first();
+          await row.waitFor();
+          const before = await row.boundingBox();
+          await p.touchscreen.tap(before.x + before.width / 2, before.y + before.height / 2);
+          assert.equal(await row.getAttribute('aria-pressed'), 'true');
+          assert.equal((await row.boundingBox()).y, before.y, 'Selecting a word moved its row');
+        }
+        await p.setViewportSize({ width, height: 844 });
+      }
       await load('compare.html?w=cat&m=qwen2.5-72b&vs=gemma-3-27b-pt', '#chart');
       await p.click('#chart button:has-text("car")');
-      await p.locator('.pickers select').first().selectOption({ label: 'gpt2' });
+      const left = p.locator('.pickers select').first();
+      await left.focus();
+      await left.selectOption({ label: 'gpt2' });
       await p.waitForSelector('#outside');
       assert(p.url().includes('track=car&'));
       assert(await p.isDisabled('#save'));
       assert((await p.textContent('#result')).includes('19 of 28'));
+      assert(await left.evaluate((el) => document.activeElement === el), 'Model change lost keyboard focus');
+      if (width === 1280) await p.hover('#chart button.both');
       await measure('outside');
+      const right = p.locator('.pickers select').last();
+      await right.focus();
+      await right.selectOption({ label: 'Qwen2.5-72B' });
+      assert(await right.evaluate((el) => document.activeElement === el));
+      assert(await p.isEnabled('#save'));
+      assert.equal(await p.locator('#chart button[aria-pressed="true"] span').textContent(), 'car');
+      assert.equal(await p.textContent('#outside'), '');
       await load('compare.html', '#chart');
       for (const picker of await p.locator('.pickers select').all()) await checkPicker(picker);
       await p.click('#anchor');
