@@ -567,15 +567,32 @@ body[data-page="Compare"] .actions {
   .actions {
     gap: 4px;
   }
+  body[data-page="Compare"] main {
+    padding-inline: 0;
+  }
+  #question h1 {
+    font-size: min(2rem, 8vw);
+    text-wrap: wrap;
+  }
+  /* Borrow space from the connectors before moving a rank above its word. */
+  #chart.long {
+    grid-template-columns: 1fr clamp(32px, 100% - 300px, 20%) 1fr;
+  }
   #chart small {
     font-size: 0.625rem;
   }
   #chart button {
-    padding: 0 4px;
-    gap: 4px;
+    padding: 0 6px;
+    gap: 1px 4px;
+    flex-wrap: wrap;
+    align-content: center;
   }
   #chart button span {
-    max-width: calc(100% - 16px);
+    margin-left: auto;
+  }
+  #chart div:last-child button span {
+    margin-left: 0;
+    margin-right: auto;
   }
   .model b {
     font-size: var(--type-small);
@@ -583,6 +600,12 @@ body[data-page="Compare"] .actions {
   #nouns > a,
   #nouns > div {
     font-size: var(--type-small);
+  }
+}
+@media (max-width: 365px) {
+  #chart.long button span {
+    font-size: var(--type-small);
+    letter-spacing: -0.03em;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

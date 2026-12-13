@@ -46,14 +46,14 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
     })
     .join('');
   main.innerHTML = `<section id="question">
- <h1>Which words are closest to <button id="anchor" aria-label="Change word, currently ${word}" aria-expanded="false">${word}</button>?</h1>
+ <h1>Closest words to <button id="anchor" aria-label="Change word, currently ${word}" aria-expanded="false">${word}</button></h1>
  <form id="search" hidden><input type="search" autocomplete="off" aria-label="Search for a word" placeholder="Type a word" spellcheck="false"><div id="matches"></div></form>
  <p>${shared.length === 1 ? `Only <b>${words[shared[0]]}</b> appears in both lists.` : shared.length ? `They share <b>${shared.length} of 10</b> neighbours.` : 'These lists have no words in common.'}
  ${left[0] === right[0] ? `Both rank <b>${words[left[0]]}</b> first.` : `The closest words are <b>${words[left[0]]}</b> and <b>${words[right[0]]}</b>.`}</p>
  </section>
  <p id="outside" role="note"></p>
  <div class="pickers">${picker(a, b)}${picker(b, a)}</div>
- <div id="chart"><div>${list(left)}</div><svg aria-hidden="true" viewBox="0 0 340 440" preserveAspectRatio="none">${lines}</svg><div>${list(right)}</div></div>
+ <div id="chart" class="${[...left, ...right].some((id) => words[id].length >= 12) ? 'long' : ''}"><div>${list(left)}</div><svg aria-hidden="true" viewBox="0 0 340 440" preserveAspectRatio="none">${lines}</svg><div>${list(right)}</div></div>
  <small>Select a word to see its rank across all ${models.length} models.</small>
  <div id="result" aria-live="polite"></div>
  <details id="all"><summary>See all ${models.length} models</summary><div></div></details>

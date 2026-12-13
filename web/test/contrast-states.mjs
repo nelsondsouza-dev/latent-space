@@ -73,6 +73,31 @@ try {
         await p.click('.fold');
         assert(await p.isVisible('#neighbours'));
       }
+      // Keep the two ranks, their words and the connector endpoints legible on narrow phones.
+      for (const [w, h] of width === 390
+        ? [
+            [320, 568],
+            [390, 844],
+          ]
+        : [[width, 844]]) {
+        await p.setViewportSize({ width: w, height: h });
+        await load('compare.html?w=disproportionately&m=deepseek-r1-distill-qwen-32b&vs=mistral-small-24b-base-2501', '#chart');
+        assert.equal(await p.locator('#chart button').count(), 20);
+        const split = await p.evaluate(() => {
+          const bad = [];
+          for (const word of document.querySelectorAll('#chart button span, #anchor')) {
+            const text = document.createRange();
+            text.selectNodeContents(word);
+            if (text.getClientRects().length !== 1 || word.scrollWidth > word.clientWidth) bad.push(word.textContent);
+          }
+          if (document.documentElement.scrollWidth > innerWidth) bad.push('page overflow');
+          const heading = document.querySelector('h1');
+          const anchor = document.querySelector('#anchor');
+          if (heading.getBoundingClientRect().bottom > anchor.getBoundingClientRect().bottom + 2) bad.push('orphan punctuation');
+          return bad;
+        });
+        assert.deepEqual(split, [], `Long word layout at ${w}px`);
+      }
       await load('compare.html?w=cat&m=qwen2.5-72b&vs=gemma-3-27b-pt', '#chart');
       await p.click('#chart button:has-text("car")');
       await p.locator('.pickers select').first().selectOption({ label: 'gpt2' });
