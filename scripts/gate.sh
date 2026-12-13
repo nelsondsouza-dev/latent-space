@@ -1,72 +1,32 @@
 #!/usr/bin/env bash
-# Local pre-push gate. Run by .githooks/pre-push with the pushed refs on stdin, or by hand
-# (empty stdin, e.g. `scripts/gate.sh </dev/null`: checks local `public` against `origin/main`). Stops at the first failing category.
-# Everything that builds or lints runs on an export of the pushed commit, not on the working tree.
+# Check the committed snapshot, locally or on a pull request merge commit.
+# Usage: scripts/gate.sh [base] or .githooks/pre-push via Git.
 set -uo pipefail
 
 REPO=$(git rev-parse --show-toplevel) || exit 1
 cd "$REPO" || exit 1
-ZERO=0000000000000000000000000000000000000000
-AUTHOR="Nelson D'souza <98531298+nelsondsouza-dev@users.noreply.github.com>"
-# Guard against committed data or model files: everything generated is git-ignored, so
-# nothing legitimately in the repository is near this size (1 MiB).
-MAX_BYTES=1048576
 LOCAL_PATTERNS="$(git rev-parse --git-path info/private-patterns)"
-EXCLUDE_FILE="$(git rev-parse --git-path info/exclude)"
-WORK=$(mktemp -d)
+WORK=$(mktemp -d) || exit 1
 EXPORT="$WORK/tree"
 trap 'rm -rf "$WORK"' EXIT
 
 step() { printf '\n== [%s] %s\n' "$1" "$2"; }
 fail() { printf '\nGATE FAILED at check %s: %s\n' "$1" "$2" >&2; exit 1; }
 
-# ---- refs ---------------------------------------------------------------------------
-refs=$(cat)
-if [ -z "$refs" ]; then # run by hand with no refs: check local `public` against origin/main
-  refs="refs/heads/public $(git rev-parse public) refs/heads/main $(git rev-parse origin/main 2>/dev/null || echo $ZERO)"
-fi
-[ "$(printf '%s\n' "$refs" | wc -l)" -eq 1 ] || fail 1 "push exactly one ref (public -> main)"
-read -r local_ref local_sha remote_ref remote_sha <<<"$refs"
+step 1 "commit range"
+local_sha=$(git rev-parse --verify HEAD) || fail 1 "missing HEAD"
+base=${1:-origin/main}
+[[ "$base" != -* ]] || fail 1 "invalid base"
+start=$(git merge-base "$base" "$local_sha") || fail 1 "fetch the base branch first"
+RANGE="$start..$local_sha"
+echo "$RANGE"
+git diff --check "$RANGE" || fail 1 "whitespace errors"
 
-# ---- 1 push target ------------------------------------------------------------------
-step 1 "push target"
-[ "$local_sha" != "$ZERO" ] || fail 1 "deleting a remote branch is not allowed"
-[ "$local_ref" = refs/heads/public ] || fail 1 "only the local branch 'public' may be pushed (got $local_ref)"
-[ "$remote_ref" = refs/heads/main ] || fail 1 "'public' may only update remote branch main (got $remote_ref)"
-if [ "$remote_sha" = "$ZERO" ]; then
-  RANGE="$local_sha"
-else
-  git cat-file -e "$remote_sha^{commit}" 2>/dev/null || fail 1 "remote tip is unknown locally; fetch first"
-  git merge-base --is-ancestor "$remote_sha" "$local_sha" || fail 1 "not a fast-forward (force push refused)"
-  RANGE="$remote_sha..$local_sha"
-fi
-echo "ok: $RANGE"
-
-# ---- 2 forbidden paths --------------------------------------------------------------
-step 2 "forbidden paths"
-bad=0
-if [ ! -s "$EXCLUDE_FILE" ]; then
-  echo "WARNING: $EXCLUDE_FILE is missing or empty, so internal file names are not checked"
-fi
-# Paths ignored by .gitignore or .git/info/exclude must not be in the pushed tree.
-while IFS= read -r p; do
-  echo "ignored/internal path in pushed tree: $p"; bad=1
-done < <(git ls-tree -r --name-only -z "$local_sha" | git check-ignore --no-index -z --stdin | tr '\0' '\n')
-while IFS=$'\t' read -r meta path; do
-  size=${meta##* }
-  base=${path##*/}
-  case "$base" in
-    .env | .env.* | *.pem | *.key | id_* | .mcp.json | AGENTS.md | CLAUDE.md | *credential* | *secret* | \
-      *.token | token | .netrc | .npmrc | .pypirc | *.p12 | *.pfx)
-      echo "forbidden file name: $path"; bad=1 ;;
-  esac
-  if [ "$size" -gt "$MAX_BYTES" ] 2>/dev/null; then echo "file over $MAX_BYTES bytes: $path"; bad=1; fi
-done < <(git ls-tree -r -l "$local_sha")
-[ $bad -eq 0 ] || fail 2 "forbidden paths in the pushed commit"
-echo ok
-
-mkdir -p "$EXPORT"
-git archive "$local_sha" | tar -x -C "$EXPORT"
+step 2 "public files and commit metadata"
+python3 -IB scripts/check_public.py "$start" "$local_sha" || fail 2 "private material or prohibited paths"
+python3 -IB scripts/test_public.py || fail 2 "public policy regression"
+mkdir -p "$EXPORT" || fail 2 "cannot create snapshot"
+git archive "$local_sha" | tar -x -C "$EXPORT" || fail 2 "cannot export snapshot"
 
 # ---- 2b cost guard -------------------------------------------------------------------
 # The site must stay an assets-only Cloudflare deployment: static asset requests are free, Worker invocations are billed.
@@ -88,6 +48,7 @@ while IFS= read -r -d '' p; do
 done < <(git ls-tree -r --name-only -z "$local_sha")
 configs=()
 while IFS= read -r -d '' f; do configs+=("$f"); done < <(find "$EXPORT" -name 'cloudflare.config.*' -type f -print0)
+[ ${#configs[@]} -eq 1 ] || fail 2b "expected one static deployment config"
 if [ ${#configs[@]} -gt 0 ]; then
   (cd "$EXPORT/web" && bun "$EXPORT/scripts/check-deploy-config.ts" "${configs[@]}") || bad=1
 fi
@@ -102,7 +63,7 @@ echo ok
 
 # ---- 4 private content --------------------------------------------------------------
 step 4 "private content"
-[ -s "$LOCAL_PATTERNS" ] || echo "WARNING: $LOCAL_PATTERNS is missing; only the generic patterns are applied"
+[ -s "$LOCAL_PATTERNS" ] || echo "Using shared privacy rules"
 GEN="$WORK/generic.txt"
 cat >"$GEN" <<'EOF'
 /home/[A-Za-z0-9._-]+
@@ -159,24 +120,16 @@ while IFS=$'\t' read -r s reason; do
   case "$s" in '' | '#'*) continue ;; esac
   [ -n "${reason:-}" ] || fail 4 "scripts/gate-allow.txt entry without a reason: $s"
   allow["$s"]=1
-done <scripts/gate-allow.txt
+done <"$EXPORT/scripts/gate-allow.txt"
 
 bad=0
 while IFS=$'\t' read -r loc m; do
   [ -n "${allow[$m]:-}" ] && continue
-  case "$m" in *@users.noreply.github.com) continue ;; esac
+  case "$m" in *@users.noreply.github.com | noreply@github.com) continue ;; esac
   case "$m" in 127.* | 0.0.0.0 | 192.0.2.* | 198.51.100.* | 203.0.113.*) continue ;; esac
-  printf 'private-looking content: %s  %q\n' "$loc" "$m"; bad=1
+  printf 'Review private content at %s (value redacted)\n' "$loc"; bad=1
 done <"$hits"
 
-# author, committer, message rules
-while IFS= read -r c; do
-  who=$(git log -1 --format='%an <%ae>|%cn <%ce>' "$c")
-  [ "$who" = "$AUTHOR|$AUTHOR" ] || { echo "commit ${c:0:7}: author or committer is not the owner's public identity"; bad=1; }
-  if git log -1 --format=%B "$c" | grep -qiE 'co-authored-by|claude|session_[A-Za-z0-9]'; then
-    echo "commit ${c:0:7}: message mentions Co-Authored-By, Claude or a session"; bad=1
-  fi
-done < <(git rev-list "$RANGE")
 [ $bad -eq 0 ] || fail 4 "private content found (fix, or add an exact string with a reason to scripts/gate-allow.txt)"
 echo ok
 
@@ -189,7 +142,7 @@ while IFS=$'\t' read -r id expiry reason; do
   [ -n "${reason:-}" ] || fail 5 "scripts/audit-allow.txt entry needs id, expiry and reason: $id"
   if [[ "$expiry" < "$today" ]]; then echo "allow entry expired on $expiry: $id"; continue; fi
   web_ignore+=("--ignore=$id"); py_ignore+=(--ignore-vuln "$id")
-done <scripts/audit-allow.txt
+done <"$EXPORT/scripts/audit-allow.txt"
 # bun resolves the lockfile and sends the package names and versions (public data) to the npm registry.
 (cd "$EXPORT/web" && bun install --frozen-lockfile --ignore-scripts >/dev/null && bun audit --audit-level=high "${web_ignore[@]}") \
   || fail 5 "bun audit: high or critical advisory in web/ (or install failed)"
@@ -206,10 +159,11 @@ echo ok
 
 # ---- 6 static analysis and security lint --------------------------------------------
 step 6 "static analysis"
-venv_path() { poetry -C "$REPO/pipeline" env list --full-path 2>/dev/null | head -1 | sed 's/ (Activated)$//'; }
-[ -x "$(venv_path)/bin/ruff" ] || poetry -C "$REPO/pipeline" install --only dev --no-root >/dev/null
-VENV=$(venv_path)
+VENV=$(poetry -C "$REPO/pipeline" env info --path) || fail 6 "run poetry -C pipeline install --no-root"
+poetry -C "$EXPORT/pipeline" check --lock || fail 6 "inconsistent Python lockfile"
 # Linters run on the export, never on the working tree; --no-cache keeps them from writing into it.
+"$VENV/bin/ruff" check --no-cache "$EXPORT/scripts" || fail 6 "policy lint"
+"$VENV/bin/ruff" format --check --no-cache "$EXPORT/scripts" || fail 6 "policy lint"
 (cd "$EXPORT/pipeline" && "$VENV/bin/ruff" check --no-cache . && "$VENV/bin/ruff" format --check --no-cache . && "$VENV/bin/python" -m pytest -q -p no:cacheprovider) \
   || fail 6 "ruff (lint with security rules, or format) or pytest"
 (cd "$EXPORT/web" && bun run typecheck && bun run lint && bun test) || fail 6 "tsc, biome or bun test"
@@ -219,11 +173,14 @@ echo ok
 # ---- 7 build and contract -----------------------------------------------------------
 step 7 "build and contract"
 data="$REPO/web/public/data"
+if [ -f "$data/models.json" ] && grep -q '"fake/' "$data/models.json"; then
+  data="$WORK/fixtures"
+fi
 if [ -f "$data/models.json" ]; then
   ln -s "$data" "$EXPORT/web/public/data"
 else
   # Real data is git-ignored; build against the generated stand-in so the page plugin finds models.json.
-  (cd "$EXPORT/web" && bun run fake-data >/dev/null && cp public/data/fake/models.json public/data/fake/words.json public/data/)
+  (cd "$EXPORT/web" && bun run fake-data >/dev/null && cp public/data/fake/{models,words}.json public/data/) || fail 7 "fixture generation"
 fi
 (cd "$EXPORT/web" && bun run build >/dev/null) || fail 7 "web build"
 DIST="$EXPORT/web/dist"
@@ -232,7 +189,7 @@ for f in index.html journey.html compare.html learnings.html research/index.json
 declare -A budget=() gz=([index]=0 [journey]=0 [research]=0)
 while IFS=$'\t' read -r name bytes; do
   case "$name" in index | journey | research) [[ "$bytes" =~ ^[0-9]+$ ]] && budget[$name]=$bytes ;; esac
-done <scripts/bundle-budget.txt
+done <"$EXPORT/scripts/bundle-budget.txt"
 for name in index journey research; do [ -n "${budget[$name]:-}" ] || fail 7 "scripts/bundle-budget.txt has no '$name<TAB>bytes' line"; done
 for f in "$DIST"/assets/*.js; do
   case "${f##*/}" in journey-*) name=journey ;; research-*) name=research ;; *) name=index ;; esac
@@ -240,6 +197,7 @@ for f in "$DIST"/assets/*.js; do
 done
 for name in index journey research; do
   echo "JS gzip $name: ${gz[$name]} bytes (budget ${budget[$name]})"
+  [ "${gz[$name]}" -gt 0 ] || fail 7 "missing JS bundle $name"
   [ "${gz[$name]}" -le "${budget[$name]}" ] || fail 7 "JS bundle '$name' is ${gz[$name]} bytes gzip, over its budget ${budget[$name]} (scripts/bundle-budget.txt)"
 done
 if [ -f "$data/models.json" ]; then
@@ -251,6 +209,6 @@ if [ -f "$data/models.json" ]; then
   (cd "$EXPORT/web" && bun scripts/check-journeys.ts) || fail 7 "web/scripts/check-journeys.ts"
   (cd "$EXPORT/web" && bun scripts/check-ladder.ts) || fail 7 "web/scripts/check-ladder.ts"
 else
-  echo "no web/public/data/models.json: check-journeys skipped"
+  echo "Fixture build only. Real-data validation is required before release."
 fi
 printf '\nGATE PASSED\n'

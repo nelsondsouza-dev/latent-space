@@ -32,12 +32,12 @@ poetry run python check.py                    # validates the written files
 
 ### Web (bun)
 
-[Bun](https://bun.sh) is required.
+[Bun](https://bun.sh) is required. For a fresh clone, use the [fixture quickstart](CONTRIBUTING.md#get-a-working-map) to run the map without downloading models.
 
 ```
 cd web
-bun install
-bun run dev         # dev server; needs web/public/data/ from build.py, or run `bun run fake-data` for stand-in data
+bun install --frozen-lockfile --ignore-scripts
+bun run dev         # requires generated data or the fixtures linked above
 bun run build       # type-check and bundle to web/dist/
 bun run preview
 ```
@@ -76,17 +76,11 @@ web/        Vite + TypeScript static site (three.js)
 - The 3D layout is a projection of high-dimensional neighbourhoods; distances in it are approximate. UMAP is stochastic, so a re-fit moves words slightly.
 - WordNet categories are coarse and the most-frequent-sense rule mislabels some words.
 
-## Before pushing
+## Contributing
 
-Enable the local gate once per clone:
+[Run the app and submit a pull request](CONTRIBUTING.md) · [Share a finding](RESEARCH.md) · [Report a vulnerability privately](SECURITY.md)
 
-```
-git config core.hooksPath .githooks
-```
-
-Every push then runs `scripts/gate.sh`, which checks the push target, forbidden files, secrets, private content, dependency advisories, lint and security rules, and the build. Only `public` may be pushed, to `main`. Run it by hand with `scripts/gate.sh </dev/null`.
-
-The gate also refuses anything that would add billed Cloudflare compute (Worker code, bindings, Pages Functions) and keeps one gzip budget per bundle entry in `scripts/bundle-budget.txt`.
+Changes to `main` go through pull requests. The required check scans the proposed commits, audits dependencies, runs Python and web tests, builds the site and enforces the bundle budgets and static hosting configuration.
 
 To build a release artifact, run `scripts/artifact.sh <commit> <out-dir>` (add `--preview` for a disallow-all `robots.txt`). It builds that commit against the real data, checks it, writes only allowlisted files to `<out-dir>` and a sha256 manifest to `<out-dir>.manifest`. It does not deploy.
 
