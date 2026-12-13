@@ -71,6 +71,16 @@ These figures describe how often two models returned the same words. They say no
 
 Compare links record the word, tracked neighbour, models and data edition. The [reader](web/src/findings.ts) checks the edition before replaying a finding. “Outside the top ten” leaves the exact rank unknown. Compare and Journey use each model’s default layer. Moving the Map slider changes only the map’s sampled layer.
 
+## Coming next
+
+We’re exploring five ways to turn a surprising result into something you can try.
+
+- **What feels closest to home?** Keep the first word that comes to mind to yourself. Then pick between *family* and *house* and see how Llama and Gemma rank them.
+- **The vanishing neighbourhood.** Which dots around *cat* would you bet are in its top ten? Watch the cloud fade until only the neighbours measured before projection remain.
+- **Can you get back?** Take a Journey route like *milk → honey → sugar* into Compare. Reverse each hop, see which models let you retrace the route and share the evidence.
+- **The life of a word.** Follow *bank* across a model’s sampled layers in one view. Does *banker* climb steadily through the ranks, or does it slip back down?
+- **A poem made of neighbours.** Start with *rain → snow → winter → night → dawn*, a path through Qwen2.5-72B. Choose your own turns and line breaks to make a visual poem someone else can retrace.
+
 ## Run locally
 
 For a fresh clone, use [Bun](https://bun.sh) 1.4.4. This generates a synthetic map on a laptop without downloading model weights. Skip the three fixture commands if you have real data. The synthetic words exercise the interface and file formats only.
