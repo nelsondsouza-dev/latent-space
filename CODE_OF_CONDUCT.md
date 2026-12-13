@@ -6,7 +6,7 @@ Latent Space welcomes people learning about language models, people building the
 
 - Make the argument easy to check. Share a reproducible example, explain where an interpretation breaks down and leave room for another explanation.
 - Critique the result or the code. Avoid personal attacks, insults, intimidation and comments about someone's identity or background.
-- Respect people's time and boundaries. A declined change is no invitation to pursue a contributor elsewhere.
+- Respect people's time and boundaries. If someone asks you to stop contacting them, respect that boundary.
 - Keep private information private. Get permission before sharing correspondence or identifying details. Redact screenshots and logs.
 - Harassment, threats, discriminatory conduct, unwanted sexual attention, spam and retaliation for reporting are unacceptable.
 
