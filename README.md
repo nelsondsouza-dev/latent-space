@@ -1,65 +1,121 @@
-# Latent space
+# Latent Space
 
-An interactive 3D map of about 30,000 English words, placed by the internal activations of open-weight language models. Pick a model and every word moves to where that model puts it, so you can see which concepts different models group alike and which they do not. Live at [adaptiveweights.com](https://adaptiveweights.com).
+[Explore the map](https://adaptiveweights.com/) · [Compare models](https://adaptiveweights.com/compare) · [Play Journey](https://adaptiveweights.com/journey) · [Read the findings](https://adaptiveweights.com/learnings) · [Watch the four-minute film](https://youtu.be/PQtjtt-FNEM)
+
+**What makes two words neighbours inside a language model?** We gave 28 open-weight models the same 30,000 English words. Latent Space lets you pick a word, see which other words have the most similar internal representations, and check whether a pattern survives a change of model or layer.
+
+## Which is closer to Sicily, *Sicilian* or *sickly*?
+
+[![Two ranked lists for Sicily. DeepSeek ranks sickly first and sicilian second. Gemma ranks sicilian first and sardinia second. Nine words on the left end in ly, compared with one on the right.](docs/sicily.svg)](https://adaptiveweights.com/compare?w=sicily&track=sickly&m=deepseek-r1-distill-llama-70b&vs=gemma-3-27b-pt&version=2ab34876a8bad00b)
+
+[Replay this comparison](https://adaptiveweights.com/compare?w=sicily&track=sickly&m=deepseek-r1-distill-llama-70b&vs=gemma-3-27b-pt&version=2ab34876a8bad00b) and follow **sickly** across all 28 models. Only one puts it in the top ten. In that list, nine words end in **ly**. In Gemma’s list, the only one is *Italy*.
+
+That gives us a clue about spelling. It also gives us a way to test it. [Try July and Italy](https://adaptiveweights.com/learnings) and see whether the pattern holds for other nouns with the same ending. A single list can’t tell us why a model grouped those words together.
+
+## What we learned
+
+**The closest word can look far away.** In Qwen2.5-72B at layer 14, the nearest word to *cat* is *cats*. Sort the same words by straight-line distance in the published 3D coordinates and *cats* comes **8,694th**. This is why selecting a dot reads a separate ranking computed before projection. You can use the picture to find a question and the list to check it.
+
+<details>
+<summary>Reproduce both ranks in Python with the published files</summary>
+
+Save [the vocabulary](https://adaptiveweights.com/data/words.json), [the ranks](https://adaptiveweights.com/data/qwen2.5-72b.nn.bin) and [the coordinates](https://adaptiveweights.com/data/qwen2.5-72b.bin) in an empty directory. Run this there with standard Python 3. The result is specific to this fit. Rebuilding the projection can move the points.
+
+```python
+import json
+import struct
+from pathlib import Path
+
+words = json.loads(Path("words.json").read_text())["words"]
+cat, cats = words.index("cat"), words.index("cats")
+rows = Path("qwen2.5-72b.nn.bin").read_bytes()
+nearest = struct.unpack_from("<10H", rows, cat * 20)
+print(1 + nearest.index(cats))  # 1
+
+points = list(struct.iter_unpack("<3h", Path("qwen2.5-72b.bin").read_bytes()))
+
+def distance_squared(i):
+    return sum((a - b) ** 2 for a, b in zip(points[cat], points[i]))
+
+radius = distance_squared(cats)
+print(1 + sum(distance_squared(i) < radius for i in range(len(words)) if i != cat))  # 8694
+```
+
+</details>
+
+**A short trip out can be a long trip back.** [Look up *cat*](https://adaptiveweights.com/compare?w=cat&track=car&m=qwen2.5-72b&vs=gemma-3-27b-pt&version=2ab34876a8bad00b) and 19 models put *car* in its top ten. Start from *car* and only 17 include *cat*. The similarity score is symmetric. Each word has different competition for its ten places. [Journey](https://adaptiveweights.com/journey) turns these one-way links into a puzzle. Can you get from one word to another in the fewest hops?
+
+**The wording matters.** On Llama-3.2-1B, Gemma-3-1B and SmolLM2-1.7B, changing the sentence around a word kept an average of 5.7 to 6.0 of its ten neighbours. Removing the sentence kept just 3.3 to 4.3. Even the order of the three model pairs by overlap changed. Treat small differences cautiously.
+
+<details>
+<summary>How much did the models agree with one another?</summary>
+
+Across all 28 models, the median pair shared 4.6 neighbours per word at the chosen layers. Pair averages ranged from 2.5 to 7.5. We repeated the comparison with one alternative sentence and with bare words for the three models above.
+
+| Input | Range of pair averages across the three models |
+| --- | --- |
+| Original sentence | 4.3–4.7 shared neighbours |
+| Alternative sentence | 4.6–4.8 |
+| Word alone | 3.2–3.9 |
+
+These figures describe how often two models returned the same words. They say nothing about which model would answer a question better.
+
+</details>
 
 ## How it works
 
-1. **Word list.** The 30,000 most frequent English words (wordfreq) that WordNet knows. Each word gets a category: the WordNet lexicographer file of its most frequent sense (for example `noun.animal`, `verb.motion`).
-2. **Activations.** Each word is put in one template sentence, `The word is <word>`. The hidden state at the word's last token is read at every layer, embedding output included.
-3. **Layer choice.** For each model, the layer whose nearest words (cosine, leave-one-out, k = 10) best share a WordNet category with the word is used.
-4. **Layout.** All models are laid out together with one joint AlignedUMAP fit (3D, cosine), then scaled into one shared frame. A word moves between two models only as far as its neighbourhood changed.
-5. **Model map.** Linear CKA between models' chosen layers gives a similarity matrix, and an MDS embedding of it gives a 2D map of the models.
-6. **Static page.** A Vite and three.js app loads the word list and model map first and each model's coordinates lazily. There is no backend.
+1. **Measure each word.** [Build the vocabulary](pipeline/words.py) from frequent English words in WordNet. [Run each model](pipeline/extract.py) on `The word is <word>` and save the hidden state at the word’s last token for every layer. Each state is a vector of numbers describing the word in that one context.
+2. **Rank before drawing.** [Standardise each feature](pipeline/build.py) across words and rank other words by cosine similarity. For each model, choose the layer where a vote among the ten neighbours most often predicts the word’s WordNet category. This favours a particular taxonomy. A word with several meanings gets the category of its most frequent sense.
+3. **Align the maps.** PCA reduces each representation to 50 dimensions. AlignedUMAP fits the 3D layouts together, using word identities to keep them aligned as you switch models. The small map compares entire models using linear CKA, a measure of how similarly they organise the vocabulary, projected into two dimensions with multidimensional scaling.
+4. **Serve the question people ask.** The [Three.js map](web/src/) loads coordinates by model. Compare needs one word across every model, so the [build step](web/scripts/build-research.ts) also groups rankings by word. Ten 16-bit IDs across 28 models take 560 bytes per word. One 128-word block is 70 KiB before compression. The browser can fetch that block and the index without loading every map or running a model.
 
-## Run it
+Compare links record the word, tracked neighbour, models and data edition. The [reader](web/src/findings.ts) checks the edition before replaying a finding. “Outside the top ten” leaves the exact rank unknown. Compare and Journey use each model’s default layer. Moving the Map slider changes only the map’s sampled layer.
 
-### Pipeline (Python 3.12, Poetry)
+## Run locally
 
-```
-cd pipeline
-poetry install --no-root
-poetry run python words.py                    # writes cache/words.json
-poetry run python extract.py Qwen/Qwen3-0.6B-Base --lab Alibaba --family Qwen --kind base   # one model, writes cache/<slug>/
-./run_all.sh                                  # every model in lineup.tsv, one at a time
-poetry run python build.py                    # layout, CKA, model map -> ../web/public/data/
-poetry run python depth.py                    # per-layer layouts for the depth slider -> ../web/public/data/ (after build.py)
-poetry run python check.py                    # validates the written files
-```
+For a fresh clone, use [Bun](https://bun.sh) 1.4.4. This generates a synthetic map on a laptop without downloading model weights. Skip the three fixture commands if you have real data. The synthetic words exercise the interface and file formats only.
 
-`extract.py` runs on CPU or a local GPU through `transformers`; it stores activations for every layer, so `cache/` grows with model size. Models too large for a local machine are extracted on a rented GPU: `pipeline/colab/build_notebook.py` writes a Colab notebook (`extract_big.ipynb`) that reduces each model on the GPU and saves a compact folder that `build.py` reads like a local one. See [pipeline/colab/README.md](pipeline/colab/README.md).
-
-`build.py` fits all models in one UMAP run, so its time grows with the number of models.
-
-### Web (bun)
-
-[Bun](https://bun.sh) is required. For a fresh clone, use the [fixture quickstart](CONTRIBUTING.md#get-a-working-map) to run the map without downloading models.
-
-```
+```sh
 cd web
 bun install --frozen-lockfile --ignore-scripts
-bun run dev         # requires generated data or the fixtures linked above
-bun run build       # type-check and bundle to web/dist/
-bun run preview
+bun run fake-data
+cp -n public/data/fake/models.json public/data/
+cp -n public/data/fake/words.json public/data/
+bun run dev
 ```
 
-## Data files
+<details>
+<summary>Build real data and inspect the file formats</summary>
 
-`build.py` writes `web/public/data/`:
+Use Python 3.12 and Poetry from the repository root. See the [pipeline guide](pipeline/README.md) for local extraction and [GPU workflow](pipeline/colab/README.md) for larger models. Check each model’s access terms and storage requirements before running the full lineup.
 
-- `words.json`: `{words, category, categories, senses}`; point order is the word order everywhere. `senses[i]` lists the category indices of word i's other WordNet senses (distinct, in sense-frequency order, primary category left out; empty when there are none).
-- `models.json`: per model `{id, name, lab, family, kind, params, layer, pos, file, nn}`, the model-to-model similarity matrix, and shared-neighbour counts.
-- `<model-id>.bin`: little-endian Int16, `N * 3` values, `int16 / 32767` per coordinate, all models in the same frame.
-- `<model-id>.nn.bin` (`nn` in `models.json`): little-endian Uint16, `N * 10`; row i is word i's 10 nearest other words in that model at its chosen layer, nearest first.
-- `depth.py` adds `depth: {layers, file, nn}` to each model in `models.json`. `layers` ascends: 8 layers evenly spaced from the first to the last, plus the chosen layer. `<model-id>.depth.bin` (`file`) is little-endian Int16, `D * N * 3`, same scale and frame as `<model-id>.bin`; the chosen layer's step is byte-identical to it. `<model-id>.depth.nn.bin` (`nn`) is little-endian Uint16, `D * N * 10`, the 10 nearest words at each step.
-
-## Layout
-
+```sh
+cd pipeline
+poetry install --no-root
+poetry run python words.py
+./run_all.sh
+poetry run python build.py
+poetry run python depth.py
+poetry run python check.py
 ```
-pipeline/   Python: word list, extraction, layout and similarity build, checks
-  colab/    GPU extraction for large models (notebook generator, reduction, checks)
-web/        Vite + TypeScript static site (three.js)
-  deploy/   Cloudflare Workers settings for the hosted site
-```
+
+All files in `web/public/data/` use the same word order. Binary values are little-endian.
+
+| File | Contents |
+| --- | --- |
+| `words.json` | Vocabulary, primary category and other sense categories |
+| `models.json` | Model metadata, chosen layers, filenames, model positions, similarities and shared-neighbour counts |
+| `<id>.bin` | Three signed 16-bit coordinates per word, divided by 32,767 on read |
+| `<id>.nn.bin` | Ten unsigned 16-bit word IDs per word, nearest first, excluding itself |
+| `<id>.depth.bin` and `<id>.depth.nn.bin` | Same layouts and ranks, one block per sampled layer in ascending order. The default step matches the original files. |
+
+From `web/`, run `bun run build` to type-check and bundle, then `bun run preview` to serve the build. [Release packaging](scripts/artifact.sh) checks the real data and writes an allowlisted artifact and SHA-256 manifest without deploying.
+
+</details>
+
+## Contributing
+
+[Run the checks and open a pull request](CONTRIBUTING.md) · [Share a finding](RESEARCH.md) · [Report a vulnerability privately](SECURITY.md)
 
 ## Data and licences
 
@@ -67,22 +123,7 @@ web/        Vite + TypeScript static site (three.js)
 - Categories: [WordNet](https://wordnet.princeton.edu/) via NLTK (WordNet licence).
 - Hidden words: the list in `pipeline/ladder.py` that the game never offers starts from the [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) English list (CC BY 4.0).
 - Models: each model keeps its own licence, listed on its model card. The activations and layouts here are derived from public model weights. Models in `pipeline/lineup.tsv` and `pipeline/colab/lineup.json` are base, code or reasoning models; some are gated and need accepting their terms on Hugging Face.
-
-## Limitations
-
-- Each word is probed alone in one template sentence, so context-dependent meanings of a word are not separated.
-- The template matters about as much as the model. Measured on Llama-3.2-1B, Gemma-3-1B and SmolLM2-1.7B at their chosen layers: a carrier sentence with different wording shares 5.7 to 6.0 of a word's 10 neighbours with the template used here, and the bare word shares 3.3 to 4.3. Two different models share a median of 4.6 (2.5 to 7.5 across all pairs). The overlap between two models moves with the wording too: for the three pairs among these models the mean is 4.3 to 4.7 shared neighbours with the template used here, 4.6 to 4.8 with the other sentence and 3.2 to 3.9 with the bare word, and the order of the three pairs changes between the two sentences. Differences of a few tenths of a neighbour between model pairs are not a ranking. We tested one other sentence and three models.
-- The map, the similarity between models, Compare and Journey use one layer per model, chosen by WordNet-category agreement. They depend on that layer, and a different layer would give a different map. The layer slider shows one model's other sampled layers and does not change those figures.
-- The 3D layout is a projection of high-dimensional neighbourhoods; distances in it are approximate. UMAP is stochastic, so a re-fit moves words slightly.
-- WordNet categories are coarse and the most-frequent-sense rule mislabels some words.
-
-## Contributing
-
-[Run the app and submit a pull request](CONTRIBUTING.md) · [Share a finding](RESEARCH.md) · [Report a vulnerability privately](SECURITY.md)
-
-Changes to `main` go through pull requests. The required check scans the proposed commits, audits dependencies, runs Python and web tests, builds the site and enforces the bundle budgets and static hosting configuration.
-
-To build a release artifact, run `scripts/artifact.sh <commit> <out-dir>` (add `--preview` for a disallow-all `robots.txt`). It builds that commit against the real data, checks it, writes only allowlisted files to `<out-dir>` and a sha256 manifest to `<out-dir>.manifest`. It does not deploy.
+- The [GitHub mark](https://brand.github.com/foundations/logo) belongs to GitHub and links to this repository.
 
 ## Licence
 
