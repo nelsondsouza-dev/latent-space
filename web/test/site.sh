@@ -21,6 +21,9 @@ for page in index journey compare learnings; do
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       // The coverage check measures final colours after entry fades.
       await Promise.allSettled(document.getAnimations().filter(a => a.effect?.getTiming().iterations === 1).map(a => a.finished));
+      const brand = document.querySelector(".site-bar .brand");
+      if (brand.querySelector("span").textContent !== "adaptiveweightsLatent Space" || brand.getAttribute("aria-label").includes(".com"))
+        throw Error("Unexpected header wordmark on "+location.pathname);
       const nav = document.querySelector(".site-bar nav");
       const links = [...nav.querySelectorAll("a")];
       const current = nav.querySelectorAll("[aria-current=page]");
