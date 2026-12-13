@@ -99,7 +99,9 @@
 
     <section id="trace" hidden aria-label="Trace a sentence">
       <div class="trace-input">
-        <input id="sentence" aria-label="Trace up to ten words" placeholder="Type up to 10 words" autocorrect="off" maxlength="140" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="trace-note" />
+        <label>
+          <textarea rows="1" id="sentence" aria-label="Trace up to ten words" placeholder="Type up to 10 words" autocorrect="off" maxlength="140" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="trace-note"></textarea>
+        </label>
         <button id="end-trace" aria-label="Close sentence trace">×</button>
       </div>
       <div class="trace-status">

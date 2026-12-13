@@ -22,12 +22,35 @@ browser click '#read-trace'
 browser wait --fn 'document.querySelector("#trace-guide[open] article h2") && document.querySelector("#trace-guide article strong")'
 browser press Escape
 browser wait --fn '!document.querySelector("#trace-guide").open && document.activeElement.id === "read-trace" && document.querySelector("#sentence").value.includes("river")'
+for size in "320 568" "390 844" "568 320" "844 390" "1280 800"; do
+  read -r w h <<<"$size"
+  browser set viewport "$w" "$h"
+  browser wait --fn '(() => {
+    const rect = id => document.querySelector(id).getBoundingClientRect();
+    const status = rect(".trace-status");
+    const left = rect("#matches").left - status.left;
+    const right = status.right - rect("#read-trace").right;
+    return left >= 12 && Math.abs(left - right) < 1 && rect(".trace-input label").height >= 44 &&
+      rect("#end-trace").width >= 44 && rect("#read-trace").height >= 44;
+  })()'
+done
+browser set viewport 320 568
+browser fill '#sentence' 'cat sat on mat over city rain lights dog falls'
+browser press Enter
+browser wait --fn '(() => {
+  const input = document.querySelector("#sentence");
+  return document.activeElement !== input && input.value.endsWith("falls") &&
+    input.scrollWidth <= input.clientWidth && input.scrollHeight <= input.clientHeight && input.clientHeight >= 40;
+})()'
+echo "PASS equal caption insets, touch targets, ten-word wrap and Done"
 for line in 'cat sat on mat over city rain lights dog falls' 'telecommunications characteristically disproportionately misrepresentation commercialization counterproductive'; do
   browser fill '#sentence' "$line"
   for size in "844 390" "320 568" "390 844"; do
     read -r w h <<<"$size"
     browser set viewport "$w" "$h"
     browser wait --fn '(() => {
+      const input = document.querySelector("#sentence");
+      if (input.scrollWidth > input.clientWidth || input.scrollHeight > input.clientHeight) return false;
       const labels = [...document.querySelectorAll(".near.on")];
       if (labels.length !== document.querySelector("#sentence").value.split(" ").length) return false;
       const bounds = labels.map(el => el.getBoundingClientRect());

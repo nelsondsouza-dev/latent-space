@@ -18,7 +18,7 @@ export function sentenceTrace(index: WordIndex, start: () => void, highlight: (i
   new ResizeObserver(() => {
     if (!panel.hidden) document.body.style.setProperty('--trace-height', `${panel.offsetHeight + 3}px`);
   }).observe(panel);
-  const input = requireEl<HTMLInputElement>('#sentence');
+  const input = requireEl<HTMLTextAreaElement>('#sentence');
   const examples = document.querySelectorAll<HTMLButtonElement>('#examples button');
   const guide = requireEl<HTMLDialogElement>('#trace-guide');
   requireEl('#read-trace').onclick = () => {
@@ -34,10 +34,10 @@ export function sentenceTrace(index: WordIndex, start: () => void, highlight: (i
     const { ids, missing, limited } = traceWords(input.value, index);
     highlight(ids);
     for (const option of examples) option.setAttribute('aria-pressed', String(input.value === option.textContent));
-    // On a short landscape screen, identify long omissions by step number
+    // Identify long omissions by step number, especially in landscape,
     // so the message doesn't consume the whole map.
     const list = missing.join('”, “');
-    const gaps = short.matches && list.length > 42 ? `steps ${ids.flatMap((id, i) => (id < 0 ? [i + 1] : [])).join(', ')}` : `“${list}”`;
+    const gaps = list.length > (short.matches ? 42 : 90) ? `steps ${ids.flatMap((id, i) => (id < 0 ? [i + 1] : [])).join(', ')}` : `“${list}”`;
     status.textContent = !ids.length
       ? ''
       : [limited ? 'First 10 only' : '', `${ids.length - missing.length} of ${ids.length} mapped`, missing.length ? `Missing ${gaps}` : '']
@@ -64,7 +64,10 @@ export function sentenceTrace(index: WordIndex, start: () => void, highlight: (i
   requireEl('#end-trace').onclick = close;
   input.oninput = update;
   input.onkeydown = (e) => {
-    if (e.key === 'Enter') input.blur();
+    if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      input.blur();
+    }
   };
   for (const option of examples) {
     option.onclick = () => {
