@@ -92,4 +92,9 @@ To build a release artifact, run `scripts/artifact.sh <commit> <out-dir>` (add `
 
 ## Licence
 
-MIT, copyright 2026 Nelson D'souza. See [LICENSE](LICENSE).
+The same terms as [wordfreq](https://github.com/rspeer/wordfreq), which the vocabulary comes from. Copyright 2026 Nelson D'souza.
+
+- **Code** (everything in this repository that is not a data file): Apache License 2.0. See [LICENSE](LICENSE).
+- **Data** (the word list, layouts, neighbour lists and research files that the pipeline writes and the site serves under `/data` and `/research`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (attribution, share-alike). You may share and adapt them, including commercially, if you credit Latent Space (adaptiveweights.com), link the licence, say what you changed, and share what you build from them under the same licence.
+
+The sources listed under "Data and licences" keep their own terms, and so does every model: the activations and layouts are derived from public model weights, and a model's licence may add conditions of its own.
