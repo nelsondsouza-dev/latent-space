@@ -13,7 +13,9 @@ browser set viewport 1440 900 >/dev/null
 [ -n "$media" ] && browser set media light "$media" >/dev/null
 browser open "${base%/}/?m=llama-3.2-1b&webgl" >/dev/null
 browser wait --fn 'document.body.classList.contains("ready") && document.querySelector("#rail button[aria-current]")' >/dev/null
-browser eval '(async () => {
+# A software-rendered trace can outlast a single DevTools call. Poll the
+# result without changing the frame samples or any of the gesture assertions.
+browser eval 'void (async () => {
   const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (motion === ("'"$media"'" !== "")) throw Error("reduced motion was not applied as asked");
   const rail = document.querySelector("#rail");
@@ -75,7 +77,9 @@ browser eval '(async () => {
   if (b2 !== b + 1) throw Error(`three notches 250 ms apart moved ${b2 - b} models`);
   const c = await run("reversal while settling", [...swipe(1, 40).slice(0, 30), ...Array(8).fill(null), ...swipe(-1, 40)]);
   if (c !== b2) throw Error(`a swipe and its reversal moved ${c - b2} models`);
-})()' >/dev/null
+})().then(()=>window.railResult={ok:true}, err=>window.railResult={error:String(err)})' >/dev/null
+browser wait --fn 'window.railResult !== undefined' --timeout 120000 >/dev/null
+browser eval 'if (!window.railResult.ok) throw Error(window.railResult.error)' >/dev/null
 browser close >/dev/null
 done
 echo "PASS the rail follows wheel swipes, pauses, notches and reversals without jumps and rests on a model, with and without reduced motion"

@@ -153,12 +153,34 @@
   transition: transform var(--quick) var(--ease-out);
 }
 .site-bar .brand {
-  gap: 4px;
+  gap: 6px;
   justify-self: start;
-  font-size: 1.3125rem;
+  line-height: 1.06;
+  font-size: var(--type-heading);
   letter-spacing: -0.055em;
   color: var(--ink);
   font-weight: 800;
+}
+.brand em {
+  font-style: normal;
+  color: var(--ice);
+}
+.brand small {
+  display: block;
+  color: var(--sub);
+  font-size: var(--type-meta);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+  margin-top: 2px;
+}
+@media (max-width: 940px) {
+  .site-bar .brand {
+    font-size: var(--type-body);
+    gap: 3px;
+  }
+  .brand svg {
+    width: 34px;
+  }
 }
 .site-bar nav {
   display: flex;
@@ -235,10 +257,15 @@
     -webkit-backdrop-filter: none;
   }
 }
-@media (max-width: 860px) {
-  .site-bar .brand span {
+@media (min-width: 681px) and (max-width: 860px) {
+  .site-bar .brand svg {
     display: none;
   }
+  .site-bar .brand {
+    font-size: var(--type-ui);
+  }
+}
+@media (max-width: 860px) {
   .site-tools {
     gap: 0;
   }
@@ -344,7 +371,10 @@
     }
   }
 }
-@media (max-width: 359px) and (min-height: 666px) {
+@media (max-width: 389px) and (min-height: 666px) {
+  .site-bar .brand {
+    font-size: var(--type-body);
+  }
   .site-tools :is(button, summary) span {
     display: none;
   }

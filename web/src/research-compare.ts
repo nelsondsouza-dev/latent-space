@@ -102,7 +102,7 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
     s.onchange = () => {
       const i = side === 0 ? +s.value : a;
       const j = side === 0 ? b : +s.value;
-      location.assign(`${query(word, i, j)}&track=${words[active]}`);
+      location.replace(`${query(word, i, j)}&track=${words[active]}`);
     };
   });
   const status = get('main [role=status]');
@@ -133,6 +133,7 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
     get('#save').onclick = () => {
       try {
         save(f);
+        status.innerHTML = 'Saved in this browser. <a href="./learnings.html#notebook">Open notebook →</a>';
       } catch {
         status.textContent = 'Couldn’t save in this browser. Copy the finding link instead.';
       }
@@ -150,7 +151,7 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
     btn.onclick = () => {
       active = Number(btn.dataset.id);
       update();
-      const result = get('#result');
+      const result = get('#all summary');
       const tabs = get('.site-bar nav');
       const edge = getComputedStyle(tabs).position === 'fixed' ? tabs.getBoundingClientRect().top : innerHeight;
       if (result.getBoundingClientRect().bottom > edge)

@@ -60,7 +60,15 @@ export class Rail {
       const label = document.createElement('span');
       label.append(name, Object.assign(document.createElement('small'), { textContent: `${models[m].lab} · ${formatParams(models[m].params)}` }));
       b.append(label);
-      b.addEventListener('click', () => this.go(k, true));
+      b.addEventListener('click', (event) => {
+        // Compact arrows are drawn inside the native scroller. Act on a tap
+        // only, leaving the entire surface available for a swipe.
+        if (event.detail && k === this.at && !this.prev.offsetWidth && !this.next.offsetWidth) {
+          const { left, right } = b.getBoundingClientRect();
+          const step = event.clientX < left + 44 ? -1 : event.clientX > right - 44 ? 1 : 0;
+          if (step && this.items[k + step]) this.go(k + step, true);
+        } else this.go(k, true);
+      });
       return b;
     });
     root.append(...this.items);

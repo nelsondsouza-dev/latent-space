@@ -12,7 +12,6 @@ function update(change: (items: Note[]) => Note[]) {
 }
 export function save(f: Finding) {
   update((items) => (items.some((n) => key(n.finding) === key(f)) ? items : [{ finding: f, memo: '' }, ...items]));
-  location.assign('./learnings.html#notebook');
 }
 export function notebook(version: string) {
   const panel = get('#notebook');

@@ -48,9 +48,9 @@
       const placeholder = getComputedStyle(el, '::placeholder');
       check(el, 'text', ink(placeholder.color, Number(placeholder.opacity)));
     }
-    if (el.matches('button svg, a svg, .lookup svg, .chev, #chart g, .meter .match, .ranks .in, input[type=range]')) {
+    if (el.matches('button svg, a svg, .lookup svg, .chev, #chart g, .meter .match, .ranks .in, input[type=range], input[type=checkbox]')) {
       if (el.matches('.meter .match, .ranks .in')) check(el, 'icon', contrast(inside, outside));
-      else if (el.matches('input[type=range]')) check(el, 'icon', ink(s.accentColor));
+      else if (el.matches('input[type=range], input[type=checkbox]')) check(el, 'icon', ink(s.accentColor));
       else check(el, 'icon', ink(s.color));
     }
     if (el.matches(':focus-visible') && s.outlineStyle !== 'none') check(el, 'focus', contrast(rgb(s.outlineColor), outside));

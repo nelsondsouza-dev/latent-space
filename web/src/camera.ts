@@ -4,12 +4,12 @@ import { Spring } from './spring';
 
 export const FOV = 45;
 const MIN_DIST = 0.35;
-const MAX_DIST = 7;
+const MAX_DIST = 12;
 const HOME_DIST = 2.45;
 const IDLE_SPEED = 0.05; // rad/s
-// Largest point radius over the 25 models in web/public/data (measured 1.13 to 1.18).
-// Any turn of the cloud stays inside a sphere of this radius.
-const CLOUD_RADIUS = 1.2;
+// Measured about the median (our orbit centre), the 28 default clouds
+// reach 1.467 units. Leave room for the breathing motion and dot radius.
+const CLOUD_RADIUS = 1.52;
 
 // Orbit camera: drag with inertia, wheel and pinch zoom, slow idle turn that
 // ends for good at the first touch. Focus moves are springs, so they can be
@@ -99,7 +99,7 @@ export class Orbit {
   setCentreY(y: number, instant = false, height = Infinity): void {
     // Back off between the trace controls on short screens. Keep a user's own zoom.
     if (this.homing && (this.dist.goal === this.framed || this.dist.goal === this.home)) {
-      this.dist.goal = this.framed = Math.min(MAX_DIST, Math.max(this.home, (2 * this.size.h) / Math.max(1, height)));
+      this.dist.goal = this.framed = Math.min(MAX_DIST, Math.max(this.home, (2.75 * this.size.h) / Math.max(1, height)));
       if (instant) {
         this.dist.x = this.dist.goal;
         this.dist.v = 0;

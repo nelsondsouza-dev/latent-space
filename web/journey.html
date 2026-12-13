@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>Semantic Journey · Latent space</title>
+  <title>Semantic Journey · Latent Space · adaptiveweights.com</title>
+    <meta property="og:site_name" content="adaptiveweights.com" />
   <meta name="description" content="A daily word game through the neighbourhoods of open-weight language models. Pick a nearby word and find the shortest route to the goal." />
   <meta property="og:title" content="Semantic Journey · Can you find a shorter path?" />
   <meta property="og:description" content="Up to ten neighbouring words. One destination. A new challenge every day." />
@@ -106,7 +107,7 @@
       <div id="model-name" hidden></div>
       <div id="model-controls">
         <div class="dial">
-          <div id="wheel" role="listbox" tabindex="0" aria-label="Scroll to switch model" aria-describedby="layer"></div>
+          <div id="wheel" role="listbox" tabindex="0" aria-label="Scroll to switch between four models" aria-describedby="layer"></div>
         </div>
         <span id="layer"></span>
         <div class="wheel-tools">
@@ -150,8 +151,8 @@
       <h2>How to play</h2>
       <p>Start at the blue word. Reach the gold word in as few hops as you can.</p>
       <p>Pick one of the model’s nearest words, up to ten. Numbers show rank, with 1 the nearest. Connections run one way, so going back may need Undo.</p>
-      <p>Warmer means the shortest route got shorter. Hints highlight a next step. Undo removes a hop. Your final route and hints count toward your result.</p>
-      <p>Scroll the model wheel below the board to mix four models. You keep your word and path. Mixed games have their own best score and shortest route. A hint can switch models.</p>
+      <p>Warmer means the shortest route got shorter. Hints highlight a next step. Undo removes a hop. Your best score is the fewest hops you’ve taken for this pair. Hints are counted separately.</p>
+      <p>Scroll the model wheel below the board to mix four models. You keep your word and path. Switching models starts a mixed game. Its shortest route can use any of the four models. Your mixed best is recorded separately. A hint can switch models.</p>
       <p>Each day starts with Easy at midnight UTC. Keep going with Medium and Hard. These levels reflect shortest path length in one model. Progress stays in this browser.</p>
       <p>Share a postcard to set a friend a target. The link includes your hop count. Anyone can edit the target.</p>
       <button class="primary">Let’s play</button>

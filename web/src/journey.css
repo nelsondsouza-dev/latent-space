@@ -605,7 +605,7 @@ footer {
 }
 .dial {
   --row: var(--touch);
-  --edge: 32px;
+  --lip: 32px;
   width: 280px;
   max-width: 100%;
   min-width: 0;
@@ -614,7 +614,7 @@ footer {
 .dial::before {
   content: "";
   position: absolute;
-  inset: var(--edge) 0;
+  inset: var(--lip) 0;
   background: var(--card);
   border-block: 1px solid var(--edge);
   border-radius: var(--radius);
@@ -623,9 +623,11 @@ footer {
 /* The wheel is not a native scroller: one spring moves the list (a transform), so touch is handled by script. */
 #wheel {
   outline-offset: -2px;
-  height: calc(2 * var(--edge) + var(--row));
-  padding-block: var(--edge);
-  overflow: hidden;
+  height: calc(2 * var(--lip) + var(--row));
+  padding-block: var(--lip);
+  /* Only the wheel's spring moves the track. Focusing an offscreen option
+     must not also move the scroll origin of the listbox. */
+  overflow: clip;
   touch-action: none;
   border-radius: var(--radius);
   text-align: center;
@@ -1250,7 +1252,7 @@ textarea {
 }
 @media (max-height: 810px) {
   .dial {
-    --edge: 26px;
+    --lip: 26px;
   }
   footer {
     padding-block: 0;

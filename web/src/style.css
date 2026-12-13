@@ -147,6 +147,14 @@
     white-space: nowrap;
     font-size: var(--type-small);
   }
+  .invitation span {
+    display: block;
+    color: var(--ink);
+    padding-top: 10px;
+    margin-bottom: -4px;
+    font-size: var(--type-ui);
+    font-weight: var(--weight-strong);
+  }
   .invitation a {
     display: inline-flex;
     min-height: var(--touch);
@@ -237,6 +245,22 @@
     box-shadow: 0 10px 30px #0002;
     font-size: var(--type-ui);
   }
+  .model-audio {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    min-height: var(--touch);
+    margin-top: 4px;
+    cursor: pointer;
+  }
+  .model-audio input {
+    margin: 0;
+    width: 18px;
+    height: 18px;
+    box-shadow: 0 0 0 1px var(--edge);
+    border-radius: 3px;
+    accent-color: var(--ice);
+  }
   .compare-picker {
     display: grid;
     gap: 6px;
@@ -307,11 +331,11 @@
       top: 11px;
       z-index: 2;
     }
-    .models::before {
+    .models:not(:has(.prev[hidden]))::before {
       content: "‹";
       left: 5px;
     }
-    .models::after {
+    .models:not(:has(.next[hidden]))::after {
       content: "›";
       right: calc(var(--touch) + 5px);
     }
@@ -770,6 +794,9 @@
   }
   #word.two {
     width: 360px;
+  }
+  #word .fold {
+    display: none;
   }
   #word .hd {
     display: grid;
@@ -1484,6 +1511,30 @@
     }
     body.cmp .info {
       width: calc(100vw - 2 * var(--pad) - 86px);
+    }
+    #word.two .hd {
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+    }
+    #word.two .hd b {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    #word.two .x {
+      grid-column: 4;
+    }
+    #word.two .fold {
+      grid-area: 1 / 3 / 3 / 4;
+      display: block;
+      background: none;
+      border: 0;
+      font: inherit;
+      font-size: var(--type-small);
+      color: var(--ice);
+      min-height: var(--touch);
+      cursor: pointer;
+    }
+    #word.two:has(.fold[aria-expanded="false"]) > :is(.cols, .note) {
+      display: none;
     }
     #word .hd {
       position: sticky;

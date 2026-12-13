@@ -23,8 +23,11 @@ import { Spring } from './spring';
 
 // Share of the morph spent staggering departures. Point i starts when the
 // spring has covered delay_i * STAGGER and arrives together with the rest.
-const STAGGER = 0.42;
-const MORPH_OMEGA = 6.5;
+const STAGGER = 0.34;
+const MORPH_OMEGA = 7.5;
+// Bow the flight in the map plane. Both ends stay exact. The CPU samples
+// the same curve and tangent once per interruption, never on every frame.
+const ARC = 1.28;
 const POINT_PX = 4;
 
 // Match native-density phones without spending more than four megapixels on
@@ -102,7 +105,10 @@ export class Cloud {
     const phase = vec3(hash(id), hash(id.add(7919)), hash(id.add(104729))).mul(6.2831853);
     const drift = vec3(sin(t.mul(0.31).add(phase.x)), sin(t.mul(0.27).add(phase.y)), sin(t.mul(0.37).add(phase.z))).mul(this.uDrift.mul(0.006));
     const breath = this.uDrift.mul(sin(t.mul(0.35)).mul(0.008)).add(1);
-    const position = mix(from, to, e).mul(breath).add(drift);
+    const flight = e.mul(float(1).sub(e));
+    const delta = to.sub(from);
+    const bend = vec3(negate(delta.y), delta.x, 0).mul(flight.mul(ARC));
+    const position = mix(from, to, e).add(bend).mul(breath).add(drift);
 
     // Everything the fragment stage needs is computed once per vertex.
     const depth = negate(cameraViewMatrix.mul(vec4(position, 1)).z);
@@ -112,7 +118,7 @@ export class Cloud {
     const hovered = select(id.equal(this.uHover), float(1), float(0)).mul(this.uHoverMix);
     const focus = this.uFocus;
     const sizeGlow = mix(float(1), mix(float(0.75), float(2.4), glow), focus);
-    const px = this.uPx.mul(near.mul(0.75).add(0.6)).mul(sizeGlow).mul(hovered.mul(1.6).add(1));
+    const px = this.uPx.mul(flight.mul(1.1).add(1)).mul(near.mul(0.75).add(0.6)).mul(sizeGlow).mul(hovered.mul(1.6).add(1));
     const bright = mix(float(1), mix(float(0.35), float(2.4), glow), focus)
       .add(hovered.mul(2.0))
       .toVarying();
@@ -196,13 +202,17 @@ export class Cloud {
       const moving = u > 0 && u < 1;
       let d2 = 0;
       let dot = 0;
+      const j0 = i * 3;
+      const dx = rest[j0] - from[j0];
+      const dy = rest[j0 + 1] - from[j0 + 1];
       for (let k = 0; k < 3; k++) {
         const j = i * 3 + k;
         const a = from[j];
         const b = rest[j];
-        const cur = a + (b - a) * e;
+        const arc = (k === 0 ? -dy : k === 1 ? dx : 0) * ARC;
+        const cur = a + (b - a) * e + arc * e * (1 - e);
         const p = next[j] - cur;
-        if (moving) dot += (b - a) * xdot * p;
+        if (moving) dot += (b - a + arc * (1 - 2 * e)) * xdot * p;
         d2 += p * p;
         from[j] = cur;
       }
@@ -222,7 +232,7 @@ export class Cloud {
     this.setAttr(1, next);
     this.markAll();
     spring.x = 0;
-    spring.v = den > 0 ? Math.max(0, (num / den) * (1 - STAGGER)) : 0;
+    spring.v = den > 0 ? Math.min(MORPH_OMEGA, Math.max(0, (num / den) * (1 - STAGGER))) : 0;
   }
 
   setViewport(heightCss: number, fovDeg: number, pixelRatio: number): void {

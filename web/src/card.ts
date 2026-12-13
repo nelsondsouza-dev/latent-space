@@ -18,6 +18,7 @@ export class WordCard {
   private also = document.createElement('p');
   private note = document.createElement('p');
   private cols = document.createElement('div');
+  private fold = document.createElement('button');
 
   constructor(
     private root: HTMLElement,
@@ -30,7 +31,11 @@ export class WordCard {
   ) {
     const head = document.createElement('div');
     head.className = 'hd';
-    head.append(this.dot, this.word, this.cat, closeButton('Clear word', onClose));
+    this.fold.className = 'fold';
+    this.fold.setAttribute('aria-controls', 'neighbours');
+    this.cols.id = 'neighbours';
+    this.fold.onclick = () => this.expand(this.fold.getAttribute('aria-expanded') !== 'true');
+    head.append(this.dot, this.word, this.cat, this.fold, closeButton('Clear word', onClose));
     this.also.className = 'note';
     this.note.className = 'note';
     this.note.setAttribute('role', 'status');
@@ -44,9 +49,15 @@ export class WordCard {
     scrollCue(root);
   }
 
+  private expand(open: boolean) {
+    this.root.scrollTop = 0;
+    this.fold.setAttribute('aria-expanded', String(open));
+    this.fold.textContent = open ? 'Hide lists' : 'Show lists';
+  }
+
   /** A word was chosen: show it now, its neighbours follow when they arrive. */
   open(word: number): void {
-    this.root.scrollTop = 0;
+    this.expand(true);
     this.dot.style.background = this.cssColor(word);
     this.word.textContent = this.words[word];
     this.cat.textContent = this.category(word);

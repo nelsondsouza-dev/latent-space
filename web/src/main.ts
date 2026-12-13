@@ -1,4 +1,5 @@
 import './theme';
+import { modelSound } from './model-sound';
 import './style.css';
 import { Scene, WebGPURenderer } from 'three/webgpu';
 import { FOV, Orbit } from './camera';
@@ -174,6 +175,7 @@ async function main(): Promise<void> {
     }
   }
 
+  const playSweep = modelSound(requireEl<HTMLInputElement>('#model-sound'));
   const order = railOrder(models.models);
   const prefetchAround = (i: number) => {
     prefetch(stepFrom(order, i, 1));
@@ -293,6 +295,7 @@ async function main(): Promise<void> {
       return;
     }
     if (want !== i) return; // the user already chose another model
+    if (i === current) return;
     const flipped = slots?.includes(i) ?? false;
     if (slots && !flipped) slots = slots[0] === current ? [i, slots[1]] : [slots[0], i]; // the shown slot takes the new model
     current = i;
@@ -305,6 +308,7 @@ async function main(): Promise<void> {
       renderPanel(!flipped, !instant);
     });
     display(pos);
+    playSweep();
     prefetchAround(i);
   }
 
@@ -353,6 +357,7 @@ async function main(): Promise<void> {
       search.dismiss();
       // Stop the idle turn so the reading order stays still between sentences.
       orbit.stopIdle();
+      orbit.flyTo(null, undefined, reduced);
     },
     (ids) => labels.trace(ids),
   );
