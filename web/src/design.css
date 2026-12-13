@@ -161,10 +161,6 @@
   color: var(--ink);
   font-weight: 800;
 }
-.brand em {
-  font-style: normal;
-  color: var(--ice);
-}
 .brand small {
   display: block;
   color: var(--sub);
@@ -474,5 +470,129 @@
   }
   .site-bar nav a:active {
     transform: scale(0.94);
+  }
+}
+
+/* Keep the native select semantics, type-ahead, scrolling and keyboard controls. */
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
+  }
+  select::picker(select) {
+    width: max-content;
+    min-width: min(330px, anchor-size(width));
+    max-width: calc(100vw - 24px);
+    /* The percentage resolves against the available side of the anchor. */
+    position-try-order: most-block-size;
+    max-height: min(408px, 100% - 20px);
+    margin-block: 6px;
+    padding: 5px;
+    border-radius: 18px;
+    border: 1px solid var(--edge);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow:
+      0 16px 48px -12px #0004,
+      0 4px 10px #0001;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge) transparent;
+    scroll-padding: 5px;
+    font:
+      var(--weight-medium) var(--type-ui) / 1.25 ui-sans-serif,
+      system-ui,
+      sans-serif;
+  }
+  select option {
+    color: var(--ink);
+    padding: 10px 12px;
+    min-height: var(--touch);
+    background: transparent;
+    border-radius: 12px;
+    align-items: center;
+    gap: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  /* WebKit needs a rendered selected option to start keyboard navigation. */
+  select option:disabled:not(:checked),
+  select option:disabled::checkmark {
+    display: none;
+  }
+  select option:disabled:checked {
+    background: transparent;
+    color: var(--sub);
+    cursor: default;
+    font-weight: var(--weight-medium);
+    font-size: var(--type-small);
+    min-height: 36px;
+    padding-block: 6px;
+    opacity: 1;
+  }
+  select option:checked {
+    background: var(--tint);
+    color: var(--ice);
+    font-weight: var(--weight-strong);
+  }
+  select option:focus-visible {
+    outline: 2px solid var(--ice);
+    outline-offset: -2px;
+  }
+  select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: var(--ice);
+  }
+  select::picker-icon {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: -3px 5px 0 0;
+    border: solid currentColor;
+    border-width: 0 1.6px 1.6px 0;
+    transform: rotate(45deg);
+  }
+  select:open::picker-icon {
+    transform: translateY(3px) rotate(225deg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    select option:enabled:hover {
+      background: var(--tint);
+      color: var(--ice);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    select:not(:focus-visible)::picker-icon {
+      transition: transform 160ms var(--ease-out);
+    }
+    select::picker(select) {
+      opacity: 0;
+      transform: scale(0.98);
+      transform-origin: top;
+      transition:
+        opacity 120ms ease,
+        transform 180ms var(--ease-out),
+        overlay 160ms allow-discrete,
+        display 160ms allow-discrete;
+    }
+    select:open::picker(select) {
+      opacity: 1;
+      transform: scale(1);
+      @starting-style {
+        opacity: 0;
+        transform: scale(0.98);
+      }
+    }
+    select:focus-visible::picker(select) {
+      transition: none;
+    }
   }
 }

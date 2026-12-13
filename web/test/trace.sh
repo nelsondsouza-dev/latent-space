@@ -56,7 +56,9 @@ browser click '#trace-example'
 browser wait --fn 'document.querySelectorAll(".near.on").length === 5 && document.querySelector("#lines path").getAttribute("d").includes("L")'
 browser fill '#sentence' 'rain mistzz city lights'
 browser wait --fn 'document.querySelector("#matches").textContent.includes("mistzz") && document.querySelectorAll(".near.on").length === 3'
-browser eval '(() => {
+# The input event updates labels immediately. The SVG follows in the renderer's next frame.
+browser eval '(async () => {
+  await new Promise(resolve => requestAnimationFrame(resolve));
   const d=document.querySelector("#lines path").getAttribute("d");
   if (d.replace(/[^ML]/g,"") !== "MML") throw Error("Connected across a missing word");
   if (location.search.includes("rain") || location.search.includes("mistzz") ||

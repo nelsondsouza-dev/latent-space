@@ -1380,8 +1380,15 @@
     white-space: nowrap;
     inset: auto;
   }
+  body:has(#fail:not([hidden])) :is(.top, .models, footer, #space) {
+    display: none;
+  }
   html.js .seo.show {
-    inset: 52% 0 0 0;
+    inset: calc(var(--bar) + 100px) 0 var(--dock);
+    padding-top: 0;
+  }
+  body:has(.seo.show) #fail {
+    top: calc(var(--bar) + 24px);
   }
 
   #fail {
@@ -1606,4 +1613,28 @@ body.instant *::before {
 /* Hide the shared (unlayered) navigation for the full-screen trace. */
 .tracing .site-bar {
   display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(#tuning, #about-map) {
+    transform-origin: top right;
+    transition:
+      opacity 120ms ease,
+      scale 180ms var(--ease-out),
+      overlay 150ms allow-discrete,
+      display 150ms allow-discrete;
+    opacity: 0;
+    scale: 0.97;
+  }
+  :is(#tuning, #about-map):popover-open {
+    opacity: 1;
+    scale: 1;
+    @starting-style {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  body:has(:is(#tune, #about):focus-visible) :is(#tuning, #about-map) {
+    transition: none;
+  }
 }

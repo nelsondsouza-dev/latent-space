@@ -44,18 +44,72 @@ option {
   background: var(--paper);
 }
 summary {
-  padding-block: 10px;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 1.35;
+  padding: 10px 2px;
+  border-radius: var(--radius);
 }
+/* Contain margins even after the height transition settles back to auto. */
+details::details-content {
+  display: flow-root;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after,
+.pickers label span::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 5px 0;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+  color: var(--sub);
+}
+details[open] > summary::after,
+.pickers label:has(:open) span::after {
+  color: var(--ice);
+  transform: translateY(4px) rotate(225deg);
+}
+#all summary {
+  justify-content: center;
+}
+#layers select {
+  background: var(--panel);
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: var(--card-radius);
+}
+#layers select:open {
+  border-color: var(--ice);
+}
+
 button:active,
 a:active {
   transform: var(--press);
 }
 @media (hover: hover) and (pointer: fine) {
   button:hover,
-  a:hover,
-  summary:hover {
+  a:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  summary:hover,
+  .pickers label:hover span,
+  #matches a:hover,
+  #all a:hover {
+    color: var(--ice);
+  }
+  #matches a:hover,
+  #all a:hover {
+    background: var(--tint);
+    text-decoration: none;
   }
   #chart button:hover {
     color: var(--ink);
@@ -157,7 +211,8 @@ article {
 .choices button {
   border-radius: var(--pill);
   min-width: var(--touch);
-  color: var(--sub);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--edge);
   padding: 0 14px;
 }
 .choices button[aria-pressed="true"],
@@ -265,6 +320,8 @@ main > section:not(#question) {
 }
 #layers label {
   flex-wrap: wrap;
+  flex-direction: column;
+  align-items: start;
   font-size: var(--type-ui);
 }
 .entry {
@@ -337,6 +394,7 @@ textarea {
   border: 1px solid var(--line);
 }
 #matches a {
+  border-radius: var(--radius);
   display: flex;
   justify-content: flex-start;
   padding-inline: 12px;
@@ -370,13 +428,22 @@ textarea {
   background: var(--hot);
 }
 .pickers label span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   color: var(--ink);
   font-weight: var(--weight-strong);
   text-align: left;
   line-height: 1.25;
   padding-block: 10px;
 }
-.pickers label:focus-within {
+.pickers label {
+  cursor: pointer;
+}
+.pickers label:has(:open) span {
+  color: var(--ice);
+}
+.pickers label:has(:focus-visible) {
   outline: 2px solid var(--ice);
   border-radius: var(--radius);
 }
@@ -475,12 +542,31 @@ textarea {
   box-shadow: none;
   height: 16px;
 }
+#all div {
+  max-width: 36rem;
+  margin: 0 auto 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 6px;
+  border-radius: var(--card-radius);
+}
+#all div p {
+  padding-inline: var(--gap);
+  text-wrap: balance;
+}
 #all a {
-  border-top: 1px solid var(--line);
+  min-height: var(--touch);
   text-align: left;
+  line-height: 1.35;
+  padding: 8px 10px;
+  border-radius: var(--radius);
   font-size: var(--type-ui);
 }
+#all a:focus-visible {
+  outline-offset: -2px;
+}
 #all a b {
+  font-size: var(--type-small);
   flex-shrink: 0;
 }
 #all,
@@ -510,11 +596,13 @@ body[data-page="Compare"] .actions {
   }
   .pickers label span {
     min-height: var(--touch);
-    display: flex;
-    align-items: center;
     padding: 0;
     width: 100%;
     font-size: var(--type-ui);
+  }
+  .pickers label:last-child small {
+    text-align: right;
+    padding-right: 25px;
   }
   .pickers label:last-child span {
     justify-content: flex-end;
@@ -559,7 +647,15 @@ body[data-page="Compare"] .actions {
     padding-inline: 12px;
   }
   .choices {
-    gap: 0;
+    gap: 4px;
+  }
+  :is(#words, #threshold)::before {
+    content: "";
+    flex-basis: 100%;
+    order: 1;
+  }
+  :is(#words, #threshold) button {
+    order: 2;
   }
   .choices button {
     padding: 0 9px;
@@ -653,19 +749,56 @@ textarea::placeholder {
 #fields {
   scroll-margin-top: var(--pad);
 }
-#fields details {
-  border-top: 1px solid var(--line);
+#fields {
+  counter-reset: study;
 }
-#fields summary {
-  padding-block: 15px;
-  font-size: var(--type-title);
+.field {
+  counter-increment: study;
+  margin-block: 8px;
+  border-radius: var(--card-radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding-inline: clamp(12px, 2vw, 22px);
+}
+.field summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: clamp(10px, 1.5vw, 18px);
+  padding-block: 16px;
   color: var(--ink);
-  letter-spacing: -0.02em;
+  font-size: var(--type-body);
+  letter-spacing: -0.014em;
   text-wrap: pretty;
 }
-#fields details[open] summary {
+.field summary::before {
+  content: counter(study, decimal-leading-zero);
+  font:
+    var(--weight-medium) var(--type-meta) ui-monospace,
+    monospace;
+  color: var(--sub);
+}
+.field[open] {
+  border-color: var(--edge);
+}
+.field[open] summary,
+.field[open] summary::before {
   color: var(--ice);
 }
+.field[open] summary {
+  box-shadow: 0 1px var(--line);
+}
+.field > p:first-of-type {
+  margin-top: 18px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .field:has(summary:hover) {
+    border-color: var(--edge);
+  }
+  .field summary:hover {
+    color: var(--ice);
+  }
+}
+
 #fields p {
   max-width: 69ch;
   text-wrap: pretty;
@@ -700,4 +833,40 @@ textarea::placeholder {
 #fields strong {
   line-height: inherit;
   font-weight: var(--weight-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  summary:not(:focus-visible)::after,
+  .pickers label span::after {
+    transition: transform 180ms var(--ease-out);
+  }
+  .field {
+    transition: border-color var(--quick) ease;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    details:not(:has(> summary:focus-visible))::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size 210ms var(--ease-out),
+        opacity 140ms ease,
+        content-visibility 210ms allow-discrete;
+    }
+    details[open]:not(:has(> summary:focus-visible))::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+  #search:not([hidden]) {
+    transform-origin: top;
+    transition:
+      opacity var(--quick) ease,
+      scale 180ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
 }

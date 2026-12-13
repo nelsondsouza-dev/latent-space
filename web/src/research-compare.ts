@@ -37,7 +37,7 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
       )
       .join('');
   const picker = (i: number, j: number) =>
-    `<label><span aria-hidden="true">${name(models[i])} ⌄</span><select aria-label="${i === a ? 'Left' : 'Right'} model">${models.map((m, k) => `<option value="${k}" ${k === j ? 'disabled' : ''} ${k === i ? 'selected' : ''}>${name(m)}</option>`).join('')}</select><small>Layer ${models[i].layer}</small></label>`;
+    `<label><span aria-hidden="true">${name(models[i])}</span><select aria-label="${i === a ? 'Left' : 'Right'} model">${models.map((m, k) => `<option value="${k}" ${k === j ? 'disabled' : ''} ${k === i ? 'selected' : ''}>${name(m)}</option>`).join('')}</select><small>Layer ${models[i].layer}</small></label>`;
   const lines = shared
     .map((id, i) => {
       const y = left.indexOf(id) * 44 + 22,

@@ -34,6 +34,30 @@ try {
         await p.waitForSelector(selector);
         await measure(url);
       };
+      const checkPicker = async (control) => {
+        if (!(await p.evaluate(() => CSS.supports('appearance: base-select')))) return;
+        const old = await control.inputValue();
+        await control.click();
+        await p.waitForSelector('select:open', { state: 'attached' });
+        await measure('menu');
+        const stats = await control.evaluate((el) => {
+          const menu = getComputedStyle(el, '::picker(select)');
+          const choices = [...el.options].filter((o) => !o.disabled);
+          const trigger = el.getBoundingClientRect();
+          return {
+            height: parseFloat(menu.height),
+            available: Math.max(trigger.top, innerHeight - trigger.bottom),
+            targets: choices.every((o) => o.getBoundingClientRect().height >= 44 && o.scrollWidth <= o.clientWidth + 1),
+            backgrounds: choices
+              .filter((o) => o.selected)
+              .every((o) => getComputedStyle(o).backgroundColor !== getComputedStyle(el, '::picker(select)').backgroundColor),
+          };
+        });
+        assert(stats.height > 44 && stats.height <= stats.available + 1 && stats.targets && stats.backgrounds, JSON.stringify(stats));
+        await p.keyboard.press('Escape');
+        assert.equal(await control.inputValue(), old);
+        assert.equal(await p.locator('select:open').count(), 0);
+      };
       await load('', 'body.ready');
       await p.hover('#theme');
       await measure('hover theme');
@@ -41,6 +65,7 @@ try {
       await measure('keyboard');
       await p.click('#tune');
       await measure('settings');
+      await checkPicker(p.locator('#partner'));
       await p.focus('#layer');
       await p.keyboard.press('Home');
       await p.waitForFunction(() => document.querySelector('output').textContent.includes('Layer 0'));
@@ -107,6 +132,7 @@ try {
       assert((await p.textContent('#result')).includes('19 of 28'));
       await measure('outside');
       await load('compare.html', '#chart');
+      for (const picker of await p.locator('.pickers select').all()) await checkPicker(picker);
       await p.click('#anchor');
       await measure('input');
       await p.press('#search input', 'Escape');
@@ -116,7 +142,7 @@ try {
       await measure('hover save');
       await p.click('#save');
       await p.waitForSelector('a[href$="#notebook"]');
-      assert(p.url().includes('compare.html'));
+      assert(['/compare', '/compare.html'].includes(new URL(p.url()).pathname));
       await measure('confirmation');
       await p.click('a[href$="#notebook"]');
       await p.waitForSelector('textarea');
@@ -125,6 +151,7 @@ try {
       await p.fill('textarea', 'words '.repeat(30));
       await measure('draft');
       await p.click('#investigate');
+      for (const picker of await p.locator('#layers select').all()) await checkPicker(picker);
       await p.click('#study details summary');
       await p.click('details.method summary');
       await measure('study');
