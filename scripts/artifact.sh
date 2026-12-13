@@ -27,7 +27,9 @@ MANIFEST="$OUT.manifest"
 refuse() { printf 'ARTIFACT REFUSED: %s\n' "$1" >&2; exit 1; }
 
 commit=$(git rev-parse --verify --quiet "${args[0]}^{commit}") || refuse "unknown commit ${args[0]}"
-git merge-base --is-ancestor "$commit" public || refuse "$commit is not an ancestor of local public"
+if [ "$preview" -eq 0 ]; then
+  git merge-base --is-ancestor "$commit" origin/main || refuse "fetch origin/main and use a merged commit"
+fi
 data="$REPO/web/public/data"
 [ -f "$data/models.json" ] && [ -f "$data/words.json" ] || refuse "real data is missing in web/public/data (models.json, words.json)"
 if [ -e "$OUT" ] && [ -n "$(ls -A "$OUT" 2>/dev/null)" ]; then refuse "$OUT exists and is not empty"; fi
@@ -37,9 +39,9 @@ if [ -e "$OUT" ] && [ -n "$(ls -A "$OUT" 2>/dev/null)" ]; then refuse "$OUT exis
 # A preview is what the review looks at, so it is built without one.
 web_tree=$(git rev-parse --verify --quiet "$commit:web") || refuse "$commit has no web/ tree"
 if [ $preview -eq 0 ]; then
-  record="$REPO/design-gate/$web_tree.md"
-  [ -f "$record" ] || refuse "no design-gate record for web tree $web_tree (expected design-gate/$web_tree.md)"
-  [ "$(head -n 1 "$record")" = "PASS" ] || refuse "design-gate/$web_tree.md does not start with PASS"
+  record="design-gate/$web_tree.md"
+  review=$(git show "$commit:$record") || refuse "missing committed review for web tree $web_tree"
+  [ "$(head -n 1 <<<"$review")" = "PASS" ] || refuse "design-gate/$web_tree.md does not start with PASS"
 fi
 
 WORK=$(mktemp -d)

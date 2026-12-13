@@ -1,3 +1,13 @@
 #!/usr/bin/env bash
-# Runs the local gate; git passes the refs being pushed on stdin.
-exec "$(git rev-parse --show-toplevel)/scripts/gate.sh" "$@"
+# Check one topic branch at a time. GitHub independently checks the merge result.
+set -euo pipefail
+read -r local_ref tip target old || exit 0
+if read -r _ || [[ "$target" != refs/heads/* || "$target" == refs/heads/main ||
+  "$local_ref" != "$(git symbolic-ref -q HEAD)" || "$tip" != "$(git rev-parse HEAD)" ]]; then
+  echo "Push the current topic branch only. Changes to main require a pull request." >&2
+  exit 1
+fi
+if [[ "$old" != 0000000000000000000000000000000000000000 ]]; then
+  git merge-base --is-ancestor "$old" "$tip" || { echo "Fetch first. Non-fast-forward push refused." >&2; exit 1; }
+fi
+exec "$(git rev-parse --show-toplevel)/scripts/gate.sh" "${GATE_BASE:-origin/main}"
