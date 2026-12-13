@@ -2,49 +2,56 @@
 @layer foundations {
   :root {
     color-scheme: light;
-    --bg: #f8fdfa;
-    --ink: #0c3345;
-    --sub: #416376;
-    --card: #ffffffc9;
-    --line: #123b501f;
-    --ice: #0069ae;
-    --tint: #d5f0ff;
-    --hot: #e85d49;
-    --sun: #ffbf2d;
-    --halo: #b6f5e78c;
-    --sky: #c1e3ff96;
-    --paper: #fff;
-    --glass: #ffffff80;
-    --gold: #a44d07;
-    --prize: #ffda75;
-    --warm: #fff1d1;
-    --panel: #f9fefdf2;
+    --bg: #f5efdf;
+    --paper: #fff9e9;
+    --card: #fbf5e6;
+    --panel: #faf4e5;
+    --glass: #fff9e9e8;
+    --ink: #20201d;
+    --sub: #4e4b43;
+    --line: #25221930;
+    --edge: #797466;
+    --ice: #09537e;
+    --tint: #d6e5e6;
+    --gold: #813806;
+    --warm: #ffeac6;
+    --prize: #ffd485;
+    --hot: #ad4026;
+    --sun: #a45408;
+    --thread: #215ca7;
+    --sea: #007262;
+    --orchid: #804094;
+    --halo: #e8d7b039;
+    --sky: #fff4d573;
     --ink-dim: var(--sub);
     --secondary: var(--sub);
     --accent: var(--ice);
     --dock: 0px;
     --bar: calc(76px + env(safe-area-inset-top));
-    --thread: #266bcb;
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #091c26;
-    --ink: #eefaff;
-    --sub: #b2cdd9;
-    --card: #102b3be8;
-    --line: #e5f8ff29;
-    --ice: #75d9ff;
-    --tint: #1b435b;
-    --hot: #ff9171;
-    --halo: #00685961;
-    --sky: #23488080;
-    --paper: #0b2231;
-    --glass: #153549a8;
-    --panel: #0b2231f2;
-    --gold: #ffd593;
-    --prize: #ffd593;
-    --warm: #482e19;
-    --thread: #9bbdff;
+    --bg: #050609;
+    --paper: #14171f;
+    --card: #101218;
+    --panel: #101218;
+    --glass: #14171feb;
+    --ink: #f4f3ee;
+    --sub: #b4becd;
+    --line: #e6edff34;
+    --edge: #838a99;
+    --ice: #93d9ff;
+    --tint: #19344b;
+    --gold: #ffd18d;
+    --warm: #432511;
+    --prize: #ffd18d;
+    --hot: #ff9476;
+    --sun: #ffbf48;
+    --thread: #92b6ff;
+    --sea: #49cab1;
+    --orchid: #cb9cf7;
+    --halo: #18223a40;
+    --sky: #12193542;
   }
   :root {
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -142,10 +149,8 @@
   font: inherit;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    color var(--quick),
-    background-color var(--quick),
-    transform var(--quick) var(--ease-out);
+  touch-action: manipulation;
+  transition: transform var(--quick) var(--ease-out);
 }
 .site-bar .brand {
   gap: 4px;
@@ -159,11 +164,11 @@
   display: flex;
   align-items: center;
   padding: 4px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: var(--pill);
   background: var(--paper);
   box-shadow:
-    inset 0 1px 0 #ffffff52,
+    inset 0 1.25px 1px #ffffff70,
     0 5px 20px -8px #00233825;
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -180,13 +185,6 @@
 }
 .site-bar nav svg {
   display: none;
-}
-.site-bar nav a[aria-current] {
-  background: var(--paper);
-  color: var(--ice);
-  box-shadow:
-    0 1px 4px #00233819,
-    0 0 0 1px var(--line);
 }
 .site-tools {
   justify-self: end;
@@ -212,7 +210,8 @@
     opacity: 1;
   }
   .site-bar #theme:hover {
-    background: var(--card);
+    color: var(--ice);
+    box-shadow: inset 0 0 0 1px var(--edge);
   }
 }
 @media (max-height: 810px) {
@@ -324,7 +323,7 @@
     padding: 5px;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    border: 1px solid var(--line);
+    border: 1px solid var(--edge);
     box-shadow:
       inset 0 1px 1px #ffffff80,
       0 6px 24px #02263a21;
@@ -338,11 +337,6 @@
   }
   .site-bar nav svg {
     display: block;
-  }
-  .site-bar nav a[aria-current] {
-    border-radius: var(--pill);
-    background: var(--tint);
-    box-shadow: inset 0 1px 1px #ffffff45;
   }
   @media (pointer: coarse) {
     body:has(input:not([type="range"]):focus, textarea:focus) .site-bar nav {
@@ -363,5 +357,92 @@
     background: var(--paper);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/* Give the selection its own layer. Labels stay in place as the lens travels. */
+:where(.site-bar) nav {
+  position: relative;
+}
+.site-bar nav a {
+  position: relative;
+  isolation: isolate;
+}
+.site-bar nav a[aria-current] {
+  background: none;
+  box-shadow: none;
+  color: var(--ice);
+}
+.site-bar .lens {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--tint);
+  box-shadow:
+    inset 0 0 0 1px var(--ice),
+    inset 0 2px 1px #ffffff38,
+    0 2px 5px #02091412;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  .site-bar nav {
+    view-transition-name: tabs;
+  }
+  .site-bar .lens {
+    view-transition-name: lens;
+  }
+  .site-bar nav a:nth-child(1) {
+    view-transition-name: tab-map;
+  }
+  .site-bar nav a:nth-child(2) {
+    view-transition-name: tab-game;
+  }
+  .site-bar nav a:nth-child(3) {
+    view-transition-name: tab-compare;
+  }
+  .site-bar nav a:nth-child(4) {
+    view-transition-name: tab-notes;
+  }
+  ::view-transition,
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    pointer-events: none;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 170ms;
+    animation-timing-function: ease-out;
+  }
+  ::view-transition-group(tabs) {
+    z-index: 1;
+  }
+  ::view-transition-group(lens) {
+    z-index: 2;
+    animation-duration: 260ms;
+    animation-timing-function: cubic-bezier(0.24, 0.88, 0.22, 1.08);
+  }
+  ::view-transition-group(tab-map),
+  ::view-transition-group(tab-game),
+  ::view-transition-group(tab-compare),
+  ::view-transition-group(tab-notes) {
+    z-index: 3;
+  }
+  ::view-transition-old(lens),
+  ::view-transition-new(lens) {
+    height: 100%;
+    width: 100%;
+  }
+  ::view-transition-old(root) {
+    animation-duration: 120ms;
+  }
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+  .site-bar nav a:active {
+    transform: scale(0.94);
   }
 }

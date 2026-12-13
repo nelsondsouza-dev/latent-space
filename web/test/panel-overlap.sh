@@ -32,7 +32,7 @@ check_view() {
       if (range.getClientRects().length !== 1 || r.left < pill.left || r.right > pill.right)
         throw new Error("Split or clipped neighbour " + b.textContent);
     }
-    for (const target of document.querySelectorAll("#word li button, #word .x, #cmp .x, #q, .about summary, #partner, #rail button, .journey")) {
+    for (const target of document.querySelectorAll("#word li button, #word .x, #cmp .x, #q, #about, #tune, #rail button, .journey")) {
       const r=target.getBoundingClientRect();
       if (r.height < 44 || r.width < 44) throw new Error("Small target " + target.outerHTML);
     }

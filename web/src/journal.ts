@@ -17,17 +17,16 @@ export function journal(index: Index, study: Study) {
     )
     .join('');
   get('main').innerHTML = `<h1>What we’ve learned</h1>
- <p>We gave ${total} models the same ${words.length.toLocaleString('en-US')} words. Change one thing and see which patterns hold.</p>
+ <p>We gave ${total} models the same ${words.length.toLocaleString('en-US')} words. Do they group words by spelling or meaning?</p>
  <article id="puzzle">
- <div class="eyebrow">A spelling puzzle</div>
  <div id="intro" aria-live="polite"></div>
  <div class="choices" id="words">Try another word ${group(examples)}</div>
  <div id="pair"></div><div id="takeaway"></div>
- <div class="actions"><a class="solid" id="compare">Compare these lists →</a><button id="investigate" aria-expanded="false" aria-controls="study">Investigate further ↓</button></div>
+ <div class="actions"><a class="solid" id="compare">Compare these lists →</a><button id="investigate" aria-expanded="false" aria-controls="study">Test all ${study.nouns.length} nouns ↓</button></div>
  <section id="study" hidden>
  <h2>Does it hold for other nouns?</h2>
  <p>We checked all ${study.nouns.length} words ending in “ly” whose primary WordNet tag here is a noun. Pick a cutoff and try an exception.</p>
- <div id="threshold" class="choices">At least this many of ten ${group(['3', '5', '7'])}</div>
+ <div id="threshold" class="choices">Minimum matches out of ten ${group(['3', '5', '7'])}</div>
  <div id="survey" aria-live="polite"></div>
  <details><summary>Check every word</summary><div id="nouns"></div></details>
  <h2>Does the layer matter?</h2>
@@ -121,7 +120,7 @@ export function journal(index: Index, study: Study) {
   investigate.onclick = () => {
     section.hidden = !section.hidden;
     investigate.setAttribute('aria-expanded', String(!section.hidden));
-    investigate.textContent = section.hidden ? 'Investigate further ↓' : 'Close investigation ↑';
+    investigate.textContent = section.hidden ? `Test all ${study.nouns.length} nouns ↓` : 'Close investigation ↑';
     if (!section.hidden) section.scrollIntoView({ block: 'start' });
   };
   show();

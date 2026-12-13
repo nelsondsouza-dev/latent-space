@@ -18,8 +18,6 @@ const MAX_SWIPE_ITEMS = 4;
 // of a one-item move in about 0.4 s. Touch scrolling stays native, with CSS snapping.
 const GLIDE_OMEGA = 14;
 const GLIDE_DONE_PX = 0.5;
-// Without scroll-driven animations (CSS `animation-timeline`), the emphasis is written per item on scroll.
-const scrollDriven = CSS.supports('animation-timeline: view()');
 const hasScrollEnd = 'onscrollend' in window;
 const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -35,7 +33,6 @@ export class Rail {
   private wheelTimer = 0;
   private userScroll = false;
   private frame = 0; // the spring is running
-  private paintFrame = 0;
   // The wheel gesture the spring follows: where it began, how far it has travelled (with friction), its last step,
   // the goal that step gave the spring, whether its steps have begun to shrink (an inertial tail), and whether it has
   // gone quiet so the spring is settling on a model. A swipe that arrives before the spring rests continues it.
@@ -82,13 +79,10 @@ export class Rail {
     );
     root.addEventListener('scroll', this.scrolled, { passive: true });
     if (hasScrollEnd) root.addEventListener('scrollend', this.settle);
-    if (!scrollDriven) root.addEventListener('scroll', this.schedulePaint, { passive: true });
     addEventListener('resize', () => {
       this.userScroll = false;
       if (this.at >= 0) this.scrollTo(this.at, false);
-      this.schedulePaint();
     });
-    if (!scrollDriven) this.schedulePaint();
   }
 
   /** The page chose this model (map, keys, link): bring it to the centre. */
@@ -264,18 +258,6 @@ export class Rail {
       this.render(this.root.scrollLeft);
       this.root.classList.remove('free');
     }
-  };
-
-  private schedulePaint = () => {
-    if (!this.paintFrame) this.paintFrame = requestAnimationFrame(this.paint);
-  };
-
-  /** The fallback emphasis: each visible item's distance from the strip's centre, in item widths, for the CSS to turn into opacity and scale. */
-  private paint = () => {
-    this.paintFrame = 0;
-    const c = this.root.scrollLeft + this.root.clientWidth / 2;
-    const w = this.items[0].offsetWidth;
-    for (const b of this.items) b.style.setProperty('--d', Math.max(-3, Math.min(3, (b.offsetLeft + w / 2 - c) / w)).toFixed(3));
   };
 
   /** The strip position that is centred when the strip is scrolled to `left`. */

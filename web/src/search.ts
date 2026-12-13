@@ -60,6 +60,7 @@ export class Search {
       if (e.key === 'Enter') {
         clearTimeout(this.timer);
         this.run(this.query());
+        if (!input.classList.contains('miss')) input.blur();
       } else if (e.key === 'Escape') {
         e.stopPropagation(); // the window handler is for Escape outside the field
         clearTimeout(this.timer);
@@ -109,7 +110,9 @@ export class Search {
       return;
     }
     const idx = this.index.find(q);
-    if (idx < 0) this.input.classList.add('miss');
-    else if (idx !== this.on.focused()) this.on.focus(idx);
+    if (idx < 0) {
+      if (this.on.focused() >= 0) this.on.clear();
+      this.input.classList.add('miss');
+    } else if (idx !== this.on.focused()) this.on.focus(idx);
   }
 }

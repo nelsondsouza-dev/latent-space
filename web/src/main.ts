@@ -91,9 +91,9 @@ async function main(): Promise<void> {
   const railEl = requireEl('#rail');
   const examples = requireEl('#examples');
   const centreInFreeSpace = (instant = false) => {
-    const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom, depth.root.getBoundingClientRect().bottom);
+    const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom);
     if (innerWidth >= innerHeight && focus.idx >= 0) {
-      // The focus label rises 28px above its point. Leave another 6px under the rail or layer slider.
+      // The focus label rises 28px above its point. Leave another 6px under the model controls.
       return orbit.setCentreY(Math.max(innerHeight / 2, chrome + 34), instant);
     }
     const shown = (el: HTMLElement) => el.classList.contains('on');
@@ -264,7 +264,10 @@ async function main(): Promise<void> {
     picker.value = slots ? String(partnerOf()) : '';
   }
   syncPicker();
-  picker.onchange = () => void compareWith(Number(picker.value), true);
+  picker.onchange = () => {
+    requireEl('#tuning').hidePopover();
+    void compareWith(Number(picker.value), true);
+  };
   picker.onkeydown = (e) => e.stopPropagation();
 
   function renderPanel(fresh: boolean, animate: boolean): void {
@@ -373,7 +376,7 @@ async function main(): Promise<void> {
   }
 
   addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector(':popover-open')) return;
     if (traceKey(e) || search.typing) return;
     if (e.key === '/') {
       e.preventDefault();

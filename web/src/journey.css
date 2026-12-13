@@ -208,15 +208,11 @@ a:where(:not(.site-bar a)) {
   font: inherit;
   cursor: pointer;
   padding: 0 10px;
-  transition:
-    color var(--quick),
-    background-color var(--quick),
-    border-color var(--quick),
-    transform var(--quick) var(--ease-out);
+  transition: transform var(--quick) var(--ease-out);
   touch-action: manipulation;
 }
 button:disabled {
-  opacity: 0.48;
+  color: var(--sub);
   cursor: default;
 }
 
@@ -333,7 +329,7 @@ main:has(#board[hidden]) #instruction {
   inset: 0;
   width: 100%;
   height: 100%;
-  stroke: color-mix(in srgb, var(--ice) 32%, transparent);
+  stroke: var(--edge);
   stroke-width: 1.3;
 }
 #links .active,
@@ -407,7 +403,7 @@ main:has(#board[hidden]) #instruction {
   justify-self: start;
   font-weight: var(--weight-medium);
   background: var(--paper);
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: var(--pill);
   font-size: var(--type-body);
   width: min(196px, 56%);
@@ -482,7 +478,7 @@ main:has(#board[hidden]) #instruction {
 #options .goal,
 .primary {
   background: var(--prize);
-  border-color: var(--prize);
+  border-color: var(--gold);
   color: #242033;
   box-shadow: 0 0 32px #fdbc4f33;
 }
@@ -546,7 +542,7 @@ main:has(#board[hidden]) #instruction {
 .primary,
 dialog button {
   border-radius: var(--pill);
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   padding: 0 18px;
 }
 #share {
@@ -561,7 +557,7 @@ dialog button {
 }
 #score {
   border-radius: var(--pill);
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
 }
 #advance {
   margin: 0;
@@ -620,7 +616,7 @@ footer {
   position: absolute;
   inset: var(--edge) 0;
   background: var(--card);
-  border-block: 1px solid var(--line);
+  border-block: 1px solid var(--edge);
   border-radius: var(--radius);
   pointer-events: none;
 }
@@ -704,11 +700,11 @@ footer {
 #score {
   color: var(--gold);
   padding: 0 16px;
-  background: #a6dcff0d;
+  background: var(--paper);
 }
 .shortest #score {
-  background: #ffd59312;
-  border-color: #ffd59355;
+  background: var(--warm);
+  border-color: var(--gold);
 }
 #postcard {
   padding: var(--inset);
@@ -866,7 +862,7 @@ dialog {
   padding: 26px;
   max-width: min(440px, 92vw);
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   color: var(--ink);
 }
 dialog::backdrop {
@@ -918,6 +914,7 @@ textarea {
   .actions button:enabled:hover {
     border-color: var(--ice);
     background: var(--tint);
+    color: var(--ink);
   }
   .primary:hover:enabled,
   #options button.goal:hover {
@@ -981,7 +978,7 @@ textarea {
     gap: 7px;
   }
   #links {
-    opacity: 0.5;
+    opacity: 1;
   }
   .actions {
     gap: 4px;
@@ -1415,5 +1412,21 @@ textarea {
   button:enabled:active,
   a:active {
     transform: none;
+  }
+}
+
+#options button:disabled,
+.actions button:disabled {
+  border-style: dashed;
+  color: var(--sub);
+}
+#options .goal,
+.primary {
+  border-color: var(--gold);
+}
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    color: #242033;
+    background: #ffe6bc;
   }
 }

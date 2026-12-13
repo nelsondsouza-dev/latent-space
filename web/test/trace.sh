@@ -8,7 +8,10 @@ browser set viewport 390 844
 browser open "${base%/}/?m=qwen2.5-72b"
 browser wait --fn 'document.body.classList.contains("ready")'
 browser wait --load networkidle
+browser click '#about'
+browser press Escape
 browser click '#start-trace'
+browser wait --fn '!document.querySelector(".site-bar").getClientRects().length && !document.querySelector("#about-map").matches(":popover-open")'
 browser fill '#sentence' 'mistzz'
 browser wait --fn 'document.querySelector("#matches").textContent.includes("0 of 1") && document.querySelectorAll("#examples button").length === 3'
 browser click '#examples button:nth-child(2)'
@@ -29,7 +32,7 @@ for line in 'cat sat on mat over city rain lights dog falls' 'telecommunications
       if (labels.length !== document.querySelector("#sentence").value.split(" ").length) return false;
       const bounds = labels.map(el => el.getBoundingClientRect());
       return bounds.every((r,i) => getComputedStyle(labels[i]).visibility === "visible" &&
-        r.left >= 0 && r.right <= innerWidth && r.top >= document.querySelector("#depth").getBoundingClientRect().bottom &&
+        r.left >= 0 && r.right <= innerWidth && r.top >= document.querySelector("#rail").getBoundingClientRect().bottom &&
         r.bottom <= document.querySelector("#examples").getBoundingClientRect().top &&
         !bounds.slice(0,i).some(b => r.top < b.bottom && b.top < r.bottom && r.left < b.right && b.left < r.right));
     })()'
@@ -45,7 +48,7 @@ for size in "320 568" "568 320" "844 390" "390 844"; do
     const rect = id => document.querySelector(id).getBoundingClientRect();
     return status.textContent.includes(innerHeight <= 400 ? "steps 2, 3, 4, 5, 6, 7, 8, 9" : "hhhhhzz") &&
       status.scrollHeight <= status.clientHeight && rect("#trace").bottom <= rect("#rail").top &&
-      rect("#examples").top - rect("#depth").bottom > 60;
+      rect("#examples").top - rect("#rail").bottom > 60;
   })()'
 done
 echo "PASS long missing-word feedback fits above the map in both orientations"
@@ -60,9 +63,11 @@ browser eval '(() => {
      performance.getEntriesByType("resource").some(r => /rain|mistzz|\.nn\.bin/.test(r.name)))
     throw Error("Unexpected search or text request");
 })()'
+browser click '#tune'
 browser focus '#layer'
 browser press Home
 browser wait --fn 'document.querySelector("output").textContent === "Layer 0" && document.querySelectorAll(".near.on").length === 3'
+browser press Escape
 browser focus '#end-trace'
 browser press ArrowRight
 browser wait --fn 'document.querySelector("#rail [aria-current] b").textContent !== "Qwen2.5-72B" && document.querySelectorAll(".near.on").length === 3'

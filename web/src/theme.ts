@@ -5,12 +5,7 @@ function apply(dark: boolean) {
   root.dataset.theme = dark ? 'dark' : 'light';
   toggle?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
 }
-let initial = matchMedia('(prefers-color-scheme: dark)').matches;
-try {
-  const choice = localStorage.getItem(key);
-  if (choice) initial = choice === 'dark';
-} catch {}
-apply(initial);
+apply(root.dataset.theme === 'dark');
 if (toggle)
   toggle.onclick = () => {
     apply(root.dataset.theme !== 'dark');

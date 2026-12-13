@@ -2,7 +2,10 @@
 
 @layer app {
   :root {
-    --top: calc(var(--bar) + 54px); /* below the search field */
+    --top: calc(var(--bar) + 8px);
+    --side: max(var(--pad), (100vw - 1320px) / 2 + var(--pad));
+    --flank: var(--touch);
+    --controls: calc(var(--w) + 2 * var(--flank) + var(--touch));
     --w: 208px; /* a model's width in the rail */
   }
 
@@ -89,93 +92,229 @@
     position: relative;
     z-index: 4;
   }
-  @media (max-height: 550px) {
-    .site-bar {
-      background: var(--panel);
-    }
-  }
-  @media (max-width: 359px) {
-    .lookup svg {
-      display: none;
-    }
-    .top .compare-picker {
-      padding-inline: 10px;
-    }
-  }
-  .top {
+  .top,
+  .models {
     position: fixed;
-    inset: calc(var(--bar) + 4px) var(--pad) auto;
+    top: var(--top);
     z-index: 3;
     display: flex;
     align-items: center;
-    width: min(410px, 100% - 2 * var(--pad));
-    margin-inline: auto;
+    border-radius: var(--card-radius);
+    color: var(--ink);
     background: var(--panel);
-    border-radius: var(--pill);
-    box-shadow: 0 0 0 1px var(--line);
-    color: var(--sub);
+    box-shadow:
+      0 0 0 1px var(--edge),
+      0 3px 12px #00000009;
   }
-  .lookup,
-  .compare-picker {
-    display: flex;
-    align-items: center;
-    min-height: var(--touch);
-    position: relative;
+  .top {
+    left: var(--side);
+    width: min(280px, calc(100% - 2 * var(--side) - var(--controls) - 12px));
   }
   .lookup {
-    padding-left: 16px;
+    display: flex;
+    padding: 0 12px;
+    align-items: center;
     min-width: 0;
-    flex: 1;
     gap: var(--gap);
   }
   .lookup svg {
     flex: none;
   }
-  .compare-picker {
-    color: var(--ice);
-    padding: 0 16px;
-    white-space: nowrap;
-    font-size: var(--type-small);
-    font-weight: var(--weight-strong);
-  }
-  .compare-picker::before {
-    content: "";
-    height: 20px;
-    position: absolute;
-    left: 0;
-    border-left: 1px solid var(--line);
-  }
-  #partner {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .compare-picker:focus-within {
-    outline: 2px solid var(--ice);
-    border-radius: var(--pill);
-  }
-  .top:has(#q:focus-visible) {
+  .top:focus-within {
     outline: 2px solid var(--ice);
   }
   #q {
     min-width: 0;
     width: 100%;
-    min-height: var(--touch);
+    min-height: 46px;
     font-size: var(--type-body);
     color: var(--ink);
-    caret-color: var(--accent);
+    caret-color: var(--ice);
+    text-overflow: ellipsis;
     background: none;
     border: 0;
     outline: none;
   }
-  #q::placeholder,
-  #q.miss {
+
+  .invitation {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    background: var(--panel);
     color: var(--sub);
+    border-radius: var(--radius);
+    padding-inline: 10px;
+    white-space: nowrap;
+    font-size: var(--type-small);
   }
-  .tracing .site-bar {
+  .invitation a {
+    display: inline-flex;
+    min-height: var(--touch);
+    align-items: center;
+    color: var(--ice);
+    font-weight: var(--weight-strong);
+    text-underline-offset: 3px;
+  }
+  body:is(.word, .cmp) .invitation,
+  .top:has(#q:is(:focus, :not(:placeholder-shown))) .invitation {
     display: none;
+  }
+  @media (max-width: 540px) {
+    .invitation {
+      width: max-content;
+      left: calc(50vw - var(--side));
+      transform: translateX(-50%);
+    }
+    .top:not(:focus-within) #q:not(:placeholder-shown) {
+      font-size: var(--type-ui);
+    }
+    .top:has(#q:not(:placeholder-shown)) .lookup svg {
+      display: none;
+    }
+  }
+  @media (max-height: 550px) {
+    .invitation {
+      display: none;
+    }
+  }
+  #sentence::placeholder,
+  #q::placeholder {
+    color: var(--sub);
+    opacity: 1;
+  }
+  #q.miss {
+    color: var(--hot);
+  }
+  .miss-note {
+    display: none;
+  }
+  #q.miss + .miss-note {
+    display: block;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: min(264px, 100vw - 2 * var(--side));
+    padding: 10px 12px;
+    font-size: var(--type-ui);
+    background: var(--panel);
+    border-radius: var(--radius);
+    border: 1px solid var(--edge);
+  }
+  .models {
+    right: var(--side);
+    width: var(--controls);
+  }
+  #tune {
+    display: grid;
+    place-items: center;
+    color: var(--ice);
+    width: var(--touch);
+    height: 46px;
+    flex: none;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0 var(--card-radius) var(--card-radius) 0;
+  }
+  #tune:active {
+    transform: var(--press);
+  }
+  body:has(#tuning:popover-open, #depth:not([hidden]) button:enabled) #tune {
+    background: var(--tint);
+    box-shadow: inset 0 0 0 1px var(--ice);
+  }
+  #tuning {
+    margin: 0;
+    inset: calc(var(--top) + 55px) var(--side) auto auto;
+    width: min(348px, 100vw - 2 * var(--side));
+    max-height: calc(100dvh - var(--top) - 63px);
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--edge);
+    padding: 6px 14px 14px;
+    border-radius: var(--card-radius);
+    box-shadow: 0 10px 30px #0002;
+    font-size: var(--type-ui);
+  }
+  .compare-picker {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  #partner {
+    padding-inline: var(--gap);
+    width: 100%;
+    min-height: var(--touch);
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .tracing .compare-picker {
+    display: none;
+  }
+  .tracing .models {
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .tracing #tuning {
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .tracing:has(#depth[hidden]) #tune {
+    visibility: hidden;
+  }
+  @media (max-width: 629px) {
+    :root {
+      --w: 140px;
+      --side: max(12px, env(safe-area-inset-left));
+    }
+    .lookup {
+      padding-inline: 8px;
+      gap: 5px;
+    }
+    .top:focus-within {
+      width: calc(100% - 2 * var(--side));
+      z-index: 5;
+    }
+    body:has(#q:focus) .models {
+      visibility: hidden;
+    }
+  }
+  @media (max-width: 379px) {
+    :root {
+      --w: 120px;
+    }
+    .lookup svg {
+      display: none;
+    }
+  }
+  @media (any-pointer: coarse), (max-width: 629px) {
+    :root {
+      --flank: 0px;
+    }
+    #rail button {
+      padding-inline: 14px;
+    }
+    .models::before,
+    .models::after {
+      position: absolute;
+      pointer-events: none;
+      color: var(--sub);
+      font-size: var(--type-body);
+      top: 11px;
+      z-index: 2;
+    }
+    .models::before {
+      content: "‹";
+      left: 5px;
+    }
+    .models::after {
+      content: "›";
+      right: calc(var(--touch) + 5px);
+    }
   }
 
   #start-trace:not([hidden]) {
@@ -184,7 +323,7 @@
     align-items: center;
     gap: var(--gap);
     padding: 0 var(--inset);
-    border: 1px solid var(--line);
+    border: 1px solid var(--edge);
     border-radius: var(--pill);
     background: var(--panel);
     text-align: left;
@@ -202,9 +341,7 @@
     pointer-events: auto;
     font-size: var(--type-small);
     color: var(--ice);
-    transition:
-      transform var(--quick) var(--ease-out),
-      color var(--quick);
+    transition: transform var(--quick) var(--ease-out);
   }
   #start-trace:active,
   #trace button:active,
@@ -297,7 +434,7 @@
   #examples button {
     padding: 4px var(--gap);
     border-radius: var(--card-radius);
-    border: 1px solid var(--line);
+    border: 1px solid var(--edge);
     background: var(--panel);
     text-wrap: balance;
   }
@@ -316,7 +453,7 @@
     width: min(490px, 100% - 2 * var(--pad));
     max-height: calc(100dvh - 2 * var(--pad));
     padding: 0;
-    border: 1px solid var(--line);
+    border: 1px solid var(--edge);
     border-radius: var(--dialog-radius);
     background: var(--paper);
     color: var(--secondary);
@@ -450,22 +587,16 @@
     z-index: 1;
   }
   #rail {
-    background: var(--panel);
-    position: fixed;
-    top: var(--top);
-    left: 50%;
-    width: min(640px, 100vw - 2 * var(--pad));
+    width: var(--w);
+    margin-inline: var(--flank);
     height: 46px;
     display: flex;
-    transform: translateX(-50%);
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     touch-action: pan-x;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
   }
   #rail::-webkit-scrollbar {
     display: none;
@@ -498,54 +629,6 @@
   #rail button span {
     display: block;
   }
-  /* The centred model is emphasised by a smooth function of how far its box is from the strip's centre, written as
-     opacity and scale only (no layout, no class flip). Distance d is in item widths: f = 1 / (1 + 2.2 d^2), so a
-     neighbour (d = 1) is at 0.31 and the second neighbour (d = 2) at 0.10. Opacity runs .4 to 1, scale .8 to 1.
-     The lab and size line inherits the same opacity. */
-  @supports (animation-timeline: view()) {
-    /* progress is 50% exactly when the item is centred; 25% and 75% are one item either side on a desktop strip */
-    @keyframes emphasis {
-      0% {
-        opacity: 0.4;
-        transform: scale(0.8);
-      }
-      25% {
-        opacity: 0.6;
-        transform: scale(0.88);
-      }
-      50% {
-        opacity: 1;
-        transform: scale(1);
-      }
-      75% {
-        opacity: 0.6;
-        transform: scale(0.88);
-      }
-      100% {
-        opacity: 0.4;
-        transform: scale(0.8);
-      }
-    }
-    #rail button {
-      view-timeline: --item inline;
-    }
-    #rail button span {
-      animation: emphasis both;
-      animation-timeline: --item; /* after the shorthand: the shorthand resets it */
-      animation-timing-function: ease-in-out;
-    }
-  }
-  /* Without scroll-driven animations rail.ts writes --d per item on scroll. */
-  @supports not (animation-timeline: view()) {
-    #rail button {
-      --d: 3;
-    }
-    #rail button span {
-      --f: calc(1 / (1 + 2.2 * var(--d) * var(--d)));
-      opacity: calc(0.4 + 0.6 * var(--f));
-      transform: scale(calc(0.8 + 0.2 * var(--f)));
-    }
-  }
   #rail button:focus-visible {
     outline: 1px solid var(--accent);
     outline-offset: -3px;
@@ -559,19 +642,11 @@
   }
 
   #depth:not([hidden]) {
-    position: fixed;
-    top: calc(var(--top) + 46px);
-    left: 50%;
-    transform: translateX(-50%);
     display: flex;
     align-items: center;
     gap: var(--gap);
-    width: min(340px, 100vw - 2 * var(--pad));
-    padding-inline: var(--inset);
-    font-size: var(--type-meta);
+    font-size: var(--type-small);
     font-variant-numeric: tabular-nums;
-    background: var(--panel);
-    border-radius: var(--pill);
   }
   #depth output {
     flex: 0 0 4.5rem;
@@ -613,15 +688,14 @@
   }
   /* faint arrows beside the centred model: sideways scrolling is possible. */
   .chev {
-    position: fixed;
-    top: var(--top);
+    position: absolute;
+    top: 0;
     height: 46px;
     width: var(--touch);
     padding: 0;
     background: none;
     border: 0;
     color: var(--ink);
-    opacity: 0.6;
     cursor: pointer;
     transition: opacity 160ms var(--ease-out);
   }
@@ -634,12 +708,16 @@
       display: none;
     }
   }
-  /* centred on the boundary between the centred model and its neighbour: the gap between two names */
+  @media (max-width: 629px) {
+    .chev {
+      display: none;
+    }
+  }
   .chev.prev {
-    left: calc(50% - var(--w) / 2 - var(--touch) / 2);
+    left: 0;
   }
   .chev.next {
-    left: calc(50% + var(--w) / 2 - var(--touch) / 2);
+    right: var(--touch);
   }
   .chev::before {
     content: "";
@@ -673,7 +751,7 @@
   #word {
     position: fixed;
     top: var(--top, 60px);
-    left: var(--pad);
+    left: var(--side);
     width: 280px;
     max-width: calc(100vw - 2 * var(--pad));
     padding: 10px 12px 12px;
@@ -784,8 +862,7 @@
     transform: translateY(4px);
     transition:
       opacity 200ms var(--ease-out) calc(var(--i) * 25ms),
-      transform 200ms var(--ease-out) calc(var(--i) * 25ms),
-      color var(--quick) ease;
+      transform 200ms var(--ease-out) calc(var(--i) * 25ms);
   }
   #word li button.in {
     opacity: 1;
@@ -796,7 +873,7 @@
     border-color: var(--ice);
     animation: pop 260ms var(--ease-out);
   }
-  #depth:not([hidden]):has(button:enabled) + #word li button.mark {
+  body:has(#depth:not([hidden]) button:enabled) #word li button.mark {
     animation: none;
   }
   #word li button:active {
@@ -826,7 +903,7 @@
   }
   #lines path {
     fill: none;
-    stroke: var(--line);
+    stroke: var(--edge);
     stroke-width: 1;
   }
 
@@ -866,12 +943,10 @@
     border-radius: var(--radius);
     cursor: pointer;
     touch-action: manipulation;
-    transition:
-      transform var(--quick) var(--ease-out),
-      color var(--quick) var(--ease-out),
-      background-color var(--quick) var(--ease-out);
+    transition: transform var(--quick) var(--ease-out);
   }
   #cmp .m.on {
+    box-shadow: inset 0 0 0 1px var(--ice);
     color: var(--ink);
     background: var(--tint);
     cursor: default;
@@ -995,9 +1070,7 @@
     box-shadow: inset 0 0 0 1.5px var(--line);
     transform-origin: 100% 100%;
     transform: scale(var(--k));
-    transition:
-      transform 220ms var(--ease-out),
-      background-color 220ms var(--ease-out);
+    transition: transform 220ms var(--ease-out);
   }
   #map.open {
     transform: none;
@@ -1027,7 +1100,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: color var(--quick) ease;
   }
   #map .nm.dim {
     color: var(--ink-dim);
@@ -1045,14 +1117,11 @@
     font-size: var(--type-meta);
     color: var(--ink-dim);
     background: none;
-    border: 1px solid var(--line);
+    border: 1px solid var(--edge);
     border-radius: var(--pill);
     cursor: pointer;
     touch-action: manipulation;
-    transition:
-      transform var(--quick) var(--ease-out),
-      color var(--quick) ease,
-      border-color var(--quick) ease;
+    transition: transform var(--quick) var(--ease-out);
   }
   #map .cmp:active {
     transform: var(--press);
@@ -1083,7 +1152,7 @@
     opacity: 0.95;
   }
   #map .links .pair {
-    stroke: #fff;
+    stroke: var(--ink);
     stroke-width: 1.6;
     opacity: 0;
     transition: opacity 200ms ease;
@@ -1097,7 +1166,8 @@
     border: 0;
     border-radius: 50%;
     background: var(--c);
-    opacity: 0.85;
+    box-shadow: 0 0 0 1.5px var(--ink);
+    opacity: 1;
     pointer-events: none;
     transition:
       transform var(--quick) var(--ease-out),
@@ -1108,7 +1178,9 @@
   }
   #map .plane > button.reasoning {
     background: none;
-    box-shadow: inset 0 0 0 2.5px var(--c);
+    box-shadow:
+      0 0 0 1.5px var(--ink),
+      inset 0 0 0 2.5px var(--c);
   }
   #map .plane > button.cur,
   #map .plane > button.vs {
@@ -1128,7 +1200,7 @@
     width: var(--r);
     height: var(--r);
     margin: calc(var(--r) / -2) 0 0 calc(var(--r) / -2);
-    border: 1.5px solid #fff;
+    border: 1.5px solid var(--ink);
     border-radius: 50%;
     pointer-events: none;
     transition: transform 320ms var(--ease-in-out);
@@ -1186,7 +1258,7 @@
   .label.near {
     font-size: var(--type-caption);
     color: var(--ink-dim);
-    background: none;
+    background: var(--panel);
     border-color: transparent;
   }
   .label.near i {
@@ -1199,7 +1271,7 @@
     text-shadow:
       0 0 5px var(--bg),
       0 0 2px var(--bg);
-    background: none;
+    background: var(--panel);
     border-color: transparent;
     transition-duration: 200ms;
   }
@@ -1212,23 +1284,10 @@
 
   /* about: attribution and one sentence on what the page shows */
   .about {
-    position: relative;
-  }
-  .about summary {
-    list-style: none;
-  }
-  .about summary::-webkit-details-marker {
-    display: none;
-  }
-  .about summary:hover,
-  .about[open] summary {
-    color: var(--ink);
-  }
-  .about div {
-    position: absolute;
-    right: calc(-1 * var(--touch));
-    top: var(--touch);
-    border: 1px solid var(--line);
+    position: fixed;
+    inset: var(--bar) var(--side) auto auto;
+    margin: 0;
+    border: 1px solid var(--edge);
     box-shadow: 0 8px 30px #0023381a;
     width: min(300px, calc(100vw - 2 * var(--pad)));
     max-height: calc(100dvh - var(--dock) - var(--top) - var(--pad));
@@ -1319,7 +1378,7 @@
     display: none;
   }
   #word {
-    --start: var(--top);
+    --start: calc(var(--top) + 56px);
     --reserve: 24px;
     top: var(--start);
     max-height: calc(100dvh - var(--dock) - var(--start) - var(--reserve));
@@ -1359,16 +1418,6 @@
   #word li button {
     max-width: 100%;
     white-space: nowrap;
-  }
-  @media (max-width: 1400px) {
-    #word {
-      --start: calc(var(--top) + 54px);
-    }
-  }
-  @media (max-width: 960px) {
-    #depth:not([hidden]) + #word {
-      --start: calc(var(--top) + 54px + var(--touch));
-    }
   }
   @media (min-width: 568px) and (max-height: 550px) {
     body.cmp .info {
@@ -1425,10 +1474,25 @@
       --reserve: clamp(256px, 34dvh, 300px);
     }
     body.cmp #word {
-      --reserve: clamp(280px, 36dvh, 320px);
+      --reserve: clamp(220px, 30dvh, 268px);
     }
     .info {
       width: calc(100vw - 2 * var(--pad) - 154px);
+    }
+    body.cmp #map:not(.open) {
+      --k: 0.22;
+    }
+    body.cmp .info {
+      width: calc(100vw - 2 * var(--pad) - 86px);
+    }
+    #word .hd {
+      position: sticky;
+      top: -10px;
+      background: var(--panel);
+      z-index: 1;
+    }
+    #word {
+      scroll-padding-top: 64px;
     }
     #cmp .sim {
       margin: 4px 6px;
@@ -1439,9 +1503,6 @@
     #map {
       --k: 0.42;
       width: min(340px, calc(100vw - 24px));
-    }
-    :root {
-      --w: 156px; /* a model's width in the rail */
     }
     /* the card sits under the rail, across the width */
     #word,
@@ -1489,4 +1550,9 @@
 body.instant *,
 body.instant *::before {
   transition: none;
+}
+
+/* Hide the shared (unlayered) navigation for the full-screen trace. */
+.tracing .site-bar {
+  display: none;
 }

@@ -20,9 +20,12 @@ function pageFromData(dataDir: string): Plugin {
         .map((f) => `<link rel="preload" as="fetch" crossorigin href="/data/${f}" />`)
         .join('\n    ');
       const page = html.match(/<body data-page="(\w+)"/)?.[1];
-      const nav = readFileSync(new URL('./src/site-nav.html', import.meta.url), 'utf8').replace(`data-tab="${page}"`, 'aria-current="page"');
+      const nav = readFileSync(new URL('./src/site-nav.html', import.meta.url), 'utf8')
+        .replace(`data-tab="${page}"`, 'aria-current="page"')
+        .replace('aria-current="page">', 'aria-current="page"><i class="lens" aria-hidden="true"></i>');
       return (
         html
+          .replace('</head>', () => `<script>${readFileSync(new URL('./theme-init.js', import.meta.url), 'utf8').trim()}</script></head>`)
           // Only the checked-in guide is rendered. Trace input stays plain text in the browser.
           .replace(/<template id="site-nav">([\s\S]*?)<\/template>/, (_, tool: string) => nav.replace('<!--PAGE_TOOL-->', () => tool))
           .replace('<!--TRACE_GUIDE-->', () => marked.parse(readFileSync(new URL('./src/trace-guide.md', import.meta.url), 'utf8'), { async: false }))

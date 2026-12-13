@@ -21,7 +21,7 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
   const shared = left.filter((id) => right.includes(id));
   const track = q.get('track');
   let active = track ? words.indexOf(track) : (shared[0] ?? left[0]);
-  if (!left.includes(active) && !right.includes(active)) {
+  if (!rows.some((row) => row.includes(active))) {
     q.delete('track');
     main.innerHTML = '<h1>That neighbour isn’t in these lists.</h1><a class="solid">Open the two lists</a>';
     get<HTMLAnchorElement>('main a').href = `?${q}`;
@@ -46,17 +46,18 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
     })
     .join('');
   main.innerHTML = `<section id="question">
- <h1>Which words sit closest to <button id="anchor" aria-label="Change word, currently ${word}" aria-expanded="false">${word}</button>?</h1>
+ <h1>Which words are closest to <button id="anchor" aria-label="Change word, currently ${word}" aria-expanded="false">${word}</button>?</h1>
  <form id="search" hidden><input type="search" autocomplete="off" aria-label="Search for a word" placeholder="Type a word" spellcheck="false"><div id="matches"></div></form>
  <p>${shared.length === 1 ? `Only <b>${words[shared[0]]}</b> appears in both lists.` : shared.length ? `They share <b>${shared.length} of 10</b> neighbours.` : 'These lists have no words in common.'}
  ${left[0] === right[0] ? `Both rank <b>${words[left[0]]}</b> first.` : `The closest words are <b>${words[left[0]]}</b> and <b>${words[right[0]]}</b>.`}</p>
  </section>
+ <p id="outside" role="note"></p>
  <div class="pickers">${picker(a, b)}${picker(b, a)}</div>
  <div id="chart"><div>${list(left)}</div><svg aria-hidden="true" viewBox="0 0 340 440" preserveAspectRatio="none">${lines}</svg><div>${list(right)}</div></div>
- <small>Pick a word to check all ${models.length} models.</small>
+ <small>Select a word to see its rank across all ${models.length} models.</small>
  <div id="result" aria-live="polite"></div>
  <details id="all"><summary>See all ${models.length} models</summary><div></div></details>
- <div class="actions"><button id="save" class="solid">＋ Add to Learnings</button><button id="copy">Copy finding link</button></div>
+ <div class="actions"><button id="save" class="solid">Save to my notebook</button><button id="copy">Copy finding link</button></div>
  <div role="status"></div>${method(index)}`;
   const anchor = get('#anchor'),
     form = get<HTMLFormElement>('#search'),
@@ -69,7 +70,7 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
           .sort((x, y) => x.length - y.length)
           .slice(0, 6)
       : ['sicily', 'python', 'love', 'crane', 'weather'];
-    get('#matches').innerHTML = options.map((w) => `<a href="${query(w)}">${w}</a>`).join('') || '<small>Try a shorter spelling.</small>';
+    get('#matches').innerHTML = options.map((w) => `<a href="${query(w)}">${w}</a>`).join('') || '<small>No match. Try one word, like “bank”.</small>';
   }
   function close() {
     form.hidden = true;
@@ -101,19 +102,23 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
     s.onchange = () => {
       const i = side === 0 ? +s.value : a;
       const j = side === 0 ? b : +s.value;
-      location.assign(query(word, i, j) + (rows[i].includes(active) || rows[j].includes(active) ? `&track=${words[active]}` : ''));
+      location.assign(`${query(word, i, j)}&track=${words[active]}`);
     };
   });
   const status = get('main [role=status]');
   const buttons = document.querySelectorAll<HTMLButtonElement>('#chart button');
   function update() {
     const f: Finding = { version, word, models: [models[a].id, models[b].id], track: words[active] };
-    const { seen, first } = evidence(index, rows, f);
+    const inPair = left.includes(active) || right.includes(active);
+    const saveButton = get<HTMLButtonElement>('#save');
+    saveButton.disabled = !inPair;
+    const ranks = rows.map((row) => row.indexOf(active) + 1);
+    const { seen, first } = inPair ? evidence(index, rows, f) : { seen: ranks.filter(Boolean).length, first: ranks.filter((r) => r === 1).length };
     history.replaceState(null, '', link(f).replace('./compare.html', location.pathname));
-    status.textContent = '';
+    status.textContent = inPair ? '' : 'Choose a word in either list to save this comparison.';
+    get('#outside').textContent = inPair ? '' : `Neither model puts “${f.track}” in its top ten. Choose another word below or switch models.`;
     for (const btn of buttons) btn.setAttribute('aria-pressed', String(Number(btn.dataset.id) === active));
     for (const g of document.querySelectorAll('[data-link]')) g.classList.toggle('selected', g.getAttribute('data-link') === String(active));
-    const ranks = rows.map((row) => row.indexOf(active) + 1);
     get('#result').innerHTML =
       `<p><b>${f.track}</b> makes the top ten for <b>${word}</b> in <b>${seen} of ${models.length}</b> models. ${first === 1 ? 'One ranks' : `${first} rank`} it first.</p>
   <div class="ranks" aria-hidden="true">${ranks.map((r) => `<i class="${r === 1 ? 'first' : r ? 'in' : ''}"></i>`).join('')}</div>`;
@@ -146,7 +151,9 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
       active = Number(btn.dataset.id);
       update();
       const result = get('#result');
-      if (result.getBoundingClientRect().bottom > innerHeight)
+      const tabs = get('.site-bar nav');
+      const edge = getComputedStyle(tabs).position === 'fixed' ? tabs.getBoundingClientRect().top : innerHeight;
+      if (result.getBoundingClientRect().bottom > edge)
         result.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     };
   update();

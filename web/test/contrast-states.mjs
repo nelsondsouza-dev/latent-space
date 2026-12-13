@@ -1,0 +1,111 @@
+// Requires playwright-core and its Chromium. Run against a local production build with real data.
+// PLAYWRIGHT_CORE=/path/to/playwright-core node test/contrast-states.mjs http://127.0.0.1:4173/
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const browser = await chromium.launch({
+  args: ['--enable-gpu', '--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface', '--ignore-gpu-blocklist'],
+});
+try {
+  const audit = readFileSync(new URL('./rendered-contrast.js', import.meta.url), 'utf8');
+  const base = new URL('/', process.argv[2] || 'http://127.0.0.1:4173/').href;
+  const errors = new Set(),
+    counts = {};
+  let states = 0;
+  for (const width of [390, 1280])
+    for (const colorScheme of ['light', 'dark']) {
+      const p = await browser.newPage({ viewport: { width, height: 844 }, colorScheme, reducedMotion: 'reduce', hasTouch: width === 390 });
+      p.setDefaultTimeout(8000);
+      p.on('pageerror', (e) => errors.add(e.message));
+      async function measure(state) {
+        await p.waitForTimeout(state === 'unknown' ? 630 : 230);
+        states++;
+        try {
+          const res = await p.evaluate(audit);
+          for (const k in res) counts[k] = (counts[k] || 0) + res[k];
+        } catch (e) {
+          errors.add(`${state} ${e.message.split('\n')[0].slice(0, 245)}`);
+        }
+      }
+      const load = async (url, selector) => {
+        await p.goto(base + url);
+        await p.waitForSelector(selector);
+        await measure(url);
+      };
+      await load('', 'body.ready');
+      await p.hover('#theme');
+      await measure('hover theme');
+      await p.keyboard.press('Tab');
+      await measure('keyboard');
+      await p.click('#tune');
+      await measure('settings');
+      await p.focus('#layer');
+      await p.keyboard.press('Home');
+      await p.waitForFunction(() => document.querySelector('output').textContent.includes('Layer 0'));
+      await measure('layer');
+      await p.keyboard.press('Escape');
+      await p.click('#about');
+      await measure('about');
+      await p.click('#about');
+      await p.click('#start-trace');
+      await p.click('#trace-example');
+      await measure('trace');
+      await p.click('#read-trace');
+      await measure('guide');
+      await p.click('#trace-guide button');
+      await p.click('#end-trace');
+      await p.fill('#q', 'crane');
+      await p.press('#q', 'Enter');
+      await p.waitForSelector('#word li');
+      await measure('word');
+      await p.fill('#q', 'new york');
+      await p.press('#q', 'Enter');
+      await measure('unknown');
+      assert.equal(await p.locator('#word.on').count(), 0);
+      assert(await p.isVisible('#miss-note'));
+      await load('?m=llama-3.2-1b&w=telecommunications&vs=llama-3.1-70b', '#word li');
+      await load('compare.html?w=cat&m=qwen2.5-72b&vs=gemma-3-27b-pt', '#chart');
+      await p.click('#chart button:has-text("car")');
+      await p.locator('.pickers select').first().selectOption({ label: 'gpt2' });
+      await p.waitForSelector('#outside');
+      assert(p.url().includes('track=car&'));
+      assert(await p.isDisabled('#save'));
+      assert((await p.textContent('#result')).includes('19 of 28'));
+      await measure('outside');
+      await load('compare.html', '#chart');
+      await p.click('#anchor');
+      await measure('input');
+      await p.press('#search input', 'Escape');
+      await p.click('#all summary');
+      await measure('all');
+      await p.hover('#save');
+      await measure('hover save');
+      await p.click('#save');
+      await p.waitForSelector('textarea');
+      await measure('saved');
+      await p.click('#notebook details summary');
+      await p.fill('textarea', 'words '.repeat(30));
+      await measure('draft');
+      await p.click('#investigate');
+      await p.click('#study details summary');
+      await p.click('details.method summary');
+      await measure('study');
+      await load('journey.html?from=weather&to=snow&m=deepseek-r1-distill-llama-70b', '#options button');
+      await p.click('#help');
+      await measure('rules');
+      await p.click('#rules button');
+      await p.click('#hint');
+      await measure('hint');
+      await p.click('#options button:has-text("winter")');
+      await measure('hop');
+      await p.click('#options button:has-text("snow")');
+      await measure('win');
+      await p.close();
+    }
+  console.log(states, counts, [...errors]);
+  assert.equal(errors.size, 0, 'Rendered contrast or page errors');
+} finally {
+  await browser.close();
+}
