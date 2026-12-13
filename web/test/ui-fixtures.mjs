@@ -4,6 +4,29 @@ import { readFileSync } from 'node:fs';
 
 const json = (file) => JSON.parse(readFileSync(`dist/${file}`, 'utf8'));
 
+// A software GPU drawing 30,000 sprites every frame can stall unrelated page
+// loads. Bound only the Map chrome test. The workflow never selects a word.
+export async function sampleMap(page, baseURL) {
+  const vocab = json('data/words.json');
+  const total = vocab.words.length;
+  const size = Math.min(total, 512);
+  for (const key of ['words', 'category', 'senses']) vocab[key].length = size;
+  await page.route('**/data/words.json', (route) => route.fulfill({ json: vocab }));
+  const positions = new Set(json('data/models.json').models.map((m) => `/data/${m.file}`));
+  await page.route(
+    (url) => url.origin === baseURL && positions.has(url.pathname),
+    async (route) => {
+      const response = await route.fetch({ maxRedirects: 0 });
+      if (!response.ok()) return route.fulfill({ response });
+      const bytes = await response.body();
+      const stride = 3 * Int16Array.BYTES_PER_ELEMENT;
+      if (bytes.length !== total * stride) throw Error('Map positions do not match vocabulary');
+      const body = bytes.subarray(0, size * stride);
+      await route.fulfill({ response, body });
+    },
+  );
+}
+
 export async function prepare(context) {
   const catalog = json('data/models.json');
   if (!catalog.models.every((m) => m.nn.startsWith('fake/'))) return;

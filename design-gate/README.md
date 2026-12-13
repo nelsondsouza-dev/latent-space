@@ -19,6 +19,8 @@ The required **Public repository gate** runs Chromium against a production build
 
 The touch runs request reduced motion. Desktop uses a mouse and normal motion. A deliberately broken page verifies detection of contrast, layout, zoom, navigation, target size, mobile input and transition defects. Keyboard and recovery checks run on the built pages. CI adapts synthetic rows in memory to exercise the game and study screens. Only a real export can verify the research and puzzles.
 
+The Map check loads 512 points to keep software rendering responsive. It checks the full position file size before sampling. Run `bun run test:ui --full-map` in `web/` after a real-data build for the complete scene. Inspect rendering quality and performance on the actual preview.
+
 ## Independent preview review
 
 Use [RPDC’s 52 Design Principles](https://rpdc.xiaohongshu.com/52-design-principles) to review the changed task. Record the relevant evidence and tradeoffs. A useful example is whether changing models keeps the same word selected and shows what changed.

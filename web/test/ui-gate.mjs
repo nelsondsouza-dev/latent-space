@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { prepare } from './ui-fixtures.mjs';
+import { prepare, sampleMap } from './ui-fixtures.mjs';
 import { inspectUI } from './ui-policy.mjs';
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -106,13 +106,14 @@ async function exercise(page, path) {
   }
 }
 
-async function check(context, path, ready, sizes, touch) {
+async function check(context, path, ready, sizes, touch, baseURL) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.setDefaultTimeout(30000);
   console.log(path, touch ? 'touch' : 'mouse');
-  await page.goto(`/${path}`);
+  if (path.startsWith('index') && !process.argv.includes('--full-map')) await sampleMap(page, baseURL);
+  await page.goto(`/${path}`, { waitUntil: 'domcontentloaded' });
   await page.locator(ready).first().waitFor();
   await page.evaluate(axeSource);
   for (const [width, height] of sizes) {
@@ -169,7 +170,7 @@ try {
       await context.route('**/*', (route) => (new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort()));
       if (touch) await verifyDetectors(context);
       await prepare(context);
-      for (const [path, ready] of routes) await check(context, path, ready, sizes, touch);
+      for (const [path, ready] of routes) await check(context, path, ready, sizes, touch, baseURL);
       await context.close();
     }
     console.log(`Passed ${routes.length * views.length * 2} UI states, keyboard and pointer flows, and negative controls`);
