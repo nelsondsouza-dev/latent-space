@@ -23,14 +23,15 @@ The fixtures exercise rendering and file formats. They cannot validate research 
 
 ## Test your change
 
-From the repository root, use Python 3.12 and Poetry 2.3.2 for the pipeline.
+From the repository root, use Python 3.12 and Poetry 2.3.2 for the pipeline. The browser tests use Node.js 22.12+ and a pinned Chromium build. Run the browser install once and after Playwright upgrades.
 
 ```sh
 poetry -C pipeline install --no-root
 poetry -C pipeline run ruff check .
 poetry -C pipeline run ruff format --check .
 poetry -C pipeline run python -m pytest -q
-(cd web && bun run typecheck && bun run lint && bun test && bun run build)
+(cd web && bun run install:ui)
+(cd web && bun run typecheck && bun run lint && bun test && bun run build && bun run test:ui)
 ```
 
 For the full check, install Gitleaks 8.30.1 and pip-audit 2.10.1 on your PATH. Run the following in Bash on Linux with Git, GNU grep, binutils and gzip. The check evaluates committed files. Replace `origin/main` with `upstream/main` if your fork uses an upstream remote.
@@ -44,7 +45,7 @@ Optionally enable the local push check with `git config core.hooksPath .githooks
 ## What reviewers look for
 
 - **Correctness.** Add a failing example for a bug and a test for the fix. Check error and empty states. Keep observable behaviour outside the change intact.
-- **Interface.** Check keyboard navigation, focus, reduced motion, light and dark themes and a narrow phone. Include before and after screenshots for visible changes. Describe anything you could not verify.
+- **Interface.** Follow the [browser and design checks](design-gate/README.md). Show the changed task on a narrow phone and desktop. Include before and after screenshots for visible changes. Explain how a user interrupts motion or recovers from mistakes. Describe anything you could not verify.
 - **Evidence.** Report the word direction, model, layer, data edition and cutoff. Distinguish an unavailable measurement from a word outside the top ten. Map distances are approximate. Use the original neighbour lists for claims.
 - **Scope and cost.** Explain any new dependency and the alternative you considered. The site serves static assets. Keep bundle budgets and release checks intact. An exception needs a reason and an expiry date.
 - **Privacy.** Use a GitHub-provided no-reply email in Git. Check all commits before pushing. Exclude local instructions, private conversations, personal paths, credentials, model weights and generated data. The first push to a public fork is already public.

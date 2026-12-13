@@ -211,4 +211,6 @@ if [ -f "$data/models.json" ]; then
 else
   echo "Fixture build only. Real-data validation is required before release."
 fi
+step 8 "browser UI checks on the built site"
+(cd "$EXPORT/web" && bun run test:ui) || fail 8 "UI checks failed (install Chromium with cd web && bun run install:ui)"
 printf '\nGATE PASSED\n'

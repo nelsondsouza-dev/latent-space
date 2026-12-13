@@ -36,7 +36,7 @@ browser eval 'if (document.querySelector("#pulse").childElementCount) throw Erro
 browser click '#undo'
 browser click '#options .suggested'
 browser wait --fn 'document.querySelector("#pulse.warm .heat .flame")'
-browser click '#options [aria-label^="horizon,"]'
+browser click '#options [aria-label$=" horizon"]'
 browser wait --fn 'document.querySelector("#feedback").innerText.includes("Colder") && document.querySelector("#pulse.cold .frost .needles")'
 browser click '#undo'
 browser eval 'if (document.querySelector("#pulse").childElementCount) throw Error("Stale effect after Undo")'
@@ -69,7 +69,7 @@ browser wait --fn 'document.querySelector("#count").textContent === "0 hops"'
 echo "PASS failed graph, retry, restored win and replay"
 browser eval '(() => {
   for (const word of ["moons","moon","sky","sea","ocean"]) {
-    document.querySelector(`#options [aria-label^="${word},"]`).click();
+    [...document.querySelectorAll("#options button")].find(b => b.lastChild.textContent.trim() === word).click();
   }
 })()'
 browser wait --fn 'document.querySelector("#finish.celebrate:not(.shortest)") && !document.querySelector("#reveal").hidden'
@@ -92,7 +92,7 @@ browser open "${base%/}/journey.html?from=cloud&to=lightning&m=smollm2-1.7b"
 browser wait --fn 'document.querySelector("#current").textContent === "cloud"'
 browser eval '(() => {
   for (const word of ["clouds","cloud","clouds","cloud","clouds","cloud","clouds","rains","rain","downpour"]) {
-    const choice = [...document.querySelectorAll("#options button")].find(b => b.getAttribute("aria-label").startsWith(word + ","));
+    const choice = [...document.querySelectorAll("#options button")].find(b => b.lastChild.textContent.trim() === word);
     if (!choice) throw Error("Missing move " + word);
     choice.click();
   }
@@ -164,14 +164,14 @@ echo "PASS route history, wheel retry, quick return, restore, Undo and independe
 
 browser open "${base%/}/journey.html?from=robot&to=human&m=llama-3.1-70b"
 browser wait --fn 'document.querySelector("#current").textContent === "robot"'
-browser click '#options button[aria-label^="robotics,"]'
-browser click '#options button[aria-label^="electronics,"]'
+browser click '#options button[aria-label~="robotics"]'
+browser click '#options button[aria-label~="electronics"]'
 for size in "320 568" "390 844" "568 320" "640 360" "844 390" "820 1180" "1180 820" "1440 900"; do
   read -r w h <<<"$size"
   browser set viewport "$w" "$h"
   browser eval '(async () => {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    if (!document.querySelector("#options [aria-label^=telecommunications]")) throw Error("Missing long option");
+    if (!document.querySelector("#options [aria-label~=telecommunications]")) throw Error("Missing long option");
     for (const b of document.querySelectorAll("#options button")) {
       for (const node of b.childNodes) {
         const range = document.createRange();
@@ -254,7 +254,7 @@ echo "PASS stationary game controls on fresh and saved model switches at six siz
 check_option_count() {
   browser open "${base%/}/journey.html?from=trash&to=crystal&m=llama-3.1-70b"
   browser wait --fn 'document.querySelectorAll("#options button").length > 0'
-  browser click '#options [aria-label^="rubbish,"]'
+  browser click '#options [aria-label~="rubbish"]'
   browser wait --fn 'document.querySelector("#current").textContent === "rubbish"'
   browser eval 'window.spots = () => JSON.stringify(["#hub","#options button","#feedback",".actions","#wheel","#ticks","#next"].map(s => {
     const {x,y} = document.querySelector(s).getBoundingClientRect();

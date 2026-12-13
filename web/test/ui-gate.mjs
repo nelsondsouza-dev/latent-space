@@ -1,0 +1,170 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+import { prepare } from './ui-fixtures.mjs';
+import { inspectUI } from './ui-policy.mjs';
+
+const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const contrast = readFileSync(new URL('./rendered-contrast.js', import.meta.url), 'utf8');
+const routes = [
+  ['index.html', 'body.ready'],
+  ['journey.html?from=moon&to=ocean&m=mixtral-8x7b-v0.1', '#options button'],
+  ['compare.html', '#chart button'],
+  ['learnings.html', '#pair .tokens'],
+];
+const views = [
+  [320, 568],
+  [568, 320],
+  [768, 1024],
+  [390, 844],
+  [1440, 900],
+];
+
+async function settle(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations === 1)
+        .map((a) => a.finished),
+    );
+  });
+}
+
+async function audit(page) {
+  return page.evaluate(async () => {
+    const result = await window.axe.run();
+    return result.violations.filter((v) => ['critical', 'serious'].includes(v.impact)).map((v) => [v.id, v.nodes.slice(0, 3).map((n) => n.target)]);
+  });
+}
+
+// Negative controls run in a disposable document so broken rules cannot silently go green.
+async function verifyDetectors(context) {
+  const page = await context.newPage();
+  await page.setContent(`<style>
+    html, body { background:white; color:white }
+    button { width:30px; height:30px; transition:all .4s ease-in, left .2s, transform .1s }
+    aside { position:fixed; inset:0 }
+    </style><header class="site-bar"><button id="bad">Open</button></header>
+    <p>Invisible</p><aside></aside>`);
+  const { issues } = await page.evaluate(inspectUI);
+  for (const rule of ['transition all', 'slow feedback', 'ease-in', 'animates layout', 'motion with reduced motion', 'small target', 'obstructed'])
+    assert.ok(
+      issues.some((issue) => issue.startsWith(`bad: ${rule}`)),
+      `Failed to detect ${rule}`,
+    );
+  await assert.rejects(page.evaluate(contrast), /text p#/);
+  await page.close();
+}
+
+async function exercise(page, path) {
+  if (path.startsWith('index')) {
+    await page.locator('#q').fill('zzqqzz');
+    await page.keyboard.press('Enter');
+    await page.locator('#miss-note').waitFor();
+    await page.locator('#q').fill('');
+    await page.locator('#miss-note').waitFor({ state: 'hidden' });
+  } else if (path.startsWith('journey')) {
+    const positions = () =>
+      page.locator('#wheel,#hub,#options button:first-child').evaluateAll((els) =>
+        els.map((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return [x, y, width, height];
+        }),
+      );
+    const before = await positions();
+    assert.equal(before.length, 3);
+    await page.locator('#wheel').press('ArrowDown');
+    await page.waitForURL('**&mix=1');
+    await settle(page);
+    assert.deepEqual(await positions(), before, 'model change shifted the board');
+  } else if (path.startsWith('compare')) {
+    const option = page.locator('#chart button[aria-pressed=false]').first();
+    const id = await option.getAttribute('data-id');
+    await option.press('Enter');
+    await page.locator(`#chart [data-id="${id}"][aria-pressed=true]`).first().waitFor();
+  } else {
+    await page.locator('#investigate').press('Space');
+    await page.locator('#study').waitFor();
+    await page.locator('#investigate').press('Space');
+    await page.locator('#study').waitFor({ state: 'hidden' });
+  }
+}
+
+async function check(context, path, ready, sizes, touch) {
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.setDefaultTimeout(30000);
+  console.log(path, touch ? 'touch' : 'mouse');
+  await page.goto(`/${path}`);
+  await page.locator(ready).first().waitFor();
+  await page.evaluate(axeSource);
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    let baseline;
+    const act = (selector) => (touch ? page.locator(selector).tap() : page.locator(selector).click());
+    for (const theme of ['light', 'dark']) {
+      if ((await page.locator('html').getAttribute('data-theme')) !== theme) await act('#theme');
+      await settle(page);
+      assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+      await page.locator('#theme').focus();
+      await page.keyboard.press('Tab');
+      assert.ok(await page.locator('.source-link').evaluate((el) => el.matches(':focus-visible') && parseFloat(getComputedStyle(el).outlineWidth) > 0));
+      const state = `${path} ${width}x${height} ${theme}`;
+      const result = await page.evaluate(inspectUI);
+      assert.deepEqual(result.issues, [], `${state} ${result.issues.join(', ')}`);
+      baseline ??= result.layout;
+      assert.deepEqual(result.layout, baseline, `${state} theme change shifted header`);
+      const totals = await page.evaluate(contrast);
+      assert.ok(totals.focus && totals.icon && totals.boundary, `${state} incomplete contrast checks`);
+      if (width === 320 || width === 1440) {
+        const findings = await audit(page);
+        assert.deepEqual(findings, [], `${state} accessibility findings ${JSON.stringify(findings)}`);
+      }
+    }
+    if ((width === 390 || width === 1440) && (path.startsWith('index') || path.startsWith('journey'))) {
+      const [trigger, overlay] = path.startsWith('index') ? ['#about', '#about-map:popover-open'] : ['#help', '#rules[open]'];
+      await act(trigger);
+      await page.locator(overlay).waitFor();
+      await page.keyboard.press('Escape');
+      await page.locator(overlay).waitFor({ state: 'hidden' });
+      assert.ok(await page.locator(trigger).evaluate((el) => el === document.activeElement));
+    }
+  }
+  await exercise(page, path);
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+try {
+  const server = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0 } });
+  try {
+    const baseURL = `http://127.0.0.1:${server.httpServer.address().port}`;
+    for (const touch of [true, false]) {
+      const sizes = views.filter(([width]) => (touch ? width < 1000 : width >= 1000));
+      const context = await browser.newContext({
+        baseURL,
+        viewport: { width: sizes[0][0], height: sizes[0][1] },
+        hasTouch: touch,
+        reducedMotion: touch ? 'reduce' : 'no-preference',
+        colorScheme: 'light',
+      });
+      await context.route('**/*', (route) => (new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort()));
+      if (touch) await verifyDetectors(context);
+      await prepare(context);
+      for (const [path, ready] of routes) await check(context, path, ready, sizes, touch);
+      await context.close();
+    }
+    console.log(`Passed ${routes.length * views.length * 2} UI states, keyboard and pointer flows, and negative controls`);
+  } finally {
+    await server.close();
+  }
+} finally {
+  await browser.close();
+}

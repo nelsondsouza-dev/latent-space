@@ -103,10 +103,11 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
     get<HTMLAnchorElement>('#explore').href = `./${query(word)}`;
     const list = (row: number[]) =>
       row
-        .map(
-          (id, i) =>
-            `<button aria-label="${words[id]}, rank ${i + 1} in ${name(models[row === left ? a : b])}" data-id="${id}" class="${shared.includes(id) ? 'both' : ''}"><small>${String(i + 1).padStart(2, '0')}</small><span>${words[id]}</span></button>`,
-        )
+        .map((id, i) => {
+          const rank = String(i + 1).padStart(2, '0');
+          const model = name(models[row === left ? a : b]);
+          return `<button aria-label="Rank ${rank} ${words[id]} in ${model}" data-id="${id}" class="${shared.includes(id) ? 'both' : ''}"><small>${rank}</small> <span>${words[id]}</span></button>`;
+        })
         .join('');
     const lines = shared
       .map((id, i) => {

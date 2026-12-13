@@ -334,9 +334,9 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
         const b = document.createElement('button');
         const rank = document.createElement('small');
         rank.textContent = String(i + 1).padStart(2, '0');
-        b.append(rank, words[word]);
+        b.append(rank, ` ${words[word]}`);
         if (words[word].length >= 12) b.dataset.long = '';
-        b.setAttribute('aria-label', `${words[word]}, rank ${i + 1}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`);
+        b.setAttribute('aria-label', `Rank ${rank.textContent} ${words[word]}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`);
         b.className = word === goal ? 'goal' : suggested === word ? 'suggested' : path.includes(word) ? 'visited' : '';
         b.onmouseenter = b.onfocus = () => lines.children[i]?.classList.add('active');
         b.onmouseleave = b.onblur = () => lines.children[i]?.classList.remove('active');
