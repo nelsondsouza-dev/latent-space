@@ -1,0 +1,950 @@
+@font-face {
+  font-family: News;
+  src: url(/lab/italic.woff2);
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+}
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 42%, var(--paper), transparent 72%);
+  color: var(--ink);
+}
+body:has(#trailMenu[open]) {
+  overflow: hidden;
+}
+#trail {
+  width: min(100%, 1440px);
+  margin: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 0 20px 18px;
+  isolation: isolate;
+}
+.site-bar {
+  z-index: 9;
+}
+.site-bar nav {
+  isolation: isolate;
+}
+#trail *,
+#trailMenu * {
+  box-sizing: border-box;
+}
+#trail :where(h1, h2, p),
+#trailMenu h2 {
+  margin: 0;
+}
+#trail :where(button, a),
+#trailMenu :where(button, a) {
+  display: inline-flex;
+  text-decoration: none;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 560;
+  padding: 0 14px;
+  border-radius: 99px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 140ms ease-out;
+}
+#trail button[hidden] {
+  display: none;
+}
+#trail :is(a, button):active,
+#trailMenu :is(a, button):active {
+  transform: var(--press);
+}
+#trail .only,
+#trailMenu .only {
+  width: 44px;
+  padding: 0;
+}
+#trail em,
+#trailMenu em {
+  font:
+    italic 430 1.14em / 1 News,
+    serif;
+  letter-spacing: -0.052em;
+}
+#trail .trail-tools {
+  width: min(1060px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+#trail .context {
+  font-weight: 630;
+  letter-spacing: -0.026em;
+  padding-left: 0;
+  padding-right: 6px;
+  white-space: nowrap;
+}
+.context i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hot);
+  box-shadow: 0 0 0 3px var(--warm);
+  margin: 0 4px;
+}
+.context svg {
+  width: 15px;
+  color: var(--ice);
+}
+.rule {
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 530;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.view {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.5vh, 28px);
+  padding: 18px 0 6px;
+}
+.trail-copy {
+  text-align: center;
+  max-width: 100%;
+  text-wrap: balance;
+}
+.caption {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.17em;
+  font-weight: 650;
+  color: var(--sub);
+}
+#trail h1 {
+  font-size: clamp(34px, 3.2vw, 64px);
+  letter-spacing: -0.056em;
+  font-weight: 530;
+  line-height: 1.1;
+  margin: 10px 0 13px;
+  outline: 0;
+  overflow-wrap: anywhere;
+}
+#trail h1 em {
+  font-size: 1.23em;
+}
+#trail .trail-copy p,
+#trail .lesson {
+  font-size: clamp(16px, 1.18vw, 21px);
+  color: var(--sub);
+  max-width: 56ch;
+  line-height: 1.48;
+  text-align: center;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+#trail b {
+  font-weight: 640;
+}
+.trail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+#trail .trail-actions button,
+#trailMenu .trail-actions :is(button, a) {
+  border: 1px solid var(--edge);
+  padding: 12px 22px;
+  min-height: 50px;
+}
+#trail .trail-actions .quiet,
+#trailMenu .trail-actions .quiet {
+  border: 0;
+  color: var(--ice);
+}
+#trail .primary,
+#trailMenu .primary {
+  border-color: var(--ink) !important;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 5px 12px #0001;
+}
+#trail #alert:not(:empty) {
+  text-align: center;
+  color: var(--hot);
+  font-size: 14px;
+  margin-top: 8px;
+}
+#trail .aside,
+#trail .key {
+  font-size: 14px;
+  text-align: center;
+  color: var(--sub);
+  text-wrap: balance;
+}
+#trail .sentence {
+  color: var(--ice);
+  font-size: clamp(18px, 2vw, 32px);
+  text-align: center;
+  text-wrap: balance;
+}
+#atlas,
+#ribbon {
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#atlas {
+  flex: 1;
+  min-height: 300px;
+  max-height: 68vh;
+  overflow: hidden;
+}
+#atlas canvas,
+#ribbon canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+}
+#atlas canvas {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  mask-image: radial-gradient(ellipse 73% 69%, black 50%, transparent 96%);
+}
+#atlas canvas:active {
+  cursor: grabbing;
+}
+#pins .pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font:
+    italic 445 clamp(23px, 2.25vw, 42px) / 1 News,
+    serif;
+  letter-spacing: -0.045em;
+  color: var(--ice);
+  padding: 2px 10px;
+  background: var(--paper);
+  border: 1px solid currentColor;
+  box-shadow: 0 0 12px 3px var(--paper);
+}
+#pins .home {
+  color: var(--hot);
+  font-size: clamp(36px, 4.2vw, 78px);
+}
+#pins .household {
+  color: var(--sea);
+}
+#pins button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+#atlas .map-tools {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  display: flex;
+  gap: 2px;
+  border-radius: 26px;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+}
+#atlas .mini {
+  font-size: 13px;
+  padding: 0 10px;
+}
+#loadPoint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--sub);
+}
+#ribbon {
+  height: clamp(255px, 44vh, 530px);
+  max-width: 1010px;
+}
+#ribbon em {
+  position: absolute;
+  top: 69%;
+  left: 17.6%;
+  font-size: clamp(42px, 5.9vw, 99px);
+  transform: translate(-50%, -50%);
+  text-shadow:
+    0 0 5px var(--paper),
+    0 0 10px var(--paper),
+    0 0 14px var(--paper);
+}
+#ribbon .b {
+  left: 82.4%;
+  color: var(--hot);
+}
+#ribbon .m {
+  left: 50%;
+  top: 24%;
+  font-size: clamp(32px, 3.6vw, 63px);
+  color: var(--ice);
+  background: var(--paper);
+  border-radius: 50px;
+  padding: 6px 14px;
+}
+#ribbon .grip {
+  cursor: grab;
+  touch-action: none;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+#ribbon .grip:after {
+  content: "←";
+  position: absolute;
+  top: 100%;
+  font: 20px system-ui;
+}
+#ribbon .grip:active {
+  cursor: grabbing;
+}
+.wheel {
+  width: min(660px, 100%);
+  position: relative;
+}
+.hub {
+  display: grid;
+  place-items: center;
+  width: max-content;
+  min-width: 150px;
+  padding: 9px 32px 13px;
+  margin: 0 auto 36px;
+  position: relative;
+  color: var(--ice);
+  background: var(--tint);
+  border-radius: 70px;
+  border: 1px solid var(--ice);
+  font-size: clamp(28px, 2.6vw, 42px);
+}
+.hub:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 1px;
+  height: 30px;
+  background: var(--edge);
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 32px;
+}
+#trail .choices button {
+  border: 1px solid var(--edge);
+  font-size: clamp(16px, 1.32vw, 23px);
+  min-height: clamp(46px, 6vh, 62px);
+  font-weight: 470;
+  background: var(--paper);
+  position: relative;
+  padding-inline: 28px 12px;
+}
+#trail .choices small {
+  position: absolute;
+  left: 15px;
+  font-size: 12px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.choices:before {
+  content: "";
+  position: absolute;
+  width: 1px;
+  background: var(--edge);
+  top: 70px;
+  bottom: 8%;
+}
+.choices:before {
+  left: 50%;
+}
+#trail .choices button:before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  width: 17px;
+  top: 50%;
+  height: 1px;
+  background: var(--edge);
+}
+#trail .choices button:nth-child(odd):before {
+  right: auto;
+  left: 100%;
+}
+#trail .choices .wrong {
+  color: var(--hot);
+  text-decoration: line-through;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(700px, 100%);
+  gap: clamp(14px, 4vw, 60px);
+}
+.rank-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+#trail .rank-head b,
+#against {
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.024em;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  height: 44px;
+}
+#against {
+  border: 1px solid var(--edge);
+  border-radius: 28px;
+  background: var(--paper);
+  padding-inline: 10px;
+  max-width: 100%;
+  color: var(--ink);
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.rank-list small {
+  font-size: 13px;
+  color: var(--sub);
+}
+.rank-list ol {
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.rank-list li {
+  display: grid;
+  grid-template-columns: 35px 1fr;
+  align-items: center;
+  min-height: clamp(28px, 4.25vh, 46px);
+  padding-inline: 12px;
+  font-size: clamp(15px, 1.16vw, 20px);
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.rank-list li.tracked {
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--ice);
+  box-shadow: inset 0 0 0 1px var(--ice);
+  font-weight: 650;
+}
+.rank-list .excluded {
+  text-decoration: line-through;
+  color: var(--sub);
+}
+.rank-list strong {
+  display: block;
+  text-align: center;
+  color: var(--ice);
+  font-size: 15px;
+  font-weight: 620;
+}
+.rank-list:first-child strong {
+  color: var(--hot);
+}
+#census {
+  width: min(740px, 100%);
+  padding: 0 0 5px;
+}
+.censusRow {
+  margin: 0 0 24px;
+  border-top: 1px solid var(--line);
+  padding: 22px 0 0;
+}
+.censusRow > div:first-child {
+  font-size: clamp(24px, 2.3vw, 40px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#trail .censusRow b {
+  font-size: clamp(20px, 2.1vw, 33px);
+  margin-left: auto;
+  color: var(--ice);
+  font-variant-numeric: tabular-nums;
+}
+.censusRow small {
+  font-size: 14px;
+  color: var(--sub);
+  font-weight: 500;
+}
+.lights {
+  display: flex;
+  gap: clamp(3px, 0.78vw, 14px);
+  margin-top: 16px;
+}
+.lights i {
+  aspect-ratio: 1;
+  flex: 1;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+}
+.lights .on {
+  background: var(--ice);
+  border-color: var(--ice);
+}
+.lights i.phi {
+  outline: 2px solid var(--hot);
+  outline-offset: 2px;
+}
+#cutline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 550;
+  justify-content: center;
+  margin: 24px auto 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+#cutline input {
+  width: min(260px, 44%);
+  min-height: 44px;
+  accent-color: var(--hot);
+  cursor: pointer;
+}
+#cutline output {
+  font-size: 17px;
+  color: var(--hot);
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  min-width: 22px;
+}
+#trailMenu {
+  width: min(500px, 94vw);
+  max-height: 86dvh;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 18px 75px #0003;
+  overscroll-behavior: contain;
+  padding: 0 23px 24px;
+  margin: auto;
+}
+#trailMenu::backdrop {
+  background: #0005;
+  backdrop-filter: blur(6px);
+}
+.dialogTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  padding: 14px 0 8px;
+  z-index: 1;
+  background: var(--card);
+}
+.dialogTop h2 {
+  font-size: 23px;
+  font-weight: 580;
+  letter-spacing: -0.04em;
+}
+#trailMenu .only {
+  font-size: 25px;
+}
+#trailMenu p {
+  font-size: 15px;
+  line-height: 1.52;
+  margin: 7px 0 14px;
+  color: var(--sub);
+}
+.stopList {
+  margin: 16px 0;
+}
+#trailMenu .stopList button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 50px;
+  border-radius: 12px;
+  text-align: left;
+  padding-inline: 10px;
+}
+.stopList button span {
+  font-size: 13px;
+  color: var(--sub);
+  text-align: right;
+}
+.stopList .here {
+  box-shadow: inset 0 0 0 1px var(--ice);
+}
+#trailMenu small {
+  display: block;
+  margin-top: 17px;
+  color: var(--sub);
+  font-size: 13px;
+}
+#trailMenu table {
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+#trailMenu th,
+#trailMenu td {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 5px;
+}
+#trailMenu td:not(:first-child) {
+  text-align: center;
+}
+.neighbours {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+}
+.neighbours li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 5px;
+  border-bottom: 1px solid var(--line);
+}
+.neighbours span {
+  font-size: 13px;
+  color: var(--sub);
+  width: 20px;
+}
+#souvenir {
+  background: var(--paper);
+  padding: 26px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+#souvenir em {
+  display: block;
+  font-size: 30px;
+  margin: 26px 0;
+}
+#souvenir small:first-child {
+  margin: 0 !important;
+}
+#linkValue {
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+  padding: 6px 12px;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--paper);
+  margin-bottom: 14px;
+}
+@media (hover: hover) {
+  #trail .choices button:hover,
+  #trail .only:hover,
+  #trail .quiet:hover,
+  #trailMenu .stopList button:hover {
+    box-shadow: inset 0 0 0 1px var(--ice);
+    background: var(--tint);
+    color: var(--ice);
+  }
+  #trail .primary:hover,
+  #trail .trail-actions button:not(.quiet):hover,
+  #trailMenu .primary:hover {
+    background: var(--ice);
+    color: var(--bg);
+    border-color: var(--ice) !important;
+  }
+}
+
+@media (max-width: 680px) {
+  #trail {
+    padding: 0 14px 16px;
+  }
+  #trail .trail-tools {
+    gap: 6px;
+    min-height: 46px;
+    padding-bottom: 0;
+  }
+  #trail .context {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .rule {
+    font-size: 12px;
+  }
+  .rule span {
+    display: none;
+  }
+  .view {
+    gap: 16px;
+    padding: 12px 0;
+  }
+  #trail h1 {
+    font-size: clamp(25px, 7.3vw, 36px);
+    margin: 8px 0 10px;
+  }
+  .caption {
+    font-size: 10px;
+  }
+  #trail .trail-copy p,
+  #trail .lesson,
+  #trail .aside,
+  #trail .key {
+    font-size: 14px;
+  }
+  #atlas {
+    width: calc(100% + 20px);
+    min-height: 275px;
+  }
+  #atlas .map-tools {
+    bottom: 3px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  #ribbon {
+    height: clamp(230px, 36vh, 320px);
+  }
+  #ribbon em {
+    font-size: clamp(29px, 8.2vw, 44px);
+  }
+  #ribbon .m {
+    font-size: 33px;
+  }
+  #trail .trail-actions button,
+  #trailMenu .trail-actions :is(button, a) {
+    min-height: 46px;
+    font-size: 14px;
+    padding: 8px 14px;
+  }
+  .trail-actions {
+    gap: 5px;
+  }
+  #trail .trail-actions .quiet {
+    padding-inline: 8px;
+  }
+  .hub {
+    margin-bottom: 22px;
+  }
+  .choices {
+    gap: 6px 18px;
+  }
+  #trail .choices button {
+    font-size: 15px;
+    min-height: 46px;
+    padding-inline: 25px 7px;
+  }
+  #trail .choices small {
+    font-size: 11px;
+    left: 9px;
+  }
+  #trail .choices button:before {
+    width: 10px;
+  }
+  #trail .rank-head b,
+  #against {
+    font-size: 14px;
+  }
+  #against {
+    font-size: 16px;
+  }
+  .comparison {
+    gap: 12px;
+  }
+  .rank-list li {
+    grid-template-columns: 23px 1fr;
+    padding-inline: 6px;
+    font-size: 14px;
+    min-height: clamp(26px, 3.85vh, 38px);
+  }
+  .rank-list strong {
+    font-size: 13px;
+  }
+  .rank-list small {
+    font-size: 12px;
+  }
+  .lights {
+    gap: 4px;
+  }
+  .censusRow {
+    margin-bottom: 19px;
+    padding-top: 14px;
+  }
+  #cutline {
+    margin-top: 12px;
+    padding-top: 8px;
+  }
+  #trailMenu {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 22px 22px 0 0;
+    margin: auto 0 0;
+    padding: 0 17px calc(18px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 359px) {
+  #trail {
+    padding-inline: 10px;
+  }
+  #trail .context {
+    font-size: 13px;
+  }
+  #trail .rule {
+    font-size: 11px;
+  }
+  #trail .trail-tools {
+    gap: 0;
+  }
+  .lights {
+    gap: 3px;
+  }
+  #trail .choices small {
+    left: 6px;
+  }
+  #trail .choices button {
+    font-size: 14px;
+  }
+  #trail .rank-list li {
+    font-size: 13px;
+  }
+  #trail .rank-list strong {
+    font-size: 12px;
+  }
+  #trail .trail-copy p {
+    font-size: 13px;
+  }
+  #trail .censusRow > div:first-child {
+    font-size: 21px;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  #trail .view:has(#atlas),
+  #trail .view:has(#ribbon) {
+    display: grid;
+    grid-template-columns: 47% 51%;
+    grid-template-rows: auto auto;
+    justify-content: space-between;
+    align-content: center;
+    gap: 6px;
+  }
+  #atlas,
+  #ribbon {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    min-height: 200px;
+    height: 100%;
+    width: 100%;
+  }
+  #trail .trail-copy {
+    align-self: end;
+  }
+  #trail .aside,
+  #trail .sentence {
+    display: none;
+  }
+  #trail .trail-copy p {
+    font-size: 13px;
+  }
+  #trail h1 {
+    font-size: 24px;
+  }
+  #ribbon em {
+    font-size: 25px;
+  }
+  #trail .choices {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  #trail .choices:before,
+  #trail .choices button:before {
+    display: none;
+  }
+  #trail .choices button {
+    padding: 6px;
+    font-size: 13px;
+  }
+  #trail .choices small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trail-tools {
+    view-transition-name: investigation;
+  }
+  ::view-transition-new(root) {
+    animation-duration: 230ms;
+  }
+  ::view-transition-old(root) {
+    animation-duration: 140ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #trail button,
+  #trail a,
+  #trailMenu button,
+  #trailMenu a {
+    transition: none;
+  }
+}
+#against {
+  display: block;
+  appearance: auto;
+}
+#trail .rank-list .rank-head select {
+  display: block;
+}
+#trail .trail-copy p {
+  overflow-wrap: anywhere;
+}
+#trail .rank-list,
+#trail .rank-head {
+  min-width: 0;
+}
+@media (max-width: 680px) {
+  body[data-page="Compare"] .view {
+    gap: 10px;
+  }
+  #trail .rank-head b {
+    font-size: 15px;
+  }
+  .rank-list li {
+    min-height: clamp(26px, 3.65vh, 35px);
+  }
+  body[data-page="Compare"] #trail h1 {
+    margin: 5px 0 10px;
+  }
+  #trail .aside {
+    font-size: 13px;
+  }
+}

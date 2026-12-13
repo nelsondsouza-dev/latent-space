@@ -1,0 +1,449 @@
+--- a/index.html
++++ b/index.html
+@@ -98,7 +98,7 @@
+         <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="Find a word" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search a word" aria-describedby="miss-note" />
+         <span class="miss-note" id="miss-note" role="status">No match in the word list. Try “bank”.</span>
+       </label>
+-      <div class="invitation"><span>See how models group words.</span>Colour shows the category. <a href="./compare.html?w=sicily&amp;track=sickly">Try Sicily →</a></div>
++      <div class="invitation invitation-lab"><span>Home → Kitchen</span><a href="./?trail=home">Investigate the way home →</a></div>
+     </div>
+
+     <section id="trace" hidden aria-label="Trace a sentence">
+--- a/journey.html
++++ b/journey.html
+@@ -66,7 +66,7 @@
+     <button id="help" aria-label="How to play"><span>How to play</span><b aria-hidden="true">?</b></button>
+   </template>
+   <p id="loading" role="status">Finding a route…</p>
+-  <main hidden>
++  <main id="game" hidden>
+     <section class="brief">
+       <div id="edition"></div>
+       <h1><span id="from"></span><svg viewBox="0 0 88 24" aria-hidden="true"><circle cx="4" cy="12" r="3"/><path d="M13 12h65" stroke-dasharray="2 6"/><path d="m74 5 8 7-8 7"/></svg><span id="to"></span></h1>
+@@ -82,6 +82,7 @@
+       <h2 id="result" tabindex="-1"></h2>
+       <p id="stats"></p>
+       <div class="score-actions">
++        <a id="retrace-lab" href="./human.html?chapter=return">Can you get back?</a>
+         <button id="score">Share postcard ↗</button>
+         <button id="reveal">See shortest path</button>
+       </div>
+@@ -120,7 +121,7 @@
+       <div class="pairs">
+         <a id="resume" hidden>Resume mix</a>
+         <a id="today" href="journey.html">Daily</a>
+-        <a id="next" aria-label="Another pair"><span>Another pair</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg></a>
++        <a id="next" aria-label="Next pair" title="Play a different pair at this difficulty"><span>Next<span> pair</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+       </div>
+     </footer>
+   </main>
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -28,6 +28,7 @@
+         .replace('aria-current="page">', 'aria-current="page"><i class="lens" aria-hidden="true"></i>');
+       return (
+         html
++          .replace('</head>', '<link href="/site-lab.css" rel="stylesheet"><script defer src="/site-lab.js"></script></head>')
+           .replace('</head>', () => `<script>${readFileSync(new URL('./theme-init.js', import.meta.url), 'utf8').trim()}</script></head>`)
+           // Only the checked-in guide is rendered. Trace input stays plain text in the browser.
+           .replace(/<template id="site-nav">([\s\S]*?)<\/template>/, (_, tool: string) => nav.replace('<!--PAGE_TOOL-->', () => tool))
+--- a/src/design.css
++++ b/src/design.css
+@@ -250,7 +250,7 @@
+     --bar: calc(44px + env(safe-area-inset-top));
+   }
+ }
+-@media (min-width: 681px) and (min-height: 666px) and (max-height: 810px) {
++@media (min-width: 681px) and (min-height: 460px) and (max-height: 810px) {
+   .site-bar nav {
+     padding: 0;
+     border: none;
+@@ -318,7 +318,7 @@
+     display: block;
+   }
+ }
+-@media (max-width: 680px) and (min-height: 666px) {
++@media (max-width: 680px) and (min-height: 460px) {
+   :root {
+     --dock-edge: max(10px, env(safe-area-inset-bottom));
+     --dock: calc(76px + var(--dock-edge));
+@@ -359,11 +359,11 @@
+     position: fixed;
+     z-index: 8;
+     inset: auto 0 var(--dock-edge);
+-    width: min(386px, 100% - 24px);
++    width: min(490px, 100% - 14px);
+     margin: auto;
+     padding: 5px;
+     display: grid;
+-    grid-template-columns: repeat(4, minmax(0, 1fr));
++    grid-template-columns: minmax(44px,.76fr) 1fr 1.46fr 1fr 1.07fr;
+     border: 1px solid var(--edge);
+     box-shadow:
+       inset 0 1px 1px #ffffff80,
+@@ -385,7 +385,7 @@
+     }
+   }
+ }
+-@media (max-width: 459px) and (min-height: 666px) {
++@media (max-width: 459px) and (min-height: 460px) {
+   .site-bar .brand {
+     font-size: var(--type-body);
+   }
+@@ -399,7 +399,7 @@
+     display: grid;
+   }
+ }
+-@media (max-width: 359px) and (min-height: 666px) {
++@media (max-width: 359px) and (min-height: 460px) {
+   .site-bar {
+     padding-inline: 6px;
+   }
+@@ -456,9 +456,12 @@
+     view-transition-name: tab-game;
+   }
+   .site-bar nav a:nth-child(3) {
+-    view-transition-name: tab-compare;
++    view-transition-name: tab-experiments;
+   }
+   .site-bar nav a:nth-child(4) {
++    view-transition-name: tab-compare;
++  }
++  .site-bar nav a:nth-child(5) {
+     view-transition-name: tab-notes;
+   }
+   ::view-transition,
+@@ -482,6 +485,7 @@
+   }
+   ::view-transition-group(tab-map),
+   ::view-transition-group(tab-game),
++  ::view-transition-group(tab-experiments),
+   ::view-transition-group(tab-compare),
+   ::view-transition-group(tab-notes) {
+     z-index: 3;
+--- a/src/journey-page.ts
++++ b/src/journey-page.ts
+@@ -6,10 +6,10 @@
+ import { modelWheel } from './journey-wheel';
+ import { loadLadder, type Round, roundFor } from './round';
+
+-const el = (id: string) => document.getElementById(id) as HTMLElement;
+-const button = (id: string) => el(id) as HTMLButtonElement;
+-const link = (id: string) => el(id) as HTMLAnchorElement;
+-const dialog = (id: string) => el(id) as HTMLDialogElement;
++const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
++const button = el<HTMLButtonElement>;
++const link = el<HTMLAnchorElement>;
++const dialog = el<HTMLDialogElement>;
+ const now = new Date();
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+ const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
+@@ -101,7 +101,9 @@
+   let dist = graphs.length > 1 ? mixedDistances(graphs, goal) : distances(graphs[0], goal);
+   if (dist[start] < 1) throw new Error('No path');
+   let target = friendTarget(location.search, dist[start]);
+-  const url = (mix: boolean) => query(game) + (mix ? '&mix=1' : '');
++  const playIds = new URLSearchParams(location.search).get('play');
++  const extra = playIds ? '&play='+encodeURIComponent(playIds) : '';
++  const url = (mix: boolean) => query(game)+extra + (mix ? '&mix=1' : '');
+   const key = (mix: boolean) => `journey:v1${url(mix)}`;
+   function saved(mixed: boolean) {
+     try {
+@@ -113,17 +115,18 @@
+   const progress = restore(saved(graphs.length > 1), graphs.length > 1 ? graphs : graphs[0], dist, start);
+   const { path, hints } = progress;
+   const active = () => progress.mix?.active ?? 0;
++  const advance = link('advance');
++  const today = link('today');
+   link('next').href = query(round.another);
+-  link('advance').href = query(round.next);
+-  link('advance').textContent = `${round.action} →`;
+-  link('advance').title = `${round.next.from} → ${round.next.to}`;
++  advance.href = query(round.next);
++  advance.textContent = round.action;
++  advance.title = `${round.next.from} → ${round.next.to}`;
+   const date = now.toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+   el('from').textContent = game.from;
+   el('to').textContent = game.to;
+   document.title = `${game.from} → ${game.to} · Semantic Journey`;
+   el('loading').hidden = true;
+-  const main = document.querySelector('main') as HTMLElement;
+-  main.hidden = false;
++  el('game').hidden = false;
+   const options = el('options');
+   const edge = el('pulse');
+   function switchTo(index: number) {
+@@ -225,7 +228,7 @@
+       }
+       el('contrast').textContent = `${second.name} keeps ${matches} of your ${path.length - 1} connections.`;
+       link('rematch').textContent = 'Try the same pair there →';
+-      link('rematch').href = query(other);
++      link('rematch').href = query(other)+extra;
+       el('cross').hidden = false;
+     } catch {
+       /* A comparison failure must never hide a win. */
+@@ -248,10 +251,10 @@
+     const rows = graphs[active()];
+     const mode = mix ? 'Mixed journey' : round.daily ? `Daily · ${round.level} · ${date} UTC` : round.level || 'Open journey';
+     el('edition').textContent = target ? `${mix ? 'Mixed · ' : ''}Friend’s target · ${target} hops` : mode;
+-    link('today').hidden = !mix && round.opener;
++    today.hidden = !mix && round.opener;
+     if (mix) {
+-      link('today').textContent = 'Original';
+-      link('today').href = query(game);
++      today.textContent = 'Original';
++      today.href = query(game);
+     }
+     el('model-name').textContent = `${model.name} · Layer ${model.layer}`;
+     el('model-name').hidden = !won;
+@@ -273,12 +276,16 @@
+     }
+     link('explore').href = `./?${new URLSearchParams({ m: model.id, w: words[at] })}`;
+     el('board').hidden = won;
+-    el('finish').hidden = !won;
+-    link('advance').hidden = !won;
++    link('retrace-lab').hidden = !!mix;
++    if(won&&!mix) link('retrace-lab').href='./human.html?chapter=return&route='+path.map(i=>words[i]).join('.')+'&model='+game.m;
++    // Keep a single next-pair link in the tab order, beside the level choice after a win.
++    if (advance.hidden === won) (won ? advance : today).after(link('next'));
++    advance.hidden = el('finish').hidden = !won;
++
+     button('undo').disabled = !hops;
+     button('undo').hidden = button('hint').hidden = button('share').hidden = won;
+     button('reset').disabled = !hops && !hints.length;
+-    button('reset').textContent = won ? 'Play again' : 'Restart';
++    button('reset').textContent = won ? 'Replay' : 'Restart';
+     el('count').textContent = `${hops} hop${hops === 1 ? '' : 's'}`;
+     button('path').setAttribute('aria-label', `Show full route, ${hops} hops to ${words[at]}`);
+     if (won) {
+@@ -412,6 +419,7 @@
+       return model;
+     });
+     const needed = new URLSearchParams(location.search).get('mix') === '1' ? group : [group[0]];
++    if (new URLSearchParams(location.search).has('play') && [game.from, game.to].some(w=>hidden.includes(w))) throw Error('Unavailable');
+     const hide = new Set(hidden.map((w) => words.words.indexOf(w)).filter((i) => i >= 0));
+     const rows = await Promise.all(needed.map((m) => loadNeighbourRows(m, words.words.length).then((r) => hideWords(r, hide))));
+     play(round, group, words.words, rows, hide);
+--- a/src/journey.css
++++ b/src/journey.css
+@@ -563,6 +563,21 @@
+   margin: 0;
+   white-space: nowrap;
+ }
++.actions:has(#next) #reset {
++  border: none;
++  color: var(--ink-dim);
++  padding-inline: 10px;
++}
++.actions #next {
++  gap: 4px;
++  padding-inline: 10px;
++  white-space: nowrap;
++  border-radius: var(--pill);
++}
++.actions #next svg {
++  display: block;
++  width: 16px;
++}
+ footer {
+   width: 100%;
+   font-size: var(--type-small);
+@@ -913,7 +928,8 @@
+     color: var(--ice);
+   }
+   #options button:hover:not(.goal),
+-  .actions button:enabled:hover {
++  .actions button:enabled:hover,
++  .actions #next:hover {
+     border-color: var(--ice);
+     background: var(--tint);
+     color: var(--ink);
+@@ -1027,8 +1043,15 @@
+     min-width: var(--touch);
+     height: calc(2 * var(--touch));
+   }
++  .pairs #next {
++    gap: 2px;
++    padding: 0;
++  }
++  .pairs #next svg {
++    width: 14px;
++  }
+   #layer,
+-  #next span {
++  .pairs #next span span {
+     display: none;
+   }
+
+@@ -1176,6 +1199,16 @@
+   .actions svg {
+     display: none;
+   }
++  .actions:has(#next) {
++    flex-wrap: nowrap;
++  }
++  .actions:has(#next) #reset,
++  .actions #next {
++    padding-inline: 2px;
++  }
++  #advance {
++    padding-inline: 9px;
++  }
+   #share {
+     max-width: none;
+   }
+@@ -1374,7 +1407,7 @@
+   #today {
+     min-width: 5em;
+   }
+-  .pairs #next span,
++  .pairs #next span span,
+   #layer,
+   .trail:has(#feedback:not(:empty)) #count {
+     display: none;
+@@ -1412,6 +1445,11 @@
+     min-height: max-content;
+   }
+ }
++@media (min-width: 568px) and (max-width: 740px) and (max-height: 660px), (min-width: 741px) and (max-width: 779px) and (max-height: 430px) {
++  .actions #next span span {
++    display: none;
++  }
++}
+ @media (prefers-reduced-motion: reduce) {
+   button,
+   #wheel span,
+--- a/src/research-compare.ts
++++ b/src/research-compare.ts
+@@ -29,6 +29,7 @@
+   const picker = (i: number) =>
+     `<label><span aria-hidden="true"></span><select aria-label="${i === a ? 'Left' : 'Right'} model">${models.map((m, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${name(m)}</option>`).join('')}</select><small></small></label>`;
+   main.innerHTML = `<section id="question">
++ <a id="reverse-selected" class="inline-lab"></a>
+  <h1>Closest words to <button id="anchor" aria-label="Change word, currently ${word}" aria-expanded="false">${word}</button></h1>
+  <form id="search" hidden><input type="search" autocomplete="off" aria-label="Search for a word" placeholder="Type a word" spellcheck="false"><div id="matches"></div></form>
+  <div class="summary"><p id="overlap"></p><p id="outside" role="note"></p></div>
+@@ -139,6 +140,10 @@
+     const saveButton = get<HTMLButtonElement>('#save');
+     saveButton.disabled = !inPair;
+     const ranks = rows.map((row) => row.indexOf(active) + 1);
++    const witness=ranks[a]?a:ranks[b]?b:ranks.findIndex(n=>n>0);
++    const test=get<HTMLAnchorElement>('#reverse-selected');
++    test.textContent='Can you get back from '+f.track+' to '+word+'? →';
++    test.href='./human.html?'+new URLSearchParams({chapter:'return',route:word+'.'+f.track,model:models[witness].id,version});
+     const { seen, first } = inPair ? evidence(index, rows, f) : { seen: ranks.filter(Boolean).length, first: ranks.filter((r) => r === 1).length };
+     history.replaceState(null, '', link(f).replace('./compare.html', location.pathname));
+     status.textContent = inPair ? '' : 'Choose a word in either list to save this comparison.';
+--- a/src/round.ts
++++ b/src/round.ts
+@@ -31,25 +31,38 @@
+
+ export function roundFor(search: string, now: Date, tiers: Challenge[][]) {
+   const opener = daily(now, tiers[0]);
+-  const game = resolveGame(search, opener, challenges.concat(...tiers));
++  const q = new URLSearchParams(search);
++  // Only the private preview accepts additional verified pairs. The starter stays unchanged.
++  const ids = q.get('play')?.split(',') ?? [];
++  const from = q.get('from'), to = q.get('to');
++  const extra = from && to && from !== to && /^[a-z]+$/.test(from) && /^[a-z]+$/.test(to) &&
++    ids.length === 4 && new Set(ids).size === 4 && ids.every(id=>/^[a-zA-Z0-9._-]+$/.test(id))
++    ? ids.map(m=>({from,to,m})) : [];
++  const game = resolveGame(search, opener, extra.concat(challenges,...tiers));
+   if (!game) return;
+   const level = tiers.findIndex((tier) => tier.includes(game));
+-  const pool = tiers[level] ?? challenges;
++  const custom = extra.includes(game);
++  const pool = custom ? extra : (tiers[level] ?? challenges);
+   const variants = pool.filter((c) => c.from === game.from && c.to === game.to);
+-  const other = variants[(variants.indexOf(game) + 1) % variants.length];
+-  const alternatives = pool.filter((c) => c.from !== game.from);
+-  const another = alternatives[Math.floor(Math.random() * alternatives.length)];
++  const count = variants.length;
++  const other = variants[(variants.indexOf(game) + 1) % count];
++
+   // The same index across tiers pins a full run even if a player crosses midnight.
+   const slot = pool.indexOf(game);
+-  const next = level < 0 ? opener : (tiers[level + 1]?.[slot] ?? tiers[0][(slot + pool.length - 4) % pool.length]);
++  // Walk backward through prior pairs. After a full lap, rotate to the next model variant.
++  const previous = (slot + pool.length - count) % pool.length;
++  const another = custom ? opener : pool[slot < count ? pool.length - count + ((slot + 1) % count) : previous];
++  const nextLevel = (level + 1) % tiers.length;
++  const next = level < 0 ? opener : tiers[nextLevel][nextLevel === 0 ? previous : slot];
+   return {
+     game,
+     variants,
+     other,
+     another,
+     next,
+-    action: level === 2 ? 'Another Easy' : `Play ${names[level + 1]}`,
+-    level: names[level] ?? '',
++    action: `Play ${names[nextLevel]}`,
++    level: custom ? 'Human experiment' : names[level] ?? '',
++
+     daily: level >= 0 && game === daily(now, pool),
+     opener: game === opener,
+   };
+--- a/src/site-nav.html
++++ b/src/site-nav.html
+@@ -4,10 +4,12 @@
+ <nav aria-label="Explore">
+   <a id="explore" href="./" data-tab="Map"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="8" r="2.5"/><circle cx="18" cy="5" r="2"/><circle cx="14" cy="18" r="3"/><path d="m7.5 7.5 8.5-2M6.8 10l5.2 6m3-1 2.4-8"/></svg>Map</a>
+   <a class="journey" href="./journey.html" data-tab="Journey"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><path d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h12m-3.5-3.5L19 6l-3.5 3.5"/></svg>Journey</a>
++  <a href="./experiments.html" id="experiments" data-tab="Experiments"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><ellipse cx="12" cy="12" rx="10.5" ry="4.6" transform="rotate(-40 12 12)"/><ellipse cx="12" cy="12" rx="10.5" ry="4.6" transform="rotate(40 12 12)"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Experiments</a>
+   <a id="compare-lists" href="./compare.html" data-tab="Compare"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h3c5 0 7 14 12 14h3M3 19h3c5 0 7-14 12-14h3M3 12h3m12 0h3"/></svg>Compare</a>
+   <a href="./learnings.html" data-tab="Learnings"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Learnings</a>
+ </nav>
+ <div class="site-tools">
++
+   <!--PAGE_TOOL-->
+   <button type="button" id="theme" aria-label="Switch theme">
+     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+--- a/test/ui-gate.mjs
++++ b/test/ui-gate.mjs
+@@ -11,6 +11,7 @@
+ const routes = [
+   ['index.html', 'body.ready'],
+   ['journey.html?from=moon&to=ocean&m=mixtral-8x7b-v0.1', '#options button'],
++  ['experiments.html', '#featureLink'],
+   ['compare.html', '#chart button'],
+   ['learnings.html', '#pair .tokens'],
+ ];
+@@ -93,6 +94,27 @@
+     await page.waitForURL('**&mix=1');
+     await settle(page);
+     assert.deepEqual(await positions(), before, 'model change shifted the board');
++    const next = page.getByRole('link', { name: 'Next pair', exact: true });
++    const destination = await next.getAttribute('href');
++    for (let hop = 0; hop < 4 && (await page.locator('#board').isVisible()); hop++) {
++      if (await page.locator('#hint').isEnabled()) await page.locator('#hint').press('Enter');
++      await page.locator('#options .goal, #options .suggested').first().press('Enter');
++    }
++    await page.locator('#advance + #next').waitFor();
++    await page.locator('#advance').press('Tab');
++    assert.ok(await next.evaluate((el) => document.activeElement === el));
++    assert.equal(await next.getAttribute('href'), destination);
++    await page.locator('#reset').press('Enter');
++    await page.locator('.pairs #next').waitFor();
++    assert.equal(await next.getAttribute('href'), destination);
++  } else if (path.startsWith('experiments')) {
++    const feature = page.locator('#featureLink')
++    const href = await feature.getAttribute('href')
++    await page.locator('#nextFeature').press('Enter')
++    assert.notEqual(await feature.getAttribute('href'), href)
++    await page.locator('#prevFeature').press('Enter')
++    assert.equal(await feature.getAttribute('href'), href)
++    assert.equal(await page.locator('#collection a[data-entry]').count(), 12)
+   } else if (path.startsWith('compare')) {
+     const option = page.locator('#chart button[aria-pressed=false]').first();
+     const id = await option.getAttribute('data-id');
+--- a/test/ui-policy.mjs
++++ b/test/ui-policy.mjs
+@@ -41,7 +41,7 @@
+   const tabs = [...document.querySelectorAll('.site-bar nav a')].filter(visible);
+   const current = tabs.filter((el) => el.matches('[aria-current=page]'));
+   if (
+-    tabs.map((el) => el.textContent.trim()).join() !== 'Map,Journey,Compare,Learnings' ||
++    tabs.map((el) => el.textContent.trim()).join() !== 'Map,Journey,Experiments,Compare,Learnings' ||
+     current.length !== 1 ||
+     current[0].textContent.trim() !== document.body.dataset.page
+   )
