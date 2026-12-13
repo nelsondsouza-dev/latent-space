@@ -14,7 +14,7 @@ for page in index journey compare learnings; do
   browser open "${base%/}/$page.html" >/dev/null
   browser wait --fn 'document.querySelector("body.ready, #options button, #chart, #pair") !== null' >/dev/null
   browser eval 'if (document.documentElement.dataset.theme !== sessionStorage.getItem("expected")) throw Error("Theme lost")' >/dev/null
-  for view in "320 568" "568 320" "360 720" "390 844" "1280 850"; do
+  for view in "320 568" "568 320" "320 720" "360 720" "390 844" "768 1024" "1280 850"; do
     read -r width height <<<"$view"
     browser set viewport "$width" "$height" >/dev/null
     browser eval '(async () => {
@@ -30,7 +30,12 @@ for page in index journey compare learnings; do
       if (links.map(a=>a.textContent.trim()).join() !== "Map,Journey,Compare,Learnings" ||
           current.length !== 1 || current[0].textContent.trim() !== document.body.dataset.page)
         throw Error("Navigation changed on "+location.pathname);
-      for (const a of [...links,document.querySelector("#theme")]) {
+      const source = document.querySelector(".site-tools .source-link");
+      if (source?.href !== "https://github.com/nelsondsouza-dev/latent-space" ||
+          !source.textContent.includes("View source on GitHub") || !source.querySelector("svg") ||
+          source.target !== "_blank" || !source.relList.contains("noopener") || !source.relList.contains("noreferrer"))
+        throw Error("Missing or unsafe repository link on "+location.pathname);
+      for (const a of [...links,...document.querySelectorAll(".site-tools > button"),source, ...document.querySelectorAll(".pairs a:not([hidden])")]) {
         const r = a.getBoundingClientRect();
         if (r.width < 44 || r.height < 44 || r.left < 0 || r.right > innerWidth ||
             !a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))) throw Error("Unreachable "+a.outerHTML);
@@ -65,5 +70,5 @@ for page in index journey compare learnings; do
     done
     echo "PASS keyboard access to the model and settings across the mobile breakpoint"
   fi
-  echo "PASS $page navigation, theme, rendered contrast, five viewports"
+  echo "PASS $page navigation, source link, theme, rendered contrast, seven viewports"
 done

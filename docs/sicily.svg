@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="448" viewBox="0 0 720 448" role="img" aria-labelledby="title desc">
+  <title id="title">The ten nearest words to sicily</title>
+  <desc id="desc">DeepSeek-R1-Distill-Llama-70B at layer 36 ranks sickly first and sicilian second. Gemma 3 27B at layer 19 ranks sicilian first and sardinia second. Gold marks the letters ly at the end of a word.</desc>
+  <rect width="720" height="448" rx="18" fill="#0c0f16"/>
+  <g font-family="system-ui, sans-serif" text-anchor="middle" fill="#f4f3ee">
+    <g font-size="23" font-weight="600">
+      <text x="180" y="40">DeepSeek R1 Distill</text>
+      <text x="540" y="40">Gemma 3</text>
+    </g>
+    <g font-size="18" fill="#b4becd">
+      <text x="180" y="67">Llama 70B · Layer 36</text>
+      <text x="540" y="67">27B · Layer 19</text>
+    </g>
+    <path stroke="#353b46" d="M28 86H692"/>
+    <path d="M245 150 C340 150 380 116 475 116" fill="none" stroke="#93d9ff" stroke-width="2"/>
+    <g font-size="23">
+      <text x="180" y="124">sick<tspan fill="#ffbf70" font-weight="700">ly</tspan></text>
+      <text x="180" y="158"><tspan fill="#93d9ff" font-weight="600">sicilian</tspan></text>
+      <text x="180" y="192">fil<tspan fill="#ffbf70" font-weight="700">ly</tspan></text>
+      <text x="180" y="226">merri<tspan fill="#ffbf70" font-weight="700">ly</tspan></text>
+      <text x="180" y="260">handi<tspan fill="#ffbf70" font-weight="700">ly</tspan></text>
+      <text x="180" y="294">sur<tspan fill="#ffbf70" font-weight="700">ly</tspan></text>
+      <text x="180" y="328">eeri<tspan fill="#ffbf70" font-weight="700">ly</tspan></text>
+      <text x="180" y="362">rude<tspan fill="#ffbf70" font-weight="700">ly</tspan></text>
+      <text x="180" y="396">mad<tspan fill="#ffbf70" font-weight="700">ly</tspan></text>
+      <text x="180" y="430">converse<tspan fill="#ffbf70" font-weight="700">ly</tspan></text>
+      <text x="540" y="124"><tspan fill="#93d9ff" font-weight="600">sicilian</tspan></text>
+      <text x="540" y="158">sardinia</text>
+      <text x="540" y="192">tuscany</text>
+      <text x="540" y="226">ita<tspan fill="#ffbf70" font-weight="700">ly</tspan></text>
+      <text x="540" y="260">palermo</text>
+      <text x="540" y="294">cornwall</text>
+      <text x="540" y="328">normandy</text>
+      <text x="540" y="362">naples</text>
+      <text x="540" y="396">tunisia</text>
+      <text x="540" y="430">madagascar</text>
+    </g>
+    <g fill="#a9b3c3" font-size="17">
+      <text x="360" y="122">1</text>
+      <text x="360" y="156">2</text>
+      <text x="360" y="190">3</text>
+      <text x="360" y="224">4</text>
+      <text x="360" y="258">5</text>
+      <text x="360" y="292">6</text>
+      <text x="360" y="326">7</text>
+      <text x="360" y="360">8</text>
+      <text x="360" y="394">9</text>
+      <text x="360" y="428">10</text>
+    </g>
+  </g>
+</svg>

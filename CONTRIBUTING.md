@@ -53,6 +53,6 @@ Optionally enable the local push check with `git config core.hooksPath .githooks
 
 Use a short title that describes the change. Include the test commands and outcomes. A maintainer reviews external contributions, including workflow and dependency changes, before allowing fork workflows to run. Follow the [code of conduct](CODE_OF_CONDUCT.md) in issues and reviews.
 
-Resolve review threads, bring the branch up to date with `main` and wait for the required check. Changes merge by squash. A successful pull request does not deploy the site. Release checks use real data and a [design review](design-gate/README.md) for the exact web tree.
+Resolve review threads, bring the branch up to date with `main` and wait for the required checks. The repository owner reviews the final changes and is the only person who can squash-merge into `main`. A successful pull request does not deploy the site. Release checks use real data and a [design review](design-gate/README.md) for the exact web tree.
 
 Submit only work you have permission to share under the [project licences](README.md#licence). Credit third-party material and preserve its licence notices.
