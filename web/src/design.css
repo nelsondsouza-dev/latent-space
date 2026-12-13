@@ -161,6 +161,12 @@
   color: var(--ink);
   font-weight: 800;
 }
+.brand svg {
+  color: #a1440a;
+}
+:root[data-theme="dark"] .brand svg {
+  color: #ffbf70;
+}
 .brand small {
   display: block;
   color: var(--sub);
@@ -173,9 +179,6 @@
   .site-bar .brand {
     font-size: var(--type-body);
     gap: 3px;
-  }
-  .brand svg {
-    width: 34px;
   }
 }
 .site-bar nav {

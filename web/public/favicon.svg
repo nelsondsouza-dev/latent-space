@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="4" fill="#07080c"/><circle cx="8" cy="8" r="3" fill="#c9d3ff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18 36 36" color="#a1440a" aria-label="Adaptive Weights">
+  <style>@media (prefers-color-scheme: dark) { :root { color: #ffbf70 } }</style>
+  <g id="sunburst">
+  <path d="M0 -5.5 V-16" transform="rotate(0.0)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-10" transform="rotate(22.5)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-13" transform="rotate(45.0)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-10" transform="rotate(67.5)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-16" transform="rotate(90.0)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-10" transform="rotate(112.5)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-13" transform="rotate(135.0)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-10" transform="rotate(157.5)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-16" transform="rotate(180.0)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-10" transform="rotate(202.5)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-13" transform="rotate(225.0)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-10" transform="rotate(247.5)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-16" transform="rotate(270.0)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-10" transform="rotate(292.5)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-13" transform="rotate(315.0)" stroke="currentColor" stroke-width="1.75"/>
+  <path d="M0 -5.5 V-10" transform="rotate(337.5)" stroke="currentColor" stroke-width="1.75"/>
+  <circle r="2" fill="currentColor"/>
+  </g>
+</svg>
