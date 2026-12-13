@@ -6,6 +6,8 @@
 
 <!-- Include commands, outcomes and any untested cases. For UI changes add narrow and wide screenshots with private details cropped. For research changes include data edition, model, layer, direction and a counterexample. -->
 
+<!-- For interface changes, follow design-gate/README.md. What did the user do, what changed and why? Include keyboard, touch, reduced motion, interruption and recovery evidence where relevant. -->
+
 ## Before review
 
 - [ ] I checked the diff and commit history for private material and generated files.

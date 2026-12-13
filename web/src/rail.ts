@@ -54,11 +54,10 @@ export class Rail {
       const b = document.createElement('button');
       b.type = 'button';
       b.tabIndex = -1;
-      b.setAttribute('aria-label', `${models[m].name}, ${models[m].lab}, ${formatParams(models[m].params)}`);
       const name = Object.assign(document.createElement('b'), { textContent: models[m].name });
       name.style.setProperty('--n', String(models[m].name.length)); // long names shrink to fit
       const label = document.createElement('span');
-      label.append(name, Object.assign(document.createElement('small'), { textContent: `${models[m].lab} · ${formatParams(models[m].params)}` }));
+      label.append(name, ' ', Object.assign(document.createElement('small'), { textContent: `${models[m].lab} · ${formatParams(models[m].params)}` }));
       b.append(label);
       b.addEventListener('click', (event) => {
         // Compact arrows are drawn inside the native scroller. Act on a tap
