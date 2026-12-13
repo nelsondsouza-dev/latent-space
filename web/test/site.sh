@@ -52,5 +52,18 @@ for page in index journey compare learnings; do
     browser eval "$audit" >/dev/null
     browser click '#theme' >/dev/null
   done
+  if [[ "$page" == index ]]; then
+    for width in 320 390 629 630; do
+      browser set viewport "$width" 844 >/dev/null
+      browser focus '#q' >/dev/null
+      browser press Tab >/dev/null
+      browser eval 'if (!document.activeElement.matches("#rail [aria-current]")) throw Error("Tab skipped the current model at "+innerWidth)' >/dev/null
+      browser press Tab >/dev/null
+      browser eval 'if (document.activeElement.id!=="tune") throw Error("Tab skipped settings at "+innerWidth)' >/dev/null
+      browser press Shift+Tab >/dev/null
+      browser eval 'if (!document.activeElement.matches("#rail [aria-current]")) throw Error("Shift+Tab skipped the current model")' >/dev/null
+    done
+    echo "PASS keyboard access to the model and settings across the mobile breakpoint"
+  fi
   echo "PASS $page navigation, theme, rendered contrast, five viewports"
 done

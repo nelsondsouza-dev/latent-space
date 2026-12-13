@@ -299,12 +299,10 @@
       padding-inline: 8px;
       gap: 5px;
     }
+    /* Cover the rail while typing but keep its controls in the tab order. */
     .top:focus-within {
       width: calc(100% - 2 * var(--side));
       z-index: 5;
-    }
-    body:has(#q:focus) .models {
-      visibility: hidden;
     }
   }
   @media (max-width: 379px) {

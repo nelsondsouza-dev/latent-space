@@ -5,6 +5,16 @@ base=${1:-http://127.0.0.1:4391}
 url="${base%/}/journey.html?from=moon&to=ocean&m=mixtral-8x7b-v0.1"
 browser() { agent-browser --session "journey-$$" "$@"; }
 trap 'browser close >/dev/null' EXIT
+# The PNG has a fixed dark sky even when the surrounding page is light.
+check_postcard() {
+  browser eval 'window.firstCard = document.querySelector("#postcard canvas").toDataURL(); void 0'
+  browser press Escape
+  browser click '#theme'
+  browser click '#score'
+  browser eval 'if (document.querySelector("#postcard canvas").toDataURL() !== window.firstCard) throw Error("Page theme changed the postcard")'
+  browser press Escape
+  browser click '#theme'
+}
 browser open "$url"
 browser wait --fn 'document.querySelectorAll("#options button").length === 10'
 for size in "1280 720" "1280 744" "1366 768" "1024 600" "844 390" "780 360" "320 568" "375 667"; do
@@ -41,7 +51,7 @@ browser wait --fn 'document.querySelector("#stats").textContent.includes("3 hops
 browser wait --fn 'document.querySelector("#reveal").hidden && document.querySelector("#finish.shortest.celebrate")'
 browser click '#score'
 browser wait --fn 'document.querySelector("#postcard").open && document.querySelector("#save").download==="journey-moon-ocean.png" && document.querySelector("#save").href.startsWith("blob:")'
-browser press Escape
+check_postcard
 browser eval '(() => {
   const next=new URL(document.querySelector("#rematch").href);
   const inspect=new URL(document.querySelector("#break").href);
@@ -72,7 +82,7 @@ browser eval '(() => {
       !document.querySelector("#postcard canvas").getAttribute("aria-label").includes("5 hops"))
     throw Error("Postcard download must be ready when the preview opens");
 })()'
-browser press Escape
+check_postcard
 browser click '#reset'
 echo "PASS shortest and regular celebrations, postcard PNG and regular route reveal"
 

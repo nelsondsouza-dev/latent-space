@@ -16,8 +16,9 @@ export function postcard(game: Challenge, progress: Progress, model: string, sho
   const score = `${hops} hops  ·  ${hints.length} hint${hints.length === 1 ? '' : 's'}`;
   canvas.setAttribute('aria-label', `${title}, ${result}, ${score}`);
   const style = getComputedStyle(document.documentElement);
-  const ice = style.getPropertyValue('--ice');
-  const gold = style.getPropertyValue('--gold');
+  // The exported sky stays dark in both page themes.
+  const ice = '#93d9ff';
+  const gold = '#ffd18d';
   const accent = shortest ? gold : ice;
   const sky = ctx.createRadialGradient(840, 480, 0, 660, 380, 720);
   sky.addColorStop(0, shortest ? '#403049' : '#193959');
