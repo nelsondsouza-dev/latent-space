@@ -33,6 +33,14 @@ test('the shared first-paint script is authorized by its exact hash', () => {
   const hash = createHash('sha256').update(read('../theme-init.js').trim()).digest('base64');
   expect(read('../public/_headers')).toContain(`'sha256-${hash}'`);
 });
+test('the page-load beacon Cloudflare injects is the only third-party script allowed', () => {
+  const scripts =
+    read('../public/_headers')
+      .match(/script-src ([^;]+);/)?.[1]
+      .split(' ') ?? [];
+  // The injected URL is /beacon.min.js/v<hash>, so the source needs its trailing slash to match.
+  expect(scripts.filter((s) => s.startsWith('http'))).toEqual(['https://static.cloudflareinsights.com/beacon.min.js/']);
+});
 for (const [, block, theme] of themes) {
   const tokens = new Map([...block.matchAll(/--([\w-]+):\s*(#[\da-f]+);/gi)].map((m) => [m[1], hex(m[2])]));
   const t = (name: string) => {
