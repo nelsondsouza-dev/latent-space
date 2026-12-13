@@ -51,7 +51,7 @@ Optionally enable the local push check with `git config core.hooksPath .githooks
 
 ## Review and merge
 
-Use a short title that describes the change. Include the test commands and outcomes. A maintainer reviews external contributions, including workflow and dependency changes, before allowing fork workflows to run. Keep discussion focused on observable behaviour and treat contributors respectfully.
+Use a short title that describes the change. Include the test commands and outcomes. A maintainer reviews external contributions, including workflow and dependency changes, before allowing fork workflows to run. Follow the [code of conduct](CODE_OF_CONDUCT.md) in issues and reviews.
 
 Resolve review threads, bring the branch up to date with `main` and wait for the required check. Changes merge by squash. A successful pull request does not deploy the site. Release checks use real data and a [design review](design-gate/README.md) for the exact web tree.
 
