@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { marked } from 'marked';
 import { defineConfig, type Plugin } from 'vite';
+import { fieldStudies } from './scripts/field-studies';
 
 // Where the support link in the About panel points.
 const KOFI_URL = 'https://ko-fi.com/nelsondsouza';
@@ -29,6 +30,7 @@ function pageFromData(dataDir: string): Plugin {
           // Only the checked-in guide is rendered. Trace input stays plain text in the browser.
           .replace(/<template id="site-nav">([\s\S]*?)<\/template>/, (_, tool: string) => nav.replace('<!--PAGE_TOOL-->', () => tool))
           .replace('<!--TRACE_GUIDE-->', () => marked.parse(readFileSync(new URL('./src/trace-guide.md', import.meta.url), 'utf8'), { async: false }))
+          .replace('<!--FIELD_STUDIES-->', () => fieldStudies(escapeHtml))
           .replace('<!--MODEL_COUNT-->', String(models.length))
           .replace('<!--MODEL_LIST-->', list)
           .replace('<!--SUPPORT-->', support)

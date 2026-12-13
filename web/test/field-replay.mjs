@@ -1,0 +1,40 @@
+// Reopen the exact edition and compare visible ranks, including omissions, for every published row.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const browser = await chromium.launch();
+try {
+  const studies = JSON.parse(readFileSync(new URL('../field-studies.json', import.meta.url), 'utf8')).studies;
+  const p = await browser.newPage({ viewport: { width: 375, height: 667 }, reducedMotion: 'reduce' });
+  p.setDefaultTimeout(5000);
+  await p.goto(new URL('learnings.html#fields', process.argv[2] || 'http://127.0.0.1:4173/').href);
+  await p.waitForSelector('#fields');
+  let total = 0;
+  for (const [i, s] of studies.entries()) {
+    const section = p.locator('#fields .field').nth(i);
+    await section.locator('summary').click();
+    const counts = await section.locator('table a').evaluateAll((links) => links.map((a) => [a.textContent.replace(' → ', ' '), a.href]));
+    assert.equal(counts.length, Object.keys(s.pairs).length);
+    const v = await browser.newPage({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
+    v.setDefaultTimeout(3800);
+    for (const [key, href] of counts) {
+      await v.goto(href);
+      await v.click('#all summary');
+      const actual = (await v.locator('#all a b').allInnerTexts()).map((n) => (n === 'Outside ten' ? '-' : n === '#10' ? 'X' : n.slice(1))).join('');
+      assert.equal(actual, s.pairs[key], key);
+      assert.equal(await v.textContent('#anchor'), key.split(' ')[0]);
+      assert.equal(await v.textContent('#result p b:first-child'), key.split(' ')[1]);
+      total++;
+    }
+    assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+    console.log(i + 1, counts.length, total);
+    await v.close();
+    await section.locator('summary').click();
+  }
+  await p.close();
+  console.log(total, total * 28);
+} finally {
+  await browser.close();
+}

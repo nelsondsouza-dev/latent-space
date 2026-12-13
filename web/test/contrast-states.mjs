@@ -66,6 +66,13 @@ try {
       assert.equal(await p.locator('#word.on').count(), 0);
       assert(await p.isVisible('#miss-note'));
       await load('?m=llama-3.2-1b&w=telecommunications&vs=llama-3.1-70b', '#word li');
+      if (width === 390) {
+        await p.click('.fold');
+        assert(!(await p.isVisible('#neighbours')));
+        await measure('folded lists');
+        await p.click('.fold');
+        assert(await p.isVisible('#neighbours'));
+      }
       await load('compare.html?w=cat&m=qwen2.5-72b&vs=gemma-3-27b-pt', '#chart');
       await p.click('#chart button:has-text("car")');
       await p.locator('.pickers select').first().selectOption({ label: 'gpt2' });
@@ -83,6 +90,10 @@ try {
       await p.hover('#save');
       await measure('hover save');
       await p.click('#save');
+      await p.waitForSelector('a[href$="#notebook"]');
+      assert(p.url().includes('compare.html'));
+      await measure('confirmation');
+      await p.click('a[href$="#notebook"]');
       await p.waitForSelector('textarea');
       await measure('saved');
       await p.click('#notebook details summary');
@@ -92,6 +103,9 @@ try {
       await p.click('#study details summary');
       await p.click('details.method summary');
       await measure('study');
+      await p.click('#fields summary');
+      await measure('field');
+      await p.click('#fields summary');
       await load('journey.html?from=weather&to=snow&m=deepseek-r1-distill-llama-70b', '#options button');
       await p.click('#help');
       await measure('rules');

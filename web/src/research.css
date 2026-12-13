@@ -626,3 +626,55 @@ textarea::placeholder {
   color: var(--sub);
   opacity: 1;
 }
+
+#fields {
+  scroll-margin-top: var(--pad);
+}
+#fields details {
+  border-top: 1px solid var(--line);
+}
+#fields summary {
+  padding-block: 15px;
+  font-size: var(--type-title);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+#fields details[open] summary {
+  color: var(--ice);
+}
+#fields p {
+  max-width: 69ch;
+  text-wrap: pretty;
+}
+#fields table {
+  width: 100%;
+  max-width: 36rem;
+  border-collapse: collapse;
+  margin-block: 12px 32px;
+  font-size: var(--type-ui);
+  text-align: right;
+}
+#fields :is(td, th) {
+  padding: 0 4px;
+  border-bottom: 1px solid var(--line);
+}
+#fields tr > :first-child,
+#fields caption {
+  text-align: left;
+}
+#fields th {
+  white-space: nowrap;
+  height: 36px;
+}
+#fields caption {
+  color: var(--sub);
+  font-size: var(--type-small);
+}
+#fields a {
+  justify-content: flex-start;
+}
+#fields strong {
+  line-height: inherit;
+  font-weight: var(--weight-strong);
+}

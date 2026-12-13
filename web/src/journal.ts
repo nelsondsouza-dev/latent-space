@@ -10,6 +10,8 @@ export function journal(index: Index, study: Study) {
   let word = examples[0];
   let threshold = 5;
   const group = (list: string[]) => list.map((w) => `<button aria-pressed="false">${w}</button>`).join('');
+  const fields = document.querySelector<HTMLElement>('#fields');
+  const showFields = fields?.dataset.version === version;
   const reviewed = study.reviewed
     .map(
       ({ finding: f, seen, first }) =>
@@ -17,7 +19,7 @@ export function journal(index: Index, study: Study) {
     )
     .join('');
   get('main').innerHTML = `<h1>What we’ve learned</h1>
- <p>We gave ${total} models the same ${words.length.toLocaleString('en-US')} words. Do they group words by spelling or meaning?</p>
+ <p>We gave ${total} models the same ${words.length.toLocaleString('en-US')} words. Do they group words by spelling or meaning? ${showFields ? '<a href="#fields">More studies ↓</a>' : ''}</p>
  <article id="puzzle">
  <div id="intro" aria-live="polite"></div>
  <div class="choices" id="words">Try another word ${group(examples)}</div>
@@ -50,6 +52,11 @@ export function journal(index: Index, study: Study) {
  <section id="community"><h2>From readers</h2>${reviewed || '<p>Found a pattern or a counterexample? Save it in Compare and propose it from your notebook. Reviewed findings appear here.</p>'}
  <a href="./compare.html">Explore a word →</a></section>
  <section id="notebook"></section>${method(index)}`;
+  if (fields && showFields) {
+    get('#directions').before(fields);
+    fields.hidden = false;
+    if (location.hash === '#fields') fields.scrollIntoView();
+  }
   const highlight = (id: number) => {
     const w = words[id];
     return w.endsWith('ly') ? `${w.slice(0, -2)}<mark>ly</mark>` : w;
