@@ -339,6 +339,39 @@
     }
   }
 
+  #watch-intro {
+    position: absolute;
+    right: calc(180px + var(--inset));
+    bottom: 0;
+    white-space: nowrap;
+  }
+  @media (max-width: 540px) {
+    #watch-intro {
+      left: 0;
+      right: auto;
+      bottom: calc(var(--touch) + var(--gap));
+    }
+  }
+  .intro {
+    gap: var(--gap);
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+  .intro svg {
+    flex: none;
+  }
+  .about a.intro {
+    margin-block: var(--gap);
+    color: var(--ice);
+    font-weight: var(--weight-strong);
+  }
+  .intro small {
+    display: block;
+    color: var(--sub);
+    font-size: var(--type-meta);
+    font-weight: 400;
+  }
+  #watch-intro,
   #start-trace:not([hidden]) {
     justify-self: start;
     display: inline-flex;
@@ -350,11 +383,12 @@
     background: var(--panel);
     text-align: left;
   }
-  body:is(.word, .cmp, :has(#map.open)) #start-trace,
+  body:is(.word, .cmp, :has(#map.open)) :is(#start-trace, #watch-intro),
   .tracing .top,
   .tracing .bottom {
     display: none;
   }
+  .intro,
   #start-trace,
   #trace button,
   #trace-guide button {
@@ -365,12 +399,15 @@
     color: var(--ice);
     transition: transform var(--quick) var(--ease-out);
   }
+  .intro:active,
   #start-trace:active,
   #trace button:active,
   #trace-guide button:active {
     transform: var(--press);
   }
   @media (hover: hover) and (pointer: fine) {
+    #watch-intro:hover,
+    .about a.intro:hover,
     #start-trace:hover,
     #trace button:hover,
     #trace-guide button:hover {
@@ -1498,6 +1535,9 @@
     /* Keep the focus point and its label between the word card and the folded map. */
     #word:not(.two) {
       max-width: calc(50vw - var(--pad) - 12px);
+    }
+    #watch-intro {
+      right: calc(105px + var(--inset));
     }
     #map:not(.open) {
       --k: 0.29;

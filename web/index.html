@@ -80,6 +80,10 @@
       <button type="button" id="about" popovertarget="about-map" aria-label="About the map"><span>About</span><b aria-hidden="true">i</b></button>
       <div class="about" id="about-map" popover>
           <p>Each dot is a word. Its colour comes from a WordNet category. Select a dot to see its ten nearest neighbours.</p>
+          <a class="intro" href="<!--INTRO_URL-->" target="_blank" rel="noopener noreferrer" aria-label="Watch The Geometry of Meaning on YouTube, 4 minutes, opens in a new tab">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 7.8 16.5 12 10 16.2Z" fill="currentColor"/></svg>
+            <span>The Geometry of Meaning<small>Watch on YouTube · 4 min</small></span>
+          </a>
           <p>Use the arrows or swipe across the model name to switch models. The small map groups models with similar word representations. Open model settings to compare two models or step through layers. At layer 0, words ending in the same token can tie for first place.</p>
           <p>Lists use cosine similarity in the model. The 3D map is an approximation. Compare and Journey use each model’s default layer, where neighbours most often share a WordNet category.</p>
           <p>Word list: <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> by Robyn Speer, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Categories: <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">WordNet</a>.</p>
@@ -155,6 +159,10 @@
         </button>
         <section id="cmp" aria-label="Comparison"></section>
       </div>
+      <a class="intro" id="watch-intro" href="<!--INTRO_URL-->" target="_blank" rel="noopener noreferrer" aria-label="Watch intro on YouTube, 4 minutes, opens in a new tab">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 7.8 16.5 12 10 16.2Z" fill="currentColor"/></svg>
+        Watch intro
+      </a>
       <nav id="map" aria-label="Models"></nav>
     </footer>
     <main class="seo">

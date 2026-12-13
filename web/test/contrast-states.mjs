@@ -59,6 +59,48 @@ try {
         assert.equal(await p.locator('select:open').count(), 0);
       };
       await load('', 'body.ready');
+      const intro = p.locator('#watch-intro');
+      const aboutIntro = p.locator('#about-map .intro');
+      for (const link of [intro, aboutIntro]) {
+        assert.equal(await link.getAttribute('href'), 'https://youtu.be/PQtjtt-FNEM');
+        assert.equal(await link.getAttribute('target'), '_blank');
+        assert.match(await link.getAttribute('rel'), /noopener/);
+      }
+      for (const [w, h] of width === 390
+        ? [
+            [320, 568],
+            [390, 844],
+            [540, 740],
+            [541, 740],
+            [568, 320],
+            [844, 390],
+          ]
+        : [
+            [820, 1180],
+            [1280, 844],
+            [1440, 900],
+          ]) {
+        await p.setViewportSize({ width: w, height: h });
+        const fits = await intro.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            r.height >= 44 &&
+            r.width >= 44 &&
+            r.left >= 0 &&
+            r.right <= innerWidth &&
+            r.bottom <= innerHeight &&
+            el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) &&
+            ['#map', '#start-trace', '.site-bar nav'].every((selector) => {
+              const other = document.querySelector(selector).getBoundingClientRect();
+              return r.bottom <= other.top || r.top >= other.bottom || r.right <= other.left || r.left >= other.right;
+            })
+          );
+        });
+        assert(fits, `Watch intro overlaps controls at ${w}×${h}`);
+      }
+      await p.setViewportSize({ width, height: 844 });
+      await p.hover('#watch-intro');
+      await measure('watch intro');
       await p.hover('#theme');
       await measure('hover theme');
       await p.keyboard.press('Tab');
@@ -73,9 +115,13 @@ try {
       await p.keyboard.press('Escape');
       await p.click('#about');
       await measure('about');
+      assert(await aboutIntro.isVisible());
+      await p.focus('#about-map .intro');
+      await measure('about video focus');
       await p.click('#about');
       await p.click('#start-trace');
       await p.click('#trace-example');
+      assert(await intro.isHidden());
       await measure('trace');
       await p.click('#read-trace');
       await measure('guide');
@@ -84,6 +130,7 @@ try {
       await p.fill('#q', 'crane');
       await p.press('#q', 'Enter');
       await p.waitForSelector('#word li');
+      assert(await intro.isHidden());
       await measure('word');
       await p.fill('#q', 'new york');
       await p.press('#q', 'Enter');

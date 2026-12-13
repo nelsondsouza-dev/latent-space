@@ -6,6 +6,8 @@ import { fieldStudies } from './scripts/field-studies';
 // Where the support link in the About panel points.
 const KOFI_URL = 'https://ko-fi.com/nelsondsouza';
 
+const INTRO_URL = 'https://youtu.be/PQtjtt-FNEM';
+
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Fills the placeholders in index.html from public/data/models.json, so the text a crawler reads and
@@ -33,6 +35,7 @@ function pageFromData(dataDir: string): Plugin {
           .replace('<!--FIELD_STUDIES-->', () => fieldStudies(escapeHtml))
           .replace('<!--MODEL_COUNT-->', String(models.length))
           .replace('<!--MODEL_LIST-->', list)
+          .replaceAll('<!--INTRO_URL-->', INTRO_URL)
           .replace('<!--SUPPORT-->', support)
           .replace('<!--PRELOAD-->', preload)
       );

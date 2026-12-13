@@ -57,7 +57,7 @@
     // A filled or outlined control must separate from the surface. A text-only action
     // has no perimeter. Its label or icon must distinguish it from the background.
     const painted = el.matches(
-      'button, .primary, .solid, textarea, select, #search input, .models, .top, .lens, #examples button, .choices [aria-pressed=true], #chart [aria-pressed=true]',
+      'button, #watch-intro, .primary, .solid, textarea, select, #search input, .models, .top, .lens, #examples button, .choices [aria-pressed=true], #chart [aria-pressed=true]',
     );
     if (!painted) continue;
     const hasBorder = Number.parseFloat(s.borderTopWidth) > 0 && rgb(s.borderTopColor)[3] !== 0;
