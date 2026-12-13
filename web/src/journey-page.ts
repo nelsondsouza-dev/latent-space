@@ -255,6 +255,10 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     const model = models[active()];
     const rows = graphs[active()];
     const mode = mix ? 'Mixed journey' : round.daily ? `Daily · ${round.level} · ${date} UTC` : round.level || 'Open journey';
+    if (import.meta.env.DEV && import.meta.env.MODE === 'leaderboard') {
+      link('board-link').hidden = false;
+      link('board-link').href = link('view-board').href = `./leaderboard.html${url(!!mix)}`;
+    }
     el('edition').textContent = target ? `${mix ? 'Mixed · ' : ''}Friend’s target · ${target} hops` : mode;
     link('today').hidden = !mix && round.opener;
     if (mix) {

@@ -141,3 +141,21 @@ test('UTC rollover excludes expired players and the scheduled purge leaves today
   await worker.scheduled(null, env);
   for (const table of ['scores', 'counts']) expect(db.query(`SELECT day FROM ${table}`).all()).toEqual([{ day: today }]);
 });
+
+test('browse without registering, then locate a saved rank beyond the first twenty', async () => {
+  const { post, score, db } = fixture();
+  const browse = async (id?: string) => (await post({ action: 'view', key: id, name: undefined, route: undefined })).json();
+  expect(await browse()).toEqual({ best: null, rank: 0, total: 0, tied: 0, top: [] });
+  expect(db.query('SELECT * FROM scores').all()).toHaveLength(0);
+  await score({ route: [0, 2, 1, 3], name: 'Sky' });
+  expect((await browse(key)).top[0]).toEqual({ name: 'Sky', mine: true, rank: 1, hops: 3 });
+  for (let i = 0; i < 20; i++) await score({ key: crypto.randomUUID() });
+  const publicPage = await browse();
+  expect(publicPage.best).toBeNull();
+  expect(publicPage.top).toHaveLength(20);
+  expect(publicPage.top.every((item: { mine: boolean }) => !item.mine)).toBe(true);
+  expect(await browse(key)).toMatchObject({ best: 3, rank: 21, total: 21 });
+  expect((await post({ action: 'view', board: 'unknown', key: undefined })).status).toBe(404);
+  expect((await post({ key: undefined })).status).toBe(400);
+  expect((await post({ action: 'remove', key: undefined })).status).toBe(400);
+});

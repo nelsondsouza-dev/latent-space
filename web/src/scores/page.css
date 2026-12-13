@@ -1,0 +1,162 @@
+@import "../design.css";
+main {
+  width: min(100% - 32px, 540px);
+  margin: clamp(24px, 6vh, 72px) auto 44px;
+  text-align: center;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  letter-spacing: var(--tracking-title);
+  line-height: 1.12;
+}
+h1 {
+  font-size: clamp(2.1rem, 6vw, 3.25rem);
+}
+p {
+  color: var(--secondary);
+  line-height: 1.5;
+  font-size: var(--type-ui);
+}
+#date,
+#model {
+  margin-top: 7px;
+}
+main a {
+  font-weight: var(--weight-strong);
+  font-size: var(--type-ui);
+  text-decoration: none;
+  color: var(--ice);
+  min-height: var(--touch);
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--quick) var(--ease-out);
+}
+main a:not([hidden]) {
+  display: inline-flex;
+}
+main a:active {
+  transform: var(--press);
+}
+#games {
+  display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  border-radius: var(--pill);
+  margin: 24px auto 0;
+  padding: 3px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+#games:empty {
+  display: none;
+}
+#games a {
+  border-radius: var(--pill);
+  padding-inline: clamp(8px, 3vw, 22px);
+  color: var(--secondary);
+}
+#games [aria-current] {
+  background: var(--tint);
+  color: var(--ice);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+#puzzle {
+  margin: 32px auto 0;
+}
+h2 {
+  font-size: clamp(1.6rem, 5vw, 2.375rem);
+  font-weight: var(--weight-medium);
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+}
+#start {
+  color: var(--ice);
+}
+#goal {
+  color: var(--gold);
+}
+#message {
+  margin: 26px 0 12px;
+  color: var(--ink);
+  font-weight: var(--weight-strong);
+}
+table {
+  border-spacing: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-ui);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+th,
+td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font-size: var(--type-small);
+  color: var(--secondary);
+}
+tr > :first-child {
+  width: 22%;
+}
+tr > :last-child {
+  text-align: right;
+  width: 22%;
+}
+tbody tr:first-child td:first-child {
+  color: var(--gold);
+  font-weight: var(--weight-strong);
+}
+.mine {
+  color: var(--ice);
+  background: var(--tint);
+  font-weight: var(--weight-strong);
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 22px auto 14px;
+}
+#play {
+  background: var(--prize);
+  color: #242033;
+  padding: 0 20px;
+  border-radius: var(--pill);
+  border: 1px solid var(--gold);
+}
+.note {
+  font-size: var(--type-small);
+  text-wrap: balance;
+}
+@media (max-width: 380px) {
+  #games a {
+    font-size: var(--type-small);
+    padding-inline: 7px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  main a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-height: 600px) {
+  main {
+    margin-top: 16px;
+  }
+  #games,
+  #puzzle,
+  #message,
+  .actions {
+    margin-top: 16px;
+  }
+}

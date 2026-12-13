@@ -1566,3 +1566,42 @@ textarea {
     line-height: 1.35;
   }
 }
+
+.game-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+.game-label #edition {
+  width: auto;
+}
+#board-link {
+  flex: none;
+  position: relative;
+  margin: -14px 0 -14px 8px;
+  padding: 0 4px;
+  gap: 5px;
+  font-size: var(--type-small);
+  font-weight: var(--weight-strong);
+  color: var(--ice);
+}
+#board-link svg {
+  width: 16px;
+  height: 16px;
+}
+#view-board {
+  padding: 0;
+  color: var(--ice);
+  font-size: var(--type-small);
+  margin-inline-end: 10px;
+}
+@media (max-width: 359px), (max-height: 660px) and (min-width: 568px) {
+  .game-label:has(#board-link:not([hidden])) #edition {
+    letter-spacing: normal;
+  }
+  #board-link {
+    font-size: var(--type-meta);
+    margin-left: 4px;
+  }
+}

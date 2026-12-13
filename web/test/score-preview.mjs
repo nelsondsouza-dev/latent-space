@@ -28,6 +28,16 @@ try {
     await page.goto(url + (mix ? '&mix=1' : ''));
     const use = async (selector) => (width < 700 ? page.tap(selector) : page.press(selector, 'Enter'));
     await page.waitForSelector('#options button');
+    if (width === 390) {
+      await use('#board-link');
+      await page.getByText(/No scores yet/).waitFor();
+      assert.equal(requests.length, 1);
+      assert.equal(requests[0].postDataJSON().action, 'view');
+      assert.equal(requests[0].postDataJSON().key, undefined);
+      await use('#play');
+      await page.waitForSelector('#options button');
+      requests.length = 0;
+    }
     if (!mix) {
       for (const word of ['moons', 'moon', 'sky', 'sea', 'ocean']) {
         await page
@@ -79,13 +89,27 @@ try {
     await use('#join');
     await page.waitForSelector('#edit-player');
     assert.match(await page.textContent('#leaders'), /Starling/);
+    if (width === 390) {
+      await use('#view-board');
+      await page.locator('tr.mine').waitFor();
+      assert.match(await page.textContent('tr.mine'), /Starling/);
+      await page.getByRole('link', { name: 'Hard', exact: true }).click();
+      await page.locator('#games [aria-current]').filter({ hasText: 'Hard' }).waitFor();
+      await page.waitForFunction(() => !document.querySelector('#message').textContent.includes('Loading'));
+      await page.getByRole('link', { name: 'This pair', exact: true }).click();
+      await page.locator('tr.mine').waitFor();
+      await use('#play');
+      await page.waitForSelector('#rank');
+      await use('#rank');
+      assert.equal(requests.filter((r) => r.postDataJSON().action === 'view').length, 3);
+    }
     await page.keyboard.press('Escape');
     assert(await page.locator('#rank').evaluate((el) => document.activeElement === el));
     await use('#rank');
     assert.equal(await page.inputValue('#nickname'), 'Starling');
     await use('#withdraw');
     await page.getByText('Score removed.', { exact: true }).waitFor();
-    assert.equal(requests.length, 3);
+    assert.equal(requests.filter((r) => r.postDataJSON().action !== 'view').length, 3);
     await page.route('**/api/score', (route) => route.fulfill({ status: 429 }));
     await use('#join');
     await page.getByText(/Try again later/).waitFor();

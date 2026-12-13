@@ -68,7 +68,10 @@
   <p id="loading" role="status">Finding a route…</p>
   <main hidden>
     <section class="brief">
-      <div id="edition"></div>
+      <div class="game-label">
+        <div id="edition"></div>
+        <a id="board-link" href="./leaderboard.html" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5m-5 2v6m-5 1h10"/></svg>Leaderboard</a>
+      </div>
       <h1><span id="from"></span><svg viewBox="0 0 88 24" aria-hidden="true"><circle cx="4" cy="12" r="3"/><path d="M13 12h65" stroke-dasharray="2 6"/><path d="m74 5 8 7-8 7"/></svg><span id="to"></span></h1>
       <p id="instruction">Pick a word. Reach the goal in the fewest hops.</p>
     </section>
@@ -83,7 +86,7 @@
       <p id="stats"></p>
       <div class="score-actions">
         <button id="score"><span>Share<b> postcard</b> ↗</span></button>
-        <button id="rank" aria-haspopup="dialog" hidden>Leaderboard</button>
+        <button id="rank" aria-haspopup="dialog" hidden>Post score</button>
         <button id="reveal"><span><b>See </b>shortest path</span></button>
       </div>
       <div id="cross">
@@ -133,6 +136,7 @@
     <p id="rank-puzzle"></p>
     <p id="rank-state" role="status" tabindex="-1"></p>
     <ol id="leaders" aria-label="Top five scores"></ol>
+    <a id="view-board" href="./leaderboard.html">View leaderboard →</a>
     <button id="edit-player" hidden>Edit or remove score</button>
     <form id="rank-form" novalidate>
       <label for="nickname">Username <span>(optional)</span></label>

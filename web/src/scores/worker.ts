@@ -1,7 +1,7 @@
 import { choices } from '../journey';
 import ladder from '../ladder.json';
 import { NN } from '../validate';
-import { buckets, leaders, personal, type Row, remove, save, standing } from './ranking';
+import { buckets, leaders, pageLeaders, personal, type Row, remove, save, standing } from './ranking';
 
 export interface Game {
   start: number;
@@ -86,16 +86,14 @@ async function handle(req: Request, env: Env, day: string) {
   if (req.method !== 'POST' || req.headers.get('Content-Type') !== 'application/json') return reply(400);
   if (!(await env.LIMITER.limit({ key: req.headers.get('CF-Connecting-IP') ?? 'unknown' })).success) return reply(429);
   const body = await read(req).catch(() => null);
-  if (
-    !body ||
-    typeof body.key !== 'string' ||
-    !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(body.key) ||
-    typeof body.board !== 'string'
-  )
+  if (!body || typeof body.board !== 'string') return reply(400);
+  const viewing = body.action === 'view';
+  const anonymous = viewing && body.key === undefined;
+  if (!anonymous && (typeof body.key !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(body.key)))
     return reply(400);
   if (body.day !== day) return reply(409);
   const { board, route, name } = body;
-  if (body.action !== 'remove') {
+  if (!viewing && body.action !== 'remove') {
     if (
       body.action !== 'join' ||
       !Array.isArray(route) ||
@@ -116,6 +114,15 @@ async function handle(req: Request, env: Env, day: string) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([day, board, body.key])));
   const player = btoa(String.fromCharCode(...new Uint8Array(digest)));
   const sql = (query: string, ...args: (string | number)[]) => env.DB.prepare(query).bind(...args);
+  if (viewing) {
+    const [counts, top, own] = await env.DB.batch([
+      sql(buckets, day, board),
+      sql(pageLeaders, anonymous ? '' : player, day, board),
+      ...(anonymous ? [] : [sql(personal, day, board, player)]),
+    ]);
+    const best = (own?.results[0] as Row | undefined)?.hops ?? null;
+    return reply(200, standing(counts.results as { hops: number; n: number }[], top.results as (Row & { mine: number })[], best));
+  }
   if (body.action === 'remove') {
     await env.DB.batch([sql(remove, day, board, player)]);
     return reply(200, { removed: true });

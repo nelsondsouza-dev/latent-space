@@ -12,13 +12,13 @@ wrangler d1 execute DB --config "$preview/wrangler.json" --local --file scripts/
 wrangler dev --config "$preview/wrangler.json" --local --ip 127.0.0.1 --port 8789
 ```
 
-In a second terminal, run `bun run dev --mode leaderboard --host 127.0.0.1 --port 4481 --strictPort` from `web/`. Finish a [Journey](http://127.0.0.1:4481/journey.html) and open Leaderboard. The first submission requires a deliberate choice, including when the name is blank. Run `node test/score-preview.mjs` against a fresh preview to exercise the flow in Chromium. The SQL and service tests run with `bun test` without a Worker login.
+In a second terminal, run `bun run dev --mode leaderboard --host 127.0.0.1 --port 4481 --strictPort` from `web/`. Open the [leaderboard](http://127.0.0.1:4481/leaderboard.html) directly or follow the link above the word pair in [Journey](http://127.0.0.1:4481/journey.html). Choose Post score after finishing to join. The first submission requires a deliberate choice, including when the name is blank. Run `node test/score-preview.mjs` against a fresh preview to exercise the flow in Chromium. The SQL and service tests run with `bun test` without a Worker login.
 
 ## Scoring
 
 - Each UTC day has a board per word pair and model. Switching models enters a separate board for that pair, shared by all four starting models.
 - A submission includes a route of up to 64 hops. The service checks endpoints and every directed step. It rejects hidden words and self-links, and derives the score from the route. Hints are allowed.
-- Each browser keeps a random key for the board. The server saves its day-specific digest, optional display name and best hop count. Retrying cannot add a second score for that key. Equal scores share a rank. The first five rows use the digest to order ties and everyone sees their own rank.
+- Each browser keeps a random key for the board. The server saves its day-specific digest, optional display name and best hop count. Retrying cannot add a second score for that key. Equal scores share a rank. The finish panel shows five scores and the full page shows up to twenty. Both order ties by digest. A returning player sees their own rank even outside the top twenty. Viewing a board writes nothing to the database.
 - Names are public nicknames, with no claim of ownership. Clearing browser storage loses the removal key. A valid route proves a possible result. It cannot prove human play or prevent one person using several browsers.
 - The board resets at midnight UTC. Hourly cleanup deletes older rows in bounded batches. Quota exhaustion can delay cleanup. The service never stores the submitted route or an IP address in D1.
 
