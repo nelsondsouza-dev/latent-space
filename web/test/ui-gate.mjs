@@ -109,7 +109,29 @@ async function checkFinishActions(page) {
   await page.setViewportSize(original);
 }
 
+async function checkMapRecovery(page) {
+  const painted = () =>
+    page.waitForFunction(() => {
+      const image = document.createElement('canvas').getContext('2d');
+      image.drawImage(document.querySelector('#gl'), 0, 0, 300, 150);
+      return image.getImageData(0, 0, 300, 150).data.some((value, i) => i % 4 === 3 && value > 0);
+    });
+  const loseContext = () => page.locator('#gl').evaluate((canvas) => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await painted();
+  await loseContext();
+  await painted();
+  await loseContext();
+  await page.getByRole('alert').filter({ hasText: 'Reload the page' }).waitFor();
+}
+
 async function exercise(page, path) {
+  if (!path.startsWith('index')) {
+    const map = page.getByRole('link', { name: 'Map', exact: true });
+    const destination = new URL(await map.getAttribute('href'), page.url());
+    assert.equal(destination.pathname, '/');
+    assert.equal(destination.searchParams.get('m'), new URL(page.url()).searchParams.get('m'));
+    assert.ok(!destination.searchParams.has('w') && !destination.searchParams.has('vs'), `Map tab should open the overview: ${destination}`);
+  }
   if (path.startsWith('index')) {
     await page.locator('#q').fill('zzqqzz');
     await page.keyboard.press('Enter');
@@ -165,7 +187,8 @@ async function check(context, path, ready, sizes, touch, baseURL) {
   page.setDefaultTimeout(30000);
   console.log(path, touch ? 'touch' : 'mouse');
   if (path.startsWith('index') && !process.argv.includes('--full-map')) await sampleMap(page, baseURL);
-  await page.goto(`/${path}`, { waitUntil: 'domcontentloaded' });
+  const recover = touch && path.startsWith('index');
+  await page.goto(`/${path}${recover ? '?webgl' : ''}`, { waitUntil: 'domcontentloaded' });
   await page.locator(ready).first().waitFor();
   await page.evaluate(axeSource);
   for (const [width, height] of sizes) {
@@ -201,6 +224,7 @@ async function check(context, path, ready, sizes, touch, baseURL) {
     }
   }
   await exercise(page, path);
+  if (recover) await checkMapRecovery(page);
   assert.deepEqual(errors, []);
   await page.close();
 }
