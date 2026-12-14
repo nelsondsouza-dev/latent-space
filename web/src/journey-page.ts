@@ -400,11 +400,10 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   }
 
   button('undo').onclick = () => {
-    if (path.length > 1) {
-      path.pop();
-      switchTo(progress.mix?.via.pop() ?? -1);
-    }
+    path.pop();
+    switchTo(progress.mix?.via.pop() ?? -1);
     draw();
+    el('hub').focus();
   };
   button('reset').onclick = () => {
     el('finish').classList.remove('celebrate');

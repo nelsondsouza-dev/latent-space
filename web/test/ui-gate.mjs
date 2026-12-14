@@ -170,6 +170,19 @@ async function check(context, path, ready, sizes, touch, baseURL) {
   await page.evaluate(axeSource);
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
+    if (path.startsWith('journey')) {
+      for (const selector of ['#instruction', '#options button', '#wheel']) {
+        const visible = await page.locator(selector).evaluateAll(
+          (els) =>
+            els.length > 0 &&
+            els.every((el) => {
+              const box = el.getBoundingClientRect();
+              return box.height > 0 && box.top >= 0 && box.bottom <= innerHeight;
+            }),
+        );
+        if (!visible) console.warn(`Journey opening at ${width}×${height} hides part of ${selector}`);
+      }
+    }
     let baseline;
     const act = (selector) => (touch ? page.locator(selector).tap() : page.locator(selector).click());
     for (const theme of ['light', 'dark']) {
