@@ -563,6 +563,21 @@ dialog button {
   margin: 0;
   white-space: nowrap;
 }
+.actions:has(#next) #reset {
+  border: none;
+  color: var(--ink-dim);
+  padding-inline: 10px;
+}
+.actions #next {
+  gap: 4px;
+  padding-inline: 10px;
+  white-space: nowrap;
+  border-radius: var(--pill);
+}
+.actions #next svg {
+  display: block;
+  width: 16px;
+}
 footer {
   width: 100%;
   font-size: var(--type-small);
@@ -913,7 +928,8 @@ textarea {
     color: var(--ice);
   }
   #options button:hover:not(.goal),
-  .actions button:enabled:hover {
+  .actions button:enabled:hover,
+  .actions #next:hover {
     border-color: var(--ice);
     background: var(--tint);
     color: var(--ink);
@@ -1027,8 +1043,15 @@ textarea {
     min-width: var(--touch);
     height: calc(2 * var(--touch));
   }
+  .pairs #next {
+    gap: 2px;
+    padding: 0;
+  }
+  .pairs #next svg {
+    width: 14px;
+  }
   #layer,
-  #next span {
+  .pairs #next span span {
     display: none;
   }
 
@@ -1175,6 +1198,16 @@ textarea {
   }
   .actions svg {
     display: none;
+  }
+  .actions:has(#next) {
+    flex-wrap: nowrap;
+  }
+  .actions:has(#next) #reset,
+  .actions #next {
+    padding-inline: 2px;
+  }
+  #advance {
+    padding-inline: 9px;
   }
   #share {
     max-width: none;
@@ -1374,7 +1407,7 @@ textarea {
   #today {
     min-width: 5em;
   }
-  .pairs #next span,
+  .pairs #next span span,
   #layer,
   .trail:has(#feedback:not(:empty)) #count {
     display: none;
@@ -1412,6 +1445,11 @@ textarea {
     min-height: max-content;
   }
 }
+@media (min-width: 568px) and (max-width: 740px) and (max-height: 660px), (min-width: 741px) and (max-width: 779px) and (max-height: 430px) {
+  .actions #next span span {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   button,
   #wheel span,
@@ -1437,5 +1475,171 @@ textarea {
   .primary:hover {
     color: #242033;
     background: #ffe6bc;
+  }
+}
+
+#rank {
+  color: var(--ice);
+  padding-inline: 4px;
+}
+#standings {
+  width: min(410px, 94vw);
+  max-height: 92dvh;
+  padding: clamp(16px, 5vw, 24px);
+  font-size: var(--type-ui);
+  overscroll-behavior: contain;
+}
+.rank-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rank-head h2 {
+  margin: 0;
+  font-size: var(--type-heading);
+}
+#rank-close {
+  padding: 0;
+  border-color: transparent;
+  font-size: var(--type-heading);
+}
+#rank-puzzle {
+  margin: 0 0 16px;
+}
+#rank-state {
+  color: var(--gold);
+  font-size: var(--type-body);
+  font-weight: var(--weight-strong);
+}
+#rank-state:empty,
+#leaders:empty {
+  display: none;
+}
+#leaders {
+  padding: 0;
+  margin: 0 0 16px;
+  font-variant-numeric: tabular-nums;
+}
+#leaders li {
+  display: grid;
+  grid-template-columns: 2.2em 1fr auto;
+  gap: var(--gap);
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+  overflow-wrap: anywhere;
+}
+#leaders .mine {
+  color: var(--ice);
+  font-weight: var(--weight-strong);
+}
+#rank-form label span {
+  color: var(--secondary);
+}
+#nickname {
+  display: block;
+  width: 100%;
+  margin-top: var(--gap);
+  padding: 0 12px;
+  min-height: var(--touch);
+  font-size: var(--type-body);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+#nickname::placeholder {
+  color: var(--secondary);
+  opacity: 1;
+}
+#rank-help,
+#edit-player {
+  font-size: var(--type-small);
+}
+#rank-form .score-actions {
+  justify-content: end;
+}
+#rank-form button {
+  font-size: var(--type-ui);
+  padding-inline: 13px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #standings[open] {
+    transition:
+      transform 180ms var(--ease-out),
+      opacity 150ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(5px) scale(0.98);
+    }
+  }
+}
+
+#finish .score-actions b {
+  font-weight: inherit;
+}
+@media (max-width: 399px), (max-height: 660px) and (max-width: 840px) {
+  #finish:not(.shortest) .score-actions:has(#rank:not([hidden])) {
+    gap: 5px;
+    font-size: var(--type-small);
+  }
+  #finish:not(.shortest) .score-actions:has(#rank:not([hidden])) #score {
+    padding-inline: 9px;
+  }
+  #finish:not(.shortest) .score-actions:has(#rank:not([hidden])) b {
+    display: none;
+  }
+  #reveal span::first-letter {
+    text-transform: uppercase;
+  }
+}
+@media (max-height: 430px) {
+  #standings {
+    padding: 8px 16px 12px;
+  }
+  #rank-help,
+  #rank-puzzle {
+    margin: 6px 0;
+  }
+  #rank-help {
+    line-height: 1.35;
+  }
+}
+
+.game-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+.game-label #edition {
+  width: auto;
+}
+#board-link {
+  flex: none;
+  position: relative;
+  margin: -14px 0 -14px 8px;
+  padding: 0 4px;
+  gap: 5px;
+  font-size: var(--type-small);
+  font-weight: var(--weight-strong);
+  color: var(--ice);
+}
+#board-link svg {
+  width: 16px;
+  height: 16px;
+}
+#view-board {
+  padding: 0;
+  color: var(--ice);
+  font-size: var(--type-small);
+  margin-inline-end: 10px;
+}
+@media (max-width: 359px), (max-height: 660px) and (min-width: 568px) {
+  .game-label:has(#board-link:not([hidden])) #edition {
+    letter-spacing: normal;
+  }
+  #board-link {
+    font-size: var(--type-meta);
+    margin-left: 4px;
   }
 }

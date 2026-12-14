@@ -87,12 +87,26 @@ async function exercise(page, path) {
           return [x, y, width, height];
         }),
       );
+    assert(await page.locator('#rank').evaluate((button) => button.hidden), 'static build exposed the local score service');
     const before = await positions();
     assert.equal(before.length, 3);
     await page.locator('#wheel').press('ArrowDown');
     await page.waitForURL('**&mix=1');
     await settle(page);
     assert.deepEqual(await positions(), before, 'model change shifted the board');
+    const next = page.getByRole('link', { name: 'Next pair', exact: true });
+    const destination = await next.getAttribute('href');
+    for (let hop = 0; hop < 4 && (await page.locator('#board').isVisible()); hop++) {
+      if (await page.locator('#hint').isEnabled()) await page.locator('#hint').press('Enter');
+      await page.locator('#options .goal, #options .suggested').first().press('Enter');
+    }
+    await page.locator('#advance + #next').waitFor();
+    await page.locator('#advance').press('Tab');
+    assert.ok(await next.evaluate((el) => document.activeElement === el));
+    assert.equal(await next.getAttribute('href'), destination);
+    await page.locator('#reset').press('Enter');
+    await page.locator('.pairs #next').waitFor();
+    assert.equal(await next.getAttribute('href'), destination);
   } else if (path.startsWith('compare')) {
     const option = page.locator('#chart button[aria-pressed=false]').first();
     const id = await option.getAttribute('data-id');

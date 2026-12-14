@@ -36,19 +36,22 @@ export function roundFor(search: string, now: Date, tiers: Challenge[][]) {
   const level = tiers.findIndex((tier) => tier.includes(game));
   const pool = tiers[level] ?? challenges;
   const variants = pool.filter((c) => c.from === game.from && c.to === game.to);
-  const other = variants[(variants.indexOf(game) + 1) % variants.length];
-  const alternatives = pool.filter((c) => c.from !== game.from);
-  const another = alternatives[Math.floor(Math.random() * alternatives.length)];
+  const count = variants.length;
+  const other = variants[(variants.indexOf(game) + 1) % count];
   // The same index across tiers pins a full run even if a player crosses midnight.
   const slot = pool.indexOf(game);
-  const next = level < 0 ? opener : (tiers[level + 1]?.[slot] ?? tiers[0][(slot + pool.length - 4) % pool.length]);
+  // Walk backward through prior pairs. After a full lap, rotate to the next model variant.
+  const previous = (slot + pool.length - count) % pool.length;
+  const another = pool[slot < count ? pool.length - count + ((slot + 1) % count) : previous];
+  const nextLevel = (level + 1) % tiers.length;
+  const next = level < 0 ? opener : tiers[nextLevel][nextLevel === 0 ? previous : slot];
   return {
     game,
     variants,
     other,
     another,
     next,
-    action: level === 2 ? 'Another Easy' : `Play ${names[level + 1]}`,
+    action: `Play ${names[nextLevel]}`,
     level: names[level] ?? '',
     daily: level >= 0 && game === daily(now, pool),
     opener: game === opener,
