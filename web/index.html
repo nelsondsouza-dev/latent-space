@@ -175,7 +175,9 @@
       <h2>How it works</h2>
       <p>Every model reads each word in the sentence "The word is &hellip;", and the hidden state at the word's last token is taken at the layer where nearby words share a WordNet category most often. The words are laid out in 3D with AlignedUMAP, fitted jointly across models so a word keeps its place from one model to the next. The model map places models by linear CKA similarity of those representations. Only public open-weight models are used, and the pipeline is open source.</p>
     </main>
-    <p id="fail" hidden>This needs WebGPU or WebGL2, which this browser does not offer.</p>
+    <p id="fail" role="alert" hidden
+      data-lost="The map lost its graphics connection. Reload the page to try again."
+      data-load="The data could not be loaded. Check your connection and reload.">This needs WebGPU or WebGL2, which this browser does not offer.</p>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

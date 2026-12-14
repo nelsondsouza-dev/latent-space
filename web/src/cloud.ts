@@ -63,6 +63,7 @@ export class Cloud {
   private glow: Float32Array;
   private attrs: InstancedBufferAttribute[];
   private fade = 0;
+  dirty = true;
   private fadeGoal = 1;
   private pendingSwap: Float32Array | null = null;
 
@@ -170,20 +171,18 @@ export class Cloud {
   /** First model: points rise out of a shrunken, noisy copy of themselves. */
   enter(positions: Float32Array): void {
     this.rest = positions;
-    this.setAttr(1, positions);
-    for (let i = 0; i < this.n; i++) {
-      const s = 0.18;
-      for (let k = 0; k < 3; k++) this.from[i * 3 + k] = positions[i * 3 + k] * s + (this.noise[(i + k * 977) % this.n] - 0.5) * 0.08;
-      this.delay[i] = this.noise[i];
-    }
     if (this.reducedMotion) {
       this.from.set(positions);
     } else {
+      this.delay.set(this.noise);
+      for (let i = 0; i < this.n; i++) {
+        for (let k = 0; k < 3; k++) this.from[i * 3 + k] = positions[i * 3 + k] * 0.18 + (this.noise[(i + k * 977) % this.n] - 0.5) * 0.08;
+      }
       this.spring.x = 0;
       this.spring.v = 0;
     }
     this.markAll();
-    this.fade = 0;
+    this.fade = this.reducedMotion ? 1 : 0;
     this.fadeGoal = 1;
   }
 
@@ -238,7 +237,6 @@ export class Cloud {
       delay[i] = inflight[i] ? 0 : Math.min(1, 0.72 * (1 - Math.sqrt(len[i] / maxLen)) + 0.28 * this.noise[i]);
     }
     this.rest = next;
-    this.setAttr(1, next);
     this.markAll();
     spring.x = 0;
     spring.v = den > 0 ? Math.min(MORPH_OMEGA, Math.max(0, (num / den) * (1 - STAGGER))) : 0;
@@ -257,18 +255,21 @@ export class Cloud {
   }
 
   setViewport(heightCss: number, fovDeg: number, pixelRatio: number): void {
+    this.dirty = true;
     this.uDpr.value = pixelRatio;
     this.uPxScale.value = (2 * Math.tan((fovDeg * Math.PI) / 360)) / heightCss;
   }
 
   /** index < 0 clears hover. */
   setHover(index: number): void {
+    this.dirty = true;
     if (index >= 0) this.uHover.value = index;
     this.hoverSpring.goal = index >= 0 ? 1 : 0;
   }
 
   /** Highlight a set of points and dim the rest; empty clears. */
   setFocus(indices: number[], weights: number[]): void {
+    this.dirty = true;
     this.glow.fill(0);
     indices.forEach((idx, k) => {
       this.glow[idx] = weights[k];
@@ -281,15 +282,20 @@ export class Cloud {
     return this.spring.settled && this.pendingSwap === null && this.fadeGoal === 1;
   }
 
+  get still(): boolean {
+    return this.reducedMotion && this.settled && this.fade > 0.999 && this.focusSpring.settled && this.hoverSpring.settled;
+  }
+
   update(dt: number, time: number, camDist: number): void {
     this.uTime.value = time;
     this.uDist.value = camDist;
     this.uPx.value = POINT_PX * Math.min(2.75, Math.max(0.6, (2.45 / camDist) ** 0.57));
     this.spring.step(dt);
     this.uX.value = this.spring.x;
-    this.hoverSpring.step(dt);
+    const feedback = this.reducedMotion ? 2 : dt;
+    this.hoverSpring.step(feedback);
     this.uHoverMix.value = this.hoverSpring.x;
-    this.focusSpring.step(dt);
+    this.focusSpring.step(feedback);
     this.uFocus.value = this.focusSpring.x;
     // At close range even a small world-space drift puts the visible dot
     // outside its projected label and hit target. Ease it out as we approach.
@@ -302,7 +308,6 @@ export class Cloud {
     if (this.pendingSwap && this.fade < 0.03) {
       this.from.set(this.pendingSwap);
       this.rest = this.pendingSwap;
-      this.setAttr(1, this.pendingSwap);
       this.spring.x = 1;
       this.spring.v = 0;
       this.markAll();
@@ -311,11 +316,9 @@ export class Cloud {
     }
   }
 
-  private setAttr(slot: number, data: Float32Array): void {
-    this.attrs[slot].array = data;
-  }
-
   private markAll(): void {
+    this.attrs[1].array = this.rest;
+    this.dirty = true;
     for (const a of this.attrs) a.needsUpdate = true;
   }
 }
