@@ -323,57 +323,60 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     el('distance').textContent = away;
     el('current').textContent = words[at];
     el('current').style.setProperty('--word-fit', `${10 / Math.max(5, words[at].length)}rem`);
-    const suggested = hints.includes(at) ? hint(rows, dist, at) : undefined;
-    button('hint').disabled = dist[at] < 1 || suggested !== undefined || choices(rows, at).includes(goal);
+    const visible = choices(rows, at).filter((word) => word !== at);
+    const closer = visible.filter((word) => dist[word] === left - 1);
+    const count = closer.length;
+    const clue = left < 0 ? 'Undo this hop' : count ? `${count} of ${visible.length} get${count === 1 ? 's' : ''} you closer` : 'None here · Switch models';
+    el('instruction').children[0].textContent = clue;
+    const suggested = hints.includes(at) ? closer[0] : undefined;
+    button('hint').disabled = left < 1 || suggested !== undefined || visible.includes(goal);
     const prev = dist[path[path.length - 2]];
-    const warmer = dist[at] >= 0 && dist[at] < prev;
+    const warmer = left >= 0 && left < prev;
     el('feedback').classList.toggle('warm', warmer);
-    if (moved && !reduced.matches && dist[at] !== prev) {
+    if (moved && !reduced.matches && left !== prev) {
       edge.className = warmer ? 'warm' : 'cold';
       const scene = el(edge.className) as HTMLTemplateElement;
       edge.append(scene.content.cloneNode(true));
     }
-    let message = hops === 0 ? `Rank 1 is closest to ${words[at]}` : dist[at] < prev ? 'Warmer ↑' : dist[at] > prev ? 'Colder ↓' : 'Same distance';
+    let message = hops === 0 ? `Rank 1 is closest to ${words[at]}` : left < prev ? 'Warmer ↑' : left > prev ? 'Colder ↓' : 'Same distance';
     if (suggested !== undefined) message = `Try “${words[suggested]}”`;
-    if (dist[at] === 1) message = choices(rows, at).includes(goal) ? 'The goal is in reach!' : 'One hop away on another model';
-    if (dist[at] < 0) message = 'Dead end · Undo to get back on track';
+    if (left === 1) message = count ? 'The goal is in reach!' : 'One hop away on another model';
+    if (left < 0) message = 'Dead end · Undo to get back on track';
     if (switched) message += ' · Model switched';
     if (unsavedMix && suggested === undefined) message = 'Next hop replaces saved mix';
     el('feedback').textContent = message;
     routeSummary();
-    el('feedback').setAttribute('aria-label', `${words[at]}, ${el('count').textContent}. ${away}. ${message}`);
+    el('feedback').setAttribute('aria-label', `${words[at]}, ${el('count').textContent}. ${away}. ${message}. ${clue}`);
     options.replaceChildren();
-    choices(rows, at)
-      .filter((word) => word !== at)
-      .forEach((word, i) => {
-        const b = document.createElement('button');
-        const rank = document.createElement('small');
-        rank.textContent = String(i + 1).padStart(2, '0');
-        b.append(rank, ` ${words[word]}`);
-        if (words[word].length >= 12) b.dataset.long = '';
-        b.setAttribute('aria-label', `Rank ${rank.textContent} ${words[word]}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`);
-        b.className = word === goal ? 'goal' : suggested === word ? 'suggested' : path.includes(word) ? 'visited' : '';
-        b.onclick = (e) => {
-          const from = e.detail && !reduced.matches && b.getBoundingClientRect();
-          unsavedMix = false;
-          mix?.via.push(active());
-          path.push(word);
-          draw(!!e.detail);
-          if (word === goal) el('finish').classList.add('celebrate');
-          else if (!e.detail) options.querySelector('button')?.focus();
-          else {
-            el('hub').focus();
-            if (from) {
-              const current = el('current');
-              const to = current.getBoundingClientRect();
-              const x = from.x + (from.width - to.width) / 2 - to.x;
-              const y = from.y + (from.height - to.height) / 2 - to.y;
-              flight = current.animate([{ transform: `translate(${x}px, ${y}px) scale(.7)` }, { transform: 'none' }], { duration: 280, easing });
-            }
+    visible.forEach((word, i) => {
+      const b = document.createElement('button');
+      const rank = document.createElement('small');
+      rank.textContent = String(i + 1).padStart(2, '0');
+      b.append(rank, ` ${words[word]}`);
+      if (words[word].length >= 12) b.dataset.long = '';
+      b.setAttribute('aria-label', `Rank ${rank.textContent} ${words[word]}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`);
+      b.className = word === goal ? 'goal' : suggested === word ? 'suggested' : path.includes(word) ? 'visited' : '';
+      b.onclick = (e) => {
+        const from = e.detail && !reduced.matches && b.getBoundingClientRect();
+        unsavedMix = false;
+        mix?.via.push(active());
+        path.push(word);
+        draw(!!e.detail);
+        if (word === goal) el('finish').classList.add('celebrate');
+        else if (!e.detail) options.querySelector('button')?.focus();
+        else {
+          el('hub').focus();
+          if (from) {
+            const current = el('current');
+            const to = current.getBoundingClientRect();
+            const x = from.x + (from.width - to.width) / 2 - to.x;
+            const y = from.y + (from.height - to.height) / 2 - to.y;
+            flight = current.animate([{ transform: `translate(${x}px, ${y}px) scale(.7)` }, { transform: 'none' }], { duration: 280, easing });
           }
-        };
-        options.append(b);
-      });
+        }
+      };
+      options.append(b);
+    });
   }
 
   button('undo').onclick = () => {
