@@ -8,9 +8,11 @@ const ID = 'G-R48SCN885F';
 const EUROPE = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ');
 
 // Runs the same-origin init file against a page whose address carries visitor words.
-function init() {
+function init(referrer = 'https://adaptiveweights.com/compare.html?w=zebra#note') {
   const sandbox: Record<string, unknown> = {
-    location: { origin: 'https://adaptiveweights.com', pathname: '/compare.html', search: '?w=secret&track=words', hash: '#note=private' },
+    URL,
+    location: { href: 'https://adaptiveweights.com/compare.html?w=secret&track=words#note=private' },
+    document: { referrer, title: 'Compare · Latent Space · adaptiveweights.com' },
   };
   sandbox.window = sandbox;
   runInNewContext(read('../public/ga.js'), sandbox);
@@ -29,9 +31,21 @@ describe('init file', () => {
     expect(EUROPE).toHaveLength(32);
     expect(layer.findIndex((e) => e[0] === 'config')).toBeGreaterThan(1);
   });
+  test('an external referrer is cut to origin and path, and an empty one stays empty', () => {
+    const referrer = (r: string) => (init(r).find((e) => e[0] === 'set') as unknown[])[1].page_referrer;
+    expect(referrer('https://example.com/search?q=private#x')).toBe('https://example.com/search');
+    expect(referrer('')).toBe('');
+  });
   test('the page address sent with every event is origin and path only, with Google signals off', () => {
     const set = layer.find((e) => e[0] === 'set');
-    expect(set).toEqual(['set', { page_location: 'https://adaptiveweights.com/compare.html' }]);
+    expect(set).toEqual([
+      'set',
+      {
+        page_location: 'https://adaptiveweights.com/compare.html',
+        page_referrer: 'https://adaptiveweights.com/compare.html',
+        page_title: 'Compare · Latent Space · adaptiveweights.com',
+      },
+    ]);
     expect(layer.findIndex((e) => e[0] === 'js')).toBeGreaterThan(layer.indexOf(set as unknown[]));
     expect(layer.find((e) => e[0] === 'config')).toEqual(['config', ID, { allow_google_signals: false, allow_ad_personalization_signals: false }]);
   });

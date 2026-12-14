@@ -1,5 +1,6 @@
-// Google Analytics 4. Consent defaults come before the tag loads. The page address sent with every event is origin and path
-// only: the query and hash can carry words the visitor chose.
+// Google Analytics 4. Consent defaults come before the tag loads. The page address and referrer sent with every event are
+// origin and path only, and the title is the one the HTML ships with: queries, hashes and the Journey title can carry
+// words the visitor chose.
 window.dataLayer = window.dataLayer || [];
 function gtag() {
   dataLayer.push(arguments);
@@ -10,7 +11,15 @@ gtag('consent', 'default', {
   analytics_storage: 'denied',
   region: 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' '),
 });
-gtag('set', { page_location: location.origin + location.pathname });
+const bare = (url) => {
+  try {
+    const u = new URL(url);
+    return u.origin + u.pathname;
+  } catch {
+    return '';
+  }
+};
+gtag('set', { page_location: bare(location.href), page_referrer: bare(document.referrer), page_title: document.title });
 gtag('js', new Date());
 gtag('config', 'G-R48SCN885F', {
   allow_google_signals: false,
