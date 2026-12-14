@@ -369,6 +369,7 @@ textarea {
 }
 #anchor {
   display: inline;
+  scroll-margin-top: var(--gap);
   color: var(--ice);
   padding: 0;
   font-weight: inherit;

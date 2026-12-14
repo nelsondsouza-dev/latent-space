@@ -95,6 +95,13 @@ try {
       await ready(word);
       await inView(page.locator('#result'));
     }
+    await search('july');
+    await ready('july');
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goBack();
+    await ready('italy');
+    assert.ok(await anchor.evaluate((el) => el === document.activeElement && el.getBoundingClientRect().top >= 0));
+    assert.ok(await page.locator('#result').evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight));
     assert.equal(requests.filter((r) => r.isNavigationRequest()).length, 1, 'Only reload should request a document');
     for (const r of requests) {
       assert.equal(new URL(r.url()).search, '');

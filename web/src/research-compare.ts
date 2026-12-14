@@ -128,7 +128,11 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     }
     lists.inert = false;
     draw();
-    if (document.activeElement === anchor) get('#result').scrollIntoView({ block: 'nearest' });
+    if (document.activeElement === anchor) {
+      // Back can restore a scroll position from a different orientation without changing focus.
+      anchor.scrollIntoView({ block: 'nearest' });
+      get('#result').scrollIntoView({ block: 'nearest' });
+    }
   }
   // All models are in the loaded block. Keep both native controls mounted and focused.
   function draw() {
