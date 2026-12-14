@@ -332,7 +332,8 @@
 +    test.textContent='Can you get back from '+f.track+' to '+word+'? →';
 +    test.href='./human.html?'+new URLSearchParams({chapter:'return',route:word+'.'+f.track,model:models[witness].id,version});
      const { seen, first } = inPair ? evidence(index, rows, f) : { seen: ranks.filter(Boolean).length, first: ranks.filter((r) => r === 1).length };
-     history.replaceState(null, '', link(f).replace('./compare.html', location.pathname));
+-    history.replaceState(null, '', link(f).replace('./compare.html', location.pathname));
++    history.replaceState(null, '', link(f).replace('./compare.html', location.pathname) + (q.has('backTrail') ? '&backTrail=1' : ''));
      status.textContent = inPair ? '' : 'Choose a word in either list to save this comparison.';
 --- a/src/round.ts
 +++ b/src/round.ts

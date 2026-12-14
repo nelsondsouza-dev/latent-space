@@ -51,5 +51,5 @@ const graph = (() => {
     cache.set(key, found);
     return found;
   }
-  return { ensure, row, routes, has: (w) => ids.has(w), models, edition, words };
+  return { ensure, row, routes, has: (w) => ids.has(w), wordId: (w) => ids.get(w), models, edition, words };
 })();

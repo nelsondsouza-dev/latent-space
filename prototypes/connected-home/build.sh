@@ -9,7 +9,10 @@ for file in node_modules/.bin/vite public/data/models.json public/research/index
 done
 work=$(mktemp -d "${TMPDIR:-/tmp}/connected-home.XXXXXXXX")
 echo "Preview workspace $work"
-git -C "$root" archive HEAD:web | tar -x -C "$work"
+# The preview patch targets this exact web tree. Later Journey changes can
+# otherwise invalidate it even when the prototype files are unchanged.
+base=fa2911623fc25a7aef19c6fd96d9705ae29b2b89
+git -C "$root" archive "$base:web" | tar -x -C "$work"
 cd "$work"
 git apply --no-index "$here/shell.patch"
 cp -R "$here/public" "$here/test" "$here"/*.cjs "$here/home-template.html" .

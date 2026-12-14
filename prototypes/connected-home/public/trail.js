@@ -47,8 +47,10 @@
   function focusPair() {
     let pair;
     if (S.step === 'done') pair = ['household', 'home'];
-    else if (S.step === 'detour') pair = ['kitchen', 'household'];
-    else if (reverse()) pair = has('kitchen', S.mid) ? [S.mid, 'home'] : ['kitchen', S.mid];
+    else if (reverse()) {
+      const via = S.step === 'detour' ? 'household' : S.mid;
+      pair = S.firstLeg ? ['kitchen', via] : [via, 'home'];
+    }
     else if (['via', 'arrived', 'predict'].includes(S.step)) pair = [S.mid, 'kitchen'];
     else pair = ['home', S.mid];
     return S.flip ? pair.reverse() : pair;
@@ -74,6 +76,10 @@
     if (s.step === 'done' && limit < 9) s.limit = 10;
     if (['clear', 'stuck'].includes(s.step))
       s.step = has('kitchen', s.mid, phi, s.limit) && has(s.mid, 'home', phi, s.limit) ? 'clear' : 'stuck';
+    // A cutoff changes the evidence, not the pair under investigation.
+    const via = s.step === 'detour' ? 'household' : s.mid;
+    const start = q.get(s.flip ? 'to' : 'from');
+    s.firstLeg = start === 'kitchen' || (start !== via && (s.step === 'detour' || !has('kitchen', via, phi, s.limit)));
     return s;
   }
   function href(idx) {
@@ -257,7 +263,7 @@
     const reason = clear
       ? `Kitchen lists ${m} at #${rank('kitchen', m)}, and ${m} lists home at #${rank(m, 'home')}.`
       : !has('kitchen', m)
-        ? `${m} ranks ninth for kitchen. Only eight words can be used.`
+        ? 'Kitchen lists household ninth. Only eight words can be used.'
         : `Kitchen lists ${m} fifth. But <b>home</b> is missing from ${m}’s top ten.`;
     return (
       ribbon(a, b, done ? 'household' : m) +
@@ -316,7 +322,7 @@
       title(
         '05 / 05 · Learnings',
         'Closeness has a direction.',
-        `Each word has its own nearest neighbours. Only <b>${both} of 28</b> models list this pair both ways with ${S.limit} choices per step.`,
+        `Each word has its own nearest neighbours. With ${S.limit} choices per step, <b>${both} of 28</b> models list this pair both ways.`,
       ) +
       `<div id="census">${row(x, y, direct)}${row(y, x, other)}<p class="key">One dot per model · Ring marks Phi · Filled means listed</p>
  <label id="cutline">Choices per step<input aria-label="Choices per step" id="range" type="range" min="8" max="10" value="${S.limit}"><output>${S.limit}</output></label></div>
@@ -454,13 +460,13 @@
         return changeTo(tab, { flip: !S.flip }, false);
       case 'detour':
       case 'backgame':
-        return changeTo(1, { step: 'detour' });
+        return changeTo(1, { step: 'detour', firstLeg: true });
       case 'widen':
         return changeTo(1, { limit: 9, miss: '' }, false);
       case 'pick': {
         const w = node.dataset.w;
         if (S.step === 'detour') {
-          if (has('kitchen', w) && has(w, 'home')) return changeTo(0, { step: 'done', wide: false });
+          if (has('kitchen', w) && has(w, 'home')) return changeTo(0, { step: 'done', firstLeg: false, wide: false });
         } else if (S.step === 'via') {
           if (w === 'kitchen') return changeTo(1, { step: 'arrived' });
         } else if (has('home', w) && has(w, 'kitchen')) return changeTo(1, { step: 'via', mid: w });
@@ -470,7 +476,11 @@
       case 'yes':
       case 'no':
       case 'trace':
-        return changeTo(2, { step: has('kitchen', S.mid) && has(S.mid, 'home') ? 'clear' : 'stuck', guess: key === 'trace' ? '' : key });
+        return changeTo(2, {
+          step: has('kitchen', S.mid) && has(S.mid, 'home') ? 'clear' : 'stuck',
+          firstLeg: !has('kitchen', S.mid),
+          guess: key === 'trace' ? '' : key,
+        });
       case 'wide':
       case 'turn':
       case 'pause':
@@ -518,10 +528,11 @@
     main.addEventListener('input', (e) => {
       if (e.target.id !== 'range') return;
       const range = e.target;
+      if (S.limit !== +range.value) S.guess = '';
       S.limit = +range.value;
       if (S.step === 'done' && S.limit < 9) {
         S.step = 'detour';
-        S.flip = false;
+        S.firstLeg = false;
       }
       if (S.miss && !has(S.step === 'detour' ? 'kitchen' : S.step === 'via' ? S.mid : 'home', S.miss)) S.miss = '';
       if (['clear', 'stuck'].includes(S.step)) S.step = has('kitchen', S.mid) && has(S.mid, 'home') ? 'clear' : 'stuck';
@@ -859,10 +870,11 @@
   }
 
   function startRibbon() {
-    const canvas = $('#ribbon canvas'),
-      broken = S.step === 'stuck';
-    const reverseTrip = reverse(),
-      breakFirst = !has('kitchen', S.mid);
+    const canvas = $('#ribbon canvas');
+    // Journey replays the outward trip even after Experiments tested its reverse.
+    const reverseTrip = S.step === 'done' || (tab === 2 && reverse());
+    const breakFirst = !has('kitchen', S.mid);
+    const broken = reverseTrip && S.step !== 'done' && (breakFirst || !has(S.mid, 'home'));
     let seed = 4421;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const dust = Array.from({ length: 5400 }, (_, i) => [

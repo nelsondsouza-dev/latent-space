@@ -6,7 +6,7 @@ One question follows you around the five tabs. If a model lets you walk from hom
 
 Use the normal locked web dependencies and Chromium from [Contributing](../../CONTRIBUTING.md). This preview also needs a matching **real** dataset and research index in `web/public/data` and `web/public/research`. The small fixtures cannot answer the question. If those files and dependencies live in another checkout, set `WEB_ROOT` to that checkout’s absolute web directory.
 
-From the repository root run `bash prototypes/connected-home/build.sh`. The script exports the committed web source into a temporary directory, applies the preview changes there and checks the rankings and TypeScript. Change to the printed preview workspace. Serve only its dist directory.
+From the repository root run `bash prototypes/connected-home/build.sh`. The script exports the web source at `fa29116` into a temporary directory, applies the preview changes there and checks the rankings and TypeScript. The fixed base keeps the experiment reproducible as Journey evolves. If you have a shallow clone, fetch the history through that commit first. Change to the printed preview workspace. Serve only its dist directory.
 
 ```sh
 python3 -m http.server 14793 --bind 127.0.0.1 --directory dist

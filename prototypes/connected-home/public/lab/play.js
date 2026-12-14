@@ -507,7 +507,7 @@ function edge(i, index, j) {
             'follow',
             `<span>${n + 1} &nbsp; ${s}</span><small>${n >= k ? 'Outside cutoff' : s === next ? 'On path' : s === src() ? 'Origin' : 'Explore →'}</small>`,
             'list' + (s === next ? ' chosen' : ''),
-            s,
+            graph.wordId(s),
           ),
         )
         .join('') +
@@ -694,16 +694,21 @@ function navigate(act, v) {
       sheet.close();
       update();
       break;
-    case 'follow':
+    case 'follow': {
+      // Buttons carry a vocabulary index. Never render a word supplied by the DOM.
+      if (!/^\d+$/.test(v) || !Number.isSafeInteger(i)) return;
+      const selected = graph.words[i];
+      if (!selected) return;
       sheet.close();
-      if (v !== src() && v !== dst()) {
+      if (selected !== src() && selected !== dst()) {
         origin = src();
-        answer = v;
+        answer = selected;
         note = '';
         reverse = false;
         reveal();
       }
       break;
+    }
     case 'keep':
       keep();
       break;
