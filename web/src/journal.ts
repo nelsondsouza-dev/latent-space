@@ -51,7 +51,8 @@ export function journal(index: Index, study: Study) {
  </section>
  <section id="community"><h2>From readers</h2>${reviewed || '<p>Found a pattern or a counterexample? Save it in Compare and propose it from your notebook. Reviewed findings appear here.</p>'}
  <a href="./compare.html">Explore a word →</a></section>
- <section id="notebook"></section>${method(index)}`;
+ <section id="notebook"></section>${method(index)}
+ <p class="privacy">This site uses Google Analytics to count visits and see which features get used. It sets cookies outside Europe only, never in the EU, EEA, UK or Switzerland. It never sends words you type, your notes or your searches.</p>`;
   if (fields && showFields) {
     get('#directions').before(fields);
     fields.hidden = false;

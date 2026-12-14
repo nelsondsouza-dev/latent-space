@@ -6,6 +6,7 @@ import { postcard } from './journey-postcard';
 import { modelWheel } from './journey-wheel';
 import { loadLadder, type Round, roundFor } from './round';
 import { leaderboard } from './scores/dialog';
+import { track } from './track';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const button = el<HTMLButtonElement>;
@@ -71,6 +72,7 @@ function notify(text: string) {
 }
 
 async function share(text: string, status: Element, copy = false) {
+  track('share_used');
   if (!copy && navigator.share) {
     try {
       await navigator.share({ text });
@@ -380,10 +382,13 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
         b.onclick = (e) => {
           unsavedMix = false;
           mix?.via.push(active());
+          if (path.length === 1) track('journey_started');
           path.push(word);
           draw(e.detail !== 0);
-          if (word === goal) el('finish').classList.add('celebrate');
-          else if (e.detail === 0) options.querySelector('button')?.focus();
+          if (word === goal) {
+            track('journey_finished');
+            el('finish').classList.add('celebrate');
+          } else if (e.detail === 0) options.querySelector('button')?.focus();
           else if (!reduced.matches) {
             el('current').animate(
               [

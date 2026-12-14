@@ -20,6 +20,7 @@ import { ComparePanel } from './panel';
 import { Rail } from './rail';
 import { Search, WordIndex } from './search';
 import { sentenceTrace } from './trace';
+import { track } from './track';
 import { readView, writeView } from './url';
 
 const FIRST_MODEL = 0;
@@ -299,6 +300,7 @@ async function main(): Promise<void> {
     const flipped = slots?.includes(i) ?? false;
     if (slots && !flipped) slots = slots[0] === current ? [i, slots[1]] : [slots[0], i]; // the shown slot takes the new model
     current = i;
+    track('model_changed', { model: models.models[i].id });
     depth.show(slots ? undefined : models.models[i]);
     pendingPartner++;
     orbit.setHomeCentre(homeCentre(i, pos), reduced);
@@ -319,6 +321,7 @@ async function main(): Promise<void> {
     const pos = await load(j);
     if (request !== pendingPartner) return;
     if (!pos) return syncPicker();
+    if (!slots) track('compare_opened', { model: models.models[current].id, vs: models.models[j].id });
     slots = [current, j];
     const restore = depth.step >= 0 && cache.get(current);
     depth.show();
@@ -405,6 +408,7 @@ async function main(): Promise<void> {
   rail.setCurrent(current, true);
   cloud.enter(sampled ?? first);
   document.body.classList.add('ready');
+  for (const a of document.querySelectorAll('a.intro')) a.addEventListener('click', () => track('film_link_followed'));
   // A shared link: word first (the camera jumps to it), then the exact camera, then the comparison.
   if (view.w) {
     const idx = search.find(view.w.toLowerCase());

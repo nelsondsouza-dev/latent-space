@@ -84,7 +84,7 @@ PY
     cp "$WORK/$f" "$OUT/$f" || refuse "cannot copy $f"
   done
 fi
-for f in "${pages[@]}" _headers favicon.svg og.png robots.txt sitemap.xml; do
+for f in "${pages[@]}" _headers ga.js favicon.svg og.png robots.txt sitemap.xml; do
   [ -f "$DIST/$f" ] || refuse "build output lacks $f"
   cp "$DIST/$f" "$OUT/$f" || refuse "cannot copy $f"
 done
@@ -122,7 +122,7 @@ done
 if [ $preview -eq 1 ]; then printf 'User-agent: *\nDisallow: /\n' >"$OUT/robots.txt"; fi
 
 # Allowlist: only the files above and the referenced bundles, under the per-file limit.
-declare -A allowed=([index.html]=1 [journey.html]=1 [_headers]=1 [favicon.svg]=1 [og.png]=1 [robots.txt]=1 [sitemap.xml]=1)
+declare -A allowed=([index.html]=1 [journey.html]=1 [_headers]=1 [ga.js]=1 [favicon.svg]=1 [og.png]=1 [robots.txt]=1 [sitemap.xml]=1)
 for f in "${pages[@]}" "${research_files[@]}"; do allowed["$f"]=1; done
 for f in "${data_files[@]}"; do allowed["data/$f"]=1; done
 for f in "${asset_files[@]}"; do allowed["$f"]=1; done

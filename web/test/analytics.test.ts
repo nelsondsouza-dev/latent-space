@@ -1,0 +1,70 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { track } from '../src/track';
+
+const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8');
+const ID = 'G-R48SCN885F';
+const EUROPE = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ');
+
+// Runs the same-origin init file against a page whose address carries visitor words.
+function init() {
+  const sandbox: Record<string, unknown> = {
+    location: { origin: 'https://adaptiveweights.com', pathname: '/compare.html', search: '?w=secret&track=words', hash: '#note=private' },
+  };
+  sandbox.window = sandbox;
+  runInNewContext(read('../public/ga.js'), sandbox);
+  return (sandbox.dataLayer as ArrayLike<unknown>[]).map((entry) => [...entry]);
+}
+
+describe('init file', () => {
+  const layer = init();
+  test('consent defaults come first: ads denied everywhere, analytics denied only in Europe', () => {
+    expect(layer[0]).toEqual([
+      'consent',
+      'default',
+      { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' },
+    ]);
+    expect(layer[1]).toEqual(['consent', 'default', { analytics_storage: 'denied', region: EUROPE }]);
+    expect(EUROPE).toHaveLength(32);
+    expect(layer.findIndex((e) => e[0] === 'config')).toBeGreaterThan(1);
+  });
+  test('the page address sent with every event is origin and path only, with Google signals off', () => {
+    const set = layer.find((e) => e[0] === 'set');
+    expect(set).toEqual(['set', { page_location: 'https://adaptiveweights.com/compare.html' }]);
+    expect(layer.findIndex((e) => e[0] === 'js')).toBeGreaterThan(layer.indexOf(set as unknown[]));
+    expect(layer.find((e) => e[0] === 'config')).toEqual(['config', ID, { allow_google_signals: false, allow_ad_personalization_signals: false }]);
+  });
+});
+
+describe('track helper', () => {
+  test('does nothing when the tag is blocked or throws', () => {
+    Object.assign(globalThis, { window: {} });
+    expect(() => track('journey_started')).not.toThrow();
+    Object.assign(globalThis, {
+      window: {
+        gtag: () => {
+          throw new Error('blocked');
+        },
+      },
+    });
+    expect(() => track('journey_started')).not.toThrow();
+  });
+  test('sends the event name and its fixed parameters to gtag', () => {
+    const calls: unknown[][] = [];
+    Object.assign(globalThis, { window: { gtag: (...args: unknown[]) => calls.push(args) } });
+    track('model_changed', { model: 'gpt2' });
+    expect(calls).toEqual([['event', 'model_changed', { model: 'gpt2' }]]);
+  });
+});
+
+describe('content security policy', () => {
+  const policy = read('../public/_headers').match(/Content-Security-Policy: (.*)/)?.[1] ?? '';
+  const directive = (name: string) => policy.split('; ').find((d) => d.startsWith(`${name} `)) ?? '';
+  test('allows Google Analytics scripts, beacons and nothing else new', () => {
+    expect(directive('script-src')).toContain(' https://www.googletagmanager.com');
+    expect(directive('img-src')).toBe("img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com");
+    expect(directive('connect-src')).toBe("connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com");
+    expect(directive('script-src')).not.toContain('unsafe');
+  });
+});

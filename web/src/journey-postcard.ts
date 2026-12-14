@@ -1,5 +1,6 @@
 import { requireEl } from './dom';
 import type { Challenge, Progress } from './journey';
+import { track } from './track';
 
 /** A reproducible sky for each route. Never draw or send the intermediate words. */
 export function postcard(game: Challenge, progress: Progress, model: string, shortest: boolean, text: string, copy: () => void) {
@@ -123,6 +124,7 @@ export function postcard(game: Challenge, progress: Progress, model: string, sho
     ? 'Send the PNG with the challenge link. Your route stays secret.'
     : 'Share your constellation and a link to the same puzzle.';
   send.onclick = async () => {
+    track('share_used');
     try {
       await navigator.share(data);
     } catch (error) {

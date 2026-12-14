@@ -172,6 +172,16 @@ try {
   const server = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0 } });
   try {
     const baseURL = `http://127.0.0.1:${server.httpServer.address().port}`;
+    // Every page loads the init file and then the Google tag; the context below aborts the tag, so no test reaches Google.
+    for (const [path] of routes) {
+      const html = await (await fetch(`${baseURL}/${path.split('?')[0]}`)).text();
+      assert.match(
+        html,
+        /<script src="\/ga\.js"><\/script><script async src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-R48SCN885F"><\/script>/,
+        `${path} lacks the analytics tag`,
+      );
+    }
+    assert.match(await (await fetch(`${baseURL}/ga.js`)).text(), /G-R48SCN885F/);
     for (const touch of [true, false]) {
       const sizes = views.filter(([width]) => (touch ? width < 1000 : width >= 1000));
       const context = await browser.newContext({

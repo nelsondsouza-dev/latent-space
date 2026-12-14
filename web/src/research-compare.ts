@@ -1,6 +1,7 @@
 import { evidence, type Finding, type Index, link, pair, type Rows } from './findings';
 import { save } from './notebook';
 import { get, method, name } from './research-ui';
+import { track as trackEvent } from './track';
 
 export async function compare(index: Index, load: (w: string) => Promise<Rows>) {
   const { models, words, version } = index;
@@ -166,6 +167,7 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
       }
     };
     get('#copy').onclick = async () => {
+      trackEvent('share_used', { where: 'finding' });
       try {
         await navigator.clipboard.writeText(location.href);
         status.textContent = 'Link copied';
