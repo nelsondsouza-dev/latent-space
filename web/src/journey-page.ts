@@ -5,6 +5,7 @@ import { hideWords, mixedDistances } from './journey-mix';
 import { postcard } from './journey-postcard';
 import { modelWheel } from './journey-wheel';
 import { loadLadder, type Round, roundFor } from './round';
+import { leaderboard } from './scores/dialog';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const button = el<HTMLButtonElement>;
@@ -93,6 +94,17 @@ async function share(text: string, status: Element, copy = false) {
   }
 }
 
+// An uncommitted mixed run must not overwrite a previous one while viewing scores.
+// History restores browser Back. The tab's copy covers the explicit Back to game link.
+function readDraft(key: string): string | null {
+  if (typeof history.state?.mixDraft === 'string') return history.state.mixDraft;
+  try {
+    return location.hash === '#continue' ? sessionStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
 function play(round: Round, models: Model[], words: string[], graphs: Uint16Array[], hidden: Set<number>) {
   const { game, other } = round;
   const start = words.indexOf(game.from),
@@ -110,7 +122,8 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       return null;
     }
   }
-  const progress = restore(saved(graphs.length > 1), graphs.length > 1 ? graphs : graphs[0], dist, start);
+  const draft = import.meta.env.DEV && import.meta.env.MODE === 'leaderboard' && graphs.length > 1 ? readDraft(key(true)) : null;
+  const progress = restore(draft ?? saved(graphs.length > 1), graphs.length > 1 ? graphs : graphs[0], dist, start);
   const { path, hints } = progress;
   const active = () => progress.mix?.active ?? 0;
   const advance = link('advance');
@@ -133,7 +146,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     mix.previous = mix.active;
     mix.active = index;
   }
-  let unsavedMix = false;
+  let unsavedMix = !!draft;
   const syncWheel = modelWheel(models, async (i, current) => {
     if (!progress.mix) {
       // Keep the original game intact. A mixed run has its own URL, saved state and optimum.
@@ -194,6 +207,13 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     dialog('solution').scrollTop = 0;
     el('route-body').scrollTop = 0;
   }
+  if (import.meta.env.DEV && import.meta.env.MODE === 'leaderboard') {
+    leaderboard(() => ({
+      board: progress.mix ? `?${new URLSearchParams({ from: game.from, to: game.to, mix: '1' })}` : url(false),
+      path: [...path],
+      label: progress.mix ? 'Mixed' : models[0].name,
+    }));
+  }
   button('reveal').onclick = () => showRoute(true);
   button('path').onclick = () => showRoute(false);
   function routeSummary() {
@@ -248,6 +268,21 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     const model = models[active()];
     const rows = graphs[active()];
     const mode = mix ? 'Mixed journey' : round.daily ? `Daily · ${round.level} · ${date} UTC` : round.level || 'Open journey';
+    if (import.meta.env.DEV && import.meta.env.MODE === 'leaderboard') {
+      link('board-link').hidden = false;
+      link('resume').href = unsavedMix ? `${url(true)}&resume=1` : url(true);
+      if (mix && (unsavedMix || history.state?.mixDraft || location.hash === '#continue')) {
+        const mixDraft = unsavedMix ? JSON.stringify(progress) : null;
+        history.replaceState({ mixDraft }, '', url(true));
+        try {
+          if (mixDraft) sessionStorage.setItem(key(true), mixDraft);
+          else sessionStorage.removeItem(key(true));
+        } catch {
+          // Browser Back can still restore the state of the history entry.
+        }
+      }
+      link('board-link').href = link('view-board').href = `./leaderboard.html${url(!!mix)}${target ? `&score=${target}` : ''}${unsavedMix ? '#continue' : ''}`;
+    }
     el('edition').textContent = target ? `${mix ? 'Mixed · ' : ''}Friend’s target · ${target} hops` : mode;
     today.hidden = !mix && round.opener;
     if (mix) {

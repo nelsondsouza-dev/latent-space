@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Journey leaderboard · adaptiveweights</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="stylesheet" href="./src/scores/page.css" />
+</head>
+<body data-page="Journey">
+  <template id="site-nav"></template>
+  <main>
+    <a id="back" hidden href="./journey.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back to game<span id="original"></span></a>
+    <h1>Leaderboard</h1>
+    <p id="date"></p>
+    <nav id="games" aria-label="Today’s puzzles"></nav>
+    <section id="puzzle" hidden aria-labelledby="pair">
+      <h2 id="pair"><span id="start"></span> → <span id="goal"></span></h2>
+      <p id="model"></p>
+    </section>
+    <p id="message" role="status">Loading scores…</p>
+    <table hidden aria-label="Top scores">
+      <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Hops</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="actions">
+      <a id="retry" href="" hidden>Try again</a>
+      <a id="play" href="./journey.html">Play Journey →</a>
+    </div>
+    <p class="note">Fewest hops wins. Ties share a rank. Scores reset at midnight UTC.</p>
+  </main>
+  <script type="module" src="./src/scores/page.ts"></script>
+</body>
+</html>
