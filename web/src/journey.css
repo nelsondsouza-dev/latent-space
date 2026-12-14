@@ -1330,7 +1330,7 @@ textarea {
 }
 @media (max-height: 810px) {
   .dial {
-    --lip: 26px;
+    --lip: 24px;
   }
   footer {
     padding-block: 0;
