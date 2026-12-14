@@ -24,6 +24,10 @@ From a puzzle, **Back to game** and the Journey tab return to that puzzle even a
 - Names are public nicknames, with no claim of ownership. Clearing browser storage loses the removal key. A valid route proves a possible result. It cannot prove human play or prevent one person using several browsers.
 - The board resets at midnight UTC. Hourly cleanup deletes older rows in bounded batches. Quota exhaustion can delay cleanup. The service never stores the submitted route or an IP address in D1.
 
+## Ties in the preview
+
+Players with the same hop count share a rank. The browser can influence which tied names appear first because it supplies the key used to order them. This matters when a tie spans the last visible row. Before enabling public scoring, review how tied names are selected for display.
+
 ## Cost boundary
 
 The local preview has no route to a hosted database. Keep the static build separate. A public launch requires an independent service, an explicit origin, a version-matched graph snapshot and a reviewed change to enable the client. There is no automatic deployment.

@@ -77,6 +77,7 @@ try {
     assert.match(page.url(), /mix=1$/);
     // Start another mix with a previous mixed path saved. Looking at ranks must not replace either path.
     await page.goto(`${root}journey.html${query}`);
+    await page.waitForSelector('#options button');
     await use(page.locator('#reset'));
     await page.press('#wheel', 'ArrowDown');
     await page.waitForURL('**&mix=1');
