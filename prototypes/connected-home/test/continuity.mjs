@@ -159,6 +159,30 @@ async function exercise() {
   await p.getByLabel('Home Investigation', { exact: true }).tap();
   await state('stuck', 'home', 'house');
   assert.equal(p.url(), flipped);
+  await p.locator('.site-bar nav a').nth(1).tap();
+  const journey = p.url();
+  await tap('overview');
+  await p.locator('#trailMenu a.primary').tap();
+  await p.waitForSelector('#options button');
+  const models = query().get('play');
+  assert.ok(models);
+  await p.locator('#wheel').press('ArrowDown');
+  await p.waitForURL((url) => url.searchParams.get('mix') === '1');
+  for (const mixed of [true, false]) {
+    if (!mixed) {
+      await p.locator('#today').tap();
+      await p.waitForURL((url) => !url.searchParams.has('mix'));
+    }
+    await p.reload();
+    await p.waitForSelector('#options button');
+    assert.equal(query().has('mix'), mixed);
+    assert.equal(query().get('backTrail'), '1');
+    assert.equal(query().get('play'), models);
+    assert.equal(await p.getByLabel('Home Investigation', { exact: true }).evaluate((a) => a.href), journey);
+  }
+  await p.getByLabel('Home Investigation', { exact: true }).tap();
+  await state('stuck', 'home', 'house');
+  assert.equal(p.url(), journey);
   for (const i of [0, 1, 2, 4, 3]) {
     await p.locator('.site-bar nav a').nth(i).tap();
     assert.equal(new URL(p.url()).pathname, routes[i]);

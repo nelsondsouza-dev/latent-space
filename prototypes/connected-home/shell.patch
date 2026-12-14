@@ -138,18 +138,20 @@
  const now = new Date();
  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
  const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
-@@ -101,7 +101,9 @@
+@@ -101,7 +101,11 @@
    let dist = graphs.length > 1 ? mixedDistances(graphs, goal) : distances(graphs[0], goal);
    if (dist[start] < 1) throw new Error('No path');
    let target = friendTarget(location.search, dist[start]);
 -  const url = (mix: boolean) => query(game) + (mix ? '&mix=1' : '');
++  // The return marker belongs to this tab, never to a saved-game key or shared invitation.
++  const backTrail = new URLSearchParams(location.search).has('backTrail') ? '&backTrail=1' : '';
 +  const playIds = new URLSearchParams(location.search).get('play');
 +  const extra = playIds ? '&play='+encodeURIComponent(playIds) : '';
 +  const url = (mix: boolean) => query(game)+extra + (mix ? '&mix=1' : '');
    const key = (mix: boolean) => `journey:v1${url(mix)}`;
    function saved(mixed: boolean) {
      try {
-@@ -113,17 +115,18 @@
+@@ -113,17 +117,18 @@
    const progress = restore(saved(graphs.length > 1), graphs.length > 1 ? graphs : graphs[0], dist, start);
    const { path, hints } = progress;
    const active = () => progress.mix?.active ?? 0;
@@ -173,16 +175,32 @@
    const options = el('options');
    const edge = el('pulse');
    function switchTo(index: number) {
-@@ -225,7 +228,7 @@
+@@ -150,13 +155,13 @@
+       progress.best = previous.best;
+       progress.mix = { active: 0, previous: -1, via: Array(path.length - 1).fill(0) };
+       target = null;
+-      history.replaceState(null, '', url(true));
++      history.replaceState(null, '', url(true) + backTrail);
+     }
+     switchTo(i);
+     draw();
+     return true;
+   });
+-  link('resume').href = url(true);
++  link('resume').href = url(true) + backTrail;
+   button('previous').onclick = () => {
+     switchTo(progress.mix?.previous ?? -1);
+     draw();
+@@ -225,7 +230,7 @@
        }
        el('contrast').textContent = `${second.name} keeps ${matches} of your ${path.length - 1} connections.`;
        link('rematch').textContent = 'Try the same pair there →';
 -      link('rematch').href = query(other);
-+      link('rematch').href = query(other)+extra;
++      link('rematch').href = query(other) + extra + backTrail;
        el('cross').hidden = false;
      } catch {
        /* A comparison failure must never hide a win. */
-@@ -248,10 +251,10 @@
+@@ -248,10 +253,10 @@
      const rows = graphs[active()];
      const mode = mix ? 'Mixed journey' : round.daily ? `Daily · ${round.level} · ${date} UTC` : round.level || 'Open journey';
      el('edition').textContent = target ? `${mix ? 'Mixed · ' : ''}Friend’s target · ${target} hops` : mode;
@@ -192,11 +210,11 @@
 -      link('today').textContent = 'Original';
 -      link('today').href = query(game);
 +      today.textContent = 'Original';
-+      today.href = query(game);
++      today.href = url(false) + backTrail;
      }
      el('model-name').textContent = `${model.name} · Layer ${model.layer}`;
      el('model-name').hidden = !won;
-@@ -273,12 +276,16 @@
+@@ -273,12 +278,16 @@
      }
      link('explore').href = `./?${new URLSearchParams({ m: model.id, w: words[at] })}`;
      el('board').hidden = won;
@@ -216,7 +234,7 @@
      el('count').textContent = `${hops} hop${hops === 1 ? '' : 's'}`;
      button('path').setAttribute('aria-label', `Show full route, ${hops} hops to ${words[at]}`);
      if (won) {
-@@ -412,6 +419,7 @@
+@@ -412,6 +421,7 @@
        return model;
      });
      const needed = new URLSearchParams(location.search).get('mix') === '1' ? group : [group[0]];
