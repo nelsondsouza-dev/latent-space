@@ -2316,6 +2316,19 @@ textarea {
   #options .goal {
     background: var(--prize);
   }
+  #options :is(.goal, .suggested) {
+    border: 2px solid #0e1d36;
+    box-shadow:
+      0 0 0 1px var(--ink),
+      0 4px 12px #06172533;
+  }
+  /* The ridge can rise behind longer results, especially with enlarged text. */
+  #result,
+  #stats {
+    background: var(--bg);
+    border-radius: var(--radius);
+    box-shadow: 0 0 12px 6px var(--bg);
+  }
   #orbit > i {
     background: #ffe7ac;
   }
