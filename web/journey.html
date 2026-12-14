@@ -13,7 +13,23 @@
   <link rel="stylesheet" href="/src/journey.css" />
 </head>
 <body data-page="Journey">
-  <canvas aria-hidden="true" id="stars"></canvas>
+  <svg id="stars" aria-hidden="true">
+    <defs>
+      <!-- Superimpose fields with different periods so a rotation keeps the same sky. -->
+      <pattern id="dust" width="293" height="211" patternUnits="userSpaceOnUse">
+        <path stroke="#b8daff" stroke-width="1.2" d="M10 46h0m27 148h0m-15-64h0m47-32h0m13-65h0m29 13h0m-2 45h0m18 33h0m21 48h0m16-41h0m1-116h0m20 26h0m13 70h0m18-37h0m53 26h0m10 89h0m-31-36h0m-61 36h0m32-33h0m42-138h0"/>
+      </pattern>
+      <pattern id="glints" width="419" height="367" patternUnits="userSpaceOnUse">
+        <path stroke="#ffdda3" stroke-width="2" d="M18 20h0M80 232h0M243 357h0M178 132h0M400 290h0M281 52h0M348 157h0"/>
+        <path stroke="#b8daff" d="M13 298h0M146 42h0M253 269h0M389 36h0M264 178h0M358 219h0M51 92h0M118 328h0M21 161h0"/>
+      </pattern>
+      <g id="sky" stroke="none" stroke-linecap="round">
+        <rect width="100%" height="100%" fill="url(#dust)" opacity=".32"/>
+        <rect width="100%" height="100%" fill="url(#glints)" opacity=".64"/>
+      </g>
+    </defs>
+    <use href="#sky"/>
+  </svg>
   <div id="pulse" aria-hidden="true"></div>
   <svg id="weather-art" aria-hidden="true">
     <defs>
@@ -81,24 +97,31 @@
       <div id="options"></div>
     </div>
     <section id="finish" hidden>
-      <div class="badge" aria-hidden="true"><span>✦</span></div>
       <h2 id="result" tabindex="-1"></h2>
       <p id="stats"></p>
-      <div class="score-actions">
-        <button id="score"><span>Share<b> postcard</b> ↗</span></button>
-        <button id="rank" aria-haspopup="dialog" hidden>Post score</button>
-        <button id="reveal"><span><b>See </b>shortest path</span></button>
+      <div id="chart">
+        <svg aria-hidden="true">
+          <use href="#sky"/>
+          <use href="#sky" transform="translate(-75 -15) scale(.65)" width="200%" height="200%"/>
+        </svg>
+        <div id="model-name"></div>
+        <ol id="trace" aria-label="Your route and the fewest hops left at each word"></ol>
       </div>
       <div id="cross">
         <p id="contrast" role="status"></p>
         <a id="break"></a>
-        <a id="rematch"></a>
+        <a id="rematch">Try it there →</a>
       </div>
     </section>
     <div class="trail">
       <div id="switch-error" role="status"></div>
       <div id="feedback" role="status"></div>
-      <div class="route"><strong id="count"></strong><button id="path" aria-haspopup="dialog" title="Show full route"><bdi id="path-tail" dir="ltr"></bdi></button></div>
+      <div class="score-actions">
+        <button id="score"><span>Share<b> postcard</b> ↗</span></button>
+        <button id="rank" aria-haspopup="dialog" hidden>Post score</button>
+        <button id="reveal"><span><b>See </b>shortest path</span></button>
+      </div>
+      <div class="route"><strong id="count"></strong><button id="path" aria-haspopup="dialog" title="Show full route"><bdi id="path-tail" dir="ltr"></bdi><span>Full route</span></button></div>
     </div>
     <div class="actions">
       <button id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-6 6 6 6M3 10h10q8 0 8 9"/></svg>Undo</button>
@@ -108,7 +131,6 @@
       <button id="share"><span>Challenge a friend ↗</span><span role="status"></span></button>
     </div>
     <footer>
-      <div id="model-name" hidden></div>
       <div id="model-controls">
         <div class="dial">
           <div id="wheel" role="listbox" tabindex="0" aria-label="Scroll to switch between four models" aria-describedby="layer"></div>
