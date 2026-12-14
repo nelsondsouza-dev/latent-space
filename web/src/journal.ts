@@ -6,7 +6,7 @@ export function journal(index: Index, study: Study) {
   const { words, models, version } = index;
   const ids = pair.map((id) => models.findIndex((m) => m.id === id));
   const total = models.length;
-  const compareUrl = (w: string, track = '') => `./compare.html?${new URLSearchParams({ w, version, ...(track ? { track } : {}) })}`;
+  const compareUrl = (w: string, track = '') => `./compare.html#${new URLSearchParams({ w, version, ...(track ? { track } : {}) })}`;
   let word = examples[0];
   let threshold = 5;
   const group = (list: string[]) => list.map((w) => `<button aria-pressed="false">${w}</button>`).join('');

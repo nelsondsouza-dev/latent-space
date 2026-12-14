@@ -224,7 +224,7 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     const ranks = rows.map((row) => row.indexOf(active) + 1);
     const seen = ranks.filter(Boolean).length;
     const first = ranks.filter((r) => r === 1).length;
-    history.replaceState(null, '', link(f).replace('./compare.html?', '#'));
+    history.replaceState(null, '', new URL(link(f), location.href).hash);
     status.textContent = inPair ? '' : 'Choose a word in either list to save this comparison.';
     get('#outside').textContent = inPair ? '' : `They share ${sharedCount} of 10. Neither list includes “${f.track}”.`;
     for (const btn of main.querySelectorAll<HTMLButtonElement>('[data-id]')) btn.setAttribute('aria-pressed', String(Number(btn.dataset.id) === active));
