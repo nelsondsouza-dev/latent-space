@@ -563,6 +563,21 @@ dialog button {
   margin: 0;
   white-space: nowrap;
 }
+.actions:has(#next) #reset {
+  border: none;
+  color: var(--ink-dim);
+  padding-inline: 10px;
+}
+.actions #next {
+  gap: 4px;
+  padding-inline: 10px;
+  white-space: nowrap;
+  border-radius: var(--pill);
+}
+.actions #next svg {
+  display: block;
+  width: 16px;
+}
 footer {
   width: 100%;
   font-size: var(--type-small);
@@ -913,7 +928,8 @@ textarea {
     color: var(--ice);
   }
   #options button:hover:not(.goal),
-  .actions button:enabled:hover {
+  .actions button:enabled:hover,
+  .actions #next:hover {
     border-color: var(--ice);
     background: var(--tint);
     color: var(--ink);
@@ -1027,8 +1043,15 @@ textarea {
     min-width: var(--touch);
     height: calc(2 * var(--touch));
   }
+  .pairs #next {
+    gap: 2px;
+    padding: 0;
+  }
+  .pairs #next svg {
+    width: 14px;
+  }
   #layer,
-  #next span {
+  .pairs #next span span {
     display: none;
   }
 
@@ -1175,6 +1198,16 @@ textarea {
   }
   .actions svg {
     display: none;
+  }
+  .actions:has(#next) {
+    flex-wrap: nowrap;
+  }
+  .actions:has(#next) #reset,
+  .actions #next {
+    padding-inline: 2px;
+  }
+  #advance {
+    padding-inline: 9px;
   }
   #share {
     max-width: none;
@@ -1374,7 +1407,7 @@ textarea {
   #today {
     min-width: 5em;
   }
-  .pairs #next span,
+  .pairs #next span span,
   #layer,
   .trail:has(#feedback:not(:empty)) #count {
     display: none;
@@ -1410,6 +1443,11 @@ textarea {
   }
   #finish {
     min-height: max-content;
+  }
+}
+@media (min-width: 568px) and (max-width: 740px) and (max-height: 660px), (min-width: 741px) and (max-width: 779px) and (max-height: 430px) {
+  .actions #next span span {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -7,10 +7,10 @@ import { modelWheel } from './journey-wheel';
 import { loadLadder, type Round, roundFor } from './round';
 import { leaderboard } from './scores/dialog';
 
-const el = (id: string) => document.getElementById(id) as HTMLElement;
-const button = (id: string) => el(id) as HTMLButtonElement;
-const link = (id: string) => el(id) as HTMLAnchorElement;
-const dialog = (id: string) => el(id) as HTMLDialogElement;
+const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const button = el<HTMLButtonElement>;
+const link = el<HTMLAnchorElement>;
+const dialog = el<HTMLDialogElement>;
 const now = new Date();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
@@ -126,17 +126,18 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   const progress = restore(draft ?? saved(graphs.length > 1), graphs.length > 1 ? graphs : graphs[0], dist, start);
   const { path, hints } = progress;
   const active = () => progress.mix?.active ?? 0;
+  const advance = link('advance');
+  const today = link('today');
   link('next').href = query(round.another);
-  link('advance').href = query(round.next);
-  link('advance').textContent = `${round.action} →`;
-  link('advance').title = `${round.next.from} → ${round.next.to}`;
+  advance.href = query(round.next);
+  advance.textContent = round.action;
+  advance.title = `${round.next.from} → ${round.next.to}`;
   const date = now.toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   el('from').textContent = game.from;
   el('to').textContent = game.to;
   document.title = `${game.from} → ${game.to} · Semantic Journey`;
   el('loading').hidden = true;
-  const main = document.querySelector('main') as HTMLElement;
-  main.hidden = false;
+  el('game').hidden = false;
   const options = el('options');
   const edge = el('pulse');
   function switchTo(index: number) {
@@ -283,10 +284,10 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       link('board-link').href = link('view-board').href = `./leaderboard.html${url(!!mix)}${target ? `&score=${target}` : ''}${unsavedMix ? '#continue' : ''}`;
     }
     el('edition').textContent = target ? `${mix ? 'Mixed · ' : ''}Friend’s target · ${target} hops` : mode;
-    link('today').hidden = !mix && round.opener;
+    today.hidden = !mix && round.opener;
     if (mix) {
-      link('today').textContent = 'Original';
-      link('today').href = query(game);
+      today.textContent = 'Original';
+      today.href = query(game);
     }
     el('model-name').textContent = `${model.name} · Layer ${model.layer}`;
     el('model-name').hidden = !won;
@@ -308,12 +309,13 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     }
     link('explore').href = `./?${new URLSearchParams({ m: model.id, w: words[at] })}`;
     el('board').hidden = won;
-    el('finish').hidden = !won;
-    link('advance').hidden = !won;
+    // Keep a single next-pair link in the tab order, beside the level choice after a win.
+    if (advance.hidden === won) (won ? advance : today).after(link('next'));
+    advance.hidden = el('finish').hidden = !won;
     button('undo').disabled = !hops;
     button('undo').hidden = button('hint').hidden = button('share').hidden = won;
     button('reset').disabled = !hops && !hints.length;
-    button('reset').textContent = won ? 'Play again' : 'Restart';
+    button('reset').textContent = won ? 'Replay' : 'Restart';
     el('count').textContent = `${hops} hop${hops === 1 ? '' : 's'}`;
     button('path').setAttribute('aria-label', `Show full route, ${hops} hops to ${words[at]}`);
     if (won) {
