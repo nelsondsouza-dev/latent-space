@@ -72,6 +72,43 @@ async function verifyDetectors(context) {
   await page.close();
 }
 
+// Increasing the browser's default text size is different from zooming the viewport.
+async function checkFinishActions(page) {
+  const original = page.viewportSize();
+  const actions = page.locator('#reset, #advance, .actions #next');
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [568, 320],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const size of [100, 125, 150, 200]) {
+      const state = `${width}×${height} at ${size}% text`;
+      const { overflow, boxes, nav } = await actions.evaluateAll((buttons, percent) => {
+        document.documentElement.style.fontSize = `${percent}%`;
+        return {
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          boxes: buttons.map((button) => button.getBoundingClientRect().toJSON()),
+          nav: document.querySelector('.site-bar nav').getBoundingClientRect().toJSON(),
+        };
+      }, size);
+      assert.equal(overflow, 0, state);
+      assert.equal(boxes.length, 3, state);
+      for (const [index, box] of boxes.entries()) {
+        assert.ok(box.left >= 0 && box.right <= width && box.width >= 44 && box.height >= 44, state);
+        assert.ok(box.bottom <= nav.top || box.top >= nav.bottom, `Navigation covers a finish action at ${state}`);
+        const prev = boxes[index - 1];
+        if (prev) assert.ok(box.top >= prev.bottom || box.left >= prev.right, state);
+        if (size === 100) assert.ok(Math.abs(box.top - boxes[0].top) < 1, state);
+      }
+    }
+  }
+  await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+  await page.setViewportSize(original);
+}
+
 async function exercise(page, path) {
   if (path.startsWith('index')) {
     await page.locator('#q').fill('zzqqzz');
@@ -101,6 +138,7 @@ async function exercise(page, path) {
       await page.locator('#options .goal, #options .suggested').first().press('Enter');
     }
     await page.locator('#advance + #next').waitFor();
+    if (page.viewportSize().width < 1000) await checkFinishActions(page);
     await page.locator('#advance').press('Tab');
     assert.ok(await next.evaluate((el) => document.activeElement === el));
     assert.equal(await next.getAttribute('href'), destination);
