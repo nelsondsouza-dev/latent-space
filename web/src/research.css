@@ -265,8 +265,7 @@ article {
   margin-left: 8px;
   font-size: var(--type-heading);
 }
-.meter i,
-.ranks i {
+.meter i {
   flex: 1;
   background: var(--paper);
   box-shadow: inset 0 0 0 1px var(--edge);
@@ -363,21 +362,87 @@ textarea {
 #question {
   position: relative;
 }
+body[data-page="Compare"] main {
+  margin-top: 16px;
+  container-type: inline-size;
+}
+.split {
+  --arm: min(9vw, 10cqi);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--arm) minmax(22%, max-content) var(--arm) minmax(0, 1fr);
+  align-items: center;
+}
+#question h1 {
+  grid-column: 3;
+  grid-row: 1;
+  max-width: min(34vw, 340px);
+  font-size: var(--type-ui);
+  font-weight: var(--weight-medium);
+  letter-spacing: normal;
+  color: var(--sub);
+}
+.winner {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.35;
+  padding: 4px;
+  border-radius: var(--radius);
+}
+.winner:last-child {
+  color: var(--hot);
+}
+.winner strong {
+  font-size: var(--type-result);
+  color: inherit;
+  letter-spacing: var(--tracking-title);
+  max-width: 100%;
+}
+.winner[aria-pressed="true"] strong {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+.split::before,
+.split::after {
+  content: "";
+  grid-row: 1;
+  grid-column: 2;
+  color: var(--ice);
+  height: 12px;
+  background:
+    radial-gradient(circle at 6px center, currentColor 4px, transparent 5px),
+    linear-gradient(90deg, currentColor, transparent) 6px center / 100% 2px no-repeat;
+}
+.split::after {
+  grid-column: 4;
+  color: var(--hot);
+  transform: scaleX(-1);
+}
+.pending .winner,
+.pending .split::before,
+.pending .split::after,
+.pending .pickers {
+  visibility: hidden;
+}
 /* Reserve the chart's space without showing old ranks during a lookup or retry. */
 #lists[inert] {
   visibility: hidden;
 }
 #anchor {
-  display: inline;
+  display: block;
+  margin: auto;
   scroll-margin-top: var(--gap);
-  color: var(--ice);
+  color: var(--ink);
   padding: 0;
-  font-weight: inherit;
-  letter-spacing: inherit;
+  font-weight: 750;
+  font-size: var(--type-display);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.1;
   min-width: var(--touch);
   max-width: 100%;
 }
 #anchor::after {
+  color: var(--ice);
   content: "";
   display: inline-block;
   width: 0.23em;
@@ -422,14 +487,15 @@ textarea {
 .pickers {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border-bottom: 1px solid var(--line);
   padding-bottom: 8px;
   gap: 8px;
 }
 .pickers label {
   position: relative;
   min-width: 0;
+  min-height: var(--touch);
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 6px;
 }
@@ -451,11 +517,14 @@ textarea {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: var(--ink);
+  color: var(--ice);
   font-weight: var(--weight-strong);
   text-align: left;
   line-height: 1.25;
   padding-block: 10px;
+}
+.pickers label:last-child span {
+  color: var(--hot);
 }
 .pickers label {
   cursor: pointer;
@@ -474,6 +543,7 @@ textarea {
   height: 100%;
   opacity: 0;
   min-width: 0;
+  overflow: hidden;
   padding: 0;
 }
 .pickers small {
@@ -482,26 +552,54 @@ textarea {
 #chart {
   --row: max(var(--touch), 2.75rem);
   display: grid;
-  grid-template-columns: 32% 36% 32%;
+  grid-template-columns: 38% 24% 38%;
   margin: 8px 0;
   align-items: stretch;
 }
 #chart button {
+  --side: var(--ice);
+  position: relative;
   display: flex;
   width: 100%;
   height: var(--row);
   justify-content: space-between;
   border-radius: var(--radius);
-  font-weight: 500;
-  color: var(--sub);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
   line-height: 1.12;
   text-align: right;
 }
 #chart div:last-child button {
+  --side: var(--hot);
   flex-direction: row-reverse;
   text-align: left;
 }
+#chart span {
+  order: 1;
+}
+#chart i {
+  flex: 0 0 40%;
+  margin-inline-end: auto;
+  background: var(--line);
+  height: 12px;
+  border-radius: var(--pill);
+  overflow: hidden;
+}
+#chart div:last-child i {
+  margin-inline: auto 0;
+  transform: scaleX(-1);
+}
+#chart i::before {
+  content: "";
+  display: block;
+  background: var(--side);
+  width: calc(100% * var(--fraction));
+  height: 100%;
+  border-radius: inherit;
+}
 #chart small {
+  flex: none;
+  white-space: nowrap;
   font:
     var(--type-meta) ui-monospace,
     monospace;
@@ -514,12 +612,10 @@ textarea {
   width: 100%;
   height: calc(10 * var(--row));
   overflow: visible;
-  background-image: radial-gradient(var(--line) 1px, transparent 1px);
-  background-size: 16px 16px;
 }
 #chart path {
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 3;
   fill: none;
   vector-effect: non-scaling-stroke;
 }
@@ -537,13 +633,14 @@ textarea {
   color: var(--orchid);
 }
 #chart .selected path {
-  stroke-width: 4;
+  stroke-width: 6;
 }
 /* Keep the live reading with the two lists, then let it go as the chart ends. */
 #result {
   position: sticky;
   z-index: 1;
   top: 0;
+  scroll-margin-bottom: 8px;
   background: var(--paper);
   border-block: 1px solid var(--line);
   padding: 8px;
@@ -557,29 +654,12 @@ textarea {
 #result p b:first-child {
   color: var(--ice);
 }
+#result span {
+  margin-inline-start: 8px;
+}
 .pickers select,
 #chart button {
   scroll-margin-top: 7rem;
-}
-.ranks {
-  display: flex;
-  align-items: center;
-  min-height: 16px;
-  gap: 4px;
-  max-width: 390px;
-  margin: 4px auto 0;
-}
-.ranks i {
-  height: 8px;
-}
-.ranks .in {
-  background: var(--ice);
-  box-shadow: none;
-}
-.ranks .first {
-  background: var(--ice);
-  box-shadow: none;
-  height: 16px;
 }
 #all div {
   max-width: 36rem;
@@ -617,18 +697,23 @@ body[data-page="Compare"] .actions {
   justify-content: center;
   margin: 6px 0;
 }
-@media (max-width: 760px) {
+/* A larger reading size needs the same room as a narrower device. */
+@container (width < 45rem) {
+  .split {
+    --arm: 4vw;
+  }
+  .winner strong {
+    font-size: var(--type-heading);
+  }
+  .split::before,
+  .split::after {
+    background: linear-gradient(90deg, currentColor, transparent) center / 100% 2px no-repeat;
+  }
+  #anchor {
+    font-size: var(--type-feature);
+  }
   #result p {
     font-size: var(--type-ui);
-  }
-  main {
-    margin-top: 20px;
-  }
-  body[data-page="Compare"] main {
-    margin-top: 8px;
-  }
-  #question p {
-    margin: 4px auto;
   }
   .pickers label {
     display: grid;
@@ -660,6 +745,20 @@ body[data-page="Compare"] .actions {
     font-size: var(--type-ui);
     padding: 0 6px;
   }
+  #chart i {
+    position: absolute;
+    bottom: 4px;
+    height: 4px;
+    inset-inline: 8px;
+  }
+}
+@media (max-width: 760px) {
+  main {
+    margin-top: 20px;
+  }
+  body[data-page="Compare"] main {
+    margin-top: 8px;
+  }
   #pair,
   #layers {
     grid-template-columns: 1fr;
@@ -690,6 +789,7 @@ body[data-page="Compare"] .actions {
 @media (max-width: 480px) {
   #result span {
     display: block;
+    margin: 0;
   }
   body {
     padding-inline: 12px;
@@ -714,9 +814,8 @@ body[data-page="Compare"] .actions {
   body[data-page="Compare"] main {
     padding-inline: 0;
   }
-  #question h1 {
-    font-size: min(2rem, 8vw);
-    text-wrap: wrap;
+  .winner {
+    padding-inline: 0;
   }
   /* Borrow space from the connectors before moving a rank above its word. */
   #chart.long {
@@ -746,6 +845,11 @@ body[data-page="Compare"] .actions {
     font-size: var(--type-small);
   }
 }
+@container (width < 21rem) {
+  .winner strong {
+    font-size: var(--type-title);
+  }
+}
 @media (max-width: 365px) {
   #chart.long button span {
     font-size: var(--type-small);
@@ -757,8 +861,7 @@ body[data-page="Compare"] .actions {
     animation: draw 220ms var(--ease-out);
   }
   .tokens,
-  .meter,
-  .ranks {
+  .meter {
     animation: appear 180ms var(--ease-out);
   }
   @keyframes draw {
@@ -776,9 +879,156 @@ body[data-page="Compare"] .actions {
 
 .summary {
   display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px auto;
 }
-.summary p {
+#question .summary p {
   grid-area: 1 / 1;
+  margin: 0;
+  font-size: var(--type-ui);
+}
+#another {
+  white-space: nowrap;
+  padding-inline: 12px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: var(--pill);
+  font-size: var(--type-ui);
+}
+.split.stack {
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+#question .stack h1 {
+  grid-column: 1 / -1;
+  max-width: 100%;
+}
+.stack #anchor {
+  font-size: var(--type-feature);
+}
+.stack .winner strong {
+  font-size: var(--type-title);
+}
+.stack::before,
+.stack::after {
+  display: none;
+}
+@container (width < 26rem) {
+  #chart.long {
+    --row: 4rem;
+  }
+}
+@container (width < 18rem) {
+  .split {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  #question h1 {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: 100%;
+  }
+  .split::before,
+  .split::after {
+    display: none;
+  }
+  #anchor,
+  .stack #anchor {
+    font-size: var(--type-heading);
+  }
+  .winner strong,
+  .stack .winner strong {
+    font-size: var(--type-body);
+  }
+  #chart {
+    --row: 3rem;
+  }
+  #result {
+    position: static;
+  }
+  .pickers label::before {
+    display: none;
+  }
+  .pickers label {
+    display: flex;
+    flex-direction: column;
+  }
+  .pickers label:last-child {
+    flex-direction: column;
+  }
+  .pickers label span {
+    text-align: center;
+    min-width: 0;
+  }
+  .pickers label:last-child small {
+    padding: 0;
+  }
+}
+@container (width < 14rem) {
+  .summary {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  #chart {
+    grid-template-columns: 1fr 32px 1fr;
+  }
+}
+@container (width < 11rem) {
+  #chart {
+    grid-template-columns: 1fr 16px 1fr;
+    --row: 3.5rem;
+  }
+  #chart button {
+    padding-inline: 4px;
+    font-size: var(--type-meta);
+    letter-spacing: -0.03em;
+  }
+}
+@media (max-width: 480px) {
+  .summary {
+    margin: 4px auto;
+  }
+  .pickers {
+    padding-bottom: 4px;
+  }
+  #result {
+    padding: 4px 8px;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  #chart {
+    margin-top: 4px;
+  }
+}
+@media (max-height: 430px) {
+  .pickers label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .pickers label span {
+    width: auto;
+  }
+  .pickers label:last-child small {
+    padding: 0;
+  }
+  .pickers {
+    padding: 0;
+  }
+  .summary {
+    margin: 0;
+  }
+  #result {
+    padding: 4px;
+    line-height: 1.25;
+    margin-bottom: 0;
+  }
+  #chart {
+    margin-top: 0;
+  }
 }
 #overlap:has(+ #outside:not(:empty)) {
   visibility: hidden;
