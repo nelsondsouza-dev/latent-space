@@ -217,6 +217,7 @@ article {
   padding: 0 14px;
 }
 .choices button[aria-pressed="true"],
+#search input:focus:not(:placeholder-shown) + #matches a:first-child,
 #chart button[aria-pressed="true"] {
   color: var(--ice);
   background: var(--tint);
@@ -362,12 +363,17 @@ textarea {
 #question {
   position: relative;
 }
+/* Reserve the chart's space without showing old ranks during a lookup or retry. */
+#lists[inert] {
+  visibility: hidden;
+}
 #anchor {
   display: inline;
   color: var(--ice);
   padding: 0;
   font-weight: inherit;
   letter-spacing: inherit;
+  min-width: var(--touch);
   max-width: 100%;
 }
 #anchor::after {
@@ -393,6 +399,18 @@ textarea {
   border-radius: var(--card-radius);
   box-shadow: 0 18px 60px #03182630;
   border: 1px solid var(--line);
+}
+#search input {
+  min-height: var(--touch);
+}
+#matches {
+  margin-top: 8px;
+}
+#matches > :first-child {
+  scroll-margin-bottom: var(--inset);
+}
+#matches a:focus-visible {
+  background: var(--tint);
 }
 #matches a {
   border-radius: var(--radius);

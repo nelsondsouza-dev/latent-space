@@ -136,7 +136,13 @@ async function exercise(page, path) {
     const map = page.getByRole('link', { name: 'Map', exact: true });
     const destination = new URL(await map.getAttribute('href'), page.url());
     assert.equal(destination.pathname, '/');
-    assert.equal(destination.searchParams.get('m'), new URL(page.url()).searchParams.get('m'));
+    const current = new URL(page.url());
+    const selection = path.startsWith('compare') ? new URLSearchParams(current.hash.slice(1)) : current.searchParams;
+    if (path.startsWith('compare')) {
+      assert.equal(current.search, '');
+      assert.ok(selection.get('m'));
+    }
+    assert.equal(destination.searchParams.get('m'), selection.get('m'));
     assert.ok(!destination.searchParams.has('w') && !destination.searchParams.has('vs'), `Map tab should open the overview: ${destination}`);
   }
   if (path.startsWith('index')) {

@@ -2,46 +2,29 @@ import { evidence, type Finding, type Index, link, pair, type Rows } from './fin
 import { save } from './notebook';
 import { get, method, name } from './research-ui';
 
-export async function compare(index: Index, load: (w: string) => Promise<Rows>) {
+export function compare(index: Index, load: (w: string) => Promise<Rows>) {
   const { models, words, version } = index;
-  const q = new URLSearchParams(location.search);
-  const word = q.get('w')?.trim().toLowerCase() || 'sicily';
   const main = get('main');
-  const selected = [q.get('m') || pair[0], q.get('vs') || pair[1]];
-  if (!q.get('vs') && selected[0] === selected[1]) selected[1] = pair[0];
-  let [a, b] = selected.map((id) => models.findIndex((m) => m.id === id));
-  if ((q.has('version') && q.get('version') !== version) || a < 0 || b < 0 || a === b || !words.includes(word)) {
-    main.innerHTML =
-      '<h1>This comparison is unavailable.</h1><p>Check the word, models and data edition in your link.</p><a class="solid" href="./compare.html">Start a new comparison</a>';
-    return;
-  }
-  const rows = await load(word);
-  const firstShared = rows[a].find((id) => rows[b].includes(id));
-  const track = q.get('track');
-  let active = track ? words.indexOf(track) : (firstShared ?? rows[a][0]);
-  if (!rows.some((row) => row.includes(active))) {
-    q.delete('track');
-    main.innerHTML = '<h1>That neighbour isn’t in these lists.</h1><a class="solid">Open the two lists</a>';
-    get<HTMLAnchorElement>('main a').href = `?${q}`;
-    return;
-  }
-  const query = (w: string, i = a, j = b) => `?${new URLSearchParams({ w, m: models[i].id, vs: models[j].id, version })}`;
-  const picker = (i: number) =>
-    `<label><span aria-hidden="true"></span><select aria-label="${i === a ? 'Left' : 'Right'} model">${models.map((m, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${name(m)}</option>`).join('')}</select><small></small></label>`;
-  main.innerHTML = `<section id="question">
- <h1>Closest words to <button id="anchor" aria-label="Change word, currently ${word}" aria-expanded="false">${word}</button></h1>
+  let word: string, a: number, b: number, active: number, rows: Rows;
+  const fragment = (w: string, i = a, j = b) => `#${new URLSearchParams({ w, m: models[i].id, vs: models[j].id, version })}`;
+  const picker = (side: string) =>
+    `<label><span aria-hidden="true"></span><select aria-label="${side} model">${models.map((m, k) => `<option value="${k}">${name(m)}</option>`).join('')}</select><small></small></label>`;
+  main.innerHTML = `<div id="unavailable" role="alert"></div>
+ <section id="question">
+ <h1>Closest words to <button id="anchor" aria-expanded="false" aria-controls="search"></button></h1>
  <form id="search" hidden><input type="search" autocomplete="off" aria-label="Search for a word" placeholder="Type a word" spellcheck="false"><div id="matches"></div></form>
- <div class="summary"><p id="overlap"></p><p id="outside" role="note"></p></div>
+ <div class="summary"><p id="overlap" aria-live="polite"></p><p id="outside" role="note"></p></div>
  </section>
+ <div id="lists">
  <div>
   <div id="result" aria-live="polite" aria-atomic="true"></div>
-  <div class="pickers">${picker(a)}${picker(b)}</div>
+  <div class="pickers">${picker('Left')}${picker('Right')}</div>
   <div id="chart"></div>
  </div>
  <small>Select a neighbour to track it across all ${models.length} models.</small>
  <details id="all"><summary>See all ${models.length} models</summary><div></div></details>
  <div class="actions"><button id="save" class="solid">Save to my notebook</button><button id="copy">Copy finding link</button></div>
- <div role="status"></div>${method(index)}`;
+ <div role="status"></div>${method(index)}</div>`;
   const anchor = get('#anchor'),
     form = get<HTMLFormElement>('#search'),
     input = get<HTMLInputElement>('#search input');
@@ -53,7 +36,9 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
           .sort((x, y) => x.length - y.length)
           .slice(0, 6)
       : ['sicily', 'python', 'love', 'crane', 'weather'];
-    get('#matches').innerHTML = options.map((w) => `<a href="${query(w)}">${w}</a>`).join('') || '<small>No match. Try one word, like “bank”.</small>';
+    get('#matches').innerHTML =
+      options.map((w) => `<a href="${fragment(w)}">${w}</a>`).join('') || '<small role="status">No match. Try one word, like “bank”.</small>';
+    get('#matches > :first-child').scrollIntoView({ block: 'nearest' });
   }
   function close() {
     form.hidden = true;
@@ -64,8 +49,8 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
     form.hidden = false;
     anchor.setAttribute('aria-expanded', 'true');
     input.value = '';
-    suggestions();
     input.focus();
+    suggestions();
   };
   input.oninput = suggestions;
   form.onsubmit = (e) => {
@@ -78,9 +63,11 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
       anchor.focus();
     }
   };
-  document.addEventListener('click', (e) => {
+  function dismiss(e: Event) {
     if (e.target instanceof Node && !form.contains(e.target) && !anchor.contains(e.target)) close();
-  });
+  }
+  document.addEventListener('click', dismiss);
+  document.addEventListener('focusin', dismiss);
   const status = get('main [role=status]');
   const pickers = document.querySelectorAll<HTMLSelectElement>('.pickers select');
   pickers.forEach((s, side) => {
@@ -90,12 +77,66 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
       draw();
     };
   });
+
+  // Keep old links readable, then let native fragment navigation handle search, Back and Forward.
+  if (location.search) history.replaceState(null, '', `${location.pathname}#${location.search.slice(1)}`);
+  const unavailable = get('#unavailable');
+  const question = get('#question');
+  const lists = get('#lists');
+  function problem(message: string) {
+    question.hidden = lists.hidden = true;
+    unavailable.innerHTML = message;
+  }
+  let request = 0;
+  async function show() {
+    const turn = ++request;
+    const hash = location.hash;
+    const q = new URLSearchParams(hash.slice(1));
+    word = q.get('w')?.trim().toLowerCase() || 'sicily';
+    const selected = [q.get('m') || pair[0], q.get('vs') || pair[1]];
+    if (!q.get('vs') && selected[0] === selected[1]) selected[1] = pair[0];
+    [a, b] = selected.map((id) => models.findIndex((m) => m.id === id));
+    close();
+    if ((q.has('version') && q.get('version') !== version) || a < 0 || b < 0 || a === b || !words.includes(word)) {
+      return problem(
+        '<h1>This comparison is unavailable.</h1><p>Check the word, models and data edition in your link.</p><a class="solid" href="./compare.html">Start a new comparison</a>',
+      );
+    }
+    unavailable.replaceChildren();
+    question.hidden = lists.hidden = false;
+    lists.inert = true;
+    anchor.textContent = word;
+    anchor.setAttribute('aria-label', `Change word, currently ${word}`);
+    if (turn > 1) anchor.focus();
+    get('#outside').textContent = '';
+    const overlap = get('#overlap');
+    overlap.textContent = 'Loading neighbours…';
+    const next = await load(word).catch(() => null);
+    if (turn !== request || hash !== location.hash) return;
+    if (!next) {
+      overlap.innerHTML = 'These lists couldn’t load. <button>Try again</button>';
+      get('#overlap button').onclick = show;
+      return;
+    }
+    rows = next;
+    const track = q.get('track');
+    active = track ? words.indexOf(track) : (rows[a].find((id) => rows[b].includes(id)) ?? rows[a][0]);
+    if (!rows.some((row) => row.includes(active))) {
+      problem('<h1>That neighbour isn’t in these lists.</h1><a class="solid">Open the two lists</a>');
+      get<HTMLAnchorElement>('#unavailable a').href = fragment(word);
+      return;
+    }
+    lists.inert = false;
+    draw();
+    if (document.activeElement === anchor) get('#result').scrollIntoView({ block: 'nearest' });
+  }
   // All models are in the loaded block. Keep both native controls mounted and focused.
   function draw() {
     const left = rows[a],
       right = rows[b];
     const shared = left.filter((id) => right.includes(id));
     pickers.forEach((s, side) => {
+      s.selectedIndex = side === 0 ? a : b;
       const model = models[side === 0 ? a : b];
       const label = s.labels[0];
       get('span', label).textContent = name(model);
@@ -145,7 +186,7 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
     saveButton.disabled = !inPair;
     const ranks = rows.map((row) => row.indexOf(active) + 1);
     const { seen, first } = inPair ? evidence(index, rows, f) : { seen: ranks.filter(Boolean).length, first: ranks.filter((r) => r === 1).length };
-    history.replaceState(null, '', link(f).replace('./compare.html', location.pathname));
+    history.replaceState(null, '', link(f).replace('./compare.html?', '#'));
     status.textContent = inPair ? '' : 'Choose a word in either list to save this comparison.';
     get('#outside').textContent = inPair ? '' : `They share ${sharedCount} of 10. Neither list includes “${f.track}”.`;
     for (const btn of document.querySelectorAll<HTMLButtonElement>('#chart button'))
@@ -159,7 +200,7 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
       models
         .map(
           (m, i) =>
-            `<a href="${query(word, i, i === b || (!ranks[b] && i !== a) ? a : b)}&track=${f.track}"><span>${name(m)} · L${m.layer}</span><b>${ranks[i] ? `#${ranks[i]}` : 'Outside ten'}</b></a>`,
+            `<a href="${fragment(word, i, i === b || (!ranks[b] && i !== a) ? a : b)}&track=${f.track}"><span>${name(m)} · L${m.layer}</span><b>${ranks[i] ? `#${ranks[i]}` : 'Outside ten'}</b></a>`,
         )
         .join('');
     get('#save').onclick = () => {
@@ -179,5 +220,6 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
       }
     };
   }
-  draw();
+  window.addEventListener('hashchange', show);
+  return show();
 }
