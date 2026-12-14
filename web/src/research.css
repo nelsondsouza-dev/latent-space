@@ -628,7 +628,7 @@ body[data-page="Compare"] .actions {
     margin-top: 8px;
   }
   #question p {
-    margin: 0 auto 8px;
+    margin: 4px auto;
   }
   .pickers label {
     display: grid;

@@ -68,6 +68,11 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
   }
   document.addEventListener('click', dismiss);
   document.addEventListener('focusin', dismiss);
+  window.addEventListener('resize', () => {
+    if (document.activeElement !== anchor) return;
+    const { top, bottom } = anchor.getBoundingClientRect();
+    if (bottom > 0 && top < innerHeight) anchor.scrollIntoView({ block: 'nearest' });
+  });
   const status = get('main [role=status]');
   const pickers = document.querySelectorAll<HTMLSelectElement>('.pickers select');
   pickers.forEach((s, side) => {

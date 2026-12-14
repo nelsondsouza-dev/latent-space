@@ -98,9 +98,18 @@ try {
     await search('july');
     await ready('july');
     await page.setViewportSize({ width: 320, height: 568 });
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const focusedWordVisible = () =>
+      anchor.evaluate((el) => {
+        const { outlineWidth, outlineOffset } = getComputedStyle(el);
+        const ring = parseFloat(outlineWidth) + parseFloat(outlineOffset);
+        const { top, bottom } = el.getBoundingClientRect();
+        return el === document.activeElement && ring > 0 && top >= ring && bottom + ring <= innerHeight;
+      });
+    assert.ok(await focusedWordVisible(), 'Rotation clipped the focused word');
     await page.goBack();
     await ready('italy');
-    assert.ok(await anchor.evaluate((el) => el === document.activeElement && el.getBoundingClientRect().top >= 0));
+    assert.ok(await focusedWordVisible(), 'Back clipped the focused word');
     assert.ok(await page.locator('#result').evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight));
     assert.equal(requests.filter((r) => r.isNavigationRequest()).length, 1, 'Only reload should request a document');
     for (const r of requests) {
