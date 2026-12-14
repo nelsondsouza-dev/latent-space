@@ -7,6 +7,26 @@ const tiers = readLadder(data);
 const start = Date.UTC(2026, 11, 12);
 const day = (i: number) => new Date(start + i * 86400000);
 
+test('Next pair visits each pair at the same difficulty before repeating with a different model', () => {
+  for (const pool of [challenges, ...tiers]) {
+    const visited = new Set<string>();
+    const pairs = new Set<string>();
+    let game = pool[0];
+    for (let i = 0; i < pool.length; i++) {
+      const round = roundFor(query(game), day(0), tiers);
+      if (!round) throw Error('Unknown pair');
+      expect(pool).toContain(round.another);
+      expect(round.another.from).not.toBe(game.from);
+      visited.add(query(game));
+      if (i < pool.length / 4) pairs.add(`${game.from}:${game.to}`);
+      game = round.another;
+    }
+    expect(pairs.size).toBe(pool.length / 4);
+    expect(visited.size).toBe(pool.length);
+    expect(game).toBe(pool[0]);
+  }
+});
+
 test('120 days cover all pairs and models in each tier, one Easy opener per UTC day', () => {
   const visited = new Set<string>();
   for (let i = 0; i < 120; i++) {

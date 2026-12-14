@@ -66,7 +66,7 @@
     <button id="help" aria-label="How to play"><span>How to play</span><b aria-hidden="true">?</b></button>
   </template>
   <p id="loading" role="status">Finding a route…</p>
-  <main hidden>
+  <main id="game" hidden>
     <section class="brief">
       <div id="edition"></div>
       <h1><span id="from"></span><svg viewBox="0 0 88 24" aria-hidden="true"><circle cx="4" cy="12" r="3"/><path d="M13 12h65" stroke-dasharray="2 6"/><path d="m74 5 8 7-8 7"/></svg><span id="to"></span></h1>
@@ -120,7 +120,7 @@
       <div class="pairs">
         <a id="resume" hidden>Resume mix</a>
         <a id="today" href="journey.html">Daily</a>
-        <a id="next" aria-label="Another pair"><span>Another pair</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg></a>
+        <a id="next" aria-label="Next pair" title="Play a different pair at this difficulty"><span>Next<span> pair</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </div>
     </footer>
   </main>

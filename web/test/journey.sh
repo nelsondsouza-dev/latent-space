@@ -204,6 +204,11 @@ for tier in Easy Medium Hard; do
     if (advance.hidden || !advance.offsetWidth || advance.getBoundingClientRect().bottom > innerHeight ||
         !next.searchParams.has("m") || next.searchParams.has("mix") || next.searchParams.has("score"))
       throw Error("Missing or incorrect next level");
+    const pair = find("#advance + #next");
+    const a = advance.getBoundingClientRect(), b = pair.getBoundingClientRect();
+    if (b.left < a.right || b.top !== a.top || b.right > innerWidth || b.width < 44 || b.height < 44 ||
+        new URL(pair.href).searchParams.get("from") === find("#from").textContent)
+      throw Error("Next pair is missing, misplaced or unchanged");
   })()'
   browser click '#advance'
 done
