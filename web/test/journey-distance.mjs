@@ -25,6 +25,12 @@ try {
         document.documentElement.style.fontSize = '200%';
       });
     await check('moon', 3);
+    // "star" is a possible move here. Name the destination explicitly.
+    assert.match(await page.textContent('#feedback'), /ocean/);
+    await act('#options [aria-label~="star"]');
+    await check('star', 4);
+    await act('#undo');
+    await check('moon', 3);
     await act('#options [aria-label~="moons"]');
     await check('moons', 4);
     await act('#undo');

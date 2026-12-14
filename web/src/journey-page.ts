@@ -338,7 +338,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       const scene = el(edge.className) as HTMLTemplateElement;
       edge.append(scene.content.cloneNode(true));
     }
-    let message = hops === 0 ? 'Reach the star in the fewest hops' : left < prev ? 'Warmer ↑' : left > prev ? 'Colder ↓' : 'Same distance';
+    let message = hops === 0 ? `Reach “${game.to}” in the fewest hops` : left < prev ? 'Warmer ↑' : left > prev ? 'Colder ↓' : 'Same distance';
     if (suggested !== undefined) message = `Try “${words[suggested]}”`;
     if (left === 1) message = count ? 'The goal is in reach!' : 'One hop away on another model';
     if (left < 0) message = 'Dead end · Undo to get back on track';
