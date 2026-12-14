@@ -790,13 +790,13 @@ main:has(#board:not([hidden])) h1 {
     grid-area: 1 / 2;
   }
 }
-/* When words need a single column, give the space to choices and keep the named goal. */
+/* Keep the clue and the goal together when the brief is narrow. */
 @container brief (width < 17rem) {
   #instruction strong {
-    display: none;
+    font-size: var(--type-small);
+    margin-block: 0;
   }
   #instruction {
-    font-weight: var(--weight-strong);
     line-height: 1.2;
   }
 }
