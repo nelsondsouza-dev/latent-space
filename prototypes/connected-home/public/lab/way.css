@@ -1,0 +1,486 @@
+body[data-chapter="way"] {
+  background: radial-gradient(ellipse at 50% 39%, var(--paper), transparent 72%);
+}
+[data-chapter="way"] #stage {
+  width: 100%;
+  max-width: 1800px;
+  padding: 0 clamp(10px, 2vw, 30px);
+  position: relative;
+}
+#wayBar,
+#wayFoot {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto 1fr;
+  width: min(100%, 1320px);
+  min-height: 48px;
+}
+#wayFoot {
+  margin: 6px 0 8px;
+}
+#wayBar [data-way="pause"],
+#wayFoot [data-way="proof"] {
+  grid-column: 3;
+  justify-self: end;
+}
+#stage [data-way] {
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--sub);
+  border-radius: 40px;
+  min-height: 44px;
+  touch-action: manipulation;
+  transition: transform 140ms ease-out;
+}
+#stage [data-way]:active {
+  transform: var(--press);
+}
+#stage [data-way="back"],
+#stage [data-way="reset"] {
+  justify-self: start;
+}
+#wayTitle,
+#byline {
+  font-weight: 600;
+  letter-spacing: 0.145em;
+  text-transform: uppercase;
+  color: var(--sub);
+  font-size: 11px;
+}
+#waySteps,
+#byline .beads {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+#waySteps {
+  margin: 7px auto 2px;
+}
+#waySteps i {
+  width: 14px;
+  height: 2px;
+  background: var(--line);
+}
+#waySteps .done {
+  background: var(--copper);
+}
+#field {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 330px;
+  max-height: 64vh;
+  isolation: isolate;
+}
+#field canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#stage #field em {
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 1.04;
+  color: var(--ice);
+  font-size: clamp(22px, 2.4vw, 46px);
+  pointer-events: none;
+  text-shadow:
+    0 0 3px var(--paper),
+    0 0 7px var(--paper),
+    0 0 10px var(--paper),
+    0 0 14px var(--paper);
+  white-space: nowrap;
+  user-select: none;
+  will-change: transform;
+}
+#stage #field #fromWord {
+  color: var(--ink);
+}
+#stage #field #toWord {
+  color: var(--copper);
+}
+#stage #field #toWord[role="slider"] {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  padding: 9px;
+  min-height: 44px;
+}
+#stage #field #toWord[role="slider"]:active {
+  cursor: grabbing;
+}
+#stage #field #toWord[role="slider"]::after {
+  content: "↔";
+  color: var(--copper);
+  font: 20px system-ui;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, -8px);
+}
+#stage #field #toWord[aria-orientation="vertical"]::after {
+  content: "↕";
+  top: 50%;
+  left: 100%;
+  transform: translateY(-50%);
+}
+#field em:nth-of-type(n + 3) {
+  background: var(--paper);
+  border-radius: 30px;
+  padding: 4px 9px;
+}
+#stage #field :is(#room, #bedroom, #viaWord) {
+  color: var(--sea);
+}
+#stage #field em.lost {
+  color: var(--copper) !important;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+#stage #field #house:before,
+#stage #field #room:before {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  font: 600 11px system-ui;
+  letter-spacing: 0.04em;
+}
+#stage[data-step="1"] #field #house:before {
+  content: "Phi-4 Mini";
+}
+#stage[data-step="1"] #field #room:before {
+  content: "Llama 3.1";
+}
+#narrative {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 760px);
+  margin-top: 4px;
+}
+#stage #narrative h1 {
+  margin: 10px auto 0;
+  font-weight: 550;
+  letter-spacing: -0.052em;
+  font-size: clamp(26px, 2.6vw, 52px);
+  outline: none;
+}
+#stage #reason {
+  margin-top: 9px;
+  max-width: 54ch;
+  font-size: clamp(15px, 1.15vw, 21px);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+#reason b {
+  font-weight: 600;
+  color: var(--ink);
+}
+#decide {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#stage[data-step="0"] #decide,
+#stage[data-step="1"] #decide {
+  flex-direction: column;
+  gap: 4px;
+}
+#stage[data-step="0"] #decide {
+  margin-bottom: clamp(16px, 4vh, 60px);
+}
+#stage[data-step="1"] #decide {
+  margin-top: 1px;
+}
+#stage #decide :is(a, button) {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  padding: 0 20px;
+  background: var(--paper);
+  font-size: 15px;
+  font-weight: 560;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+#stage #decide .go {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  padding-inline: 25px;
+  box-shadow: 0 4px 12px #0001;
+}
+#stage #decide a:not(.go) {
+  background: none;
+  border: none;
+  min-height: 44px;
+  color: var(--ice);
+  font-size: 14px;
+}
+#stage #decide .miss {
+  text-decoration: line-through;
+  color: var(--copper);
+}
+#stage #decide :is(button, a):hover {
+  border-color: var(--ice);
+  color: var(--ice);
+  background: var(--tint);
+}
+#stage #decide .go:hover {
+  background: var(--ice);
+  color: var(--bg);
+}
+#limitRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 540;
+}
+#stage #limit {
+  width: clamp(110px, 30vw, 205px);
+  margin: 0;
+  accent-color: var(--copper);
+}
+#byline .beads i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+}
+#byline .beads .lit {
+  background: var(--ice);
+  border-color: var(--ice);
+}
+.srWay {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#printWay {
+  display: block;
+  margin: 0 auto;
+  width: min(96%, 41vh);
+  border-radius: 16px;
+}
+#stage [hidden] {
+  display: none !important;
+}
+@media (max-width: 680px) {
+  #wayTitle,
+  #byline {
+    font-size: 10px;
+    letter-spacing: 0.11em;
+  }
+  #stage [data-way] {
+    font-size: 13px;
+  }
+  #field {
+    min-height: 305px;
+  }
+  #stage #field em {
+    font-size: clamp(21px, 5.55vw, 31px);
+  }
+  #stage #narrative h1 {
+    font-size: clamp(22px, 5.95vw, 34px);
+  }
+  #stage #reason {
+    font-size: 14px;
+  }
+  #stage #decide :is(button, a) {
+    padding: 0 13px;
+    font-size: 14px;
+  }
+  #stage[data-step="4"] #decide button {
+    padding-inline: 11px;
+  }
+  #wayFoot {
+    margin: 0;
+  }
+  #waySteps i {
+    width: 10px;
+  }
+  #byline .beads {
+    gap: 4px;
+  }
+  #stage[data-step="0"] #decide {
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 364px) {
+  #byline .beads {
+    gap: 3px;
+  }
+  #stage[data-step="4"] #decide button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  #stage #narrative h1 {
+    font-size: 21px;
+  }
+  #stage #reason {
+    font-size: 13px;
+  }
+  #field {
+    min-height: 248px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  [data-chapter="way"] #stage {
+    display: grid;
+    grid-template-columns: 52% 48%;
+    grid-template-rows: auto 1fr auto;
+    align-content: center;
+  }
+  #wayBar,
+  #wayFoot {
+    grid-column: 1 / -1;
+    min-height: 44px;
+    margin: 0;
+  }
+  #field {
+    min-height: 205px;
+    height: 100%;
+    max-height: none;
+  }
+  #stage #field em {
+    font-size: 18px;
+  }
+  #stage #narrative h1 {
+    font-size: 20px;
+  }
+  #stage #reason {
+    font-size: 13px;
+  }
+  #stage #decide {
+    margin-top: 7px;
+    gap: 4px;
+  }
+  #stage #decide :is(button, a) {
+    font-size: 13px;
+    padding-inline: 9px;
+    min-height: 44px;
+  }
+  #limitRow {
+    gap: 5px;
+    font-size: 12px;
+  }
+  #stage #limit {
+    width: 90px;
+  }
+  #byline .beads {
+    gap: 2px;
+  }
+  #stage[data-step="0"] #decide {
+    margin-bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stage [data-way] {
+    transition: none;
+  }
+}
+#details #shareWay {
+  border-color: var(--edge);
+}
+#stage #field #fromWord,
+#stage #field #toWord {
+  z-index: 1;
+}
+#stage #field [data-rank]:after {
+  content: attr(data-rank);
+  display: block;
+  font: 600 11px / 1.4 system-ui;
+  letter-spacing: 0.015em;
+}
+#stage #field #room.lost:before {
+  content: "Llama · #9";
+}
+#stage[data-step="1"] #field #room.lost:before {
+  content: "Llama · #9";
+}
+#stage #field #toWord:focus-visible {
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+#field em[hidden] {
+  display: none !important;
+}
+#stage #field .lost:after {
+  text-decoration: none;
+}
+#stage #field [data-rank] {
+  padding: 5px 10px 6px;
+}
+#stage #field [data-rank]:before {
+  color: var(--ink);
+}
+@media (max-width: 360px) {
+  #stage #field [data-rank] {
+    padding-inline: 5px;
+  }
+}
+@media (min-width: 681px) and (max-width: 900px) {
+  #stage #field #toWord[role="slider"]::after {
+    transform: translate(-50%, -5px);
+  }
+}
+@media (max-width: 680px) and (min-height: 666px) and (max-height: 760px) {
+  #stage #field {
+    min-height: 245px;
+  }
+  #stage #reason {
+    margin-top: 6px;
+  }
+  #stage #decide {
+    margin-top: 6px;
+  }
+  #stage #narrative h1 {
+    margin-top: 6px;
+  }
+}
+#stage #wayTitle {
+  letter-spacing: -0.025em;
+  font: 600 15px system-ui;
+  min-height: 44px;
+  border-radius: 20px;
+  padding: 0 12px;
+  color: var(--ink);
+}
+#stage #wayTitle span {
+  margin-left: 5px;
+  color: var(--ice);
+}
+#waySteps {
+  margin: -7px 0 5px;
+  pointer-events: none;
+}
+@media (max-width: 364px) {
+  #stage #wayTitle {
+    padding: 0 5px;
+    font-size: 14px;
+  }
+}
+#details a#saveWay.solid {
+  background: var(--ink);
+  color: var(--bg);
+  transition: transform 0.14s ease-out;
+}
+#details a#saveWay.solid:hover {
+  background: var(--ice);
+  color: var(--bg);
+}
