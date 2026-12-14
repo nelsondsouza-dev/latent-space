@@ -18,7 +18,16 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { AddEquation, CustomBlending, InstancedBufferAttribute, OneFactor, OneMinusSrcColorFactor, Sprite, SpriteNodeMaterial } from 'three/webgpu';
+import {
+  AddEquation,
+  CustomBlending,
+  InstancedBufferAttribute,
+  OneFactor,
+  OneMinusSrcColorFactor,
+  Sprite,
+  SpriteNodeMaterial,
+  type Vector3,
+} from 'three/webgpu';
 import { Spring } from './spring';
 
 // Share of the morph spent staggering departures. Point i starts when the
@@ -233,6 +242,18 @@ export class Cloud {
     this.markAll();
     spring.x = 0;
     spring.v = den > 0 ? Math.min(MORPH_OMEGA, Math.max(0, (num / den) * (1 - STAGGER))) : 0;
+  }
+
+  /** Follow the same stagger and arc as the shader for the few labelled points in flight. */
+  position(i: number, point: Vector3) {
+    const j = i * 3;
+    const { from, rest, spring } = this;
+    if (spring.settled) return point.fromArray(rest, j);
+    const t = Math.max(0, Math.min(1, (spring.x - this.delay[i] * STAGGER) / (1 - STAGGER)));
+    const bend = ARC * t * (1 - t);
+    const dx = rest[j] - from[j];
+    const dy = rest[j + 1] - from[j + 1];
+    return point.set(from[j] + dx * t - dy * bend, from[j + 1] + dy * t + dx * bend, from[j + 2] + (rest[j + 2] - from[j + 2]) * t);
   }
 
   setViewport(heightCss: number, fovDeg: number, pixelRatio: number): void {
