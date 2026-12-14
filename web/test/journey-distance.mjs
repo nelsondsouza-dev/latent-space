@@ -7,9 +7,10 @@ const browser = await chromium.launch();
 try {
   for (const [width, height] of [
     [320, 568],
+    [390, 844],
     [1440, 900],
   ]) {
-    const touch = width === 320;
+    const touch = width < 1000;
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, reducedMotion: touch ? 'reduce' : 'no-preference' });
     page.setDefaultTimeout(5000);
     const act = (selector) => (touch ? page.locator(selector).tap() : page.locator(selector).press('Enter'));
@@ -19,6 +20,10 @@ try {
       assert.equal(await page.textContent('#distance'), `${left} hop${left === 1 ? '' : 's'} away`);
     };
     await page.goto(url.href);
+    if (width === 390)
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+      });
     await check('moon', 3);
     await act('#options [aria-label~="moons"]');
     await check('moons', 4);
@@ -32,6 +37,7 @@ try {
     await page.locator('#finish.shortest').waitFor();
     await act('#reset');
     await check('moon', 3);
+    if (width === 390) assert.equal(await page.evaluate(() => window.scrollY), 0);
     console.log(width, 'passed detour, Undo, countdown, win and replay');
     await page.close();
   }

@@ -388,6 +388,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     hints.length = 0;
     if (progress.mix) progress.mix.via.length = 0;
     draw();
+    window.scrollTo(0, 0);
     options.querySelector('button')?.focus();
   };
   button('hint').onclick = () => {
