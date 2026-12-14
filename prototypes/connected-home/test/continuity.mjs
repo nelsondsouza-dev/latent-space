@@ -180,9 +180,11 @@ async function exercise() {
     assert.equal(query().get('play'), models);
     assert.equal(await p.getByLabel('Home Investigation', { exact: true }).evaluate((a) => a.href), journey);
   }
+  await p.setViewportSize({ width: 568, height: 320 });
   await p.getByLabel('Home Investigation', { exact: true }).tap();
   await state('stuck', 'home', 'house');
   assert.equal(p.url(), journey);
+  await p.setViewportSize({ width: 390, height: 844 });
   for (const i of [0, 1, 2, 4, 3]) {
     await p.locator('.site-bar nav a').nth(i).tap();
     assert.equal(new URL(p.url()).pathname, routes[i]);
