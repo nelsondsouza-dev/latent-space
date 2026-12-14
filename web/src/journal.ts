@@ -156,7 +156,7 @@ export function journal(index: Index, study: Study) {
     section.hidden = !section.hidden;
     investigate.setAttribute('aria-expanded', String(!section.hidden));
     investigate.textContent = section.hidden ? `Check all ${nouns.length} nouns ↓` : 'Close investigation ↑';
-    if (!section.hidden) section.scrollIntoView({ block: 'start' });
+    if (!section.hidden) investigate.scrollIntoView({ block: 'start' });
   };
   show();
   notebook(version);

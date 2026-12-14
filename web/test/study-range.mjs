@@ -54,6 +54,26 @@ try {
       assert.equal(await page.textContent('#survey p b'), `${higher} of ${nouns.length} nouns`);
     }
   }
+  const disclosure = page.locator('#investigate');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  await disclosure.press('Enter');
+  await page.locator('#study').waitFor();
+  assert.ok(
+    await disclosure.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return document.activeElement === el && box.top >= 0 && box.bottom <= innerHeight;
+    }),
+  );
+  await page.keyboard.press('Tab');
+  assert.ok(
+    await page
+      .locator('#study summary')
+      .first()
+      .evaluate((el) => document.activeElement === el),
+  );
   assert.deepEqual(requests, []);
   console.log('Study checked against raw lists', nouns.length, 'nouns across', models.length, 'models');
 } finally {
