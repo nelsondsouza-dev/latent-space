@@ -75,6 +75,18 @@ try {
       .evaluate((el) => document.activeElement === el),
   );
   assert.deepEqual(requests, []);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.keyboard.press('Enter');
+  const weekly = page.locator('#nouns a', { hasText: /^weekly/ });
+  await weekly.press('Enter');
+  await page.locator('#chart').waitFor();
+  assert.equal(await page.textContent('#anchor'), 'weekly');
+  await page.goBack();
+  await weekly.waitFor();
+  assert.equal(await page.textContent('#words [aria-pressed=true]'), 'july');
+  assert.ok(await weekly.evaluate((row) => document.activeElement === row));
+  await page.keyboard.press('Tab');
+  assert.ok(await page.locator('#nouns a', { hasText: /^monthly/ }).evaluate((row) => document.activeElement === row));
   console.log('Study checked against raw lists', nouns.length, 'nouns across', models.length, 'models');
 } finally {
   await browser?.close();

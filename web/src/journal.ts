@@ -5,9 +5,9 @@ import { get, method, name } from './research-ui';
 export function journal(index: Index, study: Study) {
   const { words, models, version } = index;
   const ids = pair.map((id) => models.findIndex((m) => m.id === id));
-  const total = models.length;
   const nouns = study.nouns.map((id) => words[id]);
   const cutoffs = [3, 5, 7];
+  const total = models.length;
   const compareUrl = (w: string, track = '') => `./compare.html?${new URLSearchParams({ w, version, ...(track ? { track } : {}) })}`;
   let word = examples[0];
   let threshold = 5;
@@ -158,6 +158,27 @@ export function journal(index: Index, study: Study) {
     investigate.textContent = section.hidden ? `Check all ${nouns.length} nouns ↓` : 'Close investigation ↑';
     if (!section.hidden) investigate.scrollIntoView({ block: 'start' });
   };
+  // Restore the row the reader followed, even when Back rebuilds the document.
+  const saved = history.state?.study;
+  if (saved && examples.includes(saved.word) && cutoffs.includes(saved.threshold)) {
+    word = saved.word;
+    threshold = saved.threshold;
+  }
   show();
+  const table = get<HTMLDetailsElement>('#study details');
+  const rows = () => Array.from(table.querySelectorAll('a'));
+  table.onclick = (event) => {
+    const link = event.target instanceof Element && event.target.closest('a');
+    if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey)
+      history.replaceState({ ...history.state, study: { word, threshold, row: nouns[rows().indexOf(link)] } }, '');
+  };
+  const row = saved && rows()[nouns.indexOf(saved.row)];
+  if (row) {
+    table.open = true;
+    investigate.click();
+    row.focus();
+    row.scrollIntoView({ block: 'center' });
+    history.replaceState({ ...history.state, study: null }, '');
+  }
   notebook(version);
 }
