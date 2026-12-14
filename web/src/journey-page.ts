@@ -19,27 +19,6 @@ button('help').onclick = () => {
   dialog('rules').scrollTop = 0;
 };
 
-// Anchor each curve to the rendered label so the graph also fits long words and zoomed text.
-const lines = document.querySelector<SVGSVGElement>('#links') as SVGSVGElement;
-function connect() {
-  const board = el('board').getBoundingClientRect();
-  if (!board.width) return;
-  const hub = el('hub').getBoundingClientRect();
-  const x = hub.left + hub.width / 2 - board.left;
-  const y = hub.top + hub.height / 2 - board.top;
-  lines.replaceChildren();
-  for (const option of el('options').children) {
-    const rect = option.getBoundingClientRect();
-    const end = rect.left + rect.width / 2 - board.left;
-    const row = rect.top + rect.height / 2 - board.top;
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', `M${x} ${y} C${(end + x) / 2} ${y},${(end + x) / 2} ${row},${end} ${row}`);
-    path.setAttribute('class', option.className);
-    lines.append(path);
-  }
-}
-new ResizeObserver(connect).observe(el('board'));
-
 let toastTimer: number;
 function notify(text: string) {
   el('toast').textContent = text;
@@ -113,7 +92,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   advance.title = `${round.next.from} → ${round.next.to}`;
   const date = now.toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   el('from').textContent = game.from;
-  el('to').textContent = game.to;
+  el('to').textContent = el('destination').textContent = el('target-word').textContent = game.to;
   document.title = `${game.from} → ${game.to} · Semantic Journey`;
   el('loading').hidden = true;
   el('game').hidden = false;
@@ -235,7 +214,9 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     }
   }
 
+  let flight: Animation | undefined;
   function draw(moved = false, switched = false) {
+    flight?.cancel();
     // Cross-fade an interrupted effect without ever delaying the next hop.
     const last = edge.lastElementChild;
     if (last && edge.className && moved && !reduced.matches) {
@@ -335,6 +316,11 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       else el('cross').hidden = true;
       return;
     }
+    // Keep an extra orbit for a detour. Zoom in near the goal so the final steps stay legible.
+    const left = dist[at];
+    const away = left < 0 ? 'No route' : `${left} hop${left === 1 ? '' : 's'} away`;
+    el('hub').style.cssText = `--steps:${Math.max(3, Math.min(left + 2, dist[start] + 1), left)};--left:${left}`;
+    el('distance').textContent = away;
     el('current').textContent = words[at];
     el('current').style.setProperty('--word-fit', `${10 / Math.max(5, words[at].length)}rem`);
     const suggested = hints.includes(at) ? hint(rows, dist, at) : undefined;
@@ -347,15 +333,15 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       const scene = el(edge.className) as HTMLTemplateElement;
       edge.append(scene.content.cloneNode(true));
     }
-    let message = hops === 0 ? 'Nearest neighbours, ranked by closeness' : dist[at] < prev ? 'Warmer ↑' : dist[at] > prev ? 'Colder ↓' : 'Same distance';
+    let message = hops === 0 ? `Rank 1 is closest to ${words[at]}` : dist[at] < prev ? 'Warmer ↑' : dist[at] > prev ? 'Colder ↓' : 'Same distance';
     if (suggested !== undefined) message = `Try “${words[suggested]}”`;
-    if (dist[at] === 1) message = choices(rows, at).includes(goal) ? 'One hop away!' : 'One hop away on another model';
+    if (dist[at] === 1) message = choices(rows, at).includes(goal) ? 'The goal is in reach!' : 'One hop away on another model';
     if (dist[at] < 0) message = 'Dead end · Undo to get back on track';
     if (switched) message += ' · Model switched';
     if (unsavedMix && suggested === undefined) message = 'Next hop replaces saved mix';
     el('feedback').textContent = message;
     routeSummary();
-    el('feedback').setAttribute('aria-label', `${words[at]}, ${hops} hops. ${message}`);
+    el('feedback').setAttribute('aria-label', `${words[at]}, ${el('count').textContent}. ${away}. ${message}`);
     options.replaceChildren();
     choices(rows, at)
       .filter((word) => word !== at)
@@ -367,9 +353,8 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
         if (words[word].length >= 12) b.dataset.long = '';
         b.setAttribute('aria-label', `Rank ${rank.textContent} ${words[word]}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`);
         b.className = word === goal ? 'goal' : suggested === word ? 'suggested' : path.includes(word) ? 'visited' : '';
-        b.onmouseenter = b.onfocus = () => lines.children[i]?.classList.add('active');
-        b.onmouseleave = b.onblur = () => lines.children[i]?.classList.remove('active');
         b.onclick = (e) => {
+          const from = e.detail && !reduced.matches && b.getBoundingClientRect();
           unsavedMix = false;
           mix?.via.push(active());
           path.push(word);
@@ -378,20 +363,17 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
           else if (!e.detail) options.querySelector('button')?.focus();
           else {
             el('hub').focus();
-            if (!reduced.matches) {
-              el('current').animate(
-                [
-                  { opacity: 0.45, transform: 'scale(.94)' },
-                  { opacity: 1, transform: 'scale(1)' },
-                ],
-                { duration: 200, easing },
-              );
+            if (from) {
+              const current = el('current');
+              const to = current.getBoundingClientRect();
+              const x = from.x + (from.width - to.width) / 2 - to.x;
+              const y = from.y + (from.height - to.height) / 2 - to.y;
+              flight = current.animate([{ transform: `translate(${x}px, ${y}px) scale(.7)` }, { transform: 'none' }], { duration: 280, easing });
             }
           }
         };
         options.append(b);
       });
-    connect();
   }
 
   button('undo').onclick = () => {

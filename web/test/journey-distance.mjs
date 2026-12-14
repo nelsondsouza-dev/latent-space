@@ -1,0 +1,40 @@
+// Run separately against a preview with real neighbour lists.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+
+const url = new URL('journey.html?from=moon&to=ocean&m=mixtral-8x7b-v0.1', process.argv[2] || 'http://127.0.0.1:4173/');
+const browser = await chromium.launch();
+try {
+  for (const [width, height] of [
+    [320, 568],
+    [1440, 900],
+  ]) {
+    const touch = width === 320;
+    const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, reducedMotion: touch ? 'reduce' : 'no-preference' });
+    page.setDefaultTimeout(5000);
+    const act = (selector) => (touch ? page.locator(selector).tap() : page.locator(selector).press('Enter'));
+    const check = async (word, left) => {
+      await page.locator('#distance').waitFor();
+      assert.equal(await page.textContent('#current'), word);
+      assert.equal(await page.textContent('#distance'), `${left} hop${left === 1 ? '' : 's'} away`);
+    };
+    await page.goto(url.href);
+    await check('moon', 3);
+    await act('#options [aria-label~="moons"]');
+    await check('moons', 4);
+    await act('#undo');
+    await check('moon', 3);
+    await act('#options [aria-label~="sky"]');
+    await check('sky', 2);
+    await act('#options [aria-label~="sea"]');
+    await check('sea', 1);
+    await act('#options .goal');
+    await page.locator('#finish.shortest').waitFor();
+    await act('#reset');
+    await check('moon', 3);
+    console.log(width, 'passed detour, Undo, countdown, win and replay');
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}

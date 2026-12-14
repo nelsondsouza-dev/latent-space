@@ -284,6 +284,7 @@ main {
   text-align: center;
 }
 .brief {
+  container: brief / inline-size;
   width: 100%;
   padding: clamp(8px, 2vh, 28px) 10px 0;
 }
@@ -344,137 +345,478 @@ main:has(#board[hidden]) #instruction {
   place-items: center;
   margin: 12px 0;
 }
-#links {
+/* A ring for each hop to the goal. Only the current word has a distance. */
+#board {
+  --ice: #93d9ff;
+  --gold: #ffd18d;
+  --ink-dim: #c2cede;
+  --tint: #19344b;
+  --ink: #f2f8ff;
+  --inset-x: clamp(8px, 2vw, 24px);
+  display: flex;
+  flex-direction: column;
+  min-height: max-content;
+  align-items: stretch;
+  justify-content: start;
+  container: board / inline-size;
+  overflow: hidden;
+  border-radius: var(--dialog-radius);
+  isolation: isolate;
+  background: radial-gradient(ellipse 40% 60% at 50% 0%, #663e47, transparent), radial-gradient(ellipse 70% 80% at 50% 100%, #205175, transparent), #0e1d36;
+  color: var(--ink);
+}
+#board svg {
   position: absolute;
   inset: 0;
+  z-index: -1;
   width: 100%;
   height: 100%;
-  stroke: var(--edge);
-  stroke-width: 1.3;
 }
-#links .active,
-#links .suggested {
-  stroke: var(--ice);
-  stroke-width: 2;
+main:has(#board:not([hidden])) h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-#links .goal {
-  stroke: var(--gold);
+#instruction strong {
+  display: block;
+  font-size: var(--type-result);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.2;
+  margin-block: 8px;
 }
 #hub {
-  display: grid;
-  place-items: center;
-  position: relative;
-  border-radius: 50%;
-  width: clamp(134px, 19vh, 176px);
-  aspect-ratio: 1;
-  background: radial-gradient(circle at 35% 28%, #205175, #112745 58%, #091b35);
-  border: 1px solid #89cfff99;
-  box-shadow:
-    0 0 0 10px #82ceff09,
-    0 0 0 11px #8ed4ff1a,
-    0 0 72px #359aff52,
-    inset -6px -10px 24px #4196ff44;
+  color: #eefaff;
+  position: absolute;
+  inset: 0 33%;
+  text-align: center;
+  outline-offset: -4px;
+  pointer-events: none;
 }
-/* Reserve a stable height. Long words can widen the circle into a pill. */
-#hub {
-  --hub-size: clamp(134px, 19vh, 176px);
-  width: max-content;
-  min-width: var(--hub-size);
-  height: var(--hub-size);
-  aspect-ratio: auto;
-  padding-inline: var(--gap);
-  border-radius: var(--pill);
+#orbit {
+  position: absolute;
+  inset: min(5rem, 84px) 0 min(6rem, 108px);
+  container-type: size;
 }
-#hub::before,
-#hub::after {
+#orbit > i,
+#orbit::before,
+#orbit::after,
+#position {
   content: "";
   position: absolute;
-  inset: -18%;
-  border: 1px dashed #92daff47;
+  left: 50%;
+  top: 0;
+  --step: calc(100cqh / var(--steps));
+  --offset: calc(var(--step) * max(0, var(--left)));
+  translate: -50% -50%;
+}
+#orbit::before {
+  z-index: -1;
+  width: 1024px;
+  height: 1024px;
+  background:
+    radial-gradient(circle, #ffd18da6, #f9af4c26 4%, transparent 12%),
+    repeating-radial-gradient(circle, transparent 0 calc(var(--step) - 1px), #ffd18d47 calc(var(--step) - 1px) var(--step));
+  mask-image: radial-gradient(circle, black var(--offset), transparent calc(var(--offset) + 40px));
+}
+#orbit > i {
+  width: 40px;
+  height: 40px;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 62% 37%, 100% 50%, 62% 63%, 50% 100%, 38% 63%, 0 50%, 38% 37%);
+}
+#orbit::after {
+  z-index: -1;
+  width: 12px;
+  height: var(--offset);
+  translate: -50% 0;
+  background:
+    radial-gradient(circle, #f2f8ff 0 3px, transparent 4px) center calc(var(--step) / -2) / 100% var(--step),
+    linear-gradient(#ffd18d, #93d9ff) center / 2px 100% no-repeat;
+}
+#position {
+  z-index: 1;
+  width: 100%;
+  translate: -50% 0;
+  transform: translateY(var(--offset));
+}
+#position::before {
+  content: "";
+  display: block;
+  margin: -12px auto 12px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  pointer-events: none;
+  background: #0e1d36;
+  border: 4px solid var(--ice);
+  box-shadow:
+    0 0 0 8px #93d9ff26,
+    0 0 32px 8px #3699ff;
 }
-#hub::after {
-  inset: -31%;
-  border-style: solid;
-  border-color: #92daff18;
-}
-#current {
-  color: #eefaff;
-  font-size: clamp(var(--type-body), var(--word-fit), var(--type-feature));
+#destination,
+#current,
+#distance {
+  display: block;
   font-weight: var(--weight-strong);
   letter-spacing: var(--tracking-title);
-  white-space: nowrap;
-  text-align: center;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+#destination {
+  position: absolute;
+  inset: auto 0 100%;
+  font-size: min(var(--type-feature), 36px);
+  margin-bottom: 28px;
+  color: var(--gold);
+}
+#current {
+  color: #c6eaff;
+  text-shadow: 0 2px 4px #0e1d36;
+  font-size: clamp(var(--type-body), var(--word-fit), min(var(--type-feature), 36px));
+}
+#distance {
+  margin-top: 4px;
+  letter-spacing: normal;
+  font-size: var(--type-body);
+  color: #eefaff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #position,
+  #position::before {
+    transition: transform 280ms var(--ease-out);
+  }
+}
+@container style(--left: -1) {
+  #orbit > i,
+  #orbit::before,
+  #orbit::after,
+  #position::before {
+    visibility: hidden;
+  }
 }
 #options {
-  position: absolute;
-  inset: 0;
   display: grid;
-  /* Keep the rank and word together. At large text sizes a narrow board needs one column. */
-  grid-template: repeat(5, 1fr) / repeat(auto-fill, minmax(min(100%, max(8rem, 40%)), 1fr));
+  flex: 1 0 auto;
+  grid-template: repeat(5, 1fr) / repeat(2, minmax(0, 1fr));
+  gap: 8px 37%;
   align-items: center;
-  pointer-events: none;
+  padding: 16px var(--inset-x);
 }
 #options button {
-  pointer-events: auto;
+  width: 100%;
+  height: 100%;
+  max-height: max(64px, 3rem);
+  font-size: var(--type-title);
+  font-weight: var(--weight-strong);
   position: relative;
-  justify-self: start;
-  font-weight: var(--weight-medium);
-  background: var(--paper);
-  border: 1px solid var(--edge);
-  border-radius: var(--pill);
-  font-size: var(--type-body);
-  width: min(196px, 56%);
-  min-width: max-content;
-  padding: 6px var(--inset);
+  border: 1px solid #8eb4d4;
+  background: #132841;
+  border-radius: var(--card-radius);
+  box-shadow:
+    inset 0 2px 0 #d4efff29,
+    0 4px 0 #071326;
   display: grid;
-  grid-template-columns: 2ch 1fr;
-  white-space: nowrap;
-  gap: var(--inset);
-  box-shadow: 0 3px 12px #02263a0c;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--gap);
+  padding: 4px 12px;
+  overflow-wrap: anywhere;
 }
 #options small {
-  flex: none;
-  white-space: nowrap;
+  order: 1;
+  display: grid;
+  place-items: center;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-dim);
-  font-size: var(--type-caption);
+  color: var(--ice);
+  font-size: var(--type-small);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  border: 1px solid;
+  background: #19344b;
 }
 #options button:nth-child(even) {
-  justify-self: end;
-  grid-template-columns: 1fr 2ch;
+  grid-template-columns: auto minmax(0, 1fr);
 }
 #options button:nth-child(even) small {
-  order: 1;
+  order: 0;
 }
-#options button:nth-child(1),
-#options button:nth-child(9) {
-  margin-left: 24%;
-}
-#options button:nth-child(2),
-#options button:nth-child(10) {
-  margin-right: 24%;
-}
-#options button:nth-child(3),
-#options button:nth-child(7) {
-  margin-left: 9%;
-}
-#options button:nth-child(4),
-#options button:nth-child(8) {
-  margin-right: 9%;
+#options button[data-long] {
+  font-size: var(--type-ui);
+  padding-inline: 4px;
+  gap: 4px;
 }
 #options .visited {
   color: var(--ink-dim);
   border-style: dashed;
+  background: #0e1d36;
 }
-#options .suggested,
+#options .suggested {
+  background: var(--ice);
+  color: #0e1d36;
+}
+#options .suggested small,
+#options .goal small {
+  background: none;
+  color: inherit;
+}
 #hint:enabled {
   color: var(--ice);
   border-color: var(--ice);
 }
-#options .suggested {
-  box-shadow: 0 0 25px #6ed9ff4d;
+@container board (width >= 40rem) {
+  #options button:nth-child(-n + 2),
+  #options button:nth-child(n + 9) {
+    width: 92%;
+  }
+  #options button:nth-child(even) {
+    justify-self: end;
+  }
+}
+@container board (31rem <= width < 40rem) {
+  #hub {
+    inset: 0 35%;
+  }
+  #options {
+    padding-inline: 8px;
+    column-gap: 32%;
+  }
+  #options button {
+    padding-inline: 4px;
+    gap: 4px;
+    font-size: var(--type-ui);
+  }
+  #options small {
+    width: 2em;
+    height: 2em;
+    font-size: var(--type-meta);
+  }
+  #options button[data-long] {
+    font-size: var(--type-meta);
+  }
+  #orbit {
+    inset: 3.25rem 0 4rem;
+  }
+  #current {
+    font-size: clamp(var(--type-meta), var(--word-fit), var(--type-heading));
+  }
+  #destination {
+    font-size: var(--type-heading);
+    margin-bottom: 20px;
+  }
+  #distance {
+    font-size: var(--type-small);
+  }
+  #orbit > i {
+    width: 28px;
+    height: 28px;
+  }
+  #position::before {
+    width: 16px;
+    height: 16px;
+    border-width: 3px;
+    margin: -8px auto 8px;
+  }
+}
+@container board (width < 31rem) {
+  #hub {
+    --track: 40px;
+    container-type: inline-size;
+    position: relative;
+    inset: auto;
+    flex: 1 0 auto;
+    display: grid;
+    grid-template-columns: auto minmax(5rem, 1fr) auto;
+    align-items: center;
+    padding: 8px 16px var(--track);
+    gap: 4px;
+  }
+  #orbit,
+  #position {
+    display: contents;
+  }
+  #orbit::before,
+  #orbit::after,
+  #orbit > i,
+  #position::before {
+    --step: calc(80cqw / var(--steps));
+    --offset: calc(var(--step) * max(0, var(--left)));
+    position: absolute;
+    top: calc(100% - var(--track) / 2);
+    left: 90%;
+  }
+  #orbit::before {
+    mask-image: radial-gradient(circle, black 8%, transparent 36%);
+  }
+  #orbit::after {
+    width: var(--offset);
+    height: 12px;
+    translate: -100% -50%;
+    background:
+      radial-gradient(circle, #f2f8ff 0 3px, transparent 4px) calc(var(--step) / -2) center / var(--step) 100%,
+      linear-gradient(90deg, #93d9ff, #ffd18d) center / 100% 2px no-repeat;
+  }
+  #position::before {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    translate: -50% -50%;
+    border-width: 3px;
+    transform: translateX(calc(-1 * var(--offset)));
+  }
+  #orbit > i {
+    width: 32px;
+    height: 32px;
+  }
+  #current,
+  #destination,
+  #distance {
+    position: static;
+    font-size: var(--type-heading);
+    margin: 0;
+  }
+  #current {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
+    text-align: left;
+    font-size: clamp(var(--type-meta), var(--word-fit), var(--type-heading));
+  }
+  #destination {
+    grid-area: 1 / 3;
+    text-align: right;
+  }
+  #distance {
+    grid-area: 1 / 2;
+    font-size: var(--type-small);
+  }
+  #options {
+    padding: 0 8px 12px;
+    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(8rem, 40%)), 1fr));
+  }
+  #options button {
+    font-size: var(--type-body);
+    gap: 4px;
+    padding: 0 4px;
+    min-height: max(var(--touch), 2em);
+    border-radius: var(--radius);
+  }
+  #options small {
+    font-size: var(--type-meta);
+    width: 2em;
+    height: 2em;
+  }
+  #options button[data-long] {
+    font-size: var(--type-meta);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  #options button[data-long] small {
+    order: 0;
+    border: none;
+    background: none;
+    height: auto;
+  }
+}
+@media (max-height: 810px) {
+  #options {
+    padding-block: 4px 8px;
+    row-gap: 4px;
+  }
+  #instruction strong {
+    margin-block: 4px;
+    font-size: var(--type-heading);
+  }
+}
+@media (max-height: 660px), (max-width: 680px) and (max-height: 790px) {
+  #options {
+    padding-block: 0 4px;
+    row-gap: 2px;
+  }
+  #options button {
+    box-shadow: none;
+  }
+  #hub {
+    --track: 24px;
+    padding-block-start: 4px;
+  }
+  #distance {
+    margin: 0;
+  }
+  #instruction strong {
+    margin-block: 0;
+    font-size: var(--type-ui);
+  }
+}
+@media (min-width: 568px) and (max-height: 430px) {
+  #hub {
+    --track: 20px;
+    padding-block-start: 0;
+  }
+  #instruction strong {
+    font-size: var(--type-small);
+  }
+}
+@media (max-height: 790px) {
+  @container board (width < 31rem) {
+    #current {
+      font-size: clamp(var(--type-meta), var(--word-fit), var(--type-body));
+    }
+    #destination {
+      font-size: var(--type-body);
+    }
+    #orbit > i {
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+@media (min-width: 780px) and (max-height: 368px) {
+  #options {
+    row-gap: 0;
+  }
+}
+@container board (width < 17rem) {
+  #hub {
+    grid-template-columns: 1fr 1fr;
+  }
+  #distance {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  #destination {
+    grid-area: 1 / 2;
+  }
+}
+/* When words need a single column, give the space to choices and keep the named goal. */
+@container brief (width < 17rem) {
+  #instruction strong {
+    display: none;
+  }
+  #instruction {
+    font-weight: var(--weight-strong);
+    line-height: 1.2;
+  }
+}
+@container board (width < 17rem) {
+  #options {
+    row-gap: 2px;
+    padding-bottom: 8px;
+  }
+  #options button {
+    min-height: var(--touch);
+    box-shadow: none;
+  }
+  #options small {
+    font-size: var(--type-caption);
+    width: 1.75em;
+    height: 1.75em;
+  }
+  #hub {
+    --track: 24px;
+    padding-block-start: 4px;
+  }
 }
 .score-actions {
   display: flex;
@@ -501,9 +843,6 @@ main:has(#board[hidden]) #instruction {
   border-color: var(--gold);
   color: #242033;
   box-shadow: 0 0 32px #fdbc4f33;
-}
-#options .goal small {
-  color: inherit;
 }
 .trail {
   width: 100%;
@@ -1027,7 +1366,7 @@ textarea {
   button:enabled:hover {
     color: var(--ice);
   }
-  #options button:hover:not(.goal),
+  #options button:hover:not(.goal, .suggested),
   .actions button:enabled:hover,
   .actions #next:hover {
     border-color: var(--ice);
@@ -1077,43 +1416,6 @@ textarea {
   #trace {
     font-size: var(--type-body);
     padding: 40px 4px 16px;
-  }
-  #board {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-    gap: var(--gap);
-    min-height: max-content;
-    margin: 10px auto;
-  }
-  #hub {
-    min-width: 126px;
-    height: auto;
-    padding: 0 18px;
-    min-height: 46px;
-    box-shadow: 0 0 24px #359aff50;
-  }
-  #hub::before,
-  #hub::after {
-    display: none;
-  }
-  #options {
-    position: relative;
-    width: 100%;
-    gap: 6px 16px;
-    /* Always five rows: a board with fewer options leaves them empty, so the hub and the options never move. */
-    grid-template-rows: repeat(5, 1fr);
-  }
-  #options button:nth-child(n) {
-    margin: 0;
-    width: 100%;
-    max-width: 100%;
-    font-size: var(--type-ui);
-    padding: 5px 6px;
-    gap: 7px;
-  }
-  #links {
-    opacity: 1;
   }
   .actions {
     gap: 4px;
@@ -1238,9 +1540,6 @@ textarea {
 }
 /* Leave five full touch rows plus the wheel on short laptop screens. */
 @media (min-width: 701px) and (max-height: 710px) {
-  #board {
-    min-height: 260px;
-  }
   h1 {
     font-size: var(--type-feature);
   }
@@ -1292,37 +1591,14 @@ textarea {
     grid-row: 1 / 4;
     width: 100%;
     margin: 0;
-    display: grid;
   }
   #board {
-    min-height: calc(5 * var(--touch));
     height: 100%;
     max-height: 330px;
   }
   #finish:not([hidden]) ~ .trail .route {
     flex-wrap: wrap;
     max-width: 100%;
-  }
-  #options {
-    position: absolute;
-    grid-template-rows: repeat(5, 1fr);
-    gap: 0;
-  }
-  #options button:nth-child(n) {
-    width: 63%;
-    font-size: var(--type-ui);
-    padding: 4px var(--gap);
-    gap: 6px;
-    margin: 0;
-  }
-  #hub {
-    --hub-size: 100px;
-    min-width: var(--hub-size);
-    height: var(--hub-size);
-    padding: 0 var(--gap);
-  }
-  #current {
-    font-size: clamp(var(--type-body), var(--word-fit), var(--type-heading));
   }
   #finish {
     gap: 2px;
@@ -1364,51 +1640,6 @@ textarea {
     grid-column: 1 / -1;
   }
 }
-/* On short landscapes there isn't room between two long choices for a third word. */
-@media (min-width: 568px) and (max-width: 779px) and (max-height: 660px) {
-  #board {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-height: max-content;
-    justify-content: center;
-  }
-  #hub {
-    height: var(--touch);
-    min-height: var(--touch);
-  }
-  #hub::before,
-  #hub::after {
-    display: none;
-  }
-  #options {
-    position: relative;
-    width: 100%;
-    gap: 0 var(--gap);
-  }
-  #options button:nth-child(n) {
-    width: 100%;
-    max-width: 100%;
-    padding: 0 4px;
-  }
-}
-#options button[data-long] {
-  padding-inline: 6px;
-  gap: 4px;
-  font-size: var(--type-ui);
-}
-@media (max-width: 399px), (min-width: 568px) and (max-height: 660px) {
-  #options button[data-long] {
-    font-size: var(--type-meta);
-    padding: 2px var(--gap);
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-  #options button[data-long] small {
-    order: 0;
-  }
-}
 @media (max-width: 567px) and (max-height: 620px), (max-width: 680px) and (min-height: 666px) and (max-height: 790px) {
   h1 {
     margin-block: 0;
@@ -1419,10 +1650,6 @@ textarea {
   }
   #board {
     margin: 4px auto;
-    gap: 4px;
-  }
-  #options {
-    row-gap: 2px;
   }
   .actions {
     margin: 0;
@@ -1450,9 +1677,6 @@ textarea {
 @media (max-width: 567px) and (max-height: 650px), (max-width: 680px) and (min-height: 666px) and (max-height: 790px) {
   .brief {
     padding-top: 0;
-  }
-  #hub {
-    min-height: 32px;
   }
   .trail:has(#feedback:not(:empty)) {
     width: 96%;
@@ -1623,12 +1847,10 @@ textarea {
   }
 }
 
-#options button:disabled,
 .actions button:disabled {
   border-style: dashed;
   color: var(--sub);
 }
-#options .goal,
 .primary {
   border-color: var(--gold);
 }
