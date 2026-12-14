@@ -117,11 +117,18 @@ async function checkMapRecovery(page) {
       return image.getImageData(0, 0, 300, 150).data.some((value, i) => i % 4 === 3 && value > 0);
     });
   const loseContext = () => page.locator('#gl').evaluate((canvas) => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  const second = page.locator('#rail button').nth(1);
+  await second.press('Enter');
+  await page.locator('#rail button:nth-of-type(2)[aria-current]').waitFor();
   await painted();
   await loseContext();
   await painted();
   await loseContext();
-  await page.getByRole('alert').filter({ hasText: 'Reload the page' }).waitFor();
+  const reload = page.getByRole('alert').filter({ hasText: 'Reload the page' });
+  await reload.waitFor();
+  await page.setViewportSize({ width: 568, height: 320 });
+  await settle(page);
+  assert.ok(await reload.isVisible());
 }
 
 async function exercise(page, path) {
