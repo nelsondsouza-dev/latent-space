@@ -1672,6 +1672,11 @@
       --k: 0.29;
     }
   }
+  @media (max-height: 450px) {
+    body:has(#landmarks:not([hidden])) #map:not(.open) {
+      --k: 0.29;
+    }
+  }
   @media (min-width: 568px) and (max-width: 779px) and (max-height: 550px) {
     body.cmp #map:not(.open) {
       --k: 0.29;

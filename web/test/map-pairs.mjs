@@ -23,20 +23,26 @@ try {
     }
     for (const [width, height] of [
       [568, 320],
+      [740, 320],
+      [800, 360],
+      [844, 390],
       [320, 568],
       [768, 1024],
       [1440, 900],
       [390, 844],
     ]) {
       await page.setViewportSize({ width, height });
-      for (const size of [200, 100]) {
+      for (const size of [200, 175, 150, 125, 100]) {
         const hits = await pins.evaluateAll((els, scale) => {
           document.documentElement.style.fontSize = `${scale}%`;
           return els
             .filter((el) => el.offsetWidth)
             .map((el) => {
               const r = el.getBoundingClientRect();
+              const map = document.querySelector('#map');
+              const box = map.getBoundingClientRect();
               return (
+                (!map.checkVisibility({ visibilityProperty: true }) || r.bottom <= box.top || r.right <= box.left) &&
                 r.width >= 44 &&
                 r.height >= 44 &&
                 r.x >= 0 &&
