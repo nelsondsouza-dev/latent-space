@@ -292,6 +292,8 @@ export class Rail {
 
   private settle = () => {
     if (this.root.classList.contains('free')) return; // a wheel gesture is still going
+    // When hidden, every model has offset zero and recentering cannot make progress.
+    if (!this.root.clientWidth) return;
     const k = this.nearest(this.root.scrollLeft);
     // Layout and programmatic scrolling also fire scrollend. Only gestures choose a new model.
     if (this.userScroll) this.settleTo(k);

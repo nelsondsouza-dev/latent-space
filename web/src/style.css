@@ -138,41 +138,39 @@
 
   .invitation {
     position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    background: var(--panel);
+    top: 100%;
+    width: max-content;
+    max-width: 96vw;
+    text-align: center;
+    left: calc(50vw - var(--side));
+    transform: translateX(-50%);
     color: var(--sub);
-    border-radius: var(--radius);
-    padding-inline: 10px;
-    white-space: nowrap;
+    line-height: 1.5;
+    padding: 8px 4px;
     font-size: var(--type-small);
   }
-  .invitation span {
+  .invitation span:first-child {
     display: block;
     color: var(--ink);
-    padding-top: 10px;
-    margin-bottom: -4px;
-    font-size: var(--type-ui);
+    font-size: var(--type-title);
+    letter-spacing: var(--tracking-title);
     font-weight: var(--weight-strong);
   }
-  .invitation a {
-    display: inline-flex;
-    min-height: var(--touch);
-    align-items: center;
-    color: var(--ice);
-    font-weight: var(--weight-strong);
-    text-underline-offset: 3px;
+  body:not(:has(#landmarks:not([hidden]) button:not([hidden]))) .invitation,
+  #show-models {
+    display: none;
   }
   body:is(.word, .cmp) .invitation,
   .top:has(#q:is(:focus, :not(:placeholder-shown))) .invitation {
     display: none;
   }
-  @media (max-width: 540px) {
-    .invitation {
-      width: max-content;
-      left: calc(50vw - var(--side));
-      transform: translateX(-50%);
+  @media (max-height: 750px), (max-height: 52rem), (max-width: 540px) {
+    body:has(#map.open) .invitation,
+    .invitation span:first-child {
+      display: none;
     }
+  }
+  @media (max-width: 540px) {
     .top:not(:focus-within) #q:not(:placeholder-shown) {
       font-size: var(--type-ui);
     }
@@ -189,6 +187,138 @@
   #q::placeholder {
     color: var(--sub);
     opacity: 1;
+  }
+
+  /* The caption stays still under the pointer. Its leader follows the source word. */
+  #landmarks {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    --side-x: max(15vw, 50vw - 58vh);
+    --top-y: 35vh;
+    --bottom-y: 68vh;
+  }
+  body:is(.cmp, .word, .tracing, :has(#map.open), :has(#fail:not([hidden]))) #landmarks {
+    display: none;
+  }
+  #landmarks button {
+    --bx: var(--side-x);
+    --by: var(--top-y);
+    position: absolute;
+    left: var(--bx);
+    top: var(--by);
+    transform: translate(-50%, -50%);
+    min-width: var(--touch);
+    min-height: var(--touch);
+    cursor: pointer;
+    pointer-events: auto;
+    white-space: nowrap;
+    font-size: var(--type-ui);
+    background: none;
+    text-align: left;
+    border: none;
+    color: var(--ink);
+    padding: 0;
+    border-radius: var(--radius);
+    line-height: 1.2;
+  }
+  #landmarks button:nth-child(even) {
+    --bx: calc(100vw - var(--side-x));
+  }
+  #landmarks button:nth-child(n + 3) {
+    --by: var(--bottom-y);
+  }
+  #landmarks i {
+    --dx: calc(var(--px) - var(--bx));
+    --dy: calc(var(--py) - var(--by));
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: hypot(var(--dx), var(--dy));
+    height: 1px;
+    transform-origin: 0 50%;
+    transform: rotate(atan2(var(--dy), var(--dx)));
+    background: var(--edge);
+    pointer-events: none;
+  }
+  #landmarks i::after {
+    content: "";
+    pointer-events: auto;
+    position: absolute;
+    top: -5px;
+    right: -6px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--paper);
+    background: var(--dot);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px var(--ink),
+      0 0 0 6px var(--glass);
+  }
+  #landmarks strong {
+    z-index: 1;
+    font-weight: normal;
+    display: block;
+    position: relative;
+    background: var(--bg);
+    padding: 0 var(--gap);
+    box-shadow: 0 0 8px 4px var(--bg);
+  }
+  #landmarks b {
+    display: block;
+    font-size: min(var(--type-feature), 3.5vw);
+    font-weight: var(--weight-strong);
+    letter-spacing: var(--tracking-title);
+  }
+  #landmarks span {
+    display: block;
+    font-size: min(var(--type-title), 3vw);
+    color: var(--ice);
+  }
+  #landmarks span::before {
+    content: "→ ";
+  }
+  #landmarks button:is(:hover, :focus-visible) b {
+    color: var(--ice);
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+  #landmarks button:is(:hover, :focus-visible) i {
+    background: var(--ice);
+    height: 2px;
+  }
+  @media (max-aspect-ratio: 5 / 4) {
+    #landmarks {
+      --side-x: 21vw;
+      --top-y: max(calc(var(--bar) + 148px), 25vh);
+      --bottom-y: min(75vh, calc(100vh - var(--dock) - 100px));
+    }
+  }
+  @media (max-width: 900px), (max-height: 690px) {
+    #landmarks b {
+      font-size: min(var(--type-heading), 6vw);
+    }
+    #landmarks span {
+      font-size: min(var(--type-ui), 4.5vw);
+    }
+  }
+  @media (max-height: 590px) {
+    #landmarks {
+      --top-y: max(144px, 33vh);
+      --bottom-y: min(74vh, 100vh - 92px);
+    }
+  }
+  @media (min-width: 541px) and (max-height: 760px), (max-height: 510px) {
+    #landmarks {
+      --top-y: max(148px, 43vh);
+      --bottom-y: var(--top-y);
+    }
+    #landmarks button:first-child,
+    #landmarks button:last-child {
+      display: none;
+    }
   }
   #q.miss {
     color: var(--hot);
@@ -345,13 +475,6 @@
     bottom: 0;
     white-space: nowrap;
   }
-  @media (max-width: 540px) {
-    #watch-intro {
-      left: 0;
-      right: auto;
-      bottom: calc(var(--touch) + var(--gap));
-    }
-  }
   .intro {
     gap: var(--gap);
     text-decoration: none;
@@ -372,9 +495,9 @@
     font-weight: 400;
   }
   #watch-intro,
+  #show-models,
   #start-trace:not([hidden]) {
     justify-self: start;
-    display: inline-flex;
     align-items: center;
     gap: var(--gap);
     padding: 0 var(--inset);
@@ -383,12 +506,17 @@
     background: var(--panel);
     text-align: left;
   }
+  #watch-intro,
+  #start-trace:not([hidden]) {
+    display: inline-flex;
+  }
   body:is(.word, .cmp, :has(#map.open)) :is(#start-trace, #watch-intro),
   .tracing .top,
   .tracing .bottom {
     display: none;
   }
   .intro,
+  #show-models,
   #start-trace,
   #trace button,
   #trace-guide button {
@@ -400,6 +528,7 @@
     transition: transform var(--quick) var(--ease-out);
   }
   .intro:active,
+  #show-models:active,
   #start-trace:active,
   #trace button:active,
   #trace-guide button:active {
@@ -1543,6 +1672,11 @@
       --k: 0.29;
     }
   }
+  @media (max-height: 450px) {
+    body:has(#landmarks:not([hidden])) #map:not(.open) {
+      --k: 0.29;
+    }
+  }
   @media (min-width: 568px) and (max-width: 779px) and (max-height: 550px) {
     body.cmp #map:not(.open) {
       --k: 0.29;
@@ -1572,19 +1706,16 @@
   }
   @media (max-width: 540px) {
     #word {
-      --reserve: clamp(256px, 34dvh, 300px);
+      --reserve: clamp(220px, 34dvh, 300px);
+    }
+    #word:not(.two) li button {
+      padding-inline: 4px;
     }
     body.cmp #word {
       --reserve: clamp(220px, 30dvh, 268px);
     }
     .info {
-      width: calc(100vw - 2 * var(--pad) - 154px);
-    }
-    body.cmp #map:not(.open) {
-      --k: 0.22;
-    }
-    body.cmp .info {
-      width: calc(100vw - 2 * var(--pad) - 86px);
+      width: calc(100vw - 2 * var(--pad) - 112px);
     }
     #word.two .hd {
       grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -1626,8 +1757,19 @@
   }
   @media (max-width: 540px) {
     #map {
-      --k: 0.42;
+      --k: 0.13;
       width: min(340px, calc(100vw - 24px));
+    }
+    #watch-intro,
+    .bottom:has(#map.open) #show-models {
+      display: none;
+    }
+    #map:not(.open) {
+      visibility: hidden;
+    }
+    #show-models {
+      display: inline-flex;
+      margin-left: auto;
     }
     /* the card sits under the rail, across the width */
     #word,
