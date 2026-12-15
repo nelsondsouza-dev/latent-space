@@ -138,17 +138,17 @@ From `web/`, run `bun run build` to type-check and bundle, then `bun run preview
 
 ## Data and licences
 
-- Word frequencies: [wordfreq](https://github.com/rspeer/wordfreq) (code Apache-2.0; data CC BY-SA 4.0).
-- Categories: [WordNet](https://wordnet.princeton.edu/) via NLTK (WordNet licence).
+- Word frequencies: [wordfreq](https://github.com/rspeer/wordfreq) (code Apache-2.0; data CC BY-SA 4.0). Its upstream credits are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Categories: [WordNet](https://wordnet.princeton.edu/) via NLTK (WordNet licence, reproduced in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - Hidden words: the list in `pipeline/ladder.py` that the game never offers starts from the [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) English list (CC BY 4.0).
-- Models: each model keeps its own licence, listed on its model card. The activations and layouts here are derived from public model weights. Models in `pipeline/lineup.tsv` and `pipeline/colab/lineup.json` are base, code or reasoning models; some are gated and need accepting their terms on Hugging Face.
+- Models: each model keeps its own licence, listed on its model card and in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Several are not under a permissive licence: Qwen2.5-72B (Qwen licence), the Llama models (Llama 2, 3.1 and 3.2 community licences; DeepSeek-R1-Distill-Llama-70B is also derived from a Llama 3.3 model) and the Gemma 2 and 3 models (Gemma Terms of Use). The activations and layouts here are derived from public model weights. Models in `pipeline/lineup.tsv` and `pipeline/colab/lineup.json` are base, code or reasoning models; some are gated and need accepting their terms on Hugging Face.
 - The [GitHub mark](https://brand.github.com/foundations/logo) belongs to GitHub and links to this repository.
 
 ## Licence
 
 The same terms as [wordfreq](https://github.com/rspeer/wordfreq), which the vocabulary comes from. Copyright 2026 Nelson D'souza.
 
-- **Code** (everything in this repository that is not a data file): Apache License 2.0. See [LICENSE](LICENSE).
+- **Code** (everything in this repository that is not a data file or third-party material listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)): Apache License 2.0. See [LICENSE](LICENSE).
 - **Data** (the word list, layouts, neighbour lists and research files that the pipeline writes and the site serves under `/data` and `/research`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (attribution, share-alike). You may share and adapt them, including commercially, if you credit Latent Space (adaptiveweights.com), link the licence, say what you changed, and share what you build from them under the same licence.
 
 The sources listed under "Data and licences" keep their own terms, and so does every model: the activations and layouts are derived from public model weights, and a model's licence may add conditions of its own.

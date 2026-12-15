@@ -12,7 +12,47 @@
   </head>
   <body data-page="Compare">
     <template id="site-nav"></template>
-    <main><p role="status">Opening Compare…</p></main>
+    <main>
+      <div id="unavailable" role="alert">Opening Compare…</div>
+      <section id="question" hidden>
+      <div class="pickers"></div>
+      <div class="split">
+      <h1>Closest to <button id="anchor" aria-expanded="false" aria-controls="search"></button></h1>
+      <button class="winner"></button>
+      <button class="winner"></button>
+      </div>
+      <form id="search" hidden><input type="search" autocomplete="off" aria-label="Search for a word" placeholder="Type a word" spellcheck="false"><div id="matches"></div></form>
+      <div class="summary"><p id="overlap" aria-live="polite"></p><p id="outside" role="note"></p><div><button id="ask" aria-live="polite">Copy quiz</button><a id="another"></a></div></div>
+      </section>
+      <div id="lists" hidden>
+      <div>
+      <div id="result" aria-live="polite" aria-atomic="true"></div>
+      <div id="chart"></div>
+      </div>
+      <small>Lines connect matches. Select a word to see its ranks.</small>
+      <details id="all"><summary>See all models</summary><div></div></details>
+      <div class="actions"><button id="save" class="solid">Save to my notebook</button><button id="copy">Copy finding link</button></div>
+      <div role="status"></div></div>
+    </main>
+    <dialog id="guess" aria-labelledby="predict">
+      <form method="dialog">
+        <p tabindex="-1" autofocus>Closest to</p>
+        <strong id="subject"></strong>
+        <svg aria-hidden="true" viewBox="0 0 300 44" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M150 6C150 30 36 8 36 38"/><path d="M150 6C150 30 264 8 264 38"/>
+          <circle cx="150" cy="6" r="4"/><circle cx="36" cy="38" r="4"/><circle cx="264" cy="38" r="4"/>
+        </svg>
+        <h2 id="predict">Which word ranks first in more models?</h2>
+        <div id="bets">
+          <button type="button"></button>
+          <button type="button"></button>
+          <button type="button">Tie</button>
+        </div>
+        <p id="answer" tabindex="-1" role="status"></p>
+        <button type="button" id="pass" aria-live="polite">Copy quiz</button>
+        <button>See the lists →</button>
+      </form>
+    </dialog>
     <noscript>Enable JavaScript to load the word lists.</noscript>
   </body>
 </html>

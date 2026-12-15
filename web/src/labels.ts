@@ -5,7 +5,7 @@ import { requireEl } from './dom';
 import { centralPoints, makeCentral } from './pick';
 import { NN } from './validate';
 
-const LABEL_H = 18; // px; two labels closer than this in height may not overlap sideways
+const LABEL_H = 18; // px, used for the smaller zoom labels
 // Labels on zoom. A label is about ZOOM_CELL_W x LABEL_H px (measured mean label 64 px + an 8 px gap
 // = 72). The central disc of radius min(w, h) / 4 holds area / cell labels side by side; when no
 // more points than that land in it, they are sparse enough to name. The pool is the number of cells the
@@ -36,6 +36,14 @@ export class Labels {
   private lines = requireEl<SVGElement>('#lines');
   private path = document.createElementNS(SVG, 'path');
   private leaders = document.createElementNS(SVG, 'path');
+  // Text scale can change while the same word is selected. Refresh geometry on
+  // resize so camera frames never have to read layout between label moves.
+  private sizes = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const el = target as HTMLElement;
+      if (!this.trail.length) this.measure(el);
+    }
+  });
   private hover = this.make();
   private focus = this.make('focus');
   private near = Array.from({ length: NN }, () => this.make('near'));
@@ -238,14 +246,20 @@ export class Labels {
     const text = document.createElement('span');
     el.append(dot, text);
     this.el.append(el);
+    if (cls === 'focus' || cls === 'near') this.sizes.observe(el);
     return { el, dot, text };
+  }
+
+  private measure(el: HTMLElement): void {
+    el.dataset.w = String(el.offsetWidth);
+    el.dataset.h = String(el.offsetHeight);
   }
 
   private set({ el, dot, text }: Label, idx: number, name = this.words[idx]): void {
     el.dataset.idx = String(idx);
     text.textContent = name;
     dot.style.background = this.cssColor(idx);
-    el.dataset.w = String(el.offsetWidth);
+    this.measure(el);
     el.classList.add('on');
   }
 
@@ -275,18 +289,19 @@ export class Labels {
     const visible = this.project(idx);
     const { x, y } = this.screen;
     const width = Number(el.dataset.w) || 0;
+    const height = Number(el.dataset.h);
     const right = innerWidth - width - 4;
     let left = Math.max(4, Math.min(x + 10 > right ? x - width - 10 : x + 10, right));
     let top = Math.max(2, Math.min(y - 28, innerHeight - 28));
-    const clearAt = (a: number, b: number) => !taken?.some(([l, t, w]) => a < l + w && l < a + width && Math.abs(b - t) < LABEL_H);
-    if (taken && innerWidth <= 540) {
+    const clearAt = (a: number, b: number) => !taken?.some(([l, t, w, h]) => a < l + w + 2 && l < a + width + 2 && b < t + h + 2 && t < b + height + 2);
+    if (taken && (innerWidth <= 540 || !clearAt(left, top))) {
       // Try each quadrant before hiding a crowded label. Keep the path anchored to the point.
       const place = [
         [Math.min(x + 10, right), top],
         [x - width - 10, top],
         [Math.min(x + 10, right), y + 6],
         [x - width - 10, y + 6],
-      ].find(([a, b]) => a >= 2 && a + width <= innerWidth - 2 && b >= this.labelTop && b + 26 <= this.labelBottom && clearAt(a, b));
+      ].find(([a, b]) => a >= 2 && a + width <= innerWidth - 2 && b >= this.labelTop && b + height <= this.labelBottom && clearAt(a, b));
       if (!place) {
         el.style.visibility = 'hidden';
         return visible;
@@ -295,7 +310,7 @@ export class Labels {
     }
     el.style.transform = `translate3d(${left}px, ${top}px, 0)`;
     const clear = clearAt(left, top);
-    if (visible && clear) taken?.push([left, top, width]);
+    if (visible && clear) taken?.push([left, top, width, height]);
     el.style.visibility = visible && clear ? 'visible' : 'hidden';
     return visible;
   }
