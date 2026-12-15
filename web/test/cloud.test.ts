@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { Vector3 } from 'three/webgpu';
 import { Cloud, mapPixelRatio } from '../src/cloud';
 
 test('small screens keep native density and larger screens bound the extra resolution', () => {
@@ -38,7 +39,10 @@ test('an interrupted flight starts on the drawn arc and lands on the latest word
   cloud.retarget(b);
   // Select the middle of the first dot's staggered flight.
   cloud.spring.x = 0.33 + 0.34 * delays[0];
+  const pin = cloud.position(0, new Vector3());
   cloud.retarget(a);
+  expect(pin.x).toBeCloseTo(origin[0]);
+  expect(pin.y).toBeCloseTo(origin[1]);
   expect(origin[0]).toBeCloseTo(0.5);
   expect(origin[1]).toBeCloseTo(0.32);
   for (let i = 0; i < 60; i++) {
@@ -51,6 +55,7 @@ test('an interrupted flight starts on the drawn arc and lands on the latest word
   cloud.update(3, 5, 2.4);
   expect(cloud.rest).toBe(b);
   expect(cloud.settled).toBeTrue();
+  expect(cloud.position(1, pin).toArray()).toEqual(Array.from(b.slice(3)));
   cloud.retarget(a);
   expect(origin).toEqual(b);
 });
@@ -66,4 +71,36 @@ test('reduced motion fades directly to the newest selection without travel', () 
   expect(cloud.rest).toBe(a);
   expect(cloud.uX.value).toBe(1);
   expect(origin).toEqual(a);
+});
+
+test('a still reduced-motion cloud wakes for changes even when focus stays active', () => {
+  const cloud = new Cloud({ count: 2, colors: new Float32Array(6), reducedMotion: true });
+  cloud.enter(new Float32Array(6));
+  cloud.update(1 / 60, 0, 2.4);
+  expect(cloud.still).toBeTrue();
+  for (const index of [0, 1]) {
+    cloud.dirty = false;
+    cloud.setFocus([index], [1]);
+    expect(cloud.dirty).toBeTrue();
+    cloud.update(1 / 60, 1, 2.4);
+    expect(cloud.uFocus.value).toBe(1);
+    expect(cloud.still).toBeTrue();
+  }
+  for (const index of [0, 1, -1]) {
+    cloud.dirty = false;
+    cloud.setHover(index);
+    expect(cloud.dirty).toBeTrue();
+    cloud.update(1 / 60, 2, 2.4);
+    expect(cloud.uHoverMix.value).toBe(index < 0 ? 0 : 1);
+  }
+  cloud.dirty = false;
+  cloud.setViewport(844, 45, 2);
+  expect(cloud.dirty).toBeTrue();
+  cloud.retarget(new Float32Array(6));
+  expect(cloud.still).toBeFalse();
+  cloud.update(1, 3, 2.4);
+  cloud.update(1, 4, 2.4);
+  expect(cloud.still).toBeTrue();
+  cloud.reducedMotion = false;
+  expect(cloud.still).toBeFalse();
 });

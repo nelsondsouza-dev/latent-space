@@ -54,9 +54,7 @@ export function duet() {
     native.textContent = friend ? 'Share result' : 'Share invitation';
     share.textContent = native.hidden ? (friend ? 'Copy our result' : 'Copy invitation') : 'Copy link';
     function copy(button: HTMLElement, both: boolean) {
-      const text = both
-        ? `Word Duet · We matched on ${matches} out of five. See our words.`
-        : 'Word Duet · Do we think alike? Pick five words and see where we match.';
+      const text = both ? `Word Duet · We matched on ${matches} of 5 words.` : 'Word Duet · Pick five words. Will we match?';
       const link = `${location.origin}${location.pathname}#duet=${deck}.${both ? `${friend}.` : ''}${picks}`;
       if (button === share)
         native.onclick = async () => {
