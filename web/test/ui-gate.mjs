@@ -136,7 +136,13 @@ async function exercise(page, path) {
     const map = page.getByRole('link', { name: 'Map', exact: true });
     const destination = new URL(await map.getAttribute('href'), page.url());
     assert.equal(destination.pathname, '/');
-    assert.equal(destination.searchParams.get('m'), new URL(page.url()).searchParams.get('m'));
+    const current = new URL(page.url());
+    const selection = path.startsWith('compare') ? new URLSearchParams(current.hash.slice(1)) : current.searchParams;
+    if (path.startsWith('compare')) {
+      assert.equal(current.search, '');
+      assert.ok(selection.get('m'));
+    }
+    assert.equal(destination.searchParams.get('m'), selection.get('m'));
     assert.ok(!destination.searchParams.has('w') && !destination.searchParams.has('vs'), `Map tab should open the overview: ${destination}`);
   }
   if (path.startsWith('index')) {
@@ -200,6 +206,19 @@ async function check(context, path, ready, sizes, touch, baseURL) {
   await page.evaluate(axeSource);
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
+    if (path.startsWith('journey')) {
+      for (const selector of ['#instruction', '#options button', '#wheel']) {
+        const visible = await page.locator(selector).evaluateAll(
+          (els) =>
+            els.length > 0 &&
+            els.every((el) => {
+              const box = el.getBoundingClientRect();
+              return box.height > 0 && box.top >= 0 && box.bottom <= innerHeight;
+            }),
+        );
+        if (!visible) console.warn(`Journey opening at ${width}×${height} hides part of ${selector}`);
+      }
+    }
     let baseline;
     const act = (selector) => (touch ? page.locator(selector).tap() : page.locator(selector).click());
     for (const theme of ['light', 'dark']) {
