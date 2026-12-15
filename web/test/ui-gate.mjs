@@ -149,6 +149,18 @@ async function exercise(page, path) {
     await page.locator('#q').fill('zzqqzz');
     await page.keyboard.press('Enter');
     await page.locator('#miss-note').waitFor();
+    const viewport = page.viewportSize();
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+      });
+      const rail = await page.locator('#rail').boundingBox();
+      const note = await page.locator('#miss-note').boundingBox();
+      assert.ok(note.y >= rail.y + rail.height, `Search feedback overlaps the model picker at ${width}px, 200%`);
+    }
+    await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+    await page.setViewportSize(viewport);
     await page.locator('#q').fill('');
     await page.locator('#miss-note').waitFor({ state: 'hidden' });
   } else if (path.startsWith('journey')) {
