@@ -145,29 +145,84 @@
     left: calc(50vw - var(--side));
     transform: translateX(-50%);
     color: var(--sub);
-    line-height: 1.5;
-    padding: 8px 4px;
-    font-size: var(--type-small);
+    line-height: 1.3;
+    padding: 12px 4px 0;
+    font-size: min(var(--type-small), 4vw, 2vh);
+    pointer-events: none;
   }
-  .invitation span:first-child {
+  .invitation strong {
     display: block;
     color: var(--ink);
-    font-size: var(--type-title);
+    font-size: min(var(--type-heading), 6vw, 3vh);
     letter-spacing: var(--tracking-title);
     font-weight: var(--weight-strong);
   }
-  body:not(:has(#landmarks:not([hidden]) button:not([hidden]))) .invitation,
+  .duet {
+    display: flex;
+    position: absolute;
+    bottom: calc(var(--touch) + var(--gap));
+    left: 50%;
+    translate: -50%;
+    width: max-content;
+    min-height: var(--touch);
+    align-items: center;
+    gap: var(--gap);
+    padding-inline: var(--inset) 16px;
+    border-radius: var(--pill);
+    border: 1px solid var(--gold);
+    background: var(--warm);
+    color: var(--gold);
+    font-size: var(--type-ui);
+    pointer-events: auto;
+    text-decoration: none;
+    touch-action: manipulation;
+    transition: transform var(--quick) var(--ease-out);
+  }
+  .duet:active {
+    transform: var(--press);
+  }
+  .duet:is(:hover, :focus-visible) strong {
+    text-decoration: underline;
+  }
+  .duet span {
+    color: var(--sub);
+    font-size: var(--type-small);
+  }
+  body:not(:has(#landmarks:not([hidden]) button:not([hidden]))) :is(.invitation, .duet),
+  body:is(.word, .cmp, :has(#map.open, #q:is(:focus, :not(:placeholder-shown)))) :is(.invitation, .duet),
   #show-models {
     display: none;
   }
-  body:is(.word, .cmp) .invitation,
-  .top:has(#q:is(:focus, :not(:placeholder-shown))) .invitation {
-    display: none;
+  .bottom {
+    container-type: inline-size;
   }
-  @media (max-height: 750px), (max-height: 52rem), (max-width: 540px) {
-    body:has(#map.open) .invitation,
-    .invitation span:first-child {
+  @container (width < 21rem) {
+    .duet span {
       display: none;
+    }
+  }
+  @media (max-width: 540px) {
+    .duet {
+      bottom: calc(max(var(--touch), 2rem + 2px) + var(--gap));
+    }
+  }
+  @media (min-width: 541px) and (max-width: 1100px) {
+    .duet {
+      left: 0;
+      translate: none;
+    }
+    .duet span {
+      display: none;
+    }
+  }
+  @media (min-width: 1101px) {
+    .duet {
+      bottom: 0;
+    }
+    @container (width < 60rem) {
+      .duet span {
+        display: none;
+      }
     }
   }
   @media (max-width: 540px) {
@@ -179,8 +234,11 @@
     }
   }
   @media (max-height: 550px) {
-    .invitation {
+    .invitation span {
       display: none;
+    }
+    .invitation strong {
+      font-size: min(var(--type-ui), 3vw);
     }
   }
   #sentence::placeholder,
@@ -293,7 +351,13 @@
     #landmarks {
       --side-x: 21vw;
       --top-y: max(calc(var(--bar) + 148px), 25vh);
-      --bottom-y: min(75vh, calc(100vh - var(--dock) - 100px));
+      --bottom-y: min(75vh, calc(100vh - var(--dock) - 100px - max(32px, 2rem)));
+    }
+  }
+  @media (min-width: 541px) and (max-aspect-ratio: 5 / 4) {
+    #landmarks {
+      --top-y: max(calc(var(--bar) + 172px), 25vh);
+      --bottom-y: min(75vh, calc(100vh - var(--dock) - 152px));
     }
   }
   @media (max-width: 900px), (max-height: 690px) {
@@ -307,7 +371,7 @@
   @media (max-height: 590px) {
     #landmarks {
       --top-y: max(144px, 33vh);
-      --bottom-y: min(74vh, 100vh - 92px);
+      --bottom-y: min(74vh, 100vh - 112px - 2rem);
     }
   }
   @media (min-width: 541px) and (max-height: 760px), (max-height: 510px) {
@@ -788,6 +852,21 @@
     }
     #trace-note {
       line-height: 14px;
+    }
+  }
+  @media (min-width: 541px) and (max-width: 680px) {
+    #watch-intro,
+    #start-trace,
+    .duet {
+      font-size: min(var(--type-small), 3.5vw);
+    }
+    #watch-intro {
+      right: calc(105px + var(--inset));
+    }
+  }
+  @media (min-width: 541px) and (max-width: 640px) {
+    #start-trace svg {
+      display: none;
     }
   }
   @media (max-width: 359px) {
@@ -1693,7 +1772,7 @@
       --k: 0.29;
     }
   }
-  @media (max-height: 450px) {
+  @media (max-height: 450px), (min-width: 541px) and (max-width: 680px), (max-aspect-ratio: 5 / 4) and (max-height: 935px) and (min-width: 681px) {
     body:has(#landmarks:not([hidden])) #map:not(.open) {
       --k: 0.29;
     }
