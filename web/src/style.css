@@ -155,20 +155,20 @@
     padding: 0 4px;
     background: var(--bg);
     box-shadow: 0 0 8px 4px var(--bg);
-    font-size: min(var(--type-small), 4vw, 2vh);
+    font-size: var(--type-small);
     pointer-events: none;
   }
   .invitation strong {
     display: block;
     color: var(--ink);
-    font-size: min(var(--type-heading), 6vw, 3vh);
+    font-size: var(--type-body);
     letter-spacing: var(--tracking-title);
     font-weight: var(--weight-strong);
   }
   .duet {
     display: flex;
     position: absolute;
-    bottom: calc(var(--touch) + var(--gap));
+    bottom: calc(max(var(--touch), 1.75rem + 2px) + var(--gap));
     left: 50%;
     translate: -50%;
     width: max-content;
@@ -242,11 +242,11 @@
     }
   }
   @media (max-height: 550px) {
+    .invitation {
+      max-width: min(33vw, 54vh);
+    }
     .invitation span {
       display: none;
-    }
-    .invitation strong {
-      font-size: min(var(--type-ui), 3vw);
     }
   }
   #sentence::placeholder,
@@ -263,6 +263,8 @@
     overflow: hidden;
     --side-x: max(15vw, 50vw - 58vh);
     --top-y: 35vh;
+    /* Allow a second caption line on narrow screens with enlarged text. */
+    --legend: calc(var(--top) + var(--rail-height, 46px) + 14px + 4.5rem);
     --bottom-y: 68vh;
   }
   body:is(.cmp, .word, .tracing, :has(#map.open), :has(#fail:not([hidden]))) #landmarks {
@@ -270,7 +272,7 @@
   }
   #landmarks button {
     --bx: var(--side-x);
-    --by: max(var(--top-y), var(--below-miss, 0px));
+    --by: max(var(--top-y), var(--legend), var(--below-miss, 0px));
     position: absolute;
     left: var(--bx);
     top: var(--by);
@@ -293,7 +295,7 @@
     --bx: calc(100vw - var(--side-x));
   }
   #landmarks button:nth-child(n + 3) {
-    --by: max(var(--bottom-y), var(--below-miss, 0px));
+    --by: max(var(--bottom-y), var(--legend), var(--below-miss, 0px));
   }
   #landmarks i {
     --dx: calc(var(--px) - var(--bx));
@@ -359,7 +361,7 @@
     #landmarks {
       --side-x: 21vw;
       --top-y: max(calc(var(--bar) + 148px), 25vh);
-      --bottom-y: min(75vh, calc(100vh - var(--dock) - 100px - max(32px, 2rem)));
+      --bottom-y: min(75vh, calc(100vh - var(--dock) - 112px - max(32px, 2rem)));
     }
   }
   @media (min-width: 541px) and (max-aspect-ratio: 5 / 4) {
@@ -390,6 +392,19 @@
     #landmarks button:first-child,
     #landmarks button:last-child {
       display: none;
+    }
+  }
+  @media (max-width: 379px) {
+    #landmarks {
+      --legend: calc(var(--top) + var(--rail-height, 46px) + 14px + 5.75rem);
+    }
+    .duet {
+      padding-inline: 6px;
+    }
+  }
+  @media (max-height: 550px) {
+    #landmarks {
+      --legend: 0px;
     }
   }
   #q.miss {
