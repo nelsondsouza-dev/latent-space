@@ -149,7 +149,7 @@
         <span>You <b id="mine"></b></span><i aria-hidden="true"></i><span>Friend <b id="theirs"></b></span>
       </div>
       <h1><span id="from"></span><svg viewBox="0 0 88 24" role="img" aria-label="to"><circle cx="4" cy="12" r="3"/><path d="M13 12h65" stroke-dasharray="2 6"/><path d="m74 5 8 7-8 7"/></svg><span id="to"></span></h1>
-      <p id="instruction"><strong></strong> Aim for “<span id="target-word"></span>”. <span class="rank-note">Rank 1 is closest to “<span id="near"></span>”.</span></p>
+      <p id="instruction"><strong>Which way to <span id="target-word"></span>?</strong><span id="clue"></span><span class="rank-note"> Ranked by closeness to “<span id="near"></span>”.</span></p>
     </section>
     <div id="board" role="group" aria-label="Choose your next word" aria-describedby="instruction">
       <svg aria-hidden="true"><use href="#sky"/></svg>
@@ -269,7 +269,9 @@
     <form method="dialog">
       <h2>How to play</h2>
       <p>Start at the blue word. Reach the gold word in as few hops as you can.</p>
-      <p>Pick one of the model’s nearest words, up to ten. Numbers show rank, with 1 the nearest. Connections run one way, so going back may need Undo.</p>
+      <p>Pick a word to move there. The model gives you up to ten new neighbours each time. Links go one way, so use Undo to go back.</p>
+      <label class="rank-choice"><input type="checkbox" id="show-ranks"> Show model ranks on the board</label>
+      <p>Rank 1 is the closest match to your current word. Any rank can lead to the goal.</p>
       <p>Each ring marks one hop from the gold star. Warmer means the shortest route got shorter. Hints highlight a next step. Undo removes a hop. Your best score is the fewest hops you’ve taken for this pair. Hints are counted separately.</p>
       <p>Scroll the model wheel below the board to mix four models. You keep your word and path. Switching models starts a mixed game. Its shortest route can use any of the four models. Your mixed best is recorded separately. A hint can switch models.</p>
       <p>Each day starts with Easy at midnight UTC. Keep going with Medium and Hard. These levels reflect shortest path length in one model. Progress stays in this browser.</p>
