@@ -11,7 +11,7 @@ browser eval 'if (performance.getEntriesByType("resource").some(r => r.name.incl
 browser click '#tune'
 browser focus '#layer'
 browser press Home
-browser wait --fn 'document.querySelector("output").textContent === "Layer 0" && location.search.includes("layer=0")'
+browser wait --fn 'document.querySelector("output").textContent === "Layer 0" && !location.search.includes("layer=") && location.hash.includes("layer=0")'
 browser eval 'if (performance.getEntriesByType("resource").some(r => r.name.includes(".depth.nn."))) throw Error("depth neighbours fetched before focus")'
 browser press Escape
 browser fill '#q' crane
@@ -26,17 +26,17 @@ echo "PASS depth files load independently on demand and layer 0 matches the expo
 browser click '#tune'
 browser focus '#layer'
 browser press ArrowRight
-browser wait --fn 'document.querySelector("output").textContent === "Layer 11" && document.querySelectorAll("#word .mark").length === 2 && location.search.includes("layer=11")'
+browser wait --fn 'document.querySelector("output").textContent === "Layer 11" && document.querySelectorAll("#word .mark").length === 2 && !location.search.includes("layer=") && location.hash.includes("layer=11")'
 browser reload
 browser wait --fn 'document.querySelector("output").textContent === "Layer 11" && document.querySelectorAll("#word .mark").length === 2'
 browser click '#tune'
 browser click '#depth button'
-browser wait --fn 'document.querySelector("output").textContent === "Layer 14" && !document.querySelector("#word .mark") && !location.search.includes("layer=")'
+browser wait --fn 'document.querySelector("output").textContent === "Layer 14" && !document.querySelector("#word .mark") && !location.search.includes("layer=") && !location.hash.includes("layer=")'
 browser focus '#layer'
 browser press End
 browser wait --fn 'document.querySelector("output").textContent === "Layer 80" && document.querySelector("#word").innerText.includes("drake")'
 browser select '#partner' '1'
-browser wait --fn 'document.querySelector("#depth").hidden && document.querySelectorAll("#word li").length === 20 && !location.search.includes("layer=")'
+browser wait --fn 'document.querySelector("#depth").hidden && document.querySelectorAll("#word li").length === 20 && !location.search.includes("layer=") && !location.hash.includes("layer=")'
 browser eval '(() => {
   const list = [...document.querySelectorAll("#word ol")[0].querySelectorAll("li")].map(e => e.innerText).join(" ");
   if (list !== "cranes stork swan kite heron eagle drone frog helicopter owl") throw Error("Compare used the wrong layer: " + list);
@@ -44,7 +44,7 @@ browser eval '(() => {
 echo "PASS arrow keys, shared layer, reset and Compare at default layer"
 browser network route '**/qwen2.5-72b.depth.bin' --abort
 browser open "$base/?m=qwen2.5-72b&w=crane&layer=11"
-browser wait --fn 'document.querySelector("output").textContent.includes("Failed") && document.querySelector("#word").innerText.includes("helicopter") && !location.search.includes("layer=")'
+browser wait --fn 'document.querySelector("output").textContent.includes("Failed") && document.querySelector("#word").innerText.includes("helicopter") && !location.search.includes("layer=") && !location.hash.includes("layer=")'
 browser network unroute '**/qwen2.5-72b.depth.bin'
 browser click '#tune'
 browser focus '#layer'

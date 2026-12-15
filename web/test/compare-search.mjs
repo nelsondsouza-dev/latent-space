@@ -19,8 +19,13 @@ try {
       await input.fill(word);
       await input.press('Enter');
     }
+    const legacyRefs = [];
+    page.on('request', (r) => {
+      if (r.headers().referer?.includes('w=sicily')) legacyRefs.push(r.url());
+    });
     await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/compare.html?w=sicily`);
     await ready('sicily');
+    assert.deepEqual(legacyRefs, []);
     const requests = [];
     page.on('request', (r) => requests.push(r));
     await anchor.tap();
