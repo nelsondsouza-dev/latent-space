@@ -398,10 +398,10 @@ async function main(): Promise<void> {
 
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector(':popover-open')) return;
-    if (traceKey(e) || search.typing) return;
+    if (traceKey(e) || document.activeElement === input) return;
     if (e.key === '/') {
       e.preventDefault();
-      search.focus();
+      input.focus();
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
       void select(stepFrom(order, want, e.key === 'ArrowRight' ? 1 : -1), true);
@@ -425,7 +425,7 @@ async function main(): Promise<void> {
   document.body.classList.add('ready');
   // A shared link: word first (the camera jumps to it), then the exact camera, then the comparison.
   if (view.w) {
-    const idx = search.find(view.w.toLowerCase());
+    const idx = index.find(view.w.toLowerCase());
     if (idx >= 0) {
       search.show(idx);
       focus.focusWord(idx, view.v ? 'hold' : 'jump');
@@ -456,6 +456,7 @@ async function main(): Promise<void> {
 
   const lastView = new Matrix4();
   const lastProjection = new Matrix4();
+  let presented = false;
   function frame() {
     if (document.hidden || !innerWidth || !innerHeight) return;
     if (deviceLost) {
@@ -478,7 +479,11 @@ async function main(): Promise<void> {
     // Reduced motion turns off all point drift. Keep responding to input and
     // drawing labels, but leave an unchanged camera and cloud on the screen.
     const { camera } = orbit;
-    if (!cloud.dirty && cloud.still && lastView.equals(camera.matrixWorld) && lastProjection.equals(camera.projectionMatrix)) return;
+    // WebKit can drop the first frame of a new or resized canvas. Present the
+    // settled view once more on the next animation frame before going idle.
+    const unchanged = !cloud.dirty && cloud.still && lastView.equals(camera.matrixWorld) && lastProjection.equals(camera.projectionMatrix);
+    if (unchanged && presented) return;
+    presented = unchanged;
     renderer.render(scene, camera);
     cloud.dirty = !cloud.still;
     if (reduced) {

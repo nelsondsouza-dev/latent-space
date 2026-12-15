@@ -81,6 +81,15 @@ We’re exploring five ways to turn a surprising result into something you can t
 - **The life of a word.** Follow *bank* across a model’s sampled layers in one view. Does *banker* climb steadily through the ranks, or does it slip back down?
 - **A poem made of neighbours.** Start with *rain → snow → winter → night → dawn*, a path through Qwen2.5-72B. Choose your own turns and line breaks to make a visual poem someone else can retrace.
 
+## Read more
+
+There is a [case study](https://www.nelsondsouza.dev/work/latent-space) of the project, and four articles go into the detail.
+
+1. [Isolating tokenizer bias in a 29-model word probe](https://www.nelsondsouza.dev/writing/isolating-tokenizer-bias-in-a-29-model-word-probe)
+2. [Serving 28 models and sampled layers from static files](https://www.nelsondsouza.dev/writing/serving-28-models-from-static-files)
+3. [The nearest word to cat came 8,694th](https://www.nelsondsouza.dev/writing/the-nearest-word-to-cat-came-8694th)
+4. [Reproducible findings without a backend](https://www.nelsondsouza.dev/writing/reproducible-findings-without-a-backend)
+
 ## Run locally
 
 For a fresh clone, use [Bun](https://bun.sh) 1.4.4. This generates a synthetic map on a laptop without downloading model weights. Skip the three fixture commands if you have real data. The synthetic words exercise the interface and file formats only.
