@@ -41,6 +41,20 @@ try {
     await check('sea', 1);
     await act('#options .goal');
     await page.locator('#finish.shortest').waitFor();
+    // Enlarged results and the chart must fit in sequence, even on short screens.
+    const bounds = await page.locator('#result, #stats, #chart, #cross').evaluateAll((els) =>
+      els.map((el) => {
+        const { top, bottom } = el.getBoundingClientRect();
+        return { top, bottom, id: el.id };
+      }),
+    );
+    assert.equal(bounds.length, 4);
+    for (const [i, box] of bounds.entries()) {
+      if (i) assert.ok(box.top >= bounds[i - 1].bottom, `${box.id} overlaps the preceding row at ${width}px`);
+    }
+    await act('#score');
+    await page.locator('#postcard[open]').waitFor();
+    await page.keyboard.press('Escape');
     await act('#reset');
     await check('moon', 3);
     if (width === 390) assert.equal(await page.evaluate(() => window.scrollY), 0);
