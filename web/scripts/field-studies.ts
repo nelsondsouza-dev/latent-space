@@ -11,7 +11,7 @@ export function fieldStudies(html: (s: string) => string) {
       if (!/^[a-z]+ [a-z]+$/.test(key) || !/^[1-9X-]{28}$/.test(ranks)) throw Error('Malformed field observation');
       const [w, track] = key.split(' ');
       const query = new URLSearchParams({ w, track, m: pair[0], vs: pair[1], version });
-      return `<tr><td><a href="./compare.html?${html(query.toString())}">${w} → ${track}</a></td><td>${ranks.replaceAll('-', '').length}</td><td>${ranks.split('1').length - 1}</td></tr>`;
+      return `<tr><td><a href="./compare.html#${html(query.toString())}">${w} → ${track}</a></td><td>${ranks.replaceAll('-', '').length}</td><td>${ranks.split('1').length - 1}</td></tr>`;
     });
     return `<details class="field"><summary>${html(s.title)}</summary>
     <p>${html(s.question)} ${html(s.prediction)}</p>
