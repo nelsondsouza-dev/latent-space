@@ -84,6 +84,18 @@ try {
   assert.equal(await fresh.locator('#scrub').inputValue(), '7');
   assert.equal(await fresh.locator('#words [aria-pressed=true]').textContent(), 'july');
   assert.equal(await fresh.locator('#readout').textContent(), await page.locator('#readout').textContent());
+  // Opening a second link can reuse the current document.
+  await fresh.goto(url.replace('july&step=7', 'italy&step=2'));
+  await fresh.locator('#words button[aria-pressed=true]:text-is("italy")').waitFor();
+  assert.equal(await fresh.locator('#scrub').inputValue(), '2');
+  for (const invalid of [url.replace(/version=.*/, 'version=old'), url.replace('step=7', 'step=99')]) {
+    await fresh.goto(invalid);
+    await fresh.locator('#missing-view').waitFor();
+    assert.ok(await fresh.locator('#puzzle').isHidden());
+    await fresh.goBack();
+    await fresh.locator('#scrub').waitFor();
+    assert.equal(await fresh.locator('#scrub').inputValue(), '2');
+  }
   console.log('Layer chart, readout and full lists agree with both raw tables. Copied view restored.');
 } finally {
   await browser?.close();

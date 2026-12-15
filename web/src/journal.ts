@@ -40,12 +40,6 @@ export function journal(index: Index, study: Study) {
   );
   const slider = get<HTMLInputElement>('#scrub');
   const copy = get('#copy-step');
-  const params = new URLSearchParams(location.hash.slice(1));
-  const example = params.get('example');
-  if (example && examples.includes(example) && params.get('version') === version) {
-    word = example;
-    slider.value = params.get('step') || '3';
-  }
   const viewLink = () => `${location.origin}${location.pathname}#${new URLSearchParams({ example: word, step: slider.value, version })}`;
   copy.onclick = async () => {
     const url = viewLink();
@@ -195,7 +189,28 @@ export function journal(index: Index, study: Study) {
     word = saved.word;
     threshold = saved.threshold;
   }
-  show();
+  function replay() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const example = params.get('example');
+    if (example === null) {
+      get('#missing-view').hidden = true;
+      get('#puzzle').hidden = false;
+      return false;
+    }
+    const step = params.get('step') ?? '';
+    const valid =
+      params.get('version') === version && examples.includes(example) && /^\d+$/.test(step) && Number(step) < study.examples[example].depth[0].length;
+    get('#missing-view').hidden = valid;
+    get('#puzzle').hidden = !valid;
+    if (valid) {
+      word = example;
+      slider.value = step;
+      show();
+    }
+    return valid;
+  }
+  if (!replay()) show();
+  window.addEventListener('hashchange', replay);
   const table = get<HTMLDetailsElement>('#study details');
   const rows = () => Array.from(table.querySelectorAll('a'));
   table.onclick = (event) => {
