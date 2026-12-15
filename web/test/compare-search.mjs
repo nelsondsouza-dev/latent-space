@@ -121,6 +121,29 @@ try {
       assert.equal(new URL(r.url()).search, '');
       assert.doesNotMatch(r.headers().referer ?? '', /[?#]/);
     }
+    // Neither field in a shared link should be interpreted as markup.
+    const marker = '<span data-unknown-word>unknown</span>';
+    const dialogs = [];
+    page.on('dialog', (dialog) => {
+      dialogs.push(dialog.type());
+      void dialog.dismiss();
+    });
+    for (const word of [marker, 'sicily']) {
+      const params = new URLSearchParams({ w: word, track: marker });
+      await page.goto(new URL(`#${params}`, page.url()).href);
+      await page.locator('#unavailable a').waitFor();
+      await page
+        .locator('#unavailable h1')
+        .filter({ hasText: word === marker ? 'unavailable' : 'neighbour' })
+        .waitFor();
+      assert.equal(await page.locator('#lists').isVisible(), false);
+      assert.equal(await page.locator('[data-unknown-word]').count(), 0);
+      assert.deepEqual(dialogs, []);
+    }
+    await page.goto(new URL('#w=%20SiCiLy%20', page.url()).href);
+    await ready('sicily');
+    assert.equal(await anchor.textContent(), 'sicily');
+    assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('w'), 'sicily');
   } finally {
     await server.close();
   }
