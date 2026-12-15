@@ -21,10 +21,21 @@ try {
       assert.equal(await page.textContent('#distance'), `${left} hop${left === 1 ? '' : 's'} away`);
     };
     await page.goto(url.href);
-    if (width === 390)
-      await page.evaluate(() => {
-        document.documentElement.style.fontSize = '200%';
-      });
+    await page.locator('#options button').nth(9).waitFor();
+    if (touch) {
+      // At larger text sizes the choices can form one long column.
+      for (const size of [150, 200]) {
+        const gap = await page.evaluate((scale) => {
+          document.documentElement.style.fontSize = `${scale}%`;
+          const last = document.querySelector('#options button:last-child').getBoundingClientRect();
+          const trail = document.querySelector('.trail').getBoundingClientRect();
+          const controls = document.querySelector('.actions').getBoundingClientRect();
+          return Math.min(trail.top, controls.top) - last.bottom;
+        }, size);
+        assert.ok(gap >= 0, `Choices overlap the route or controls at ${width}px and ${size}% by ${-gap}px`);
+      }
+      if (width === 320) await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+    }
     await check('moon', 3);
     // "star" is a possible move here. Name the destination explicitly.
     assert.match(await page.textContent('#feedback'), /ocean/);

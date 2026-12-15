@@ -335,8 +335,8 @@ main:has(#board[hidden]) #instruction {
 }
 /* A ring for each hop to the goal. Only the current word has a distance. */
 #board {
-  /* The playing field is bounded. The result must grow as text wraps. */
-  max-height: 480px;
+  /* Let the limit grow when larger text stacks the choices in one column. */
+  max-height: max(480px, 30rem);
   --ice: #93d9ff;
   --gold: #ffd18d;
   --ink-dim: #c2cede;
