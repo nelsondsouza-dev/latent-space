@@ -1,17 +1,22 @@
 import './theme';
-import { loadIndex, loadNeighbourRows, type Model } from './data';
+import { json, loadNeighbourRows, type Model, type Models } from './data';
+import type { Index } from './findings';
 import { choices, distances, friendTarget, hint, invitation, query, restore, shortestPath } from './journey';
 import { hideWords, mixedDistances } from './journey-mix';
 import { postcard } from './journey-postcard';
 import { modelWheel } from './journey-wheel';
 import { loadLadder, type Round, roundFor } from './round';
 import { leaderboard } from './scores/dialog';
+import { checkModels } from './validate';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const button = el<HTMLButtonElement>;
 const link = el<HTMLAnchorElement>;
 const dialog = el<HTMLDialogElement>;
 const now = new Date();
+// Shared puzzles stay in the fragment. Existing bookmarks use the query.
+const puzzle = location.hash.startsWith('#from=') ? location.hash.slice(1) : location.search;
+window.onhashchange = () => location.reload();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
 button('help').onclick = () => {
@@ -63,14 +68,14 @@ function readDraft(key: string): string | null {
   }
 }
 
-function play(round: Round, models: Model[], words: string[], graphs: Uint16Array[], hidden: Set<number>) {
+function play(round: Round, models: Model[], words: string[], graphs: Uint16Array[], load: (model: Model) => Promise<Uint16Array>) {
   const { game, other } = round;
   const start = words.indexOf(game.from),
     goal = words.indexOf(game.to);
   if (start === -1 || goal === -1) throw new Error('Missing endpoints');
-  let dist = graphs.length > 1 ? mixedDistances(graphs, goal) : distances(graphs[0], goal);
+  let dist = mixedDistances(graphs, goal);
   if (dist[start] < 1) throw new Error('No path');
-  let target = friendTarget(location.search, dist[start]);
+  let target = friendTarget(puzzle, dist[start]);
   const url = (mix: boolean) => query(game) + (mix ? '&mix=1' : '');
   const key = (mix: boolean) => `journey:v1${url(mix)}`;
   function saved(mixed: boolean) {
@@ -110,7 +115,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       // Keep the original game intact. A mixed run has its own URL, saved state and optimum.
       let all: Uint16Array[];
       try {
-        all = await Promise.all(models.map((m) => loadNeighbourRows(m, words.length).then((rows) => hideWords(rows, hidden))));
+        all = await Promise.all(models.map(load));
       } catch {
         return false;
       }
@@ -192,7 +197,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     el('cross').hidden = true;
     if (!second) return;
     try {
-      const nextRows = hideWords(await loadNeighbourRows(second, words.length), hidden);
+      const nextRows = await load(second);
       if (progress.mix || path.at(-1) !== goal || distances(nextRows, goal)[start] < 1) return;
       const kept = path.slice(1).map((word, i) => {
         const match = choices(nextRows, path[i]).includes(word);
@@ -246,7 +251,14 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       }
       link('board-link').href = link('view-board').href = `./leaderboard.html${url(!!mix)}${target ? `&score=${target}` : ''}${unsavedMix ? '#continue' : ''}`;
     }
-    el('edition').textContent = target ? `${mix ? 'Mixed · ' : ''}Friend’s target · ${target} hops` : mode;
+    el('edition').textContent = target ? `${mix ? 'Mixed · ' : ''}${target === dist[start] ? 'Match' : 'Beat'} ${target} hops` : mode;
+    const race = el('race');
+    race.hidden = !target;
+    if (target) {
+      race.style.setProperty('--pace', String(hops / target));
+      el('mine').textContent = String(hops);
+      el('theirs').textContent = String(target);
+    }
     today.hidden = !mix && round.opener;
     if (mix) {
       today.textContent = 'Original';
@@ -271,14 +283,17 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     link('explore').href = `./?${new URLSearchParams({ m: model.id })}`;
     el('board').hidden = won;
     // Keep a single next-pair link in the tab order, beside the level choice after a win.
-    if (advance.hidden === won) (won ? advance : today).after(link('next'));
+    if (advance.hidden === won) {
+      (won ? advance : today).after(link('next'));
+      (won ? el('cross') : advance).after(button('share'));
+    }
     advance.hidden = el('finish').hidden = !won;
     button('undo').disabled = !hops;
-    button('undo').hidden = button('hint').hidden = button('share').hidden = won;
+    button('undo').hidden = button('hint').hidden = won;
     button('reset').disabled = !hops && !hints.length;
     button('reset').textContent = won ? 'Replay' : 'Restart';
     el('count').textContent = `${hops} hop${hops === 1 ? '' : 's'}`;
-    button('path').setAttribute('aria-label', `Show full route, ${hops} hops to ${words[at]}`);
+    button('path').setAttribute('aria-label', `Show full route, ${el('count').textContent} to ${words[at]}`);
     if (won) {
       el('feedback').textContent = '';
       el('model-name').textContent = mix ? 'Mixed models' : `${model.name} · Layer ${model.layer}`;
@@ -297,20 +312,19 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       const shortest = hops === dist[start];
       button('reveal').hidden = shortest;
       el('finish').classList.toggle('shortest', shortest);
-      el('result').textContent = shortest
-        ? 'Shortest route!'
-        : target && hops <= target
-          ? hops === target
-            ? 'Target matched!'
-            : 'Target beaten!'
+      el('result').textContent = target
+        ? hops === target
+          ? 'You tied!'
+          : `${hops < target ? 'You' : 'They'} won by ${Math.abs(target - hops)}`
+        : shortest
+          ? 'Shortest route!'
           : 'You made it!';
-      const goalText = target ? ` · Target ${target}` : '';
       const record = shortest
         ? mix
           ? 'Mixed personal best'
           : 'Personal best'
         : `${mix ? 'Mixed shortest' : 'Shortest'} ${dist[start]} · Your best ${progress.best}`;
-      el('stats').textContent = `${hops} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'}${goalText} · ${record}`;
+      el('stats').textContent = `${hops} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'} · ${record}`;
       el('result').focus();
       if (!mix) void compareRoute();
       else el('cross').hidden = true;
@@ -326,8 +340,8 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     const visible = choices(rows, at).filter((word) => word !== at);
     const closer = visible.filter((word) => dist[word] === left - 1);
     const count = closer.length;
-    const clue = left < 0 ? 'Undo this hop' : count ? `${count} of ${visible.length} get${count === 1 ? 's' : ''} you closer` : 'None here · Switch models';
-    el('instruction').children[0].textContent = clue;
+    const clue = left < 0 ? 'Undo this hop' : count ? `${count} of ${visible.length} moves will get you closer` : 'None here · Switch models';
+    el('clue').textContent = clue;
     const suggested = hints.includes(at) ? closer[0] : undefined;
     button('hint').disabled = left < 1 || suggested !== undefined || visible.includes(goal);
     const prev = dist[path[path.length - 2]];
@@ -350,11 +364,13 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     options.replaceChildren();
     visible.forEach((word, i) => {
       const b = document.createElement('button');
-      const rank = document.createElement('small');
-      rank.textContent = String(i + 1).padStart(2, '0');
-      b.append(rank, ` ${words[word]}`);
+      b.dataset.rank = String(i + 1).padStart(2, '0');
+      b.textContent = words[word];
       if (words[word].length >= 12) b.dataset.long = '';
-      b.setAttribute('aria-label', `Rank ${rank.textContent} ${words[word]}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`);
+      b.setAttribute(
+        'aria-label',
+        `From ${words[at]}, rank ${b.dataset.rank}, ${words[word]}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`,
+      );
       b.className = word === goal ? 'goal' : suggested === word ? 'suggested' : path.includes(word) ? 'visited' : '';
       b.onclick = (e) => {
         const from = e.detail && !reduced.matches && b.getBoundingClientRect();
@@ -402,41 +418,47 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     draw(false, switched);
     options.querySelector<HTMLButtonElement>('.suggested, .goal')?.focus();
   };
-  const invite = (won: boolean) => invitation(game, progress, won, new URL(url(!!progress.mix), location.href).href);
-  button('share').onclick = () => share(invite(false), button('share').children[1]);
+  const invite = () => invitation(game, progress, path.at(-1) === goal, `${location.origin}${location.pathname}#${url(!!progress.mix).slice(1)}`, dist[start]);
+  button('share').onclick = () => share(invite(), button('share').children[1]);
   button('score').onclick = () => {
-    const text = invite(true);
+    const text = invite();
     postcard(game, progress, models[0].name, dist, text, () => share(text, button('copy-link'), true));
   };
   draw();
 }
 
 async function start() {
-  let unknown = false;
+  const loading = el('loading');
   try {
-    const [{ tiers, hidden }, index] = await Promise.all([loadLadder(), loadIndex()]);
-    const round = roundFor(location.search, now, tiers);
+    // The research index preserves graph row order without the map's categories and senses.
+    const [{ tiers, hidden }, catalog, index] = await Promise.all([loadLadder(), json<Models>('/data/models.json'), json<Index>('/research/index.json')]);
+    if (!catalog || !index) throw Error('Missing index');
+    const { words, version } = index;
+    checkModels(catalog);
+    if (!/^[a-f0-9]{16}$/.test(version) || !words.every((w) => typeof w === 'string' && /^[a-z]+$/.test(w)) || new Set(words).size !== words.length)
+      throw Error('Invalid index');
+    const round = roundFor(puzzle, now, tiers);
     if (!round) {
-      unknown = true;
-      throw new Error('Unavailable challenge');
+      loading.replaceChildren(el<HTMLTemplateElement>('unknown').content);
+      return;
     }
     const { game } = round;
-    const { words, models } = index;
     const variants = [game, ...round.variants.filter((c) => c !== game)];
     const group = variants.map(({ m }) => {
-      const model = models.models.find((item) => item.id === m);
+      const model = catalog.models.find((item) => item.id === m);
       if (!model) throw new Error('Unavailable model');
       return model;
     });
-    const needed = new URLSearchParams(location.search).get('mix') === '1' ? group : [group[0]];
-    const hide = new Set(hidden.map((w) => words.words.indexOf(w)).filter((i) => i >= 0));
-    const rows = await Promise.all(needed.map((m) => loadNeighbourRows(m, words.words.length).then((r) => hideWords(r, hide))));
-    play(round, group, words.words, rows, hide);
+    const needed = new URLSearchParams(puzzle).get('mix') === '1' ? group : [group[0]];
+    const hide = new Set(hidden.map((w) => words.indexOf(w)).filter((i) => i >= 0));
+    const load = async (model: Model) => hideWords(await loadNeighbourRows(model, words.length), hide);
+    play(round, group, words, await Promise.all(needed.map(load)), load);
   } catch {
-    const retry = document.createElement('a');
-    retry.href = unknown ? 'journey.html' : location.href;
-    retry.textContent = unknown ? 'Play today’s pair' : 'Try again';
-    el('loading').replaceChildren(unknown ? 'Unknown challenge. ' : 'Journey data unavailable for this route. ', retry);
+    loading.replaceChildren(el<HTMLTemplateElement>('unavailable').content);
+    link('retry').onclick = (e) => {
+      e.preventDefault();
+      location.reload();
+    };
   }
 }
 void start();
