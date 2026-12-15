@@ -249,6 +249,12 @@ svg:where(:not(.site-bar svg)) {
 #loading {
   margin: auto;
   text-align: center;
+  padding-inline: 16px;
+}
+#loading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
 }
 #loading a,
 #rematch,
@@ -2310,7 +2316,31 @@ textarea {
     height: max(180vh, 140rem);
     background: var(--ground);
   }
-  #game .panorama svg {
+  #loading:has(.panorama) {
+    isolation: isolate;
+    width: 100%;
+    flex: 1;
+    overflow: clip;
+    padding-top: clamp(32px, 8svh, 64px);
+    font-size: var(--type-heading);
+    font-family: Georgia, "DejaVu Serif", serif;
+  }
+  #loading .panorama {
+    position: relative;
+    margin-top: 32px;
+    height: min(48svh, 480px);
+  }
+  @media (max-width: 528px) {
+    #loading:has(.panorama) {
+      padding-top: 32px;
+    }
+    #loading .panorama {
+      --daytime: none;
+      height: 128px;
+    }
+  }
+  #game .panorama svg,
+  #loading .panorama svg {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -2590,7 +2620,7 @@ textarea {
     }
   }
   @media (max-width: 680px) and (min-height: 666px) {
-    body:has(main:not([hidden])) {
+    body:has(main:not([hidden]), #loading .panorama) {
       padding-bottom: 0;
     }
     #game {

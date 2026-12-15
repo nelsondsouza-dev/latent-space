@@ -1,11 +1,13 @@
 import './theme';
-import { loadIndex, loadNeighbourRows, type Model } from './data';
+import { json, loadNeighbourRows, type Model, type Models } from './data';
+import type { Index } from './findings';
 import { choices, distances, friendTarget, hint, invitation, query, restore, shortestPath } from './journey';
 import { hideWords, mixedDistances } from './journey-mix';
 import { postcard } from './journey-postcard';
 import { modelWheel } from './journey-wheel';
 import { loadLadder, type Round, roundFor } from './round';
 import { leaderboard } from './scores/dialog';
+import { checkModels } from './validate';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const button = el<HTMLButtonElement>;
@@ -66,12 +68,12 @@ function readDraft(key: string): string | null {
   }
 }
 
-function play(round: Round, models: Model[], words: string[], graphs: Uint16Array[], hidden: Set<number>) {
+function play(round: Round, models: Model[], words: string[], graphs: Uint16Array[], load: (model: Model) => Promise<Uint16Array>) {
   const { game, other } = round;
   const start = words.indexOf(game.from),
     goal = words.indexOf(game.to);
   if (start === -1 || goal === -1) throw new Error('Missing endpoints');
-  let dist = graphs.length > 1 ? mixedDistances(graphs, goal) : distances(graphs[0], goal);
+  let dist = mixedDistances(graphs, goal);
   if (dist[start] < 1) throw new Error('No path');
   let target = friendTarget(puzzle, dist[start]);
   const url = (mix: boolean) => query(game) + (mix ? '&mix=1' : '');
@@ -113,7 +115,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       // Keep the original game intact. A mixed run has its own URL, saved state and optimum.
       let all: Uint16Array[];
       try {
-        all = await Promise.all(models.map((m) => loadNeighbourRows(m, words.length).then((rows) => hideWords(rows, hidden))));
+        all = await Promise.all(models.map(load));
       } catch {
         return false;
       }
@@ -195,7 +197,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     el('cross').hidden = true;
     if (!second) return;
     try {
-      const nextRows = hideWords(await loadNeighbourRows(second, words.length), hidden);
+      const nextRows = await load(second);
       if (progress.mix || path.at(-1) !== goal || distances(nextRows, goal)[start] < 1) return;
       const kept = path.slice(1).map((word, i) => {
         const match = choices(nextRows, path[i]).includes(word);
@@ -424,31 +426,37 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
 }
 
 async function start() {
-  let unknown = false;
+  const loading = el('loading');
   try {
-    const [{ tiers, hidden }, index] = await Promise.all([loadLadder(), loadIndex()]);
+    // The research index preserves graph row order without the map's categories and senses.
+    const [{ tiers, hidden }, catalog, index] = await Promise.all([loadLadder(), json<Models>('/data/models.json'), json<Index>('/research/index.json')]);
+    if (!catalog || !index) throw Error('Missing index');
+    const { words, version } = index;
+    checkModels(catalog);
+    if (!/^[a-f0-9]{16}$/.test(version) || !words.every((w) => typeof w === 'string' && /^[a-z]+$/.test(w)) || new Set(words).size !== words.length)
+      throw Error('Invalid index');
     const round = roundFor(puzzle, now, tiers);
     if (!round) {
-      unknown = true;
-      throw new Error('Unavailable challenge');
+      loading.replaceChildren(el<HTMLTemplateElement>('unknown').content);
+      return;
     }
     const { game } = round;
-    const { words, models } = index;
     const variants = [game, ...round.variants.filter((c) => c !== game)];
     const group = variants.map(({ m }) => {
-      const model = models.models.find((item) => item.id === m);
+      const model = catalog.models.find((item) => item.id === m);
       if (!model) throw new Error('Unavailable model');
       return model;
     });
     const needed = new URLSearchParams(puzzle).get('mix') === '1' ? group : [group[0]];
-    const hide = new Set(hidden.map((w) => words.words.indexOf(w)).filter((i) => i >= 0));
-    const rows = await Promise.all(needed.map((m) => loadNeighbourRows(m, words.words.length).then((r) => hideWords(r, hide))));
-    play(round, group, words.words, rows, hide);
+    const hide = new Set(hidden.map((w) => words.indexOf(w)).filter((i) => i >= 0));
+    const load = async (model: Model) => hideWords(await loadNeighbourRows(model, words.length), hide);
+    play(round, group, words, await Promise.all(needed.map(load)), load);
   } catch {
-    const retry = document.createElement('a');
-    retry.href = unknown ? 'journey.html' : location.href;
-    retry.textContent = unknown ? 'Play today’s pair' : 'Try again';
-    el('loading').replaceChildren(unknown ? 'Unknown challenge. ' : 'Journey data unavailable for this route. ', retry);
+    loading.replaceChildren(el<HTMLTemplateElement>('unavailable').content);
+    link('retry').onclick = (e) => {
+      e.preventDefault();
+      location.reload();
+    };
   }
 }
 void start();

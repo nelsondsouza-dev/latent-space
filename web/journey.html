@@ -10,7 +10,7 @@
   <meta property="og:description" content="Up to ten neighbouring words. One destination. A new challenge every day." />
   <meta property="og:image" content="https://adaptiveweights.com/og.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="preload" as="fetch" href="/data/words.json" crossorigin />
+  <link rel="preload" as="fetch" href="/research/index.json" crossorigin />
   <link rel="preload" as="fetch" href="/data/models.json" crossorigin />
   <link rel="stylesheet" href="/src/journey.css" />
 </head>
@@ -130,7 +130,14 @@
   <template id="site-nav">
     <button id="help" aria-label="How to play"><span>How to play</span><b aria-hidden="true">?</b></button>
   </template>
-  <p id="loading" role="status">Finding a route…</p>
+  <div id="loading" role="status">
+    <p>Loading nearby words…</p>
+    <div class="panorama" aria-hidden="true">
+      <svg viewBox="0 0 1200 460" preserveAspectRatio="none"><use href="#coast"/></svg>
+    </div>
+  </div>
+  <template id="unknown">Unknown challenge. <a href="journey.html">Play today’s pair</a></template>
+  <template id="unavailable">Journey data unavailable for this route. <a id="retry" href="">Try again</a></template>
   <main id="game" hidden>
     <div id="pulse" aria-hidden="true"></div>
     <section class="brief">
