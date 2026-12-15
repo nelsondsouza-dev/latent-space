@@ -525,7 +525,33 @@ main:has(#board:not([hidden])) h1 {
   padding: 4px 12px;
   overflow-wrap: anywhere;
 }
-#options small {
+.rank-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch);
+  cursor: pointer;
+  font-weight: var(--weight-strong);
+}
+#show-ranks {
+  accent-color: var(--ice);
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+body:has(#show-ranks:checked) #options button::before {
+  content: attr(data-rank);
+}
+body:not(:has(#show-ranks:checked)) #options button {
+  grid-template-columns: minmax(0, 1fr);
+}
+.rank-note {
+  display: block;
+}
+body:not(:has(#show-ranks:checked)) .rank-note {
+  display: none;
+}
+#options button::before {
   order: 1;
   display: grid;
   place-items: center;
@@ -541,7 +567,7 @@ main:has(#board:not([hidden])) h1 {
 #options button:nth-child(even) {
   grid-template-columns: auto minmax(0, 1fr);
 }
-#options button:nth-child(even) small {
+#options button:nth-child(even)::before {
   order: 0;
 }
 #options button[data-long] {
@@ -558,8 +584,8 @@ main:has(#board:not([hidden])) h1 {
   background: var(--ice);
   color: #0e1d36;
 }
-#options .suggested small,
-#options .goal small {
+#options .suggested::before,
+#options .goal::before {
   background: none;
   color: inherit;
 }
@@ -589,7 +615,7 @@ main:has(#board:not([hidden])) h1 {
     gap: 4px;
     font-size: var(--type-ui);
   }
-  #options small {
+  #options button::before {
     width: 2em;
     height: 2em;
     font-size: var(--type-meta);
@@ -705,7 +731,7 @@ main:has(#board:not([hidden])) h1 {
     min-height: max(var(--touch), 2em);
     border-radius: var(--radius);
   }
-  #options small {
+  #options button::before {
     font-size: var(--type-meta);
     width: 2em;
     height: 2em;
@@ -716,7 +742,7 @@ main:has(#board:not([hidden])) h1 {
     flex-direction: column;
     gap: 0;
   }
-  #options button[data-long] small {
+  #options button[data-long]::before {
     order: 0;
     border: none;
     background: none;
@@ -794,13 +820,8 @@ main:has(#board:not([hidden])) h1 {
   }
 }
 /* Keep the clue and the goal together when the brief is narrow. */
-@media (max-width: 567px) {
-  @container brief (width < 17rem) {
-    .rank-note {
-      display: block;
-    }
-  }
-  @container brief (width < 12rem) {
+@container brief (width < 15rem) {
+  @media (max-width: 567px) {
     .rank-note {
       min-height: 2lh;
     }
@@ -824,7 +845,7 @@ main:has(#board:not([hidden])) h1 {
     min-height: var(--touch);
     box-shadow: none;
   }
-  #options small {
+  #options button::before {
     font-size: var(--type-caption);
     width: 1.75em;
     height: 1.75em;
@@ -1843,7 +1864,7 @@ textarea {
   #options button {
     min-height: var(--touch);
   }
-  #options small {
+  #options button::before {
     width: 1.75em;
     height: 1.75em;
   }
@@ -2414,7 +2435,7 @@ textarea {
       0 3px 0 #061725,
       0 5px 12px #11152d1f;
   }
-  #options small {
+  #options button::before {
     color: #a9cee0;
     border: none;
     background: none;

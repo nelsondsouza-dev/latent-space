@@ -340,8 +340,8 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     const visible = choices(rows, at).filter((word) => word !== at);
     const closer = visible.filter((word) => dist[word] === left - 1);
     const count = closer.length;
-    const clue = left < 0 ? 'Undo this hop' : count ? `${count} of ${visible.length} get${count === 1 ? 's' : ''} you closer` : 'None here · Switch models';
-    el('instruction').children[0].textContent = clue;
+    const clue = left < 0 ? 'Undo this hop' : count ? `${count} of ${visible.length} moves will get you closer` : 'None here · Switch models';
+    el('clue').textContent = clue;
     const suggested = hints.includes(at) ? closer[0] : undefined;
     button('hint').disabled = left < 1 || suggested !== undefined || visible.includes(goal);
     const prev = dist[path[path.length - 2]];
@@ -364,11 +364,13 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     options.replaceChildren();
     visible.forEach((word, i) => {
       const b = document.createElement('button');
-      const rank = document.createElement('small');
-      rank.textContent = String(i + 1).padStart(2, '0');
-      b.append(rank, ` ${words[word]}`);
+      b.dataset.rank = String(i + 1).padStart(2, '0');
+      b.textContent = words[word];
       if (words[word].length >= 12) b.dataset.long = '';
-      b.setAttribute('aria-label', `Rank ${rank.textContent} ${words[word]}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`);
+      b.setAttribute(
+        'aria-label',
+        `From ${words[at]}, rank ${b.dataset.rank}, ${words[word]}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`,
+      );
       b.className = word === goal ? 'goal' : suggested === word ? 'suggested' : path.includes(word) ? 'visited' : '';
       b.onclick = (e) => {
         const from = e.detail && !reduced.matches && b.getBoundingClientRect();
