@@ -245,6 +245,7 @@ async function main(): Promise<void> {
   );
 
   function display(pos: Float32Array) {
+    labels.showPairs(depth.step < 0 ? current : -1, chooseWord);
     labels.hideHover();
     cloud.retarget(pos);
     if (focus.idx >= 0) {
@@ -409,6 +410,7 @@ async function main(): Promise<void> {
 
   // --- go ------------------------------------------------------------------
   depth.show(initial, sampled ? step : -1, step >= 0 && !sampled);
+  labels.showPairs(depth.step < 0 ? current : -1, chooseWord);
   if (view.layer) scheduleUrl();
   resize();
   modelMap.setCurrent(current);

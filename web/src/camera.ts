@@ -54,6 +54,9 @@ export class Orbit {
   get distance(): number {
     return this.dist.x;
   }
+  get overview(): boolean {
+    return this.distance >= this.framed * 0.95;
+  }
   get centre(): [number, number, number] {
     return [this.target[0].x, this.target[1].x, this.target[2].x];
   }
