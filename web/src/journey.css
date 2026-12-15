@@ -1,5 +1,19 @@
 @import "./design.css";
 
+/* The dock labels and help glyph share fixed-size tracks, even with larger text. */
+.site-bar {
+  --type-meta: min(0.75rem, 4vw, 15px);
+  --type-small: clamp(13px, 0.8125rem, min(3.1vw, 16px));
+  --type-body: min(1rem, 4.6vw, 19px);
+  --type-title: min(1.125rem, 20px);
+  --type-ui: clamp(14px, 0.875rem, min(2.1vw, 18px));
+  --type-heading: min(1.25rem, 2.2vw, 24px);
+}
+.site-tools b {
+  font-size: min(var(--type-small), 14px);
+  line-height: 1;
+}
+
 body {
   margin: 0;
   min-height: 100svh;
@@ -288,6 +302,8 @@ p {
 }
 h1 {
   font-size: var(--type-display);
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   letter-spacing: var(--tracking-title);
   line-height: 1.2;
   margin: 6px 0 10px;
@@ -563,6 +579,19 @@ dialog button {
   margin: 0;
   white-space: nowrap;
 }
+.actions:has(#next) {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+/* Keep the dock below the final row when enlarged results need vertical scrolling. */
+@media (max-width: 680px) and (min-height: 666px) {
+  body:has(#advance:not([hidden])) {
+    position: relative;
+  }
+  body:has(#advance:not([hidden])) .site-bar nav {
+    position: absolute;
+  }
+}
 .actions:has(#next) #reset {
   border: none;
   color: var(--ink-dim);
@@ -688,6 +717,7 @@ footer {
   padding-inline: 4px;
 }
 #finish {
+  min-height: max-content;
   text-align: center;
   align-content: center;
   gap: clamp(4px, 6vh - 36px, var(--inset));
@@ -869,6 +899,7 @@ h2 {
   margin-top: 8px;
   display: grid;
   justify-items: center;
+  text-wrap: balance;
 }
 #break {
   color: var(--gold);
@@ -950,7 +981,7 @@ textarea {
     padding: 6px 8px 0;
   }
   h1 {
-    font-size: clamp(1.5625rem, 7vw, 2.4375rem);
+    font-size: min(11vw, clamp(1.5625rem, 7vw, 2.4375rem));
     margin: 4px auto;
   }
   h1 svg {
@@ -1111,6 +1142,9 @@ textarea {
     gap: 4px 10px;
     padding: 0 12px;
   }
+  main:has(#advance:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) max(32%, 210px);
+  }
   .brief {
     padding: 0;
     align-self: end;
@@ -1119,7 +1153,7 @@ textarea {
     font-size: var(--type-caption);
   }
   h1 {
-    font-size: clamp(var(--type-heading), 2.8vw, var(--type-feature));
+    font-size: min(26px, clamp(var(--type-heading), 2.8vw, var(--type-feature)));
     gap: 0.25em;
     margin: 4px auto;
   }
@@ -1139,12 +1173,18 @@ textarea {
   #finish {
     grid-column: 1;
     grid-row: 1 / 4;
-    min-height: calc(5 * var(--touch));
-    height: 100%;
-    max-height: 330px;
     width: 100%;
     margin: 0;
     display: grid;
+  }
+  #board {
+    min-height: calc(5 * var(--touch));
+    height: 100%;
+    max-height: 330px;
+  }
+  #finish:not([hidden]) ~ .trail .route {
+    flex-wrap: wrap;
+    max-width: 100%;
   }
   #options {
     position: absolute;
@@ -1198,9 +1238,6 @@ textarea {
   }
   .actions svg {
     display: none;
-  }
-  .actions:has(#next) {
-    flex-wrap: nowrap;
   }
   .actions:has(#next) #reset,
   .actions #next {

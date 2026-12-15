@@ -101,7 +101,7 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
       get('small', label).textContent = `Layer ${model.layer}`;
       for (const option of s.options) option.disabled = option.index === (side === 0 ? b : a);
     });
-    get<HTMLAnchorElement>('#explore').href = `./${query(word)}`;
+    get<HTMLAnchorElement>('#explore').href = `./?${new URLSearchParams({ m: models[a].id })}`;
     const list = (row: number[]) =>
       row
         .map((id, i) => {

@@ -72,7 +72,73 @@ async function verifyDetectors(context) {
   await page.close();
 }
 
+// Increasing the browser's default text size is different from zooming the viewport.
+async function checkFinishActions(page) {
+  const original = page.viewportSize();
+  const actions = page.locator('#reset, #advance, .actions #next');
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [568, 320],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const size of [100, 125, 150, 200]) {
+      const state = `${width}×${height} at ${size}% text`;
+      const { overflow, boxes, nav } = await actions.evaluateAll((buttons, percent) => {
+        document.documentElement.style.fontSize = `${percent}%`;
+        return {
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          boxes: buttons.map((button) => button.getBoundingClientRect().toJSON()),
+          nav: document.querySelector('.site-bar nav').getBoundingClientRect().toJSON(),
+        };
+      }, size);
+      assert.equal(overflow, 0, state);
+      assert.equal(boxes.length, 3, state);
+      for (const [index, box] of boxes.entries()) {
+        assert.ok(box.left >= 0 && box.right <= width && box.width >= 44 && box.height >= 44, state);
+        assert.ok(box.bottom <= nav.top || box.top >= nav.bottom, `Navigation covers a finish action at ${state}`);
+        const prev = boxes[index - 1];
+        if (prev) assert.ok(box.top >= prev.bottom || box.left >= prev.right, state);
+        if (size === 100) assert.ok(Math.abs(box.top - boxes[0].top) < 1, state);
+      }
+    }
+  }
+  await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+  await page.setViewportSize(original);
+}
+
+async function checkMapRecovery(page) {
+  const painted = () =>
+    page.waitForFunction(() => {
+      const image = document.createElement('canvas').getContext('2d');
+      image.drawImage(document.querySelector('#gl'), 0, 0, 300, 150);
+      return image.getImageData(0, 0, 300, 150).data.some((value, i) => i % 4 === 3 && value > 0);
+    });
+  const loseContext = () => page.locator('#gl').evaluate((canvas) => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  const second = page.locator('#rail button').nth(1);
+  await second.press('Enter');
+  await page.locator('#rail button:nth-of-type(2)[aria-current]').waitFor();
+  await painted();
+  await loseContext();
+  await painted();
+  await loseContext();
+  const reload = page.getByRole('alert').filter({ hasText: 'Reload the page' });
+  await reload.waitFor();
+  await page.setViewportSize({ width: 568, height: 320 });
+  await settle(page);
+  assert.ok(await reload.isVisible());
+}
+
 async function exercise(page, path) {
+  if (!path.startsWith('index')) {
+    const map = page.getByRole('link', { name: 'Map', exact: true });
+    const destination = new URL(await map.getAttribute('href'), page.url());
+    assert.equal(destination.pathname, '/');
+    assert.equal(destination.searchParams.get('m'), new URL(page.url()).searchParams.get('m'));
+    assert.ok(!destination.searchParams.has('w') && !destination.searchParams.has('vs'), `Map tab should open the overview: ${destination}`);
+  }
   if (path.startsWith('index')) {
     await page.locator('#q').fill('zzqqzz');
     await page.keyboard.press('Enter');
@@ -101,6 +167,7 @@ async function exercise(page, path) {
       await page.locator('#options .goal, #options .suggested').first().press('Enter');
     }
     await page.locator('#advance + #next').waitFor();
+    if (page.viewportSize().width < 1000) await checkFinishActions(page);
     await page.locator('#advance').press('Tab');
     assert.ok(await next.evaluate((el) => document.activeElement === el));
     assert.equal(await next.getAttribute('href'), destination);
@@ -127,7 +194,8 @@ async function check(context, path, ready, sizes, touch, baseURL) {
   page.setDefaultTimeout(30000);
   console.log(path, touch ? 'touch' : 'mouse');
   if (path.startsWith('index') && !process.argv.includes('--full-map')) await sampleMap(page, baseURL);
-  await page.goto(`/${path}`, { waitUntil: 'domcontentloaded' });
+  const recover = touch && path.startsWith('index');
+  await page.goto(`/${path}${recover ? '?webgl' : ''}`, { waitUntil: 'domcontentloaded' });
   await page.locator(ready).first().waitFor();
   await page.evaluate(axeSource);
   for (const [width, height] of sizes) {
@@ -163,6 +231,7 @@ async function check(context, path, ready, sizes, touch, baseURL) {
     }
   }
   await exercise(page, path);
+  if (recover) await checkMapRecovery(page);
   assert.deepEqual(errors, []);
   await page.close();
 }

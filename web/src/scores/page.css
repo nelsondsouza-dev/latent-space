@@ -15,7 +15,8 @@ h2 {
   line-height: 1.12;
 }
 h1 {
-  font-size: clamp(2.1rem, 6vw, 3.25rem);
+  font-size: min(14vw, clamp(2.1rem, 6vw, 3.25rem));
+  overflow-wrap: anywhere;
 }
 p {
   color: var(--secondary);
@@ -102,6 +103,7 @@ td {
 th {
   font-size: var(--type-small);
   color: var(--secondary);
+  white-space: nowrap;
 }
 tr > :first-child {
   width: 22%;
@@ -137,10 +139,42 @@ tbody tr:first-child td:first-child {
   text-wrap: balance;
 }
 @media (max-width: 380px) {
+  th,
+  td {
+    padding-inline: 6px;
+  }
   #games a {
     font-size: var(--type-small);
     padding-inline: 7px;
   }
+}
+/* Keep enlarged labels inside their share of the four-tab dock. */
+@media (max-width: 680px) and (min-height: 666px) {
+  .site-bar nav {
+    container-type: inline-size;
+  }
+  .site-bar nav a {
+    font-size: min(var(--type-meta), 4.6cqi);
+  }
+  .site-bar .brand {
+    font-size: min(var(--type-title), 5vw, 22px);
+  }
+}
+@media (min-width: 420px) and (max-width: 680px) and (max-height: 665px) {
+  .site-bar nav a {
+    font-size: min(var(--type-small), 3.6vw);
+  }
+}
+@media (min-width: 681px) {
+  .site-bar .brand {
+    font-size: min(var(--type-heading), 2vw, 22px);
+  }
+  .site-bar nav a {
+    font-size: min(var(--type-ui), 2.5vw);
+  }
+}
+.site-bar .brand small {
+  font-size: min(var(--type-meta), 14px);
 }
 @media (hover: hover) and (pointer: fine) {
   main a:hover {

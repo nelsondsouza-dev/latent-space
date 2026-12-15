@@ -30,24 +30,27 @@ const URL_DELAY = 250;
 const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
 async function main(): Promise<void> {
-  const canvas = requireEl<HTMLCanvasElement>('#gl');
   // Fetch starts now; the renderer initialises while the bytes travel.
   const indexP = loadIndex();
-  const renderer = new WebGPURenderer({
-    canvas,
-    antialias: false,
-    alpha: true,
-    forceWebGL: new URLSearchParams(location.search).has('webgl'),
-  });
+  let deviceLost = false;
+  async function createRenderer(canvas: HTMLCanvasElement, forceWebGL: boolean) {
+    const next = new WebGPURenderer({ canvas, antialias: false, alpha: true, forceWebGL });
+    next.onDeviceLost = () => {
+      deviceLost = true;
+    };
+    await next.init();
+    next.setClearColor(0x000000, 0);
+    return next;
+  }
+  let renderer: WebGPURenderer;
   try {
-    await renderer.init();
+    renderer = await createRenderer(requireEl('#gl'), new URLSearchParams(location.search).has('webgl'));
   } catch {
     requireEl('#fail').hidden = false;
     document.querySelector('.seo')?.classList.add('show');
     requireEl('#boot').remove();
     return;
   }
-  renderer.setClearColor(0x000000, 0);
   const { words, models } = await indexP;
   const nWords = words.words.length;
   const view = readView();
@@ -117,6 +120,7 @@ async function main(): Promise<void> {
   const resize = () => {
     const w = innerWidth;
     const h = innerHeight;
+    if (deviceLost || !w || !h) return;
     const pixelRatio = mapPixelRatio(devicePixelRatio, w, h);
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(w, h, false);
@@ -190,6 +194,11 @@ async function main(): Promise<void> {
     (i, instant) => void compareWith(i, instant),
     prefetch,
   );
+  const showModels = requireEl<HTMLButtonElement>('#show-models');
+  showModels.addEventListener('click', (event) => {
+    ui(event.detail === 0, () => modelMap.open());
+    mapEl.querySelector<HTMLButtonElement>('.cur')?.focus({ preventScroll: true });
+  });
 
   // --- words: labels, search, focus ----------------------------------------
   const labels = new Labels(words.words, cssColor, cloud, orbit, () => focus.idx);
@@ -393,10 +402,11 @@ async function main(): Promise<void> {
       e.preventDefault();
       void select(stepFrom(order, want, e.key === 'ArrowRight' ? 1 : -1), true);
     } else if (e.key === 'Escape') {
-      // one layer per press: the word, then the comparison, then the open map
-      if (focus.idx >= 0) search.dismiss();
+      if (modelMap.isOpen) {
+        ui(true, () => modelMap.close());
+        showModels.focus({ preventScroll: true });
+      } else if (focus.idx >= 0) search.dismiss();
       else if (slots) endCompare(true);
-      else if (modelMap.isOpen) ui(true, () => modelMap.close());
     }
   });
 
@@ -423,7 +433,35 @@ async function main(): Promise<void> {
   // Other models are fetched on hover or click only; idle time warms the first neighbour.
 
   let last = performance.now() / 1000;
-  renderer.setAnimationLoop(() => {
+  let retried = false;
+  async function recover() {
+    // Three cannot resume a lost device. Disposing it also stops its animation loop.
+    removeEventListener('resize', resize);
+    await renderer.dispose();
+    if (retried) throw new Error('The replacement graphics device was lost.');
+    retried = true;
+    deviceLost = false;
+    const canvas = requireEl<HTMLCanvasElement>('#gl');
+    const replacement = canvas.cloneNode(false) as HTMLCanvasElement;
+    renderer = await createRenderer(replacement, true);
+    canvas.replaceWith(replacement);
+    addEventListener('resize', resize);
+    resize();
+    await renderer.setAnimationLoop(frame);
+  }
+
+  function frame() {
+    if (document.hidden || !innerWidth || !innerHeight) return;
+    if (deviceLost) {
+      void recover().catch((err) => {
+        console.error(err);
+        const fail = requireEl('#fail');
+        fail.textContent = 'The map lost its graphics connection. Reload the page to try again.';
+        fail.setAttribute('role', 'alert');
+        fail.hidden = false;
+      });
+      return;
+    }
     const now = performance.now() / 1000;
     const dt = Math.min(now - last, 1 / 20);
     last = now;
@@ -435,7 +473,8 @@ async function main(): Promise<void> {
     hover.update(cloud.settled);
     labels.update(now, cloud.settled);
     renderer.render(scene, orbit.camera);
-  });
+  }
+  await renderer.setAnimationLoop(frame);
 }
 
 main().catch((err) => {
