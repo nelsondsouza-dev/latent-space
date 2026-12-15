@@ -8,16 +8,43 @@ const ID = 'G-R48SCN885F';
 const EUROPE = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ');
 
 // Runs the same-origin init file against a page whose address carries visitor words.
-function init(referrer = 'https://adaptiveweights.com/compare.html?w=zebra#note') {
+const scripts: Record<string, unknown>[] = [];
+function run(hostname: string, referrer = 'https://adaptiveweights.com/compare.html?w=zebra#note') {
+  scripts.length = 0;
   const sandbox: Record<string, unknown> = {
     URL,
-    location: { href: 'https://adaptiveweights.com/compare.html?w=secret&track=words#note=private' },
-    document: { referrer, title: 'Compare · Latent Space · adaptiveweights.com' },
+    location: { hostname, href: 'https://adaptiveweights.com/compare.html?w=secret&track=words#note=private' },
+    document: {
+      referrer,
+      title: 'Compare · Latent Space · adaptiveweights.com',
+      createElement: () => ({}),
+      head: { appendChild: (el: Record<string, unknown>) => scripts.push(el) },
+    },
   };
   sandbox.window = sandbox;
   runInNewContext(read('../public/ga.js'), sandbox);
-  return (sandbox.dataLayer as ArrayLike<unknown>[]).map((entry) => [...entry]);
+  return sandbox;
 }
+const init = (referrer?: string, hostname = 'adaptiveweights.com') =>
+  ((run(hostname, referrer).dataLayer as ArrayLike<unknown>[]) ?? []).map((entry) => [...entry]);
+
+describe('init file on other hosts', () => {
+  test.each(['localhost', '127.0.0.1', 'adaptiveweights-preview.dsouzanelson9797.workers.dev', 'adaptiveweights.com.example.net'])(
+    '%s defines nothing and queues nothing',
+    (host) => {
+      const sandbox = run(host);
+      expect(sandbox.dataLayer).toBeUndefined();
+      expect(sandbox.gtag).toBeUndefined();
+      expect(scripts).toHaveLength(0);
+    },
+  );
+  test('both production hostnames report and add the async Google tag once, after config is queued', () => {
+    for (const host of ['adaptiveweights.com', 'www.adaptiveweights.com']) {
+      expect(init(undefined, host).some((e) => e[0] === 'config')).toBe(true);
+      expect(scripts).toEqual([{ async: true, src: `https://www.googletagmanager.com/gtag/js?id=${ID}` }]);
+    }
+  });
+});
 
 describe('init file', () => {
   const layer = init();

@@ -8,8 +8,8 @@ const KOFI_URL = 'https://ko-fi.com/nelsondsouza';
 
 const INTRO_URL = 'https://youtu.be/PQtjtt-FNEM';
 
-// The init file comes first so the data layer and consent defaults exist before the tag loads. The dev server leaves it out.
-const GA_TAG = '<script src="/ga.js"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-R48SCN885F"></script>';
+// The init file loads the Google tag itself, and only on the production site. The dev server leaves it out.
+const GA_TAG = '<script src="/ga.js"></script>';
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
