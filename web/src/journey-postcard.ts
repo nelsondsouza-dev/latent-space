@@ -97,40 +97,32 @@ export function postcard(game: Challenge, progress: Progress, model: string, dis
   ctx.textAlign = 'left';
 
   requireEl('#copy-link').onclick = copy;
-  send.hidden = save.hidden = true;
-  const caption = requireEl('p', dialog);
+  send.hidden = true;
   // Chromium can defer toBlob for several seconds after rotation. Encode the fixed-size
   // card once so Save and Share are ready together and retain the next tap's activation.
-  const base64 = canvas.toDataURL().split(',')[1];
-  if (!base64) {
-    caption.textContent = 'Image unavailable. You can still copy the challenge.';
-    dialog.showModal();
-    return;
-  }
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < bytes.length; i++) bytes[i] = binary.charCodeAt(i);
-  const file = new File([bytes], `journey-${game.from}-${game.to}.png`, { type: 'image/png' });
-  const url = URL.createObjectURL(file);
-  save.href = url;
-  save.download = file.name;
-  save.hidden = false;
+  const image = canvas.toDataURL();
+  save.download = `journey-${game.from}-${game.to}.png`;
+  save.href = image;
+  save.hidden = image === 'data:,';
   dialog.onclose = () => {
-    URL.revokeObjectURL(url);
+    save.removeAttribute('href');
     send.onclick = null;
   };
-  const data = { text, files: [file] };
-  send.hidden = !navigator.canShare?.(data);
-  caption.textContent = send.hidden
-    ? 'Send the PNG with the challenge link. Your route stays secret.'
-    : 'Share your constellation and a link to the same puzzle.';
+  dialog.showModal();
+  // A download needs only the encoded image. Only a share sheet needs a File.
+  if (save.hidden || !navigator.canShare) return;
+  const binary = atob(image.split(',')[1]);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = binary.charCodeAt(i);
+  const data = { text, files: [new File([bytes], save.download, { type: 'image/png' })] };
+  send.hidden = !navigator.canShare(data);
   send.onclick = async () => {
     try {
       await navigator.share(data);
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return;
-      caption.textContent = 'Save the PNG and copy the challenge to share them together.';
+      send.hidden = true;
+      save.focus();
     }
   };
-  dialog.showModal();
 }

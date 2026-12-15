@@ -144,6 +144,8 @@ export function restore(raw: string | null, rows: Uint16Array | Uint16Array[], d
 
 export function invitation(game: Challenge, progress: Progress, won: boolean, url: string): string {
   const { path, hints } = progress;
-  const score = won ? `${path.length - 1} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'}. How many hops will you need?` : 'Can you find a route?';
-  return `Semantic Journey · ${game.from} → ${game.to}${progress.mix ? ' · Mixed models' : ''}\n${score}\n${url}${won ? `&score=${path.length - 1}` : ''}`;
+  const score = won
+    ? `${path.length - 1} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'}\nCan you match or beat me?`
+    : 'Can you connect these words?';
+  return `${game.from} → ${game.to}${progress.mix ? ' · Mixed models' : ''}\n${score}\n${url}${won ? `&score=${path.length - 1}` : ''}`;
 }

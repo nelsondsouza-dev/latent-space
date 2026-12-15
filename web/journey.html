@@ -138,6 +138,9 @@
         <div id="edition"></div>
         <a id="board-link" href="./leaderboard.html" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5m-5 2v6m-5 1h10"/></svg>Leaderboard</a>
       </div>
+      <div id="race" hidden>
+        <span>You <b id="mine"></b></span><i aria-hidden="true"></i><span>Friend <b id="theirs"></b></span>
+      </div>
       <h1><span id="from"></span><svg viewBox="0 0 88 24" role="img" aria-label="to"><circle cx="4" cy="12" r="3"/><path d="M13 12h65" stroke-dasharray="2 6"/><path d="m74 5 8 7-8 7"/></svg><span id="to"></span></h1>
       <p id="instruction"><strong></strong> Aim for “<span id="target-word"></span>”. <span class="rank-note">Rank 1 is closest to “<span id="near"></span>”.</span></p>
     </section>
@@ -179,7 +182,7 @@
       <div id="switch-error" role="status"></div>
       <div id="feedback" role="status"></div>
       <div class="score-actions">
-        <button id="score"><span>Share<b> postcard</b> ↗</span></button>
+        <button id="score" aria-haspopup="dialog">Postcard ↗</button>
         <button id="rank" aria-haspopup="dialog" hidden>Post score</button>
         <button id="reveal"><span><b>See </b>shortest path</span></button>
       </div>
@@ -190,7 +193,7 @@
       <button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg>Hint</button>
       <button id="reset">Restart</button>
       <a id="advance" class="primary" hidden></a>
-      <button id="share"><span>Challenge a friend ↗</span><span role="status"></span></button>
+      <button id="share"><span><span>Challenge a friend ↗</span><span>Send my result ↗</span></span><span role="status"></span></button>
     </div>
     <footer>
       <div id="model-controls">
@@ -235,7 +238,8 @@
   <dialog id="postcard" aria-label="Share your constellation">
     <form method="dialog">
       <canvas width="1200" height="900" role="img"></canvas>
-      <p role="status"></p>
+      <p>Send the card with your challenge link. Your route stays secret.</p>
+      <p>Image unavailable. You can still copy the challenge.</p>
       <div class="score-actions">
         <button type="button" id="send" class="primary" hidden>Share ↗</button>
         <a id="save">Save PNG</a>
@@ -262,7 +266,7 @@
       <p>Each ring marks one hop from the gold star. Warmer means the shortest route got shorter. Hints highlight a next step. Undo removes a hop. Your best score is the fewest hops you’ve taken for this pair. Hints are counted separately.</p>
       <p>Scroll the model wheel below the board to mix four models. You keep your word and path. Switching models starts a mixed game. Its shortest route can use any of the four models. Your mixed best is recorded separately. A hint can switch models.</p>
       <p>Each day starts with Easy at midnight UTC. Keep going with Medium and Hard. These levels reflect shortest path length in one model. Progress stays in this browser.</p>
-      <p>Share a postcard to set a friend a target. The link includes your hop count. Anyone can edit the target.</p>
+      <p>Challenge a friend to play this pair. After a win, the link includes your hop count. Anyone can edit it. The words along your route stay private.</p>
       <button class="primary">Let’s play</button>
     </form>
   </dialog>
