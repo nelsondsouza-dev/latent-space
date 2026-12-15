@@ -1,0 +1,12 @@
+<svg aria-hidden="true" viewBox="0 0 300 132" xmlns="http://www.w3.org/2000/svg">
+<circle cx="150" cy="66" r="52" fill="var(--tint)"/>
+<path fill="none" stroke="var(--ice)" stroke-width="1.4" d="M34 58C114 137 190-11 266 66M34 65C114 144 190-4 266 73M34 72C114 151 190 3 266 80M34 79C114 158 190 10 266 87M34 86C114 165 190 17 266 94" opacity=".5"/>
+<path fill="var(--hot)" d="M80 31q0 12 8 12q-8 0-8 12q0-12-8-12q8 0 8-12Z"/>
+<path fill="var(--ice)" d="M221 85q0 10 7 10q-7 0-7 10q0-10-7-10q7 0 7-10Z"/>
+<circle cx="58" cy="74" r="3.5" fill="var(--ice)"/>
+<circle cx="238" cy="47" r="3.5" fill="var(--hot)"/>
+<path fill="var(--ice)" d="M126 35L193 17V83H186V39L133 53V101H126Z" stroke="var(--paper)" stroke-width="4" paint-order="stroke"/>
+<path fill="none" stroke="var(--paper)" stroke-width="1.8" d="M131 47L188 32"/>
+<path fill="var(--hot)" d="M133 100C133 115 100 124 96 110C91 94 121 82 133 96ZM193 82C193 97 160 106 156 92C151 76 181 64 193 78Z"/>
+<path fill="none" stroke="var(--paper)" stroke-width="1.8" d="M102 107Q106 97 119 97M162 89Q166 79 179 79"/>
+</svg>

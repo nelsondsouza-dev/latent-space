@@ -1,6 +1,7 @@
 import './theme';
 import './design.css';
 import './research.css';
+import { duet } from './duet';
 import { blockSize, type Index, type Study, unpack } from './findings';
 import { journal } from './journal';
 import { compare } from './research-compare';
@@ -39,7 +40,12 @@ async function open() {
     await compare(data, load);
   }
 }
-open().catch(() => {
-  main.innerHTML = '<h1>These lists couldn’t load.</h1><p>Check your connection or reload for the latest data.</p><button class="solid">Try again</button>';
-  get('main button').onclick = () => location.reload();
-});
+if (!book && duet())
+  window.onhashchange = () => {
+    if (!duet()) location.reload();
+  };
+else
+  open().catch(() => {
+    main.innerHTML = '<h1>These lists couldn’t load.</h1><p>Check your connection or reload for the latest data.</p><button class="solid">Try again</button>';
+    get('main button').onclick = () => location.reload();
+  });
