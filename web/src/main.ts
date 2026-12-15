@@ -456,6 +456,7 @@ async function main(): Promise<void> {
 
   const lastView = new Matrix4();
   const lastProjection = new Matrix4();
+  let presented = false;
   function frame() {
     if (document.hidden || !innerWidth || !innerHeight) return;
     if (deviceLost) {
@@ -478,7 +479,11 @@ async function main(): Promise<void> {
     // Reduced motion turns off all point drift. Keep responding to input and
     // drawing labels, but leave an unchanged camera and cloud on the screen.
     const { camera } = orbit;
-    if (!cloud.dirty && cloud.still && lastView.equals(camera.matrixWorld) && lastProjection.equals(camera.projectionMatrix)) return;
+    // WebKit can drop the first frame of a new or resized canvas. Present the
+    // settled view once more on the next animation frame before going idle.
+    const unchanged = !cloud.dirty && cloud.still && lastView.equals(camera.matrixWorld) && lastProjection.equals(camera.projectionMatrix);
+    if (unchanged && presented) return;
+    presented = unchanged;
     renderer.render(scene, camera);
     cloud.dirty = !cloud.still;
     if (reduced) {
