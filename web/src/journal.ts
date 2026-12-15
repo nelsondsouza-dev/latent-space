@@ -13,7 +13,6 @@ export function journal(index: Index, study: Study) {
   let threshold = 5;
   const group = (list: string[]) => list.map((w) => `<button aria-pressed="false">${w}</button>`).join('');
   const fields = document.querySelector<HTMLElement>('#fields');
-  const showFields = fields?.dataset.version === version;
   const reviewed = study.reviewed
     .map(
       ({ finding: f, seen, first }) =>
@@ -24,7 +23,10 @@ export function journal(index: Index, study: Study) {
   main.replaceChildren(get<HTMLTemplateElement>('#lesson').content);
   get('#words').innerHTML = group(examples);
   get('#threshold span').innerHTML = group(cutoffs.map(String));
-  get('#investigate').textContent = `Check all ${nouns.length} nouns ↓`;
+  const investigateLabel = `Check all ${nouns.length} nouns ↓`;
+  get('#investigate').textContent = investigateLabel;
+  get('#word-count').textContent = words.length.toLocaleString('en-US');
+  get('#model-count').textContent = String(total);
   if (reviewed) get('#community p').outerHTML = reviewed;
   main.insertAdjacentHTML('beforeend', method(index));
   get('#directions').insertAdjacentHTML(
@@ -81,9 +83,9 @@ export function journal(index: Index, study: Study) {
     slider.oninput = paint;
     paint();
   }
-  if (fields && showFields) {
+  if (fields?.dataset.version === version) {
     get('#directions').before(fields);
-    get('#lens').insertAdjacentHTML('beforeend', '<a href="#fields">More studies ↓</a>');
+    get('#lens a').hidden = false;
     fields.hidden = false;
     if (location.hash === '#fields') fields.scrollIntoView();
   }
@@ -95,6 +97,7 @@ export function journal(index: Index, study: Study) {
     return `<div class="meter">${row.map((i) => `<i class="${words[i].endsWith('ly') ? 'match' : ''}"></i>`).join('')}<strong>${endings(words, row)}<small> / 10</small></strong></div>
   <div class="tokens">${row.map((i) => `<span>${highlight(i)}</span>`).join('')}</div>`;
   }
+  const heading = () => word[0].toUpperCase() + word.slice(1);
   function survey() {
     thresholdButtons.forEach((el, i) => {
       el.setAttribute('aria-pressed', String(cutoffs[i] === threshold));
@@ -103,7 +106,7 @@ export function journal(index: Index, study: Study) {
     const [a, b] = ids;
     const scores = study.counts.map((row) => row.filter((n) => n >= threshold).length);
     const selected = scores[nouns.indexOf(word)];
-    const title = word[0].toUpperCase() + word.slice(1);
+    const title = heading();
     get('#typical').textContent = `How typical is ${title}?`;
     const bars = [word, 'family', 'easterly', 'weekly', 'monthly', 'yearly']
       .filter((w) => nouns.includes(w))
@@ -130,10 +133,9 @@ export function journal(index: Index, study: Study) {
     const [a, b] = ids.map((i) => rows[i]);
     const x = endings(words, a),
       y = endings(words, b);
-    const title = word[0].toUpperCase() + word.slice(1);
+    const title = heading();
     explore(depth);
-    get('#intro').innerHTML =
-      `<h2>${title} at the default layers</h2><p>Compare the same ${words.length.toLocaleString('en-US')} words across ${total} models. Each model has its own default layer.</p>`;
+    get('#intro span').textContent = title;
     exampleButtons.forEach((el, i) => {
       el.setAttribute('aria-pressed', String(examples[i] === word));
     });
@@ -180,7 +182,7 @@ export function journal(index: Index, study: Study) {
   investigate.onclick = () => {
     section.hidden = !section.hidden;
     investigate.setAttribute('aria-expanded', String(!section.hidden));
-    investigate.textContent = section.hidden ? `Check all ${nouns.length} nouns ↓` : 'Close investigation ↑';
+    investigate.textContent = section.hidden ? investigateLabel : 'Close investigation ↑';
     if (!section.hidden) investigate.scrollIntoView({ block: 'start' });
   };
   // Restore the row the reader followed, even when Back rebuilds the document.

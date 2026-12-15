@@ -35,8 +35,12 @@
           <p id="sampling">The stops follow each model’s sampled layers in order. At layer zero, words can tie.</p>
           <details id="proof"><summary>See all 20 neighbours</summary><div></div></details>
           <button id="copy-step" aria-live="polite">Copy this view</button>
+          <a href="#fields" hidden>More studies ↓</a>
         </section>
-        <div id="intro" aria-live="polite"></div>
+        <div id="intro" aria-live="polite">
+          <h2><span></span> at the default layers</h2>
+          <p>Compare the same <span id="word-count"></span> words across <span id="model-count"></span> models. Each model has its own default layer.</p>
+        </div>
         <div id="pair"></div>
         <div id="takeaway"></div>
         <figure id="range">
