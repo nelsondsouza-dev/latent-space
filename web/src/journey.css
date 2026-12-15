@@ -788,6 +788,18 @@ main:has(#board:not([hidden])) h1 {
   }
 }
 /* Keep the clue and the goal together when the brief is narrow. */
+@media (max-width: 567px) {
+  @container brief (width < 17rem) {
+    .rank-note {
+      display: block;
+    }
+  }
+  @container brief (width < 12rem) {
+    .rank-note {
+      min-height: 2lh;
+    }
+  }
+}
 @container brief (width < 17rem) {
   #instruction strong {
     font-size: var(--type-small);
@@ -1593,6 +1605,13 @@ textarea {
   #board {
     height: 100%;
     max-height: 330px;
+    /* A wrapping clue beside the board must not move the next tap. */
+    align-self: start;
+  }
+  @container board (width < 31rem) {
+    #hub {
+      flex-grow: 0;
+    }
   }
   #finish:not([hidden]) ~ .trail .route {
     flex-wrap: wrap;
