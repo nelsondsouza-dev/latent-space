@@ -2,15 +2,13 @@
 export class WordIndex {
   // Built on the first search, not at boot.
   private lower: string[] | null = null;
-  private exact: Map<string, number> | null = null;
 
   constructor(private words: string[]) {}
 
   /** A trace must never silently substitute a longer or similar word. */
   lookup(q: string): number {
     this.lower ??= this.words.map((w) => w.toLowerCase());
-    this.exact ??= new Map(this.lower.map((w, i) => [w, i]));
-    return this.exact.get(q) ?? -1;
+    return this.lower.lastIndexOf(q);
   }
 
   /** Index of the best match for a lower-case query, or -1. */
@@ -23,7 +21,7 @@ export class WordIndex {
     for (let i = 0; i < lower.length; i++) {
       const w = lower[i];
       if (w.length >= bestLen) continue;
-      if (w.startsWith(q) || (q.length >= 3 && w.includes(q))) {
+      if (q.length >= 3 ? w.includes(q) : w.startsWith(q)) {
         best = i;
         bestLen = w.length;
       }
@@ -32,7 +30,8 @@ export class WordIndex {
   }
 }
 
-const TYPE_DELAY = 220; // ms of quiet before a typed query runs
+const TYPE_DELAY = 220; // ms of quiet before guessing a partial word
+const EXACT_DELAY = 140; // let typing continue through a match, e.g. rain in rainbow
 
 export interface SearchHandlers {
   /** The word now in focus, or -1. */
@@ -51,12 +50,19 @@ export class Search {
     private words: string[],
     private on: SearchHandlers,
   ) {
-    input.addEventListener('input', () => {
+    const update = (event: Event) => {
       clearTimeout(this.timer);
+      const { data, isComposing } = event as InputEvent;
+      if (isComposing) return;
       const q = this.query();
-      this.timer = window.setTimeout(() => this.run(q), q ? TYPE_DELAY : 0);
-    });
+      let delay = q ? TYPE_DELAY : 0;
+      if (q.length >= 3 && index.lookup(q) >= 0) delay = data?.trim().toLowerCase() === q ? 0 : EXACT_DELAY;
+      this.timer = window.setTimeout(() => this.run(q), delay);
+    };
+    input.addEventListener('input', update);
+    input.addEventListener('compositionend', update);
     input.addEventListener('keydown', (e) => {
+      if (e.isComposing) return;
       if (e.key === 'Enter') {
         clearTimeout(this.timer);
         this.run(this.query());
@@ -69,19 +75,6 @@ export class Search {
         this.run('');
       }
     });
-  }
-
-  get typing(): boolean {
-    return document.activeElement === this.input;
-  }
-
-  find(q: string): number {
-    return this.index.find(q);
-  }
-
-  /** Put the cursor in the field. */
-  focus(): void {
-    this.input.focus();
   }
 
   /** Show a word in the field without searching (it was chosen elsewhere). */
@@ -104,15 +97,10 @@ export class Search {
   }
 
   private run(q: string): void {
-    this.input.classList.remove('miss');
-    if (!q) {
-      if (this.on.focused() >= 0) this.on.clear();
-      return;
-    }
-    const idx = this.index.find(q);
-    if (idx < 0) {
-      if (this.on.focused() >= 0) this.on.clear();
-      this.input.classList.add('miss');
-    } else if (idx !== this.on.focused()) this.on.focus(idx);
+    const idx = q ? this.index.find(q) : -1;
+    this.input.classList.toggle('miss', !!q && idx < 0);
+    if (idx === this.on.focused()) return;
+    if (idx < 0) this.on.clear();
+    else this.on.focus(idx);
   }
 }

@@ -4,21 +4,34 @@ import {
   exp,
   float,
   hash,
-  instancedBufferAttribute,
-  instanceIndex,
   length,
   mix,
   negate,
+  positionGeometry,
   select,
   sin,
   smoothstep,
+  textureLoad,
   uniform,
-  uv,
   vec2,
   vec3,
   vec4,
+  vertexIndex,
 } from 'three/tsl';
-import { AddEquation, CustomBlending, InstancedBufferAttribute, OneFactor, OneMinusSrcColorFactor, Sprite, SpriteNodeMaterial } from 'three/webgpu';
+import {
+  AddEquation,
+  BufferAttribute,
+  BufferGeometry,
+  CustomBlending,
+  DataTexture,
+  FloatType,
+  Mesh,
+  OneFactor,
+  OneMinusSrcColorFactor,
+  RGBAFormat,
+  SpriteNodeMaterial,
+  type Vector3,
+} from 'three/webgpu';
 import { Spring } from './spring';
 
 // Share of the morph spent staggering departures. Point i starts when the
@@ -42,8 +55,48 @@ export interface CloudOptions {
   reducedMotion: boolean;
 }
 
+// One indexed mesh avoids the per-instance work of drawing thousands of
+// individual sprites on software renderers. Keep the same two triangles per dot.
+function dotGeometry(n: number): BufferGeometry {
+  const quad = [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0];
+  const corners = new Float32Array(n * 12);
+  const indices = new Uint32Array(n * 6);
+  for (let i = 0; i < n; i++) {
+    const v = i * 4;
+    corners.set(quad, i * 12);
+    indices.set([v, v + 1, v + 2, v, v + 2, v + 3], i * 6);
+  }
+  return new BufferGeometry().setAttribute('position', new BufferAttribute(corners, 3)).setIndex(new BufferAttribute(indices, 1));
+}
+
+// Store each word once, shared by all four corners. Each texel holds three
+// coordinates or colour channels plus a scalar (departure delay or glow).
+const ROW_BITS = 8;
+const ROW_WIDTH = 1 << ROW_BITS;
+
+class WordTexture {
+  readonly data: Float32Array;
+  readonly texture: DataTexture;
+
+  constructor(n: number) {
+    const rows = Math.ceil(n / ROW_WIDTH);
+    this.data = new Float32Array(rows * ROW_WIDTH * 4);
+    this.texture = new DataTexture(this.data, ROW_WIDTH, rows, RGBAFormat, FloatType);
+  }
+
+  write(values: Float32Array, extra?: Float32Array) {
+    for (let i = 0, j = 0; i < values.length; i += 3) {
+      this.data[j++] = values[i];
+      this.data[j++] = values[i + 1];
+      this.data[j++] = values[i + 2];
+      this.data[j++] = extra?.[i / 3] ?? 0;
+    }
+    this.texture.needsUpdate = true;
+  }
+}
+
 export class Cloud {
-  readonly sprite: Sprite;
+  readonly sprite: Mesh;
   readonly spring = new Spring(1, 1, MORPH_OMEGA);
   /** Positions the cloud is travelling to, or rests at. */
   rest: Float32Array;
@@ -51,9 +104,11 @@ export class Cloud {
   private from: Float32Array;
   private delay: Float32Array;
   private noise: Float32Array;
-  private glow: Float32Array;
-  private attrs: InstancedBufferAttribute[];
+  private start: WordTexture;
+  private target: WordTexture;
+  private tint: WordTexture;
   private fade = 0;
+  dirty = true;
   private fadeGoal = 1;
   private pendingSwap: Float32Array | null = null;
 
@@ -81,27 +136,28 @@ export class Cloud {
     this.rest = new Float32Array(n * 3);
     this.from = new Float32Array(n * 3);
     this.delay = new Float32Array(n);
-    this.glow = new Float32Array(n);
     this.noise = Float32Array.from({ length: n }, () => Math.random());
 
-    const fromA = new InstancedBufferAttribute(this.from, 3);
-    const toA = new InstancedBufferAttribute(this.rest, 3);
-    const delayA = new InstancedBufferAttribute(this.delay, 1);
-    const colorA = new InstancedBufferAttribute(opts.colors, 3);
-    const glowA = new InstancedBufferAttribute(this.glow, 1);
-    this.attrs = [fromA, toA, delayA, glowA];
-
-    const from = instancedBufferAttribute<'vec3'>(fromA, 'vec3');
-    const to = instancedBufferAttribute<'vec3'>(toA, 'vec3');
-    const delay = instancedBufferAttribute<'float'>(delayA, 'float');
-    const glow = instancedBufferAttribute<'float'>(glowA, 'float').toVarying();
-    const color = instancedBufferAttribute<'vec3'>(colorA, 'vec3').toVarying();
+    this.start = new WordTexture(n);
+    this.target = new WordTexture(n);
+    this.tint = new WordTexture(n);
+    this.tint.write(opts.colors);
+    // The low two vertex bits select the corner. The rest give the original word index.
+    const word = vertexIndex.shiftRight(2);
+    const at = vec2(word.bitAnd(ROW_WIDTH - 1), word.shiftRight(ROW_BITS));
+    const a = textureLoad(this.start.texture, at);
+    const from = a.xyz;
+    const to = textureLoad(this.target.texture, at).xyz;
+    const delay = a.w;
+    const shade = textureLoad(this.tint.texture, at).toVarying();
+    const glow = shade.w;
+    const color = shade.xyz;
 
     // The whole morph lives here: one scalar spring on the CPU, a per-point
     // offset into it on the GPU.
     const e = clamp(this.uX.sub(delay.mul(STAGGER)).div(1 - STAGGER), 0, 1);
     const t = this.uTime;
-    const id = float(instanceIndex);
+    const id = float(word);
     const phase = vec3(hash(id), hash(id.add(7919)), hash(id.add(104729))).mul(6.2831853);
     const drift = vec3(sin(t.mul(0.31).add(phase.x)), sin(t.mul(0.27).add(phase.y)), sin(t.mul(0.37).add(phase.z))).mul(this.uDrift.mul(0.006));
     const breath = this.uDrift.mul(sin(t.mul(0.35)).mul(0.008)).add(1);
@@ -127,7 +183,8 @@ export class Cloud {
     material.sizeAttenuation = false;
     material.positionNode = position;
     material.scaleNode = vec2(px.mul(this.uPxScale));
-    const d = length(uv().sub(0.5)).mul(2);
+    const uv = positionGeometry.xy.add(0.5).toVarying();
+    const d = length(uv.sub(0.5)).mul(2);
     // Give the core a one-device-pixel transition, even on a magnified word.
     // A small minimum diameter keeps the far side of the cloud readable.
     const aa = clamp(float(1.12).div(px.mul(this.uDpr)), 0.02, 0.55).toVarying();
@@ -153,28 +210,25 @@ export class Cloud {
     material.blendSrc = OneFactor;
     material.blendDst = OneMinusSrcColorFactor;
 
-    this.sprite = new Sprite(material);
-    this.sprite.count = n;
+    this.sprite = new Mesh(dotGeometry(n), material);
     this.sprite.frustumCulled = false;
   }
 
   /** First model: points rise out of a shrunken, noisy copy of themselves. */
   enter(positions: Float32Array): void {
     this.rest = positions;
-    this.setAttr(1, positions);
-    for (let i = 0; i < this.n; i++) {
-      const s = 0.18;
-      for (let k = 0; k < 3; k++) this.from[i * 3 + k] = positions[i * 3 + k] * s + (this.noise[(i + k * 977) % this.n] - 0.5) * 0.08;
-      this.delay[i] = this.noise[i];
-    }
     if (this.reducedMotion) {
       this.from.set(positions);
     } else {
+      this.delay.set(this.noise);
+      for (let i = 0; i < this.n; i++) {
+        for (let k = 0; k < 3; k++) this.from[i * 3 + k] = positions[i * 3 + k] * 0.18 + (this.noise[(i + k * 977) % this.n] - 0.5) * 0.08;
+      }
       this.spring.x = 0;
       this.spring.v = 0;
     }
     this.markAll();
-    this.fade = 0;
+    this.fade = this.reducedMotion ? 1 : 0;
     this.fadeGoal = 1;
   }
 
@@ -229,35 +283,54 @@ export class Cloud {
       delay[i] = inflight[i] ? 0 : Math.min(1, 0.72 * (1 - Math.sqrt(len[i] / maxLen)) + 0.28 * this.noise[i]);
     }
     this.rest = next;
-    this.setAttr(1, next);
     this.markAll();
     spring.x = 0;
     spring.v = den > 0 ? Math.min(MORPH_OMEGA, Math.max(0, (num / den) * (1 - STAGGER))) : 0;
   }
 
+  /** Follow the same stagger and arc as the shader for the few labelled points in flight. */
+  position(i: number, point: Vector3) {
+    const j = i * 3;
+    const { from, rest, spring } = this;
+    if (spring.settled) return point.fromArray(rest, j);
+    const t = Math.max(0, Math.min(1, (spring.x - this.delay[i] * STAGGER) / (1 - STAGGER)));
+    const bend = ARC * t * (1 - t);
+    const dx = rest[j] - from[j];
+    const dy = rest[j + 1] - from[j + 1];
+    return point.set(from[j] + dx * t - dy * bend, from[j + 1] + dy * t + dx * bend, from[j + 2] + (rest[j + 2] - from[j + 2]) * t);
+  }
+
   setViewport(heightCss: number, fovDeg: number, pixelRatio: number): void {
+    this.dirty = true;
     this.uDpr.value = pixelRatio;
     this.uPxScale.value = (2 * Math.tan((fovDeg * Math.PI) / 360)) / heightCss;
   }
 
   /** index < 0 clears hover. */
   setHover(index: number): void {
+    this.dirty = true;
     if (index >= 0) this.uHover.value = index;
     this.hoverSpring.goal = index >= 0 ? 1 : 0;
   }
 
   /** Highlight a set of points and dim the rest; empty clears. */
   setFocus(indices: number[], weights: number[]): void {
-    this.glow.fill(0);
+    this.dirty = true;
+    const { data, texture } = this.tint;
+    for (let i = 3; i < data.length; i += 4) data[i] = 0;
     indices.forEach((idx, k) => {
-      this.glow[idx] = weights[k];
+      data[idx * 4 + 3] = weights[k];
     });
-    this.attrs[3].needsUpdate = true;
+    texture.needsUpdate = true;
     this.focusSpring.goal = indices.length ? 1 : 0;
   }
 
   get settled(): boolean {
     return this.spring.settled && this.pendingSwap === null && this.fadeGoal === 1;
+  }
+
+  get still(): boolean {
+    return this.reducedMotion && this.settled && this.fade > 0.999 && this.focusSpring.settled && this.hoverSpring.settled;
   }
 
   update(dt: number, time: number, camDist: number): void {
@@ -266,9 +339,10 @@ export class Cloud {
     this.uPx.value = POINT_PX * Math.min(2.75, Math.max(0.6, (2.45 / camDist) ** 0.57));
     this.spring.step(dt);
     this.uX.value = this.spring.x;
-    this.hoverSpring.step(dt);
+    const feedback = this.reducedMotion ? 2 : dt;
+    this.hoverSpring.step(feedback);
     this.uHoverMix.value = this.hoverSpring.x;
-    this.focusSpring.step(dt);
+    this.focusSpring.step(feedback);
     this.uFocus.value = this.focusSpring.x;
     // At close range even a small world-space drift puts the visible dot
     // outside its projected label and hit target. Ease it out as we approach.
@@ -281,7 +355,6 @@ export class Cloud {
     if (this.pendingSwap && this.fade < 0.03) {
       this.from.set(this.pendingSwap);
       this.rest = this.pendingSwap;
-      this.setAttr(1, this.pendingSwap);
       this.spring.x = 1;
       this.spring.v = 0;
       this.markAll();
@@ -290,11 +363,9 @@ export class Cloud {
     }
   }
 
-  private setAttr(slot: number, data: Float32Array): void {
-    this.attrs[slot].array = data;
-  }
-
   private markAll(): void {
-    for (const a of this.attrs) a.needsUpdate = true;
+    this.start.write(this.from, this.delay);
+    this.target.write(this.rest);
+    this.dirty = true;
   }
 }
