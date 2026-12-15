@@ -97,16 +97,18 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     const turn = ++request;
     const hash = location.hash;
     const q = new URLSearchParams(hash.slice(1));
-    word = q.get('w')?.trim().toLowerCase() || 'sicily';
+    const wordId = words.indexOf(q.get('w')?.trim().toLowerCase() || 'sicily');
     const selected = [q.get('m') || pair[0], q.get('vs') || pair[1]];
     if (!q.get('vs') && selected[0] === selected[1]) selected[1] = pair[0];
     [a, b] = selected.map((id) => models.findIndex((m) => m.id === id));
     close();
-    if ((q.has('version') && q.get('version') !== version) || a < 0 || b < 0 || a === b || !words.includes(word)) {
+    if ((q.has('version') && q.get('version') !== version) || a < 0 || b < 0 || a === b || wordId < 0) {
       return problem(
         '<h1>This comparison is unavailable.</h1><p>Check the word, models and data edition in your link.</p><a class="solid" href="./compare.html">Start a new comparison</a>',
       );
     }
+    // Render only the vocabulary entry, never the text supplied by a link.
+    word = words[wordId];
     unavailable.replaceChildren();
     question.hidden = lists.hidden = false;
     lists.inert = true;

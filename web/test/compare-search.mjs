@@ -116,6 +116,13 @@ try {
       assert.equal(new URL(r.url()).search, '');
       assert.doesNotMatch(r.headers().referer ?? '', /[?#]/);
     }
+    await page.goto(new URL('#w=unknown%20word', page.url()).href);
+    await page.locator('#unavailable a').waitFor();
+    assert.equal(await page.locator('#lists').isVisible(), false);
+    await page.goto(new URL('#w=%20SiCiLy%20', page.url()).href);
+    await ready('sicily');
+    assert.equal(await anchor.textContent(), 'sicily');
+    assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('w'), 'sicily');
   } finally {
     await server.close();
   }
