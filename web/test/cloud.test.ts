@@ -72,3 +72,35 @@ test('reduced motion fades directly to the newest selection without travel', () 
   expect(cloud.uX.value).toBe(1);
   expect(origin).toEqual(a);
 });
+
+test('a still reduced-motion cloud wakes for changes even when focus stays active', () => {
+  const cloud = new Cloud({ count: 2, colors: new Float32Array(6), reducedMotion: true });
+  cloud.enter(new Float32Array(6));
+  cloud.update(1 / 60, 0, 2.4);
+  expect(cloud.still).toBeTrue();
+  for (const index of [0, 1]) {
+    cloud.dirty = false;
+    cloud.setFocus([index], [1]);
+    expect(cloud.dirty).toBeTrue();
+    cloud.update(1 / 60, 1, 2.4);
+    expect(cloud.uFocus.value).toBe(1);
+    expect(cloud.still).toBeTrue();
+  }
+  for (const index of [0, 1, -1]) {
+    cloud.dirty = false;
+    cloud.setHover(index);
+    expect(cloud.dirty).toBeTrue();
+    cloud.update(1 / 60, 2, 2.4);
+    expect(cloud.uHoverMix.value).toBe(index < 0 ? 0 : 1);
+  }
+  cloud.dirty = false;
+  cloud.setViewport(844, 45, 2);
+  expect(cloud.dirty).toBeTrue();
+  cloud.retarget(new Float32Array(6));
+  expect(cloud.still).toBeFalse();
+  cloud.update(1, 3, 2.4);
+  cloud.update(1, 4, 2.4);
+  expect(cloud.still).toBeTrue();
+  cloud.reducedMotion = false;
+  expect(cloud.still).toBeFalse();
+});
