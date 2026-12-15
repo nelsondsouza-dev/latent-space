@@ -91,6 +91,34 @@ Each model remains under its own licence. This project publishes measurements ma
 | gemma-3-1b-pt | [`google/gemma-3-1b-pt`](https://huggingface.co/google/gemma-3-1b-pt) | Gemma Terms of Use (`gemma`) | [licence](https://ai.google.dev/gemma/terms) |  |
 | gpt2 | [`openai-community/gpt2`](https://huggingface.co/openai-community/gpt2) | MIT (`mit`) | [licence](https://opensource.org/license/mit) |  |
 
+## three.js
+
+The site's JavaScript bundles [three.js](https://github.com/mrdoob/three.js) 0.187.0, the only runtime dependency in [`web/package.json`](web/package.json), to draw the word cloud. The build removes the licence comment from the bundled code, so the licence is reproduced here from the package's `LICENSE` file.
+
+```text
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
 ## Fonts and other files
 
 - Newsreader Italic (`prototypes/connected-home/public/lab/italic.woff2`): copyright 2020 The Newsreader Project Authors (<http://github.com/productiontype/Newsreader>), licensed under the SIL Open Font License 1.1. The licence text is in [`prototypes/connected-home/public/lab/newsreader-LICENSE`](prototypes/connected-home/public/lab/newsreader-LICENSE).
