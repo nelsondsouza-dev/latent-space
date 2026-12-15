@@ -321,7 +321,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     const away = left < 0 ? 'No route' : `${left} hop${left === 1 ? '' : 's'} away`;
     el('hub').style.cssText = `--steps:${Math.max(3, Math.min(left + 2, dist[start] + 1), left)};--left:${left}`;
     el('distance').textContent = away;
-    el('current').textContent = words[at];
+    el('current').textContent = el('near').textContent = words[at];
     el('current').style.setProperty('--word-fit', `${10 / Math.max(5, words[at].length)}rem`);
     const visible = choices(rows, at).filter((word) => word !== at);
     const closer = visible.filter((word) => dist[word] === left - 1);
@@ -338,7 +338,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       const scene = el(edge.className) as HTMLTemplateElement;
       edge.append(scene.content.cloneNode(true));
     }
-    let message = hops === 0 ? `Rank 1 is closest to ${words[at]}` : left < prev ? 'Warmer ↑' : left > prev ? 'Colder ↓' : 'Same distance';
+    let message = hops === 0 ? `Reach “${game.to}” in the fewest hops` : left < prev ? 'Warmer ↑' : left > prev ? 'Colder ↓' : 'Same distance';
     if (suggested !== undefined) message = `Try “${words[suggested]}”`;
     if (left === 1) message = count ? 'The goal is in reach!' : 'One hop away on another model';
     if (left < 0) message = 'Dead end · Undo to get back on track';
