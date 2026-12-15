@@ -1,9 +1,10 @@
 // Run separately against a preview with real neighbour lists.
+// node test/journey-distance.mjs <preview-url> [webkit]
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 
 const url = new URL('journey.html?from=moon&to=ocean&m=mixtral-8x7b-v0.1', process.argv[2] || 'http://127.0.0.1:4173/');
-const browser = await chromium.launch();
+const browser = await (process.argv[3] === 'webkit' ? webkit : chromium).launch();
 try {
   for (const [width, height] of [
     [320, 568],
