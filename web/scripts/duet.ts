@@ -13,6 +13,16 @@ const pairs = [
   ['space', 'room', 'time'],
   ['coffee', 'chocolate', 'tea'],
   ['music', 'art', 'melody'],
+  ['rain', 'snow', 'storm'],
+  ['wave', 'tide', 'ripple'],
+  ['mountain', 'hill', 'valley'],
+  ['forest', 'tree', 'jungle'],
+  ['snow', 'winter', 'ice'],
+  ['night', 'day', 'darkness'],
+  ['shadow', 'ghost', 'shade'],
+  ['star', 'sun', 'moon'],
+  ['silence', 'quiet', 'solitude'],
+  ['clock', 'watch', 'time'],
 ];
 
 export function duetCards(dir: string, models: Model[]) {
@@ -30,7 +40,7 @@ export function duetCards(dir: string, models: Model[]) {
         }).length;
         return `<button data-count="${count}/${models.length}">${choice}</button>`;
       });
-      const art = readFileSync(new URL(`../src/duet/${cue}.svg`, import.meta.url), 'utf8');
+      const art = readFileSync(new URL(`../src/duet/${cue}.svg`, import.meta.url), 'utf8').replace('<svg ', `<svg id="art-${cue}" `);
       return `<section hidden>${art}<h2 tabindex="-1">${cue}</h2><p>Which word comes to mind first?</p><div>${buttons.join('')}</div></section>`;
     })
     .join('');

@@ -93,8 +93,8 @@ async function play(page, bits) {
   return list;
 }
 try {
-  for (const deck of [0, 1]) {
-    const sender = await player(deck ? `${base}#duet=1` : `${base}#w=blue`);
+  for (const deck of [0, 1, 2, 3]) {
+    const sender = await player(deck ? `${base}#duet=${deck}` : `${base}#w=blue`);
     if (!deck) {
       await sender.locator('#chart button').first().waitFor();
       await sender.locator('.duet-launch').click();
@@ -152,7 +152,9 @@ try {
       await sender.locator('.exit').click();
       await sender.locator('#anchor:text-is("blue")').waitFor();
     }
-    await receipt.locator('#again').click();
+    assert.equal(await receipt.locator('#sets a:visible').count(), 3);
+    assert.equal(await receipt.locator(`#sets a[href="#duet=${deck}"]`).isVisible(), false);
+    await receipt.locator(`#sets a[href="#duet=${(deck + 1) % 4}"]`).click();
     const more = await play(receipt, '10100');
     assert.notEqual(more[0][0], host[0][0]);
     assert.deepEqual(
@@ -163,7 +165,7 @@ try {
   }
   assert.deepEqual(leaks, []);
   assert.deepEqual(errors, []);
-  console.log('Both sets, all 20 model counts, correction, fresh invitation, reply and new invite passed.');
+  console.log('Four sets, all 40 model counts, correction, fresh invitation, reply and new invite passed.');
 } finally {
   await browser.close();
 }
