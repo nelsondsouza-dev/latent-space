@@ -30,7 +30,22 @@ try {
     assert.match(await p.locator('#clue').textContent(), /1 of 10/);
     const check = async (show) => {
       assert.equal(await p.locator('.rank-note').isVisible(), show);
-      const ranks = await options.evaluateAll((els) => els.map((el) => getComputedStyle(el, '::after').content));
+      if (show) {
+        const positions = await options.evaluateAll((els) =>
+          els.map((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el.lastChild);
+            const word = range.getBoundingClientRect();
+            const box = el.getBoundingClientRect();
+            return (word.left + word.right - box.left - box.right) / 2;
+          }),
+        );
+        assert.ok(
+          positions.every((x, i) => Math.abs(positions[i ^ 1] + x) < 2),
+          'Ranks should mirror across the two columns',
+        );
+      }
+      const ranks = await options.evaluateAll((els) => els.map((el) => getComputedStyle(el, '::before').content));
       assert.deepEqual(
         ranks,
         ranks.map((_, i) => (show ? JSON.stringify(String(i + 1).padStart(2, '0')) : 'none')),

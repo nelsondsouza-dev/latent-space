@@ -545,16 +545,19 @@ main:has(#board:not([hidden])) h1 {
   height: 20px;
   flex: none;
 }
-body:has(#show-ranks:checked) #options button::after {
+body:has(#show-ranks:checked) #options button::before {
   content: attr(data-rank);
 }
 body:not(:has(#show-ranks:checked)) #options button {
   grid-template-columns: minmax(0, 1fr);
 }
+.rank-note {
+  display: block;
+}
 body:not(:has(#show-ranks:checked)) .rank-note {
   display: none;
 }
-#options button::after {
+#options button::before {
   order: 1;
   display: grid;
   place-items: center;
@@ -570,7 +573,7 @@ body:not(:has(#show-ranks:checked)) .rank-note {
 #options button:nth-child(even) {
   grid-template-columns: auto minmax(0, 1fr);
 }
-#options button:nth-child(even)::after {
+#options button:nth-child(even)::before {
   order: 0;
 }
 #options button[data-long] {
@@ -587,8 +590,8 @@ body:not(:has(#show-ranks:checked)) .rank-note {
   background: var(--ice);
   color: #0e1d36;
 }
-#options .suggested::after,
-#options .goal::after {
+#options .suggested::before,
+#options .goal::before {
   background: none;
   color: inherit;
 }
@@ -618,7 +621,7 @@ body:not(:has(#show-ranks:checked)) .rank-note {
     gap: 4px;
     font-size: var(--type-ui);
   }
-  #options button::after {
+  #options button::before {
     width: 2em;
     height: 2em;
     font-size: var(--type-meta);
@@ -734,7 +737,7 @@ body:not(:has(#show-ranks:checked)) .rank-note {
     min-height: max(var(--touch), 2em);
     border-radius: var(--radius);
   }
-  #options button::after {
+  #options button::before {
     font-size: var(--type-meta);
     width: 2em;
     height: 2em;
@@ -745,7 +748,7 @@ body:not(:has(#show-ranks:checked)) .rank-note {
     flex-direction: column;
     gap: 0;
   }
-  #options button[data-long]::after {
+  #options button[data-long]::before {
     order: 0;
     border: none;
     background: none;
@@ -826,7 +829,6 @@ body:not(:has(#show-ranks:checked)) .rank-note {
 @container brief (width < 12rem) {
   @media (max-width: 567px) {
     .rank-note {
-      display: block;
       min-height: 2lh;
     }
   }
@@ -849,7 +851,7 @@ body:not(:has(#show-ranks:checked)) .rank-note {
     min-height: var(--touch);
     box-shadow: none;
   }
-  #options button::after {
+  #options button::before {
     font-size: var(--type-caption);
     width: 1.75em;
     height: 1.75em;
@@ -1867,7 +1869,7 @@ textarea {
   #options button {
     min-height: var(--touch);
   }
-  #options button::after {
+  #options button::before {
     width: 1.75em;
     height: 1.75em;
   }
@@ -2438,7 +2440,7 @@ textarea {
       0 3px 0 #061725,
       0 5px 12px #11152d1f;
   }
-  #options button::after {
+  #options button::before {
     color: #a9cee0;
     border: none;
     background: none;
