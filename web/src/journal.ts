@@ -193,15 +193,16 @@ export function journal(index: Index, study: Study) {
   }
   function replay() {
     const params = new URLSearchParams(location.hash.slice(1));
-    const example = params.get('example');
-    if (example === null) {
+    const requested = params.get('example');
+    if (requested === null) {
       get('#missing-view').hidden = true;
       get('#puzzle').hidden = false;
       return false;
     }
+    // Only pass words from the published lesson to the rendering code.
+    const example = examples.find((w) => w === requested);
     const step = params.get('step') ?? '';
-    const valid =
-      params.get('version') === version && examples.includes(example) && /^\d+$/.test(step) && Number(step) < study.examples[example].depth[0].length;
+    const valid = params.get('version') === version && example !== undefined && /^\d+$/.test(step) && Number(step) < study.examples[example].depth[0].length;
     get('#missing-view').hidden = valid;
     get('#puzzle').hidden = !valid;
     if (valid) {

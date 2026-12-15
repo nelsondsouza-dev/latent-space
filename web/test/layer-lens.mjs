@@ -88,7 +88,7 @@ try {
   await fresh.goto(url.replace('july&step=7', 'italy&step=2'));
   await fresh.locator('#words button[aria-pressed=true]:text-is("italy")').waitFor();
   assert.equal(await fresh.locator('#scrub').inputValue(), '2');
-  for (const invalid of [url.replace(/version=.*/, 'version=old'), url.replace('step=7', 'step=99')]) {
+  for (const invalid of [url.replace(/version=.*/, 'version=old'), url.replace('step=7', 'step=99'), url.replace('july', 'july%3Cb%3E')]) {
     await fresh.goto(invalid);
     await fresh.locator('#missing-view').waitFor();
     assert.ok(await fresh.locator('#puzzle').isHidden());
