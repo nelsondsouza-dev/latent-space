@@ -71,7 +71,23 @@ try {
     await page.keyboard.press('Escape');
     await act('#reset');
     await check('moon', 3);
-    if (width === 390) assert.equal(await page.evaluate(() => window.scrollY), 0);
+    if (width === 390) {
+      assert.equal(await page.evaluate(() => window.scrollY), 0);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '150%';
+      });
+      // Focus scrolls the board. Measure row placement relative to the document.
+      const rowTop = () =>
+        page
+          .locator('#options button')
+          .first()
+          .evaluate((b) => b.getBoundingClientRect().top + window.scrollY);
+      await act('#hint');
+      const before = await rowTop();
+      await act('#options .suggested');
+      await check('sky', 2);
+      assert.ok(Math.abs((await rowTop()) - before) < 1);
+    }
     console.log(width, 'passed detour, Undo, countdown, win and replay');
     await page.close();
   }

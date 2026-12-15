@@ -12,7 +12,15 @@ test('exact lookup keeps the last case variant, fuzzy search keeps the first sho
 
 test('a whole word arrives immediately, while typing and composition can continue through a match', () => {
   const words = ['rain', 'rainbow'];
-  const input = Object.assign(new EventTarget(), { value: '', classList: { toggle() {} } });
+  let missed = false;
+  const input = Object.assign(new EventTarget(), {
+    value: '',
+    classList: {
+      toggle(_: string, on: boolean) {
+        missed = on;
+      },
+    },
+  });
   const hits: number[] = [];
   const change = (value: string, data: string, isComposing = false, type = 'input') => {
     input.value = value;
@@ -54,6 +62,11 @@ test('a whole word arrives immediately, while typing and composition can continu
     change('', '');
     run();
     expect(hits).toEqual([1, 0, 1, -1]);
+    change('zzz', 'zzz');
+    run();
+    expect(missed).toBe(true);
+    change('r', 'r');
+    expect(missed).toBe(false);
   } finally {
     Reflect.deleteProperty(globalThis, 'window');
   }

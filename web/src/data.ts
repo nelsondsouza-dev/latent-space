@@ -37,7 +37,7 @@ export interface Models {
 
 const DATA = `${import.meta.env.BASE_URL}data/`;
 
-async function json<T>(url: string): Promise<T | null> {
+export async function json<T>(url: string): Promise<T | null> {
   try {
     const res = await fetch(url);
     if (!res.ok) return null;

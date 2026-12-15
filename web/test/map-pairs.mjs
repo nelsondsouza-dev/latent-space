@@ -1,4 +1,4 @@
-// Run from web/ after a real build. Compare every caption to the first entry in its model's ranked row.
+// Run from web/ after a real build. Check the captions and opening lists against the published tables.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
@@ -6,16 +6,29 @@ import { preview } from 'vite';
 
 const { models } = JSON.parse(readFileSync('dist/data/models.json', 'utf8'));
 const { words } = JSON.parse(readFileSync('dist/data/words.json', 'utf8'));
+const first = readFileSync(`dist/data/${models[0].nn}`);
+const rank = (id) => Array.from({ length: 10 }, (_, k) => first.readUInt16LE((id * 10 + k) * 2));
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 try {
   const server = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0 } });
   try {
     const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce' });
+    const { promise, resolve } = Promise.withResolvers();
+    let requests = 0;
+    await page.route(`**/data/${models[0].nn}`, async (route) => {
+      requests++;
+      await promise;
+      await route.fulfill({ body: first });
+    });
     await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/?webgl`);
     const pins = page.locator('#landmarks button');
     await pins.filter({ hasText: 'python' }).waitFor();
     const rows = await pins.evaluateAll((els) => els.map((el) => [el.querySelector('b').textContent, el.dataset.matches.split(' ')]));
     assert.equal(rows.length, 4);
+    for (const pin of await pins.all()) {
+      const id = Number(await pin.getAttribute('value'));
+      for (const word of [id, ...rank(id)]) assert.equal(await pin.getAttribute(`data-row-${word}`), rank(word).join(' '));
+    }
     for (const [index, model] of models.entries()) {
       const table = readFileSync(`dist/data/${model.nn}`);
       const stride = table.length / words.length;
@@ -55,11 +68,37 @@ try {
       }
     }
     const python = pins.filter({ hasText: 'python' });
-    const match = await python.locator('span').textContent();
+    const id = words.indexOf('python');
+    const key = `data-row-${id}`;
+    const buttons = page.locator('#word li button');
+    const expected = (i) => rank(i).map((j) => words[j]);
+    assert.equal(requests, 0);
+    // Both selections must work while the request is still held.
     await python.tap();
-    await page.locator('#word li button').first().waitFor();
-    assert.equal(await page.locator('#word .hd b').textContent(), 'python');
-    assert.equal(await page.locator('#word li button').first().textContent(), match);
+    assert.deepEqual(await buttons.allTextContents(), expected(id));
+    await buttons.first().tap();
+    assert.deepEqual(await buttons.allTextContents(), expected(rank(id)[0]));
+    assert.equal(requests, 1);
+    await page.keyboard.press('Escape');
+    // Stale model metadata and malformed rows must wait for the full response.
+    for (const [attr, value] of [
+      ['data-source', 'stale'],
+      [key, Array(10).fill(id).join(' ')],
+    ]) {
+      const original = await python.getAttribute(attr);
+      await python.evaluate((el, [a, v]) => el.setAttribute(a, v), [attr, value]);
+      await python.tap();
+      assert.equal(await buttons.count(), 0);
+      await page.keyboard.press('Escape');
+      await python.evaluate((el, [a, v]) => el.setAttribute(a, v), [attr, original]);
+    }
+    // Correct a differing row on arrival, even after moving through several words.
+    await python.evaluate((el, attr) => el.setAttribute(attr, el.getAttribute(attr).split(' ').reverse().join(' ')), key);
+    await python.tap();
+    assert.deepEqual(await buttons.allTextContents(), expected(id).reverse());
+    resolve();
+    await page.waitForFunction((word) => document.querySelector('#word li button')?.textContent === word, expected(id)[0]);
+    assert.deepEqual(await buttons.allTextContents(), expected(id));
     await page.keyboard.press('Escape');
     await python.waitFor();
     await page.keyboard.press('ArrowRight');
