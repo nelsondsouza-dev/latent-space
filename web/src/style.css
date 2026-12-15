@@ -1706,7 +1706,10 @@
   }
   @media (max-width: 540px) {
     #word {
-      --reserve: clamp(256px, 34dvh, 300px);
+      --reserve: clamp(220px, 34dvh, 300px);
+    }
+    #word:not(.two) li button {
+      padding-inline: 4px;
     }
     body.cmp #word {
       --reserve: clamp(220px, 30dvh, 268px);
