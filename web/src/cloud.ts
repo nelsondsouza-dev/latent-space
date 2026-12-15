@@ -4,27 +4,31 @@ import {
   exp,
   float,
   hash,
-  instancedBufferAttribute,
-  instanceIndex,
   length,
   mix,
   negate,
+  positionGeometry,
   select,
   sin,
   smoothstep,
+  textureLoad,
   uniform,
-  uv,
   vec2,
   vec3,
   vec4,
+  vertexIndex,
 } from 'three/tsl';
 import {
   AddEquation,
+  BufferAttribute,
+  BufferGeometry,
   CustomBlending,
-  InstancedBufferAttribute,
+  DataTexture,
+  FloatType,
+  Mesh,
   OneFactor,
   OneMinusSrcColorFactor,
-  Sprite,
+  RGBAFormat,
   SpriteNodeMaterial,
   type Vector3,
 } from 'three/webgpu';
@@ -51,8 +55,48 @@ export interface CloudOptions {
   reducedMotion: boolean;
 }
 
+// One indexed mesh avoids the per-instance work of drawing thousands of
+// individual sprites on software renderers. Keep the same two triangles per dot.
+function dotGeometry(n: number): BufferGeometry {
+  const quad = [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0];
+  const corners = new Float32Array(n * 12);
+  const indices = new Uint32Array(n * 6);
+  for (let i = 0; i < n; i++) {
+    const v = i * 4;
+    corners.set(quad, i * 12);
+    indices.set([v, v + 1, v + 2, v, v + 2, v + 3], i * 6);
+  }
+  return new BufferGeometry().setAttribute('position', new BufferAttribute(corners, 3)).setIndex(new BufferAttribute(indices, 1));
+}
+
+// Store each word once, shared by all four corners. Each texel holds three
+// coordinates or colour channels plus a scalar (departure delay or glow).
+const ROW_BITS = 8;
+const ROW_WIDTH = 1 << ROW_BITS;
+
+class WordTexture {
+  readonly data: Float32Array;
+  readonly texture: DataTexture;
+
+  constructor(n: number) {
+    const rows = Math.ceil(n / ROW_WIDTH);
+    this.data = new Float32Array(rows * ROW_WIDTH * 4);
+    this.texture = new DataTexture(this.data, ROW_WIDTH, rows, RGBAFormat, FloatType);
+  }
+
+  write(values: Float32Array, extra?: Float32Array) {
+    for (let i = 0, j = 0; i < values.length; i += 3) {
+      this.data[j++] = values[i];
+      this.data[j++] = values[i + 1];
+      this.data[j++] = values[i + 2];
+      this.data[j++] = extra?.[i / 3] ?? 0;
+    }
+    this.texture.needsUpdate = true;
+  }
+}
+
 export class Cloud {
-  readonly sprite: Sprite;
+  readonly sprite: Mesh;
   readonly spring = new Spring(1, 1, MORPH_OMEGA);
   /** Positions the cloud is travelling to, or rests at. */
   rest: Float32Array;
@@ -60,8 +104,9 @@ export class Cloud {
   private from: Float32Array;
   private delay: Float32Array;
   private noise: Float32Array;
-  private glow: Float32Array;
-  private attrs: InstancedBufferAttribute[];
+  private start: WordTexture;
+  private target: WordTexture;
+  private tint: WordTexture;
   private fade = 0;
   dirty = true;
   private fadeGoal = 1;
@@ -91,27 +136,28 @@ export class Cloud {
     this.rest = new Float32Array(n * 3);
     this.from = new Float32Array(n * 3);
     this.delay = new Float32Array(n);
-    this.glow = new Float32Array(n);
     this.noise = Float32Array.from({ length: n }, () => Math.random());
 
-    const fromA = new InstancedBufferAttribute(this.from, 3);
-    const toA = new InstancedBufferAttribute(this.rest, 3);
-    const delayA = new InstancedBufferAttribute(this.delay, 1);
-    const colorA = new InstancedBufferAttribute(opts.colors, 3);
-    const glowA = new InstancedBufferAttribute(this.glow, 1);
-    this.attrs = [fromA, toA, delayA, glowA];
-
-    const from = instancedBufferAttribute<'vec3'>(fromA, 'vec3');
-    const to = instancedBufferAttribute<'vec3'>(toA, 'vec3');
-    const delay = instancedBufferAttribute<'float'>(delayA, 'float');
-    const glow = instancedBufferAttribute<'float'>(glowA, 'float').toVarying();
-    const color = instancedBufferAttribute<'vec3'>(colorA, 'vec3').toVarying();
+    this.start = new WordTexture(n);
+    this.target = new WordTexture(n);
+    this.tint = new WordTexture(n);
+    this.tint.write(opts.colors);
+    // The low two vertex bits select the corner. The rest give the original word index.
+    const word = vertexIndex.shiftRight(2);
+    const at = vec2(word.bitAnd(ROW_WIDTH - 1), word.shiftRight(ROW_BITS));
+    const a = textureLoad(this.start.texture, at);
+    const from = a.xyz;
+    const to = textureLoad(this.target.texture, at).xyz;
+    const delay = a.w;
+    const shade = textureLoad(this.tint.texture, at).toVarying();
+    const glow = shade.w;
+    const color = shade.xyz;
 
     // The whole morph lives here: one scalar spring on the CPU, a per-point
     // offset into it on the GPU.
     const e = clamp(this.uX.sub(delay.mul(STAGGER)).div(1 - STAGGER), 0, 1);
     const t = this.uTime;
-    const id = float(instanceIndex);
+    const id = float(word);
     const phase = vec3(hash(id), hash(id.add(7919)), hash(id.add(104729))).mul(6.2831853);
     const drift = vec3(sin(t.mul(0.31).add(phase.x)), sin(t.mul(0.27).add(phase.y)), sin(t.mul(0.37).add(phase.z))).mul(this.uDrift.mul(0.006));
     const breath = this.uDrift.mul(sin(t.mul(0.35)).mul(0.008)).add(1);
@@ -137,7 +183,8 @@ export class Cloud {
     material.sizeAttenuation = false;
     material.positionNode = position;
     material.scaleNode = vec2(px.mul(this.uPxScale));
-    const d = length(uv().sub(0.5)).mul(2);
+    const uv = positionGeometry.xy.add(0.5).toVarying();
+    const d = length(uv.sub(0.5)).mul(2);
     // Give the core a one-device-pixel transition, even on a magnified word.
     // A small minimum diameter keeps the far side of the cloud readable.
     const aa = clamp(float(1.12).div(px.mul(this.uDpr)), 0.02, 0.55).toVarying();
@@ -163,8 +210,7 @@ export class Cloud {
     material.blendSrc = OneFactor;
     material.blendDst = OneMinusSrcColorFactor;
 
-    this.sprite = new Sprite(material);
-    this.sprite.count = n;
+    this.sprite = new Mesh(dotGeometry(n), material);
     this.sprite.frustumCulled = false;
   }
 
@@ -270,11 +316,12 @@ export class Cloud {
   /** Highlight a set of points and dim the rest; empty clears. */
   setFocus(indices: number[], weights: number[]): void {
     this.dirty = true;
-    this.glow.fill(0);
+    const { data, texture } = this.tint;
+    for (let i = 3; i < data.length; i += 4) data[i] = 0;
     indices.forEach((idx, k) => {
-      this.glow[idx] = weights[k];
+      data[idx * 4 + 3] = weights[k];
     });
-    this.attrs[3].needsUpdate = true;
+    texture.needsUpdate = true;
     this.focusSpring.goal = indices.length ? 1 : 0;
   }
 
@@ -317,8 +364,8 @@ export class Cloud {
   }
 
   private markAll(): void {
-    this.attrs[1].array = this.rest;
+    this.start.write(this.from, this.delay);
+    this.target.write(this.rest);
     this.dirty = true;
-    for (const a of this.attrs) a.needsUpdate = true;
   }
 }
