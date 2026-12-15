@@ -195,12 +195,30 @@
 .together {
   background: var(--tint);
 }
-#invite {
+#line-words {
+  width: min(100%, 360px);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: -12px auto 16px;
+  color: var(--sub);
+  font-size: var(--type-meta);
+  line-height: 1.25;
+}
+@container (width < 17rem) {
+  #line-words {
+    display: none;
+  }
+}
+#send-duet:not([hidden]),
+#send-duet[hidden] + #invite {
   background: var(--ink);
   color: var(--paper);
   padding: 12px 32px;
   min-height: 52px;
   border-radius: var(--pill);
+}
+#send-duet:not([hidden]) {
+  padding-inline: 20px;
 }
 #again {
   margin-inline: auto;
@@ -256,6 +274,12 @@
   }
   #pairing {
     margin: 8px auto 0;
+  }
+  #line-words {
+    margin-top: 0;
+    margin-bottom: 8px;
+    width: 200px;
+    font-size: var(--type-caption);
   }
   #duet-line {
     height: 32px;

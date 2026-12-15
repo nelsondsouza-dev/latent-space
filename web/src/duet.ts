@@ -28,6 +28,7 @@ export function duet() {
     scrollTo(0, 0);
   }
   function result() {
+    get('#line-words').innerHTML = cards.map((card) => `<span>${get('h2', card).textContent}</span>`).join('');
     const matches = cards.filter((_, i) => friend?.[i] === picks[i]).length;
     const title = friend ? `${matches} of 5 in common` : 'Your five words';
     get('h2', finish).textContent = title;
@@ -45,15 +46,26 @@ export function duet() {
     const next = get('#forward');
     next.hidden = !friend || !!reply;
     next.textContent = 'Invite another friend';
+    const native = get('#send-duet');
+    native.hidden = !!reply || !navigator.share;
     const share = get('#invite');
     share.hidden = !!reply;
     get('#includes').hidden = !!reply;
-    share.textContent = friend ? 'Copy our result' : 'Copy invitation';
+    native.textContent = friend ? 'Share result' : 'Share invitation';
+    share.textContent = native.hidden ? (friend ? 'Copy our result' : 'Copy invitation') : 'Copy link';
     function copy(button: HTMLElement, both: boolean) {
       const text = both
         ? `Word Duet · We matched on ${matches} out of five. See our words.`
         : 'Word Duet · Do we think alike? Pick five words and see where we match.';
       const link = `${location.origin}${location.pathname}#duet=${deck}.${both ? `${friend}.` : ''}${picks}`;
+      if (button === share)
+        native.onclick = async () => {
+          try {
+            await navigator.share({ text, url: link });
+          } catch (error) {
+            if (!(error instanceof DOMException && error.name === 'AbortError')) native.hidden = true;
+          }
+        };
       button.onclick = async function send() {
         try {
           await navigator.clipboard.writeText(`${text}\n${link}`);

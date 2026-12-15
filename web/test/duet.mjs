@@ -40,6 +40,18 @@ async function player(url, width = 390, scale = 100) {
       },
     }),
   );
+  await page.addInitScript(
+    (mobile) =>
+      Object.defineProperty(navigator, 'share', {
+        value: mobile
+          ? async (data) => {
+              if (window.stopShare) throw new DOMException('Stop', window.stopShare);
+              window.sent = data;
+            }
+          : undefined,
+      }),
+    width < 1000,
+  );
   await page.goto(url);
   await page.evaluate((n) => {
     document.documentElement.style.fontSize = `${n}%`;
@@ -90,15 +102,38 @@ try {
     const host = await play(sender, '01011');
     const counts = host.map(([w, p]) => `${count(w, p)}/${tables.length}`);
     assert.deepEqual(await sender.locator('#thread span:last-child').allTextContents(), counts);
+    assert.deepEqual(
+      await sender.locator('#line-words span').allTextContents(),
+      host.map((row) => row[0]),
+    );
+    await sender.evaluate(() => {
+      window.stopShare = 'AbortError';
+    });
+    await sender.locator('#send-duet').tap();
+    assert.equal(await sender.evaluate(() => window.copied || window.sent), undefined);
+    await sender.evaluate(() => {
+      window.stopShare = '';
+    });
+    await sender.locator('#send-duet').tap();
     const invitation = await copy(sender);
+    assert.equal(await sender.evaluate(() => window.sent.url), invitation);
     assert.equal(invitation, `${base}#duet=${deck}.01011`);
     const guest = await player(invitation, 320, 200);
     const picks = await play(guest, '10010');
+    await guest.locator('#send-duet').tap();
+    await guest.evaluate(() => {
+      window.stopShare = 'NotAllowedError';
+    });
+    await guest.locator('#send-duet').tap();
+    await guest.locator('#send-duet').waitFor({ state: 'hidden' });
+    assert.equal(await guest.evaluate(() => window.copied), undefined);
     const result = await copy(guest);
+    assert.equal(await guest.evaluate(() => window.sent.url), result);
     assert.equal(await copy(guest, '#forward'), `${base}#duet=${deck}.10010`);
     assert.equal(result, `${invitation}.10010`);
     const receipt = await player(result, 1440);
     await receipt.locator('#pairing').waitFor();
+    assert.equal(await receipt.locator('#send-duet').isVisible(), false);
     assert.equal(await receipt.locator('.columns .friend').textContent(), 'Invite');
     assert.equal(await receipt.locator('#mine').textContent(), 'Reply');
     for (const p of [guest, receipt]) {
