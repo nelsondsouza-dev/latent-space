@@ -21,7 +21,7 @@ export class WordIndex {
     for (let i = 0; i < lower.length; i++) {
       const w = lower[i];
       if (w.length >= bestLen) continue;
-      if (w.startsWith(q) || (q.length >= 3 && w.includes(q))) {
+      if (q.length >= 3 ? w.includes(q) : w.startsWith(q)) {
         best = i;
         bestLen = w.length;
       }
@@ -76,19 +76,6 @@ export class Search {
         this.run('');
       }
     });
-  }
-
-  get typing(): boolean {
-    return document.activeElement === this.input;
-  }
-
-  find(q: string): number {
-    return this.index.find(q);
-  }
-
-  /** Put the cursor in the field. */
-  focus(): void {
-    this.input.focus();
   }
 
   /** Show a word in the field without searching (it was chosen elsewhere). */
