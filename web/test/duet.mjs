@@ -161,6 +161,15 @@ try {
       await receipt.locator('#thread span:last-child').allTextContents(),
       more.map(([w, p]) => `${count(w, p)}/${tables.length}`),
     );
+    if (!deck) {
+      // Returning to the invitation starts a new reply in the same document.
+      await guest.locator('#sets a:visible').first().tap();
+      await guest.locator(card).waitFor();
+      await guest.goBack();
+      await guest.locator('#duet.invited').waitFor();
+      await play(guest, '01101');
+      assert.equal(await guest.locator('#forward').textContent(), 'Invite another friend');
+    }
     await Promise.all([sender, guest, receipt].map((p) => p.close()));
   }
   assert.deepEqual(leaks, []);

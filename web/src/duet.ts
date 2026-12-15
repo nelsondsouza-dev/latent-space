@@ -46,6 +46,7 @@ export function duet() {
     get('.columns .friend').textContent = reply ? 'Invite' : 'Friend';
     const next = get('#forward');
     next.hidden = !friend || !!reply;
+    next.textContent = 'Invite another friend';
     const native = get('#send-duet');
     native.hidden = !!reply || !navigator.share;
     const share = get('#invite');
