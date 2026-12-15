@@ -35,6 +35,7 @@ async function invite(page, score) {
   await page.locator('#share').tap();
   const text = await page.evaluate(() => window.invite);
   assert.doesNotMatch(text, /\b(moons|sky|sea)\b/i);
+  if (score) assert.match(text, score === 3 ? /match me/ : /beat me/);
   const url = new URL(text.split('\n').at(-1));
   assert.equal(url.search, '');
   assert.equal(url.hash, `#${start.search.slice(1)}${score ? `&score=${score}` : ''}`);

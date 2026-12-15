@@ -973,7 +973,9 @@ dialog button {
   min-width: 24px;
   position: relative;
   height: 2px;
-  background: linear-gradient(to right, var(--ice) calc(100% * var(--pace)), var(--edge) 0);
+  --scale: max(1, var(--pace));
+  --used: calc(100% * var(--pace) / var(--scale));
+  background: linear-gradient(to right, var(--ice) var(--used), var(--edge) 0);
   margin: 0 4px;
 }
 #race i::before,
@@ -984,13 +986,13 @@ dialog button {
 }
 #race i::before {
   content: "✦";
-  left: 100%;
+  left: calc(100% / var(--scale));
   color: var(--gold);
   font-size: var(--type-heading);
 }
 #race i::after {
   content: "";
-  left: calc(100% * var(--pace));
+  left: var(--used);
   width: 8px;
   height: 8px;
   border: 2px solid var(--ice);

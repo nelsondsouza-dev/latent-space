@@ -253,7 +253,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     const race = el('race');
     race.hidden = !target;
     if (target) {
-      race.style.setProperty('--pace', String(Math.min(1, hops / target)));
+      race.style.setProperty('--pace', String(hops / target));
       el('mine').textContent = String(hops);
       el('theirs').textContent = String(target);
     }
@@ -414,7 +414,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     draw(false, switched);
     options.querySelector<HTMLButtonElement>('.suggested, .goal')?.focus();
   };
-  const invite = () => invitation(game, progress, path.at(-1) === goal, `${location.origin}${location.pathname}#${url(!!progress.mix).slice(1)}`);
+  const invite = () => invitation(game, progress, path.at(-1) === goal, `${location.origin}${location.pathname}#${url(!!progress.mix).slice(1)}`, dist[start]);
   button('share').onclick = () => share(invite(), button('share').children[1]);
   button('score').onclick = () => {
     const text = invite();
