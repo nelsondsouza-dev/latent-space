@@ -295,8 +295,73 @@ mark {
 #takeaway p {
   margin: 4px 0;
 }
-#study {
+#range {
+  container-type: inline-size;
+  margin: 24px 0 0;
+}
+#typical {
+  font-size: var(--type-heading);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking-title);
+  color: var(--ink);
+}
+#threshold {
+  padding: 8px 0 16px;
+  gap: 8px;
+}
+#threshold span {
+  display: flex;
+  gap: 4px;
+}
+#survey {
+  font-size: var(--type-ui);
+}
+.bars {
+  display: grid;
+  gap: 8px;
+}
+.bars > div {
+  display: grid;
+  grid-template-columns: 5em 1fr 4em;
+  gap: 8px;
+  align-items: center;
+}
+.bars b {
+  text-align: right;
+}
+.bars i {
+  height: 12px;
+  background: var(--line);
+  mask: linear-gradient(to right, black calc(100% - 2px), transparent 0) 0 0 / calc(100% / var(--total)) 100%;
+}
+.bars i::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--ice);
+  width: calc(100% * var(--count) / var(--total));
+}
+.bars > :first-child :is(span, b) {
+  font-weight: var(--weight-strong);
+  color: var(--gold);
+}
+.bars > :first-child i::before {
+  background: var(--sun);
+}
+@container (width < 20rem) {
+  .bars > div {
+    grid-template-columns: 1fr auto;
+    row-gap: 4px;
+  }
+  .bars i {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+}
+#investigate {
   scroll-margin: 24px;
+}
+#study {
+  container-type: inline-size;
 }
 #study h2,
 main > section:not(#question) {
@@ -305,7 +370,7 @@ main > section:not(#question) {
 #nouns > a,
 #nouns > div {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr;
+  grid-template-columns: 1.5fr 1.2fr 1fr 1fr;
   text-align: right;
   border-bottom: 1px solid var(--line);
   font-size: var(--type-ui);
@@ -318,6 +383,25 @@ main > section:not(#question) {
 }
 #nouns > div span:first-child {
   text-align: left;
+}
+@container (width < 23rem) {
+  #nouns > div {
+    display: none;
+  }
+  #nouns > a {
+    grid-template-columns: 1fr;
+    padding-block: 8px;
+    gap: 2px;
+  }
+  #nouns span {
+    display: flex;
+    justify-content: space-between;
+  }
+  #nouns span::before {
+    content: attr(data-label);
+    color: var(--sub);
+    font-weight: var(--weight-normal);
+  }
 }
 #layers label {
   flex-wrap: wrap;
@@ -654,7 +738,7 @@ body[data-page="Compare"] .actions {
   }
   .entry {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0;
   }
   .entry a {
@@ -662,6 +746,7 @@ body[data-page="Compare"] .actions {
     font-size: var(--type-ui);
   }
   .entry small {
+    min-width: 0;
     grid-column: 1 / -1;
   }
   .choices {
@@ -678,12 +763,12 @@ body[data-page="Compare"] .actions {
   .choices {
     gap: 4px;
   }
-  :is(#words, #threshold)::before {
+  #words::before {
     content: "";
     flex-basis: 100%;
     order: 1;
   }
-  :is(#words, #threshold) button {
+  #words button {
     order: 2;
   }
   .choices button {
