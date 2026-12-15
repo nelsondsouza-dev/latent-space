@@ -72,12 +72,12 @@
         <div id="edition"></div>
         <a id="board-link" href="./leaderboard.html" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5m-5 2v6m-5 1h10"/></svg>Leaderboard</a>
       </div>
-      <h1><span id="from"></span><svg viewBox="0 0 88 24" aria-hidden="true"><circle cx="4" cy="12" r="3"/><path d="M13 12h65" stroke-dasharray="2 6"/><path d="m74 5 8 7-8 7"/></svg><span id="to"></span></h1>
-      <p id="instruction">Pick a word. Reach the goal in the fewest hops.</p>
+      <h1><span id="from"></span><svg viewBox="0 0 88 24" role="img" aria-label="to"><circle cx="4" cy="12" r="3"/><path d="M13 12h65" stroke-dasharray="2 6"/><path d="m74 5 8 7-8 7"/></svg><span id="to"></span></h1>
+      <p id="instruction"><strong>Pick a word.</strong> Find the shortest path.</p>
     </section>
-    <div id="board" role="group" aria-label="Choose your next word">
+    <div id="board" role="group" aria-label="Choose your next word" aria-describedby="instruction">
       <svg id="links" aria-hidden="true"></svg>
-      <div id="hub"><span id="current"></span></div>
+      <div id="hub" tabindex="-1"><span id="current"></span></div>
       <div id="options"></div>
     </div>
     <section id="finish" hidden>

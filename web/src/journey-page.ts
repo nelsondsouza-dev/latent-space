@@ -381,17 +381,20 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
           unsavedMix = false;
           mix?.via.push(active());
           path.push(word);
-          draw(e.detail !== 0);
+          draw(!!e.detail);
           if (word === goal) el('finish').classList.add('celebrate');
-          else if (e.detail === 0) options.querySelector('button')?.focus();
-          else if (!reduced.matches) {
-            el('current').animate(
-              [
-                { opacity: 0.45, transform: 'scale(.94)' },
-                { opacity: 1, transform: 'scale(1)' },
-              ],
-              { duration: 200, easing },
-            );
+          else if (!e.detail) options.querySelector('button')?.focus();
+          else {
+            el('hub').focus();
+            if (!reduced.matches) {
+              el('current').animate(
+                [
+                  { opacity: 0.45, transform: 'scale(.94)' },
+                  { opacity: 1, transform: 'scale(1)' },
+                ],
+                { duration: 200, easing },
+              );
+            }
           }
         };
         options.append(b);
@@ -400,11 +403,10 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   }
 
   button('undo').onclick = () => {
-    if (path.length > 1) {
-      path.pop();
-      switchTo(progress.mix?.via.pop() ?? -1);
-    }
+    path.pop();
+    switchTo(progress.mix?.via.pop() ?? -1);
     draw();
+    el('hub').focus();
   };
   button('reset').onclick = () => {
     el('finish').classList.remove('celebrate');
