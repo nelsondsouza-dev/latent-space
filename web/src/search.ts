@@ -52,6 +52,7 @@ export class Search {
   ) {
     const update = (event: Event) => {
       clearTimeout(this.timer);
+      input.classList.toggle('miss', false);
       const { data, isComposing } = event as InputEvent;
       if (isComposing) return;
       const q = this.query();
@@ -96,7 +97,7 @@ export class Search {
     return this.input.value.trim().toLowerCase();
   }
 
-  private run(q: string): void {
+  run(q: string): void {
     const idx = q ? this.index.find(q) : -1;
     this.input.classList.toggle('miss', !!q && idx < 0);
     if (idx === this.on.focused()) return;

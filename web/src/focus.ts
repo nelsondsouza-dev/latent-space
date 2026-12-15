@@ -85,7 +85,13 @@ export class Focus {
     // A model change keeps the word, but its previous neighbours no longer apply.
     this.cloud.setFocus([idx], [1]);
     this.labels.showFocus(idx);
-    this.card.status('Loading neighbours…');
+    // Show a published landmark or its next choice while the full table loads.
+    const key = `data-row-${idx}`;
+    const pin = !slots && at === 0 && step < 0 ? document.querySelector<HTMLElement>(`#landmarks [${key}]`) : null;
+    const ids = pin?.dataset.source === `${models[at].nn}:${models[at].layer}` ? pin.getAttribute(key)?.split(' ').map(Number) : null;
+    const row = ids?.length === NN && new Set([idx, ...ids]).size === NN + 1 && ids.every((id) => this.words.words[id]) ? ids : null;
+    if (row) this.render(idx, pair, [{ ids: row }], arrive);
+    else this.card.status('Loading neighbours…');
     const lists = await Promise.all(
       pair.map((m) =>
         loadNeighbours(models[m], this.words.words.length, idx, step).catch((err) => {
@@ -95,12 +101,21 @@ export class Focus {
       ),
     );
     if (this.idx !== idx || this.on.current() !== at || this.on.slots() !== slots || this.on.step() !== step) return;
+    // A matching response must not replace a focused button or restart the camera.
+    if (row && (!lists[0] || row.every((id, i) => id === lists[0]?.ids[i]))) return;
     if (!lists.every((list) => list !== null)) {
       this.shown = null;
       const failed = pair.filter((_, k) => lists[k] === null).map((m) => models[m].name);
       this.card.status(`Neighbours unavailable for ${failed.join(' and ')}.`);
       return;
     }
+    this.render(idx, pair, lists, arrive);
+  }
+
+  private render(idx: number, pair: number[], lists: { ids: number[]; baseline?: number[] }[], arrive?: Arrive) {
+    const { models } = this.on;
+    const at = this.on.current();
+    const step = this.on.step();
     const { ids: mine, baseline } = lists[pair.indexOf(at)];
     let marked = new Set<number>();
     let note = '';

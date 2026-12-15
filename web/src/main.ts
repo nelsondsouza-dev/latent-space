@@ -217,6 +217,11 @@ async function main(): Promise<void> {
     search.show(w);
     focus.focusWord(w);
   };
+  requireEl('#sample').onclick = (event) => {
+    input.value = 'bank';
+    search.run(input.value);
+    if (!event.detail) input.select();
+  };
   const hover = new Hover(space, cloud, orbit, labels, (w) => {
     if (document.body.classList.contains('tracing')) labels.setHover(w);
     else chooseWord(w);
