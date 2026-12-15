@@ -7,7 +7,9 @@ const browser = await chromium.launch();
 try {
   for (const [width, height, scale] of [
     [320, 568, 2],
+    [375, 667, 1.75],
     [390, 844, 1],
+    [430, 932, 2],
     [568, 320, 1],
     [768, 1024, 1],
     [1440, 900, 1],
@@ -74,7 +76,10 @@ try {
     await toggle();
     await check(true);
     assert.deepEqual(await options.allTextContents(), words);
+    const rowTop = () => options.first().evaluate((b) => b.getBoundingClientRect().top + window.scrollY);
+    const before = await rowTop();
     await act('#options [aria-label~="sky"]');
+    if (touch) assert.ok(Math.abs((await rowTop()) - before) < 1, 'The first choice moved when the clue changed');
     assert.equal(await p.locator('#near').textContent(), 'sky');
     await check(true);
     await toggle();

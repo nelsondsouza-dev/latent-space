@@ -340,8 +340,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     const visible = choices(rows, at).filter((word) => word !== at);
     const closer = visible.filter((word) => dist[word] === left - 1);
     const count = closer.length;
-    const clue =
-      left < 0 ? 'Undo this hop' : count ? `Pick a word · ${count} of ${visible.length} get${count === 1 ? 's' : ''} you closer` : 'None here · Switch models';
+    const clue = left < 0 ? 'Undo this hop' : count ? `${count} of ${visible.length} moves will get you closer` : 'None here · Switch models';
     el('clue').textContent = clue;
     const suggested = hints.includes(at) ? closer[0] : undefined;
     button('hint').disabled = left < 1 || suggested !== undefined || visible.includes(goal);

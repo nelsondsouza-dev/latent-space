@@ -820,7 +820,7 @@ body:not(:has(#show-ranks:checked)) .rank-note {
   }
 }
 /* Keep the clue and the goal together when the brief is narrow. */
-@container brief (width < 12rem) {
+@container brief (width < 15rem) {
   @media (max-width: 567px) {
     .rank-note {
       min-height: 2lh;
