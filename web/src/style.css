@@ -204,7 +204,7 @@
   }
   #landmarks button {
     --bx: var(--side-x);
-    --by: var(--top-y);
+    --by: max(var(--top-y), var(--below-miss, 0px));
     position: absolute;
     left: var(--bx);
     top: var(--by);
@@ -227,7 +227,7 @@
     --bx: calc(100vw - var(--side-x));
   }
   #landmarks button:nth-child(n + 3) {
-    --by: var(--bottom-y);
+    --by: max(var(--bottom-y), var(--below-miss, 0px));
   }
   #landmarks i {
     --dx: calc(var(--px) - var(--bx));
@@ -326,17 +326,38 @@
   .miss-note {
     display: none;
   }
-  #q.miss + .miss-note {
-    display: block;
+  .top:has(#q.miss) .miss-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
-    width: min(264px, 100vw - 2 * var(--side));
-    padding: 10px 12px;
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--side));
+    padding: 2px 2px 2px var(--gap);
     font-size: var(--type-ui);
     background: var(--panel);
     border-radius: var(--radius);
     border: 1px solid var(--edge);
+  }
+  #sample {
+    cursor: pointer;
+    border: none;
+    border-radius: var(--radius);
+    min-height: var(--touch);
+    color: var(--ice);
+    background: var(--tint);
+    padding: 0 var(--gap);
+    font-weight: 600;
+  }
+  #sample:active {
+    transform: var(--press);
+  }
+  body:has(#q.miss) #landmarks {
+    --below-miss: calc(var(--top) + 108px + 1.25rem);
   }
   .models {
     right: var(--side);
