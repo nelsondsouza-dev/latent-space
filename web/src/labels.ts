@@ -51,6 +51,19 @@ export class Labels {
   private viewProj = new Matrix4();
   private proj = new Vector3();
   private screen = { x: 0, y: 0 };
+  private landmarks = requireEl('#landmarks');
+  private pins = Array.from(this.landmarks.querySelectorAll('button'));
+
+  showPairs(model: number, choose: (word: number) => void) {
+    for (const pin of this.pins) {
+      const id = Number(pin.value);
+      pin.hidden = !this.words[id] || model < 0;
+      if (pin.hidden) continue;
+      requireEl('span', pin).textContent = pin.dataset.matches?.split(' ')[model] ?? '';
+      pin.style.setProperty('--dot', this.cssColor(id));
+      pin.onclick = () => choose(id);
+    }
+  }
 
   constructor(
     private words: string[],
@@ -204,6 +217,16 @@ export class Labels {
     }
     // Labels on zoom wait for the morph to settle, and give way to a focused word's own labels.
     const zoomOn = settled && focusIdx < 0 && !tracing;
+    const overview = focusIdx < 0 && !tracing && this.orbit.overview;
+    if (this.landmarks.hidden === overview) this.landmarks.hidden = !overview;
+    if (overview) {
+      for (const pin of this.pins) {
+        if (pin.hidden) continue;
+        this.project(Number(pin.value));
+        pin.style.setProperty('--px', `${this.screen.x}px`);
+        pin.style.setProperty('--py', `${this.screen.y}px`);
+      }
+    }
     if (zoomOn !== this.zoomWas || (zoomOn && this.orbit.moved)) this.updateZoom(now, zoomOn);
     this.zoomWas = zoomOn;
   }
@@ -238,8 +261,7 @@ export class Labels {
   }
 
   private project(idx: number): boolean {
-    const { rest } = this.cloud;
-    this.proj.set(rest[idx * 3], rest[idx * 3 + 1], rest[idx * 3 + 2]).project(this.orbit.camera);
+    this.cloud.position(idx, this.proj).project(this.orbit.camera);
     this.screen.x = (this.proj.x * 0.5 + 0.5) * innerWidth;
     this.screen.y = (0.5 - this.proj.y * 0.5) * innerHeight;
     return this.proj.z < 1 && Math.abs(this.proj.x) < 1.05 && Math.abs(this.proj.y) < 1.05;
