@@ -629,7 +629,7 @@ body[data-page="Compare"] .actions {
   }
   .entry {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0;
   }
   .entry a {
@@ -637,6 +637,7 @@ body[data-page="Compare"] .actions {
     font-size: var(--type-ui);
   }
   .entry small {
+    min-width: 0;
     grid-column: 1 / -1;
   }
   .choices {
