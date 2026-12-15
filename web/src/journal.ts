@@ -5,8 +5,10 @@ import { get, method, name } from './research-ui';
 export function journal(index: Index, study: Study) {
   const { words, models, version } = index;
   const ids = pair.map((id) => models.findIndex((m) => m.id === id));
+  const nouns = study.nouns.map((id) => words[id]);
+  const cutoffs = [3, 5, 7];
   const total = models.length;
-  const compareUrl = (w: string, track = '') => `./compare.html?${new URLSearchParams({ w, version, ...(track ? { track } : {}) })}`;
+  const compareUrl = (w: string, track = '') => `./compare.html#${new URLSearchParams({ w, version, ...(track ? { track } : {}) })}`;
   let word = examples[0];
   let threshold = 5;
   const group = (list: string[]) => list.map((w) => `<button aria-pressed="false">${w}</button>`).join('');
@@ -24,13 +26,17 @@ export function journal(index: Index, study: Study) {
  <div id="intro" aria-live="polite"></div>
  <div class="choices" id="words">Try another word ${group(examples)}</div>
  <div id="pair"></div><div id="takeaway"></div>
- <div class="actions"><a class="solid" id="compare">Compare these lists →</a><button id="investigate" aria-expanded="false" aria-controls="study">Test all ${study.nouns.length} nouns ↓</button></div>
+ <figure id="range">
+ <figcaption id="typical"></figcaption>
+ <div id="threshold" class="choices" role="group" aria-label="Minimum number of neighbours ending in ly">Count models with at least this many “ly” endings in their top ten <span>${group(cutoffs.map(String))}</span></div>
+ <div id="survey" aria-live="polite" aria-atomic="true"></div>
+ </figure>
+ <div class="actions"><a class="solid" id="compare">Compare these lists →</a><button id="investigate" aria-expanded="false" aria-controls="study">Check all ${nouns.length} nouns ↓</button></div>
  <section id="study" hidden>
- <h2>Does it hold for other nouns?</h2>
- <p>We checked all ${study.nouns.length} words ending in “ly” whose primary WordNet tag here is a noun. Pick a cutoff and try an exception.</p>
- <div id="threshold" class="choices">Minimum matches out of ten ${group(['3', '5', '7'])}</div>
- <div id="survey" aria-live="polite"></div>
- <details><summary>Check every word</summary><div id="nouns"></div></details>
+ <h2>How do the models differ?</h2>
+ <p>We checked all ${nouns.length} words ending in “ly” whose primary WordNet tag here is a noun.</p>
+ <p id="totals"></p>
+ <details><summary>Check every word</summary><p>For each word, compare the number of “ly” endings in two top tens. A tick marks a list that meets the cutoff. The last column counts all models that qualify.</p><div id="nouns"></div></details>
  <h2>Does the layer matter?</h2>
  <p>Each layer is a step in processing the word. Choose a sampled step to see how its list changes. At layer zero, words ending in the same token can tie.</p>
  <div id="layers"></div>
@@ -67,17 +73,32 @@ export function journal(index: Index, study: Study) {
   <div class="tokens">${row.map((i) => `<span>${highlight(i)}</span>`).join('')}</div>`;
   }
   function survey() {
-    for (const el of document.querySelectorAll('#threshold button')) el.setAttribute('aria-pressed', String(Number(el.textContent) === threshold));
+    thresholdButtons.forEach((el, i) => {
+      el.setAttribute('aria-pressed', String(cutoffs[i] === threshold));
+    });
     const counts = models.map((_, i) => study.counts.filter((row) => row[i] >= threshold).length);
     const [a, b] = ids;
-    get('#survey').innerHTML =
-      `<p><b>${counts[a]} of ${study.nouns.length}</b> meet the cutoff in DeepSeek and <b>${counts[b]}</b> in Gemma. Across all ${total} models, the range is ${Math.min(...counts)} to ${Math.max(...counts)}.</p>`;
+    const scores = study.counts.map((row) => row.filter((n) => n >= threshold).length);
+    const selected = scores[nouns.indexOf(word)];
+    const title = word[0].toUpperCase() + word.slice(1);
+    get('#typical').textContent = `How typical is ${title}?`;
+    const bars = [word, 'family', 'easterly', 'weekly', 'monthly', 'yearly']
+      .filter((w) => nouns.includes(w))
+      .map((w) => {
+        const score = scores[nouns.indexOf(w)];
+        return `<div><span>${w === word ? title : w}</span><i aria-hidden="true" style="--count:${score}"></i><b>${score}/${total}</b></div>`;
+      })
+      .join('');
+    get('#survey').innerHTML = `<div class="bars" style="--total:${total}">${bars}</div>
+  <p><b>${scores.filter((n) => n > selected).length} of ${nouns.length} nouns</b> meet this cutoff in more models than ${title}. Spelling and meaning can overlap, as in “weekly” and “monthly”.</p>`;
+    get('#totals').innerHTML =
+      `At a cutoff of ${threshold}, <b>${counts[a]} of ${nouns.length}</b> qualify in DeepSeek and <b>${counts[b]}</b> in Gemma. Across all ${total} models, the range is ${Math.min(...counts)} to ${Math.max(...counts)}.`;
     get('#nouns').innerHTML =
-      `<div><span>Word</span><span>DeepSeek</span><span>Gemma</span></div>` +
-      study.nouns
+      `<div><span>Word</span><span>DeepSeek</span><span>Gemma</span><span>Models</span></div>` +
+      nouns
         .map(
-          (id, i) =>
-            `<a href="${compareUrl(words[id])}">${words[id]}${ids.map((j) => `<span>${study.counts[i][j]} ${study.counts[i][j] >= threshold ? '✓' : ''}</span>`).join('')}</a>`,
+          (w, i) =>
+            `<a href="${compareUrl(w)}">${w}${ids.map((j, k) => `<span data-label="${k ? 'Gemma' : 'DeepSeek'}">${study.counts[i][j]} ${study.counts[i][j] >= threshold ? '✓' : ''}</span>`).join('')}<span data-label="Models">${scores[i]}/${total}</span></a>`,
         )
         .join('');
   }
@@ -95,10 +116,10 @@ export function journal(index: Index, study: Study) {
     get('#pair').innerHTML = ids
       .map((i) => `<div><div class="model"><b>${name(models[i])}</b><small>Layer ${models[i].layer}</small></div>${illustrate(rows[i])}</div>`)
       .join('');
-    const similar = rows.filter((row) => endings(words, row) >= 5).length;
     const sightings = rows.filter((row) => row.includes(a[0])).length;
-    get('#takeaway').innerHTML = `<p><b>${x} of DeepSeek’s ten neighbours end in “ly”, compared with ${y} in Gemma.</b></p>
-  <p>At least five neighbours end in “ly” in <b>${similar} of ${total}</b> models. “${words[a[0]]}” makes the top ten in <b>${sightings} of ${total}</b>.</p>`;
+    get('#takeaway').innerHTML =
+      `<p><b>${x} of DeepSeek’s ten neighbours end in “ly”, compared with ${y} in Gemma.</b> “${words[a[0]]}” makes the top ten in <b>${sightings} of ${total}</b> models.</p>`;
+    survey();
     get<HTMLAnchorElement>('#compare').href = compareUrl(word, words[a[0]]);
     const layers = get('#layers');
     layers.innerHTML = depth
@@ -123,20 +144,42 @@ export function journal(index: Index, study: Study) {
       show();
     };
   });
-  for (const el of document.querySelectorAll<HTMLButtonElement>('#threshold button'))
+  const thresholdButtons = document.querySelectorAll<HTMLButtonElement>('#threshold button');
+  thresholdButtons.forEach((el, i) => {
     el.onclick = () => {
-      threshold = Number(el.textContent);
+      threshold = cutoffs[i];
       survey();
     };
+  });
   const investigate = get('#investigate'),
     section = get('#study');
   investigate.onclick = () => {
     section.hidden = !section.hidden;
     investigate.setAttribute('aria-expanded', String(!section.hidden));
-    investigate.textContent = section.hidden ? `Test all ${study.nouns.length} nouns ↓` : 'Close investigation ↑';
-    if (!section.hidden) section.scrollIntoView({ block: 'start' });
+    investigate.textContent = section.hidden ? `Check all ${nouns.length} nouns ↓` : 'Close investigation ↑';
+    if (!section.hidden) investigate.scrollIntoView({ block: 'start' });
   };
+  // Restore the row the reader followed, even when Back rebuilds the document.
+  const saved = history.state?.study;
+  if (saved && examples.includes(saved.word) && cutoffs.includes(saved.threshold)) {
+    word = saved.word;
+    threshold = saved.threshold;
+  }
   show();
-  survey();
+  const table = get<HTMLDetailsElement>('#study details');
+  const rows = () => Array.from(table.querySelectorAll('a'));
+  table.onclick = (event) => {
+    const link = event.target instanceof Element && event.target.closest('a');
+    if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey)
+      history.replaceState({ ...history.state, study: { word, threshold, row: nouns[rows().indexOf(link)] } }, '');
+  };
+  const row = saved && rows()[nouns.indexOf(saved.row)];
+  if (row) {
+    table.open = true;
+    investigate.click();
+    row.focus();
+    row.scrollIntoView({ block: 'center' });
+    history.replaceState({ ...history.state, study: null }, '');
+  }
   notebook(version);
 }

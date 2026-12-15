@@ -20,48 +20,6 @@ button('help').onclick = () => {
   dialog('rules').scrollTop = 0;
 };
 
-// A quiet sky behind the graph. Painted only on resize, never an animation loop.
-function sky() {
-  const canvas = el('stars') as HTMLCanvasElement;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  canvas.width = innerWidth * devicePixelRatio;
-  canvas.height = innerHeight * devicePixelRatio;
-  for (let i = 0; i < (innerWidth * innerHeight) / 550; i++) {
-    const x = Math.random() * canvas.width;
-    const y = Math.random() * canvas.height;
-    const radius = (0.25 + Math.random() ** 5) * devicePixelRatio;
-    ctx.fillStyle = i % 7 ? '#b8daff' : '#ffdda3';
-    ctx.globalAlpha = 0.12 + Math.random() ** 3 * 0.65;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-sky();
-window.addEventListener('resize', sky);
-
-// Anchor each curve to the rendered label so the graph also fits long words and zoomed text.
-const lines = document.querySelector<SVGSVGElement>('#links') as SVGSVGElement;
-function connect() {
-  const board = el('board').getBoundingClientRect();
-  if (!board.width) return;
-  const hub = el('hub').getBoundingClientRect();
-  const x = hub.left + hub.width / 2 - board.left;
-  const y = hub.top + hub.height / 2 - board.top;
-  lines.replaceChildren();
-  for (const option of el('options').children) {
-    const rect = option.getBoundingClientRect();
-    const end = rect.left + rect.width / 2 - board.left;
-    const row = rect.top + rect.height / 2 - board.top;
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', `M${x} ${y} C${(end + x) / 2} ${y},${(end + x) / 2} ${row},${end} ${row}`);
-    path.setAttribute('class', option.className);
-    lines.append(path);
-  }
-}
-new ResizeObserver(connect).observe(el('board'));
-
 let toastTimer: number;
 function notify(text: string) {
   el('toast').textContent = text;
@@ -136,7 +94,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   advance.title = `${round.next.from} → ${round.next.to}`;
   const date = now.toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   el('from').textContent = game.from;
-  el('to').textContent = game.to;
+  el('to').textContent = el('destination').textContent = el('target-word').textContent = game.to;
   document.title = `${game.from} → ${game.to} · Semantic Journey`;
   el('loading').hidden = true;
   el('game').hidden = false;
@@ -238,16 +196,19 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     try {
       const nextRows = hideWords(await loadNeighbourRows(second, words.length), hidden);
       if (progress.mix || path.at(-1) !== goal || distances(nextRows, goal)[start] < 1) return;
-      const kept = path.slice(1).map((word, i) => choices(nextRows, path[i]).includes(word));
+      const kept = path.slice(1).map((word, i) => {
+        const match = choices(nextRows, path[i]).includes(word);
+        if (!match) el('trace').children[i].className = 'split';
+        return match;
+      });
       const matches = kept.filter(Boolean).length;
       const missing = kept.indexOf(false);
       link('break').hidden = missing === -1;
       if (missing >= 0) {
-        link('break').textContent = `Inspect the first split · ${words[path[missing]]} → ${words[path[missing + 1]]} ↗`;
+        link('break').textContent = `Missing ${words[path[missing]]} → ${words[path[missing + 1]]} ↗`;
         link('break').href = `./?${new URLSearchParams({ m: game.m, vs: other.m, w: words[path[missing]] })}`;
       }
-      el('contrast').textContent = `${second.name} keeps ${matches} of your ${path.length - 1} connections.`;
-      link('rematch').textContent = 'Try the same pair there →';
+      el('contrast').textContent = `${second.name} keeps ${matches} of your ${path.length - 1} links.`;
       link('rematch').href = query(other);
       el('cross').hidden = false;
     } catch {
@@ -255,7 +216,9 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     }
   }
 
+  let flight: Animation | undefined;
   function draw(moved = false, switched = false) {
+    flight?.cancel();
     // Cross-fade an interrupted effect without ever delaying the next hop.
     const last = edge.lastElementChild;
     if (last && edge.className && moved && !reduced.matches) {
@@ -291,8 +254,6 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       today.textContent = 'Original';
       today.href = query(game);
     }
-    el('model-name').textContent = `${model.name} · Layer ${model.layer}`;
-    el('model-name').hidden = !won;
     el('model-controls').hidden = won;
     el('layer').textContent = `Layer ${model.layer}`;
     link('resume').hidden = mix ? !unsavedMix : !saved(true);
@@ -322,7 +283,19 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     button('path').setAttribute('aria-label', `Show full route, ${hops} hops to ${words[at]}`);
     if (won) {
       el('feedback').textContent = '';
-      routeSummary();
+      el('model-name').textContent = mix ? 'Mixed models' : `${model.name} · Layer ${model.layer}`;
+      const left = path.map((word) => dist[word]);
+      const trace = el('trace');
+      trace.style.setProperty('--peak', String(left.reduce((a, b) => Math.max(a, b))));
+      trace.replaceChildren();
+      path.forEach((word, i) => {
+        const point = document.createElement('li');
+        const label = document.createElement('small');
+        point.style.cssText = `--i:${i};--d:${left[i]};--next:${left[i + 1] ?? 0}`;
+        label.textContent = left[i] ? `${left[i]} left` : 'Goal';
+        point.append(words[word], label);
+        trace.append(point);
+      });
       const shortest = hops === dist[start];
       button('reveal').hidden = shortest;
       el('finish').classList.toggle('shortest', shortest);
@@ -340,76 +313,82 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
           : 'Personal best'
         : `${mix ? 'Mixed shortest' : 'Shortest'} ${dist[start]} · Your best ${progress.best}`;
       el('stats').textContent = `${hops} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'}${goalText} · ${record}`;
-      el('result').focus({ preventScroll: true });
+      el('result').focus();
       if (!mix) void compareRoute();
       else el('cross').hidden = true;
       return;
     }
-    el('current').textContent = words[at];
+    // Keep an extra orbit for a detour. Zoom in near the goal so the final steps stay legible.
+    const left = dist[at];
+    const away = left < 0 ? 'No route' : `${left} hop${left === 1 ? '' : 's'} away`;
+    el('hub').style.cssText = `--steps:${Math.max(3, Math.min(left + 2, dist[start] + 1), left)};--left:${left}`;
+    el('distance').textContent = away;
+    el('current').textContent = el('near').textContent = words[at];
     el('current').style.setProperty('--word-fit', `${10 / Math.max(5, words[at].length)}rem`);
-    const suggested = hints.includes(at) ? hint(rows, dist, at) : undefined;
-    button('hint').disabled = dist[at] < 1 || suggested !== undefined || choices(rows, at).includes(goal);
+    const visible = choices(rows, at).filter((word) => word !== at);
+    const closer = visible.filter((word) => dist[word] === left - 1);
+    const count = closer.length;
+    const clue = left < 0 ? 'Undo this hop' : count ? `${count} of ${visible.length} get${count === 1 ? 's' : ''} you closer` : 'None here · Switch models';
+    el('instruction').children[0].textContent = clue;
+    const suggested = hints.includes(at) ? closer[0] : undefined;
+    button('hint').disabled = left < 1 || suggested !== undefined || visible.includes(goal);
     const prev = dist[path[path.length - 2]];
-    const warmer = dist[at] >= 0 && dist[at] < prev;
+    const warmer = left >= 0 && left < prev;
     el('feedback').classList.toggle('warm', warmer);
-    if (moved && !reduced.matches && dist[at] !== prev) {
+    if (moved && !reduced.matches && left !== prev) {
       edge.className = warmer ? 'warm' : 'cold';
       const scene = el(edge.className) as HTMLTemplateElement;
       edge.append(scene.content.cloneNode(true));
     }
-    let message = hops === 0 ? 'Nearest neighbours, ranked by closeness' : dist[at] < prev ? 'Warmer ↑' : dist[at] > prev ? 'Colder ↓' : 'Same distance';
+    let message = hops === 0 ? `Reach “${game.to}” in the fewest hops` : left < prev ? 'Warmer ↑' : left > prev ? 'Colder ↓' : 'Same distance';
     if (suggested !== undefined) message = `Try “${words[suggested]}”`;
-    if (dist[at] === 1) message = choices(rows, at).includes(goal) ? 'One hop away!' : 'One hop away on another model';
-    if (dist[at] < 0) message = 'Dead end · Undo to get back on track';
+    if (left === 1) message = count ? 'The goal is in reach!' : 'One hop away on another model';
+    if (left < 0) message = 'Dead end · Undo to get back on track';
     if (switched) message += ' · Model switched';
     if (unsavedMix && suggested === undefined) message = 'Next hop replaces saved mix';
     el('feedback').textContent = message;
     routeSummary();
-    el('feedback').setAttribute('aria-label', `${words[at]}, ${hops} hops. ${message}`);
+    el('feedback').setAttribute('aria-label', `${words[at]}, ${el('count').textContent}. ${away}. ${message}. ${clue}`);
     options.replaceChildren();
-    choices(rows, at)
-      .filter((word) => word !== at)
-      .forEach((word, i) => {
-        const b = document.createElement('button');
-        const rank = document.createElement('small');
-        rank.textContent = String(i + 1).padStart(2, '0');
-        b.append(rank, ` ${words[word]}`);
-        if (words[word].length >= 12) b.dataset.long = '';
-        b.setAttribute('aria-label', `Rank ${rank.textContent} ${words[word]}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`);
-        b.className = word === goal ? 'goal' : suggested === word ? 'suggested' : path.includes(word) ? 'visited' : '';
-        b.onmouseenter = b.onfocus = () => lines.children[i]?.classList.add('active');
-        b.onmouseleave = b.onblur = () => lines.children[i]?.classList.remove('active');
-        b.onclick = (e) => {
-          unsavedMix = false;
-          mix?.via.push(active());
-          if (path.length === 1) track('journey_started');
-          path.push(word);
-          draw(e.detail !== 0);
-          if (word === goal) {
-            track('journey_finished');
-            el('finish').classList.add('celebrate');
-          } else if (e.detail === 0) options.querySelector('button')?.focus();
-          else if (!reduced.matches) {
-            el('current').animate(
-              [
-                { opacity: 0.45, transform: 'scale(.94)' },
-                { opacity: 1, transform: 'scale(1)' },
-              ],
-              { duration: 200, easing },
-            );
+    visible.forEach((word, i) => {
+      const b = document.createElement('button');
+      const rank = document.createElement('small');
+      rank.textContent = String(i + 1).padStart(2, '0');
+      b.append(rank, ` ${words[word]}`);
+      if (words[word].length >= 12) b.dataset.long = '';
+      b.setAttribute('aria-label', `Rank ${rank.textContent} ${words[word]}${word === goal ? ', goal' : suggested === word ? ', suggested' : ''}`);
+      b.className = word === goal ? 'goal' : suggested === word ? 'suggested' : path.includes(word) ? 'visited' : '';
+      b.onclick = (e) => {
+        const from = e.detail && !reduced.matches && b.getBoundingClientRect();
+        unsavedMix = false;
+        mix?.via.push(active());
+        if (path.length === 1) track('journey_started');
+        path.push(word);
+        draw(!!e.detail);
+        if (word === goal) {
+          track('journey_finished');
+          el('finish').classList.add('celebrate');
+        } else if (!e.detail) options.querySelector('button')?.focus();
+        else {
+          el('hub').focus();
+          if (from) {
+            const current = el('current');
+            const to = current.getBoundingClientRect();
+            const x = from.x + (from.width - to.width) / 2 - to.x;
+            const y = from.y + (from.height - to.height) / 2 - to.y;
+            flight = current.animate([{ transform: `translate(${x}px, ${y}px) scale(.7)` }, { transform: 'none' }], { duration: 280, easing });
           }
-        };
-        options.append(b);
-      });
-    connect();
+        }
+      };
+      options.append(b);
+    });
   }
 
   button('undo').onclick = () => {
-    if (path.length > 1) {
-      path.pop();
-      switchTo(progress.mix?.via.pop() ?? -1);
-    }
+    path.pop();
+    switchTo(progress.mix?.via.pop() ?? -1);
     draw();
+    el('hub').focus();
   };
   button('reset').onclick = () => {
     el('finish').classList.remove('celebrate');
@@ -417,6 +396,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     hints.length = 0;
     if (progress.mix) progress.mix.via.length = 0;
     draw();
+    window.scrollTo(0, 0);
     options.querySelector('button')?.focus();
   };
   button('hint').onclick = () => {
@@ -431,7 +411,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   button('share').onclick = () => share(invite(false), button('share').children[1]);
   button('score').onclick = () => {
     const text = invite(true);
-    postcard(game, progress, models[0].name, path.length - 1 === dist[start], text, () => share(text, button('copy-link'), true));
+    postcard(game, progress, models[0].name, dist, text, () => share(text, button('copy-link'), true));
   };
   draw();
 }

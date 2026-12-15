@@ -1,7 +1,7 @@
 import './theme';
 import { modelSound } from './model-sound';
 import './style.css';
-import { Scene, WebGPURenderer } from 'three/webgpu';
+import { Matrix4, Scene, WebGPURenderer } from 'three/webgpu';
 import { FOV, Orbit } from './camera';
 import { WordCard } from './card';
 import { visualCentre } from './centre';
@@ -29,6 +29,12 @@ const URL_DELAY = 250;
 
 const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
+function showFailure(reason?: 'lost' | 'load') {
+  const panel = requireEl('#fail');
+  if (reason) panel.textContent = panel.dataset[reason] ?? '';
+  panel.hidden = false;
+}
+
 async function main(): Promise<void> {
   // Fetch starts now; the renderer initialises while the bytes travel.
   const indexP = loadIndex();
@@ -46,7 +52,7 @@ async function main(): Promise<void> {
   try {
     renderer = await createRenderer(requireEl('#gl'), new URLSearchParams(location.search).has('webgl'));
   } catch {
-    requireEl('#fail').hidden = false;
+    showFailure();
     document.querySelector('.seo')?.classList.add('show');
     requireEl('#boot').remove();
     return;
@@ -246,6 +252,7 @@ async function main(): Promise<void> {
   );
 
   function display(pos: Float32Array) {
+    labels.showPairs(depth.step < 0 ? current : -1, chooseWord);
     labels.hideHover();
     cloud.retarget(pos);
     if (focus.idx >= 0) {
@@ -394,10 +401,10 @@ async function main(): Promise<void> {
 
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector(':popover-open')) return;
-    if (traceKey(e) || search.typing) return;
+    if (traceKey(e) || document.activeElement === input) return;
     if (e.key === '/') {
       e.preventDefault();
-      search.focus();
+      input.focus();
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
       void select(stepFrom(order, want, e.key === 'ArrowRight' ? 1 : -1), true);
@@ -412,6 +419,7 @@ async function main(): Promise<void> {
 
   // --- go ------------------------------------------------------------------
   depth.show(initial, sampled ? step : -1, step >= 0 && !sampled);
+  labels.showPairs(depth.step < 0 ? current : -1, chooseWord);
   if (view.layer) scheduleUrl();
   resize();
   modelMap.setCurrent(current);
@@ -421,7 +429,7 @@ async function main(): Promise<void> {
   for (const a of document.querySelectorAll('a.intro')) a.addEventListener('click', () => track('film_link_followed'));
   // A shared link: word first (the camera jumps to it), then the exact camera, then the comparison.
   if (view.w) {
-    const idx = search.find(view.w.toLowerCase());
+    const idx = index.find(view.w.toLowerCase());
     if (idx >= 0) {
       search.show(idx);
       focus.focusWord(idx, view.v ? 'hold' : 'jump');
@@ -450,15 +458,15 @@ async function main(): Promise<void> {
     await renderer.setAnimationLoop(frame);
   }
 
+  const lastView = new Matrix4();
+  const lastProjection = new Matrix4();
+  let presented = false;
   function frame() {
     if (document.hidden || !innerWidth || !innerHeight) return;
     if (deviceLost) {
       void recover().catch((err) => {
         console.error(err);
-        const fail = requireEl('#fail');
-        fail.textContent = 'The map lost its graphics connection. Reload the page to try again.';
-        fail.setAttribute('role', 'alert');
-        fail.hidden = false;
+        showFailure('lost');
       });
       return;
     }
@@ -472,15 +480,26 @@ async function main(): Promise<void> {
     if (orbit.moved && !orbit.idling) scheduleUrl();
     hover.update(cloud.settled);
     labels.update(now, cloud.settled);
-    renderer.render(scene, orbit.camera);
+    // Reduced motion turns off all point drift. Keep responding to input and
+    // drawing labels, but leave an unchanged camera and cloud on the screen.
+    const { camera } = orbit;
+    // WebKit can drop the first frame of a new or resized canvas. Present the
+    // settled view once more on the next animation frame before going idle.
+    const unchanged = !cloud.dirty && cloud.still && lastView.equals(camera.matrixWorld) && lastProjection.equals(camera.projectionMatrix);
+    if (unchanged && presented) return;
+    presented = unchanged;
+    renderer.render(scene, camera);
+    cloud.dirty = !cloud.still;
+    if (reduced) {
+      lastView.copy(camera.matrixWorld);
+      lastProjection.copy(camera.projectionMatrix);
+    }
   }
   await renderer.setAnimationLoop(frame);
 }
 
 main().catch((err) => {
   console.error(err);
-  const fail = requireEl('#fail');
-  fail.textContent = 'The data could not be loaded. Check your connection and reload.';
-  fail.hidden = false;
+  showFailure('load');
   requireEl('#boot').remove();
 });

@@ -3,7 +3,7 @@ import type { Challenge, Progress } from './journey';
 import { track } from './track';
 
 /** A reproducible sky for each route. Never draw or send the intermediate words. */
-export function postcard(game: Challenge, progress: Progress, model: string, shortest: boolean, text: string, copy: () => void) {
+export function postcard(game: Challenge, progress: Progress, model: string, dist: Int32Array, text: string, copy: () => void) {
   const dialog = requireEl<HTMLDialogElement>('#postcard');
   const canvas = requireEl<HTMLCanvasElement>('canvas', dialog);
   const send = requireEl<HTMLButtonElement>('#send');
@@ -12,6 +12,7 @@ export function postcard(game: Challenge, progress: Progress, model: string, sho
   if (!ctx) return copy();
   const { path, hints, mix } = progress;
   const hops = path.length - 1;
+  const shortest = hops === dist[path[0]];
   const title = `${game.from} → ${game.to}`;
   const result = shortest ? 'SHORTEST ROUTE' : 'ROUTE FOUND';
   const score = `${hops} hops  ·  ${hints.length} hint${hints.length === 1 ? '' : 's'}`;
@@ -47,7 +48,7 @@ export function postcard(game: Challenge, progress: Progress, model: string, sho
   ctx.strokeStyle = '#a6dcff33';
   for (const radius of [90, 130, 240, 440, 460, 720]) {
     ctx.beginPath();
-    ctx.arc(1060, 410, radius, 0, Math.PI * 2);
+    ctx.arc(1060, 328, radius, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.strokeRect(32, 32, 1136, 836);
@@ -68,10 +69,11 @@ export function postcard(game: Challenge, progress: Progress, model: string, sho
   ctx.lineWidth = 4;
   // Sample only when the marks would overlap. The full path still seeds the sky.
   const steps = Math.min(hops, Math.floor(920 / 24));
-  let last = 490;
+  const peak = path.reduce((a, word) => Math.max(a, dist[word]), 0);
+  let last = 0;
   for (let i = 0; i <= steps; i++) {
     const x = 140 + (920 * i) / steps;
-    const y = i === 0 ? last : i === steps ? 410 : (i % 2 ? 306 : 468) + random() * 85;
+    const y = 328 + (204 * dist[path[Math.round((i * hops) / steps)]]) / peak;
     if (i) {
       ctx.beginPath();
       ctx.moveTo(x - 920 / steps, last);

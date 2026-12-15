@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { marked } from 'marked';
 import { defineConfig, type Plugin } from 'vite';
 import { fieldStudies } from './scripts/field-studies';
+import { NN } from './src/validate';
 
 // Where the support link in the About panel points.
 const KOFI_URL = 'https://ko-fi.com/nelsondsouza';
@@ -19,7 +20,7 @@ function pageFromData(dataDir: string): Plugin {
   return {
     name: 'page-from-data',
     transformIndexHtml(html, ctx) {
-      const { models } = JSON.parse(readFileSync(`${dataDir}/models.json`, 'utf8')) as { models: { name: string; lab: string; file: string }[] };
+      const { models } = JSON.parse(readFileSync(`${dataDir}/models.json`, 'utf8')) as { models: { name: string; lab: string; file: string; nn: string }[] };
       const list = models.map((m) => `<li>${escapeHtml(m.name)} (${escapeHtml(m.lab)})</li>`).join('');
       const support = `<p class="support"><a href="${escapeHtml(KOFI_URL)}" target="_blank" rel="noopener">If you find this useful, you can support it</a></p>`;
       const preload = [`models.json`, `words.json`, models[0].file]
@@ -41,12 +42,31 @@ function pageFromData(dataDir: string): Plugin {
           .replace('<!--FIELD_STUDIES-->', () => fieldStudies(escapeHtml))
           .replace('<!--MODEL_COUNT-->', String(models.length))
           .replace('<!--MODEL_LIST-->', list)
+          .replace('<!--LANDMARKS-->', () => landmarks(dataDir, models))
           .replaceAll('<!--INTRO_URL-->', INTRO_URL)
           .replace('<!--SUPPORT-->', support)
           .replace('<!--PRELOAD-->', preload)
       );
     },
   };
+}
+
+// Four rows from the same tables as the word card. Changing models needs no extra fetch.
+function landmarks(dir: string, models: { nn: string }[]) {
+  const { words }: { words: string[] } = JSON.parse(readFileSync(`${dir}/words.json`, 'utf8'));
+  const anchors = ['time', 'right', 'python', 'queen'].filter((w) => words.includes(w));
+  if (!anchors.length) return '';
+  const ids = anchors.map((w) => words.indexOf(w));
+  const nearest = models.map(({ nn }) => {
+    const table = readFileSync(`${dir}/${nn}`);
+    return ids.map((id) => escapeHtml(words[table.readUInt16LE(id * NN * 2)]));
+  });
+  return anchors
+    .map(
+      (w, i) =>
+        `<button value="${ids[i]}" data-matches="${nearest.map((row) => row[i]).join(' ')}"><i aria-hidden="true"></i><strong><b>${w}</b><span></span></strong></button>`,
+    )
+    .join('');
 }
 
 export default defineConfig(({ mode }) => ({
