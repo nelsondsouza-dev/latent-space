@@ -287,7 +287,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     } catch {
       notify('Progress cannot be saved in this browser');
     }
-    link('explore').href = `./?${new URLSearchParams({ m: model.id, w: words[at] })}`;
+    link('explore').href = `./?${new URLSearchParams({ m: model.id })}`;
     el('board').hidden = won;
     // Keep a single next-pair link in the tab order, beside the level choice after a win.
     if (advance.hidden === won) (won ? advance : today).after(link('next'));
