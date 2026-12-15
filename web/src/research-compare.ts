@@ -33,10 +33,12 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
  <form id="search" hidden><input type="search" autocomplete="off" aria-label="Search for a word" placeholder="Type a word" spellcheck="false"><div id="matches"></div></form>
  <div class="summary"><p id="overlap"></p><p id="outside" role="note"></p></div>
  </section>
- <div class="pickers">${picker(a)}${picker(b)}</div>
- <div id="chart"></div>
- <small>Select a word to see its rank across all ${models.length} models.</small>
- <div id="result" aria-live="polite"></div>
+ <div>
+  <div id="result" aria-live="polite" aria-atomic="true"></div>
+  <div class="pickers">${picker(a)}${picker(b)}</div>
+  <div id="chart"></div>
+ </div>
+ <small>Select a neighbour to track it across all ${models.length} models.</small>
  <details id="all"><summary>See all ${models.length} models</summary><div></div></details>
  <div class="actions"><button id="save" class="solid">Save to my notebook</button><button id="copy">Copy finding link</button></div>
  <div role="status"></div>${method(index)}`;
@@ -117,8 +119,11 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
       })
       .join('');
     get('#overlap').innerHTML =
-      `${shared.length === 1 ? `Only <b>${words[shared[0]]}</b> appears in both lists.` : shared.length ? `They share <b>${shared.length} of 10</b> neighbours.` : 'These lists have no words in common.'}
- ${left[0] === right[0] ? `Both rank <b>${words[left[0]]}</b> first.` : `The closest words are <b>${words[left[0]]}</b> and <b>${words[right[0]]}</b>.`}`;
+      shared.length === 1
+        ? `Only <b>${words[shared[0]]}</b> appears in both lists.`
+        : shared.length
+          ? `They share <b>${shared.length} of 10</b> neighbours.`
+          : 'These lists have no words in common.';
     const chart = get('#chart');
     chart.classList.toggle(
       'long',
@@ -147,10 +152,10 @@ export async function compare(index: Index, load: (w: string) => Promise<Rows>) 
       btn.setAttribute('aria-pressed', String(Number(btn.dataset.id) === active));
     for (const g of document.querySelectorAll('[data-link]')) g.classList.toggle('selected', g.getAttribute('data-link') === String(active));
     get('#result').innerHTML =
-      `<p><b>${f.track}</b> makes the top ten for <b>${word}</b> in <b>${seen} of ${models.length}</b> models. ${first === 1 ? 'One ranks' : `${first} rank`} it first.</p>
+      `<p><b>${f.track}</b> is in the top ten for <b>${word}</b> <span>in <b>${seen} of ${models.length}</b> models. ${first === 1 ? 'One ranks' : first ? `${first} rank` : 'None rank'} it first.</span></p>
   <div class="ranks" aria-hidden="true">${ranks.map((r) => `<i class="${r === 1 ? 'first' : r ? 'in' : ''}"></i>`).join('')}</div>`;
     get('#all div').innerHTML =
-      `<p>Each rank is for ${f.track} near ${word}. Select a model to put it on the left.</p>` +
+      `<p>Each rank is for ${f.track} near ${word}. Ranks beyond ten are unknown. Select a model to put it on the left.</p>` +
       models
         .map(
           (m, i) =>
