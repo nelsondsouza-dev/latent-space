@@ -211,7 +211,7 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
       models
         .map(
           (m, i) =>
-            `<a href="${fragment(word, i, i === b || (!ranks[b] && i !== a) ? a : b)}&track=${f.track}"><span>${name(m)} · L${m.layer}</span><b>${ranks[i] ? `#${ranks[i]}` : 'Outside ten'}</b></a>`,
+            `<a href="${fragment(word, i, i === b || (!ranks[b] && i !== a) ? a : b)}&track=${encodeURIComponent(f.track)}"><span>${name(m)} · L${m.layer}</span><b>${ranks[i] ? `#${ranks[i]}` : 'Outside ten'}</b></a>`,
         )
         .join('');
     get('#save').onclick = () => {
