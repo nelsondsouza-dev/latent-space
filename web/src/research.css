@@ -193,10 +193,251 @@ small {
 }
 body[data-page="Learnings"] main {
   max-width: 828px;
+  margin-top: 20px;
 }
+body[data-page="Learnings"] h1 {
+  font-size: clamp(1.875rem, 6vw, 3.4rem);
+  font-family: Georgia, serif;
+  letter-spacing: var(--tracking-title);
+  font-weight: 500;
+}
+#lens {
+  text-align: center;
+  container-type: inline-size;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--inset);
+}
+#lens > p:first-child {
+  text-wrap: balance;
+  margin: 0 auto var(--inset);
+}
+#words {
+  justify-content: center;
+  gap: var(--gap);
+  padding-bottom: 20px;
+}
+#words button {
+  text-transform: capitalize;
+  padding-inline: 12px;
+  font-size: var(--type-body);
+}
+#readout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: center;
+  color: var(--ice);
+  font-weight: var(--weight-strong);
+}
+#readout div + div {
+  color: var(--hot);
+  border-left: 1px solid var(--line);
+}
+#readout strong {
+  display: block;
+  font:
+    500 clamp(1.625rem, 7cqi, 3.25rem) / 1.25 Georgia,
+    serif;
+  letter-spacing: var(--tracking-title);
+  color: inherit;
+}
+#readout span,
+#readout b {
+  font-size: var(--type-ui);
+  color: inherit;
+}
+#readout span:before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+#readout div + div span:before {
+  border-radius: 0;
+}
+#trace {
+  margin: 16px auto 0;
+  padding-inline: 16px;
+}
+#trace figcaption {
+  font-size: var(--type-ui);
+  color: var(--ink);
+  text-wrap: balance;
+  margin-bottom: 20px;
+}
+#plot {
+  height: var(--graph);
+  white-space: nowrap;
+  position: relative;
+  margin-left: 24px;
+  box-shadow: 0 1px var(--line);
+}
+#plot::before {
+  content: "10";
+  position: absolute;
+  right: 100%;
+  transform: translate(-8px, -50%);
+  font-size: var(--type-small);
+}
+#plot::after {
+  content: "0";
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+  transform: translate(-8px, 50%);
+  font-size: var(--type-small);
+}
+#plot svg {
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#plot polyline {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke: var(--ice);
+}
+#plot polyline + polyline {
+  stroke: var(--hot);
+  stroke-dasharray: 6 4;
+}
+#plot i {
+  position: absolute;
+  left: var(--at);
+  transform: translate(-50%, 50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ice);
+  border: 2px solid var(--card);
+}
+#plot i + i {
+  background: var(--hot);
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+}
+#plot {
+  background-image:
+    linear-gradient(to right, transparent calc(var(--at) - 1px), var(--edge) calc(var(--at) - 1px) var(--at), transparent var(--at)),
+    repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 20%);
+}
+#plot span {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  bottom: -28px;
+  height: 4px;
+  background: var(--edge);
+  border-radius: var(--pill);
+}
+#plot span::after {
+  content: "↔";
+  position: absolute;
+  left: var(--at);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  border-radius: var(--pill);
+  color: var(--paper);
+  background: var(--ink);
+  font-size: var(--type-heading);
+  line-height: 1;
+}
+#trace:has(#scrub:focus-visible) #plot span {
+  outline: 2px solid var(--ice);
+  outline-offset: 12px;
+}
+#scrub {
+  width: calc(100% - 24px + 16px);
+  margin: 4px -8px 0 16px;
+  display: block;
+  accent-color: var(--ice);
+  cursor: ew-resize;
+}
+#readout small {
+  display: block;
+  color: inherit;
+}
+#proof {
+  text-align: left;
+  border-block: 1px solid var(--line);
+  margin: var(--inset) auto 0;
+}
+#proof > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 20px;
+  padding-block: var(--inset);
+}
+#proof section {
+  min-width: 0;
+}
+#copy-step {
+  margin-right: 20px;
+  font-size: var(--type-ui);
+}
+#trace {
+  --graph: clamp(100px, 26cqi, 160px);
+}
+#scrub {
+  position: relative;
+  height: calc(var(--graph) + var(--touch));
+  opacity: 0;
+  margin-top: calc(4px - var(--graph));
+  background: transparent;
+  touch-action: pan-y;
+}
+.axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: var(--type-small);
+  gap: 4px;
+}
+#lens #sampling {
+  max-width: 56ch;
+  margin: 16px auto 0;
+  font-size: var(--type-ui);
+  text-wrap: pretty;
+}
+#lens > a {
+  font-size: var(--type-ui);
+}
+@container (width < 18rem) {
+  #readout {
+    grid-template-columns: 1fr;
+    gap: var(--inset);
+  }
+  #readout div + div {
+    border-left: none;
+  }
+  #words button {
+    font-size: var(--type-ui);
+    padding-inline: var(--gap);
+  }
+  #trace {
+    padding-inline: 0 12px;
+  }
+}
+
 article,
 main > section:not(#question) {
   text-align: left;
+}
+#puzzle {
+  margin-top: 12px;
+  padding-top: 16px;
 }
 article {
   border-radius: var(--dialog-radius);
@@ -735,14 +976,7 @@ body[data-page="Compare"] .actions {
   .choices {
     gap: 4px;
   }
-  #words::before {
-    content: "";
-    flex-basis: 100%;
-    order: 1;
-  }
-  #words button {
-    order: 2;
-  }
+
   .choices button {
     padding: 0 9px;
   }
