@@ -29,7 +29,8 @@ describe('shareable view', () => {
 
   test('camera numbers are kept to two decimals', () => {
     writeView({ ...EMPTY, v: [0.123456, 1, 2.999] });
-    expect(page.search).toBe('?v=0.12,1.00,3.00');
+    expect(page.search).toBe('');
+    expect(page.hash).toBe('#v=0.12,1.00,3.00');
     expect(readView().v).toEqual([0.12, 1, 3]);
   });
 
@@ -43,11 +44,24 @@ describe('shareable view', () => {
   test('params the view does not own, and the path and hash, are left alone', () => {
     Object.assign(page, { pathname: '/app', search: '?webgl&utm=1', hash: '#top' });
     writeView({ ...EMPTY, w: 'river' });
-    expect(page.search).toBe('?webgl&utm=1&w=river');
-    expect(page.pathname).toBe('/app');
-    expect(page.hash).toBe('#top');
-    writeView(EMPTY);
     expect(page.search).toBe('?webgl&utm=1');
+    expect(page.hash).toBe('#top#w=river');
+    expect(readView().w).toBe('river');
+    expect(page.pathname).toBe('/app');
+    writeView(EMPTY);
+    expect(page.hash).toBe('#top');
+    expect(page.search).toBe('?webgl&utm=1');
+  });
+
+  test('old query links move every view choice out of the request', () => {
+    page.search = '?w=river&m=one&vs=two&v=0,1,2&layer=0&webgl';
+    const view = { m: 'one', vs: 'two', w: 'river', v: [0, 1, 2], layer: '0' };
+    expect(readView()).toEqual(view);
+    writeView(readView());
+    expect(page.search).toBe('?webgl');
+    expect(readView()).toEqual(view);
+    writeView(EMPTY);
+    expect(page.hash).toBe('');
   });
 
   test('words with spaces and symbols survive the round trip', () => {
