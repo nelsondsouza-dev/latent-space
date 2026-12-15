@@ -10,26 +10,9 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
   const fragment = (w: string, i = a, j = b) => `#${new URLSearchParams({ w, m: models[i].id, vs: models[j].id, version })}`;
   const picker = (side: string) =>
     `<label><span aria-hidden="true"></span><select aria-label="${side} model">${models.map((m, k) => `<option value="${k}">${name(m)}</option>`).join('')}</select><small></small></label>`;
-  main.innerHTML = `<div id="unavailable" role="alert"></div>
- <section id="question">
- <div class="pickers">${picker('Left')}${picker('Right')}</div>
- <div class="split">
- <h1>Closest to <button id="anchor" aria-expanded="false" aria-controls="search"></button></h1>
- <button class="winner"></button>
- <button class="winner"></button>
- </div>
- <form id="search" hidden><input type="search" autocomplete="off" aria-label="Search for a word" placeholder="Type a word" spellcheck="false"><div id="matches"></div></form>
- <div class="summary"><p id="overlap" aria-live="polite"></p><p id="outside" role="note"></p><a id="another"></a></div>
- </section>
- <div id="lists">
- <div>
-  <div id="result" aria-live="polite" aria-atomic="true"></div>
-  <div id="chart"></div>
- </div>
- <small>Lines connect matches. Select a word to see its ranks.</small>
- <details id="all"><summary>See all ${models.length} models</summary><div></div></details>
- <div class="actions"><button id="save" class="solid">Save to my notebook</button><button id="copy">Copy finding link</button></div>
- <div role="status"></div>${method(index)}</div>`;
+  get('.pickers').innerHTML = picker('Left') + picker('Right');
+  get('#all summary').textContent = `See all ${models.length} models`;
+  get('#lists').insertAdjacentHTML('beforeend', method(index));
   const anchor = get('#anchor'),
     form = get<HTMLFormElement>('#search'),
     input = get<HTMLInputElement>('#search input');
@@ -107,10 +90,12 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     unavailable.innerHTML = message;
   }
   let request = 0;
+  const guess = get<HTMLDialogElement>('#guess');
   async function show() {
     const turn = ++request;
     const hash = location.hash;
     const q = new URLSearchParams(hash.slice(1));
+    guess.close();
     word = q.get('w')?.trim().toLowerCase() || 'sicily';
     const selected = [q.get('m') || pair[0], q.get('vs') || pair[1]];
     if (!q.get('vs') && selected[0] === selected[1]) selected[1] = pair[0];
@@ -149,7 +134,16 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     }
     lists.inert = false;
     question.classList.remove('pending');
-    draw();
+    const quiz = q.has('quiz') && rows[a][0] !== rows[b][0];
+    const finding = draw(quiz);
+    if (quiz) {
+      guess.onclose = () => {
+        if (turn !== request || guess.open || location.hash !== hash) return;
+        history.replaceState(null, '', finding);
+        winners[0].focus();
+      };
+      guess.showModal();
+    }
     if (document.activeElement === anchor) {
       // Back can restore a scroll position from a different orientation without changing focus.
       anchor.scrollIntoView({ block: 'nearest' });
@@ -157,13 +151,50 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     }
   }
   // All models are in the loaded block. Keep both native controls mounted and focused.
-  function draw() {
+  function draw(predict = false) {
     const left = rows[a],
       right = rows[b];
     const shared = left.filter((id) => right.includes(id));
+    const ask = get('#ask');
+    const [x, y] = [words[left[0]], words[right[0]]];
+    const quiz = `Closest to “${word}”\nWhich ranks first in more models?\n${x} · ${y} · Tie`;
+    const text = `${quiz}\n${location.origin}${location.pathname}${fragment(word)}&quiz`;
+    ask.hidden = x === y;
+    const pass = get('#pass');
+    ask.textContent = pass.textContent = 'Copy quiz';
+    for (const button of [ask, pass])
+      button.onclick = async function copy() {
+        try {
+          await navigator.clipboard.writeText(text);
+          if (button.onclick === copy) button.textContent = 'Copied ✓';
+        } catch {
+          window.prompt('Copy this quiz', text);
+        }
+      };
+    const bets = get('#bets');
+    const answer = get('#answer');
+    get('#subject').textContent = word;
+    answer.textContent = '';
+    const counts = [left, right].map((list) => rows.filter((row) => row[0] === list[0]).length);
+    const best = counts[0] === counts[1] ? 'Tie' : counts[0] > counts[1] ? x : y;
+    [x, y, 'Tie'].forEach((label, i) => {
+      const choice = bets.children[i] as HTMLButtonElement;
+      choice.textContent = label;
+      choice.className = '';
+      choice.disabled = false;
+      choice.onclick = () => {
+        choice.className = 'pick';
+        bets.querySelectorAll('button').forEach((option, j) => {
+          option.disabled = true;
+          if (j < 2) option.innerHTML += `<b style="--share:${counts[j] / models.length}">${counts[j]} of ${models.length}</b>`;
+        });
+        answer.textContent = label === best ? 'You got it!' : best === 'Tie' ? 'It’s a tie.' : `“${best}” ranks first more often.`;
+        answer.focus();
+      };
+    });
     winners.forEach((button, side) => {
       const id = (side ? right : left)[0];
-      const count = rows.filter((row) => row[0] === id).length;
+      const count = counts[side];
       button.dataset.id = String(id);
       button.innerHTML = `<strong>${words[id]}</strong> <small>First in ${count} of ${models.length}</small>`;
       button.setAttribute('aria-label', `${button.textContent} models, including ${name(models[side ? b : a])}`);
@@ -214,9 +245,9 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
         update(shared.length);
       };
     }
-    update(shared.length);
+    return update(shared.length, predict);
   }
-  function update(sharedCount: number) {
+  function update(sharedCount: number, predict = false) {
     const f: Finding = { version, word, models: [models[a].id, models[b].id], track: words[active] };
     const inPair = rows[a].includes(active) || rows[b].includes(active);
     const saveButton = get<HTMLButtonElement>('#save');
@@ -224,7 +255,8 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     const ranks = rows.map((row) => row.indexOf(active) + 1);
     const seen = ranks.filter(Boolean).length;
     const first = ranks.filter((r) => r === 1).length;
-    history.replaceState(null, '', new URL(link(f), location.href).hash);
+    const hash = new URL(link(f), location.href).hash;
+    if (!predict) history.replaceState(null, '', hash);
     status.textContent = inPair ? '' : 'Choose a word in either list to save this comparison.';
     get('#outside').textContent = inPair ? '' : `They share ${sharedCount} of 10. Neither list includes “${f.track}”.`;
     for (const btn of main.querySelectorAll<HTMLButtonElement>('[data-id]')) btn.setAttribute('aria-pressed', String(Number(btn.dataset.id) === active));
@@ -256,6 +288,7 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
         status.textContent = 'Copy this page’s address to share your finding.';
       }
     };
+    return hash;
   }
   window.addEventListener('hashchange', show);
   return show();
