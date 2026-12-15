@@ -1,5 +1,5 @@
 import './theme';
-import { loadNeighbourRows, type Model, type Models } from './data';
+import { json, loadNeighbourRows, type Model, type Models } from './data';
 import type { Index } from './findings';
 import { choices, distances, friendTarget, hint, invitation, query, restore, shortestPath } from './journey';
 import { hideWords, mixedDistances } from './journey-mix';
@@ -425,21 +425,13 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   draw();
 }
 
-async function read<T>(url: string): Promise<T> {
-  const response = await fetch(url);
-  if (!response.ok) throw Error(url);
-  return response.json();
-}
-
 async function start() {
   const loading = el('loading');
   try {
     // The research index preserves graph row order without the map's categories and senses.
-    const [{ tiers, hidden }, catalog, { words, version }] = await Promise.all([
-      loadLadder(),
-      read<Models>('/data/models.json'),
-      read<Index>('/research/index.json'),
-    ]);
+    const [{ tiers, hidden }, catalog, index] = await Promise.all([loadLadder(), json<Models>('/data/models.json'), json<Index>('/research/index.json')]);
+    if (!catalog || !index) throw Error('Missing index');
+    const { words, version } = index;
     checkModels(catalog);
     if (!/^[a-f0-9]{16}$/.test(version) || !words.every((w) => typeof w === 'string' && /^[a-z]+$/.test(w)) || new Set(words).size !== words.length)
       throw Error('Invalid index');
