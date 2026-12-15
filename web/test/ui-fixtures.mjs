@@ -39,15 +39,18 @@ export async function prepare(context) {
   const vocab = json('data/words.json');
   const graphs = catalog.models.map((m) => new Uint16Array(readFileSync(`dist/data/${m.nn}`).buffer));
   const row = (graph, i) => Array.from(graph.subarray(i * 10, i * 10 + 10));
-  const first = row(graphs[0], 0);
-  const goal = first.flatMap((i) => row(graphs[0], i)).find((i) => i !== 0 && !first.includes(i));
+  // Keep the first three rows for the study examples below.
+  const start = 3;
+  const first = row(graphs[0], start);
+  const goal = first.flatMap((i) => row(graphs[0], i)).find((i) => i > start && !first.includes(i));
   if (!goal) throw Error('Synthetic route needs a second hop');
-  vocab.words[0] = 'moon';
+  vocab.words[start] = 'moon';
   vocab.words[goal] = 'ocean';
   await serve('data/models.json', catalog);
   await serve('data/words.json', vocab);
 
   const index = json('research/index.json');
+  index.words = vocab.words;
   const study = json(`research/${index.version}-study.json`);
   index.models[0].id = 'deepseek-r1-distill-llama-70b';
   index.models[1].id = 'gemma-3-27b-pt';
