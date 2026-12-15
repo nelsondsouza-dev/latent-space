@@ -372,6 +372,13 @@ main:has(#board:not([hidden])) h1 {
   line-height: 1.2;
   margin-block: 8px;
 }
+/* A wide system font can wrap the opening question and push the dock off a tall phone. */
+@container brief (width < 28rem) {
+  #instruction strong {
+    font-size: var(--type-heading);
+    margin-block: 4px;
+  }
+}
 #hub {
   color: #eefaff;
   position: absolute;
