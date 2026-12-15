@@ -788,10 +788,14 @@ main:has(#board:not([hidden])) h1 {
   }
 }
 /* Keep the clue and the goal together when the brief is narrow. */
-@container brief (width < 12rem) {
-  @media (max-width: 567px) {
+@media (max-width: 567px) {
+  @container brief (width < 17rem) {
     .rank-note {
       display: block;
+    }
+  }
+  @container brief (width < 12rem) {
+    .rank-note {
       min-height: 2lh;
     }
   }
