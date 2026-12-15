@@ -12,6 +12,9 @@ const button = el<HTMLButtonElement>;
 const link = el<HTMLAnchorElement>;
 const dialog = el<HTMLDialogElement>;
 const now = new Date();
+// Shared puzzles stay in the fragment. Existing bookmarks use the query.
+const puzzle = location.hash.startsWith('#from=') ? location.hash.slice(1) : location.search;
+window.onhashchange = () => location.reload();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
 button('help').onclick = () => {
@@ -70,7 +73,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   if (start === -1 || goal === -1) throw new Error('Missing endpoints');
   let dist = graphs.length > 1 ? mixedDistances(graphs, goal) : distances(graphs[0], goal);
   if (dist[start] < 1) throw new Error('No path');
-  let target = friendTarget(location.search, dist[start]);
+  let target = friendTarget(puzzle, dist[start]);
   const url = (mix: boolean) => query(game) + (mix ? '&mix=1' : '');
   const key = (mix: boolean) => `journey:v1${url(mix)}`;
   function saved(mixed: boolean) {
@@ -246,7 +249,14 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       }
       link('board-link').href = link('view-board').href = `./leaderboard.html${url(!!mix)}${target ? `&score=${target}` : ''}${unsavedMix ? '#continue' : ''}`;
     }
-    el('edition').textContent = target ? `${mix ? 'Mixed · ' : ''}Friend’s target · ${target} hops` : mode;
+    el('edition').textContent = target ? `${mix ? 'Mixed · ' : ''}${target === dist[start] ? 'Match' : 'Beat'} ${target} hops` : mode;
+    const race = el('race');
+    race.hidden = !target;
+    if (target) {
+      race.style.setProperty('--pace', String(hops / target));
+      el('mine').textContent = String(hops);
+      el('theirs').textContent = String(target);
+    }
     today.hidden = !mix && round.opener;
     if (mix) {
       today.textContent = 'Original';
@@ -271,14 +281,17 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     link('explore').href = `./?${new URLSearchParams({ m: model.id })}`;
     el('board').hidden = won;
     // Keep a single next-pair link in the tab order, beside the level choice after a win.
-    if (advance.hidden === won) (won ? advance : today).after(link('next'));
+    if (advance.hidden === won) {
+      (won ? advance : today).after(link('next'));
+      (won ? el('cross') : advance).after(button('share'));
+    }
     advance.hidden = el('finish').hidden = !won;
     button('undo').disabled = !hops;
-    button('undo').hidden = button('hint').hidden = button('share').hidden = won;
+    button('undo').hidden = button('hint').hidden = won;
     button('reset').disabled = !hops && !hints.length;
     button('reset').textContent = won ? 'Replay' : 'Restart';
     el('count').textContent = `${hops} hop${hops === 1 ? '' : 's'}`;
-    button('path').setAttribute('aria-label', `Show full route, ${hops} hops to ${words[at]}`);
+    button('path').setAttribute('aria-label', `Show full route, ${el('count').textContent} to ${words[at]}`);
     if (won) {
       el('feedback').textContent = '';
       el('model-name').textContent = mix ? 'Mixed models' : `${model.name} · Layer ${model.layer}`;
@@ -297,20 +310,19 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       const shortest = hops === dist[start];
       button('reveal').hidden = shortest;
       el('finish').classList.toggle('shortest', shortest);
-      el('result').textContent = shortest
-        ? 'Shortest route!'
-        : target && hops <= target
-          ? hops === target
-            ? 'Target matched!'
-            : 'Target beaten!'
+      el('result').textContent = target
+        ? hops === target
+          ? 'You tied!'
+          : `${hops < target ? 'You' : 'They'} won by ${Math.abs(target - hops)}`
+        : shortest
+          ? 'Shortest route!'
           : 'You made it!';
-      const goalText = target ? ` · Target ${target}` : '';
       const record = shortest
         ? mix
           ? 'Mixed personal best'
           : 'Personal best'
         : `${mix ? 'Mixed shortest' : 'Shortest'} ${dist[start]} · Your best ${progress.best}`;
-      el('stats').textContent = `${hops} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'}${goalText} · ${record}`;
+      el('stats').textContent = `${hops} hops · ${hints.length} hint${hints.length === 1 ? '' : 's'} · ${record}`;
       el('result').focus();
       if (!mix) void compareRoute();
       else el('cross').hidden = true;
@@ -402,10 +414,10 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     draw(false, switched);
     options.querySelector<HTMLButtonElement>('.suggested, .goal')?.focus();
   };
-  const invite = (won: boolean) => invitation(game, progress, won, new URL(url(!!progress.mix), location.href).href);
-  button('share').onclick = () => share(invite(false), button('share').children[1]);
+  const invite = () => invitation(game, progress, path.at(-1) === goal, `${location.origin}${location.pathname}#${url(!!progress.mix).slice(1)}`, dist[start]);
+  button('share').onclick = () => share(invite(), button('share').children[1]);
   button('score').onclick = () => {
-    const text = invite(true);
+    const text = invite();
     postcard(game, progress, models[0].name, dist, text, () => share(text, button('copy-link'), true));
   };
   draw();
@@ -415,7 +427,7 @@ async function start() {
   let unknown = false;
   try {
     const [{ tiers, hidden }, index] = await Promise.all([loadLadder(), loadIndex()]);
-    const round = roundFor(location.search, now, tiers);
+    const round = roundFor(puzzle, now, tiers);
     if (!round) {
       unknown = true;
       throw new Error('Unavailable challenge');
@@ -428,7 +440,7 @@ async function start() {
       if (!model) throw new Error('Unavailable model');
       return model;
     });
-    const needed = new URLSearchParams(location.search).get('mix') === '1' ? group : [group[0]];
+    const needed = new URLSearchParams(puzzle).get('mix') === '1' ? group : [group[0]];
     const hide = new Set(hidden.map((w) => words.words.indexOf(w)).filter((i) => i >= 0));
     const rows = await Promise.all(needed.map((m) => loadNeighbourRows(m, words.words.length).then((r) => hideWords(r, hide))));
     play(round, group, words.words, rows, hide);
