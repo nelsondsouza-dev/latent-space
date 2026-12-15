@@ -147,13 +147,17 @@
     white-space: nowrap;
     font-size: var(--type-small);
   }
-  .invitation span {
+  .invitation span:first-child {
     display: block;
     color: var(--ink);
     padding-top: 10px;
     margin-bottom: -4px;
     font-size: var(--type-ui);
     font-weight: var(--weight-strong);
+  }
+  .invitation .compact,
+  #show-models {
+    display: none;
   }
   .invitation a {
     display: inline-flex;
@@ -170,8 +174,18 @@
   @media (max-width: 540px) {
     .invitation {
       width: max-content;
+      top: 100%;
       left: calc(50vw - var(--side));
       transform: translateX(-50%);
+      background: none;
+    }
+    body:has(#map.open) .invitation,
+    .invitation span:first-child,
+    .invitation .hint {
+      display: none;
+    }
+    .invitation .compact {
+      display: inline;
     }
     .top:not(:focus-within) #q:not(:placeholder-shown) {
       font-size: var(--type-ui);
@@ -345,13 +359,6 @@
     bottom: 0;
     white-space: nowrap;
   }
-  @media (max-width: 540px) {
-    #watch-intro {
-      left: 0;
-      right: auto;
-      bottom: calc(var(--touch) + var(--gap));
-    }
-  }
   .intro {
     gap: var(--gap);
     text-decoration: none;
@@ -372,9 +379,9 @@
     font-weight: 400;
   }
   #watch-intro,
+  #show-models,
   #start-trace:not([hidden]) {
     justify-self: start;
-    display: inline-flex;
     align-items: center;
     gap: var(--gap);
     padding: 0 var(--inset);
@@ -383,12 +390,17 @@
     background: var(--panel);
     text-align: left;
   }
+  #watch-intro,
+  #start-trace:not([hidden]) {
+    display: inline-flex;
+  }
   body:is(.word, .cmp, :has(#map.open)) :is(#start-trace, #watch-intro),
   .tracing .top,
   .tracing .bottom {
     display: none;
   }
   .intro,
+  #show-models,
   #start-trace,
   #trace button,
   #trace-guide button {
@@ -400,6 +412,7 @@
     transition: transform var(--quick) var(--ease-out);
   }
   .intro:active,
+  #show-models:active,
   #start-trace:active,
   #trace button:active,
   #trace-guide button:active {
@@ -1578,13 +1591,7 @@
       --reserve: clamp(220px, 30dvh, 268px);
     }
     .info {
-      width: calc(100vw - 2 * var(--pad) - 154px);
-    }
-    body.cmp #map:not(.open) {
-      --k: 0.22;
-    }
-    body.cmp .info {
-      width: calc(100vw - 2 * var(--pad) - 86px);
+      width: calc(100vw - 2 * var(--pad) - 112px);
     }
     #word.two .hd {
       grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -1626,8 +1633,19 @@
   }
   @media (max-width: 540px) {
     #map {
-      --k: 0.42;
+      --k: 0.13;
       width: min(340px, calc(100vw - 24px));
+    }
+    #watch-intro,
+    .bottom:has(#map.open) #show-models {
+      display: none;
+    }
+    #map:not(.open) {
+      visibility: hidden;
+    }
+    #show-models {
+      display: inline-flex;
+      margin-left: auto;
     }
     /* the card sits under the rail, across the width */
     #word,

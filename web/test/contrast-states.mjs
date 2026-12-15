@@ -81,6 +81,17 @@ try {
             [1440, 900],
           ]) {
         await p.setViewportSize({ width: w, height: h });
+        if (w <= 540) {
+          assert.equal(await intro.isVisible(), false);
+          await p.click('#about');
+          assert.ok(await aboutIntro.isVisible());
+          await p.keyboard.press('Escape');
+          await p.locator('#show-models').press('Enter');
+          await p.locator('#map.open .cur').waitFor();
+          await p.keyboard.press('Escape');
+          assert.ok(await p.locator('#show-models').evaluate((el) => el === document.activeElement));
+          continue;
+        }
         const fits = await intro.evaluate((el) => {
           const r = el.getBoundingClientRect();
           return (
@@ -99,8 +110,8 @@ try {
         assert(fits, `Watch intro overlaps controls at ${w}×${h}`);
       }
       await p.setViewportSize({ width, height: 844 });
-      await p.hover('#watch-intro');
-      await measure('watch intro');
+      await p.hover(width <= 540 ? '#show-models' : '#watch-intro');
+      await measure('map tools');
       await p.hover('#theme');
       await measure('hover theme');
       await p.keyboard.press('Tab');
