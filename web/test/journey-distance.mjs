@@ -43,6 +43,8 @@ try {
     await act('#options .goal');
     await page.locator('#finish.shortest').waitFor();
     // Enlarged results and the chart must fit in sequence, even on short screens.
+    // The second model loads only after a win. Wait for its comparison to appear.
+    await page.locator('#cross').waitFor();
     const bounds = await page.locator('#result, #stats, #chart, #cross').evaluateAll((els) =>
       els.map((el) => {
         const { top, bottom } = el.getBoundingClientRect();
