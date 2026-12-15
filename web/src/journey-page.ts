@@ -85,6 +85,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   const draft = import.meta.env.DEV && import.meta.env.MODE === 'leaderboard' && graphs.length > 1 ? readDraft(key(true)) : null;
   const progress = restore(draft ?? saved(graphs.length > 1), graphs.length > 1 ? graphs : graphs[0], dist, start);
   const { path, hints } = progress;
+  let started = path.length > 1;
   const active = () => progress.mix?.active ?? 0;
   const advance = link('advance');
   const today = link('today');
@@ -362,7 +363,8 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
         const from = e.detail && !reduced.matches && b.getBoundingClientRect();
         unsavedMix = false;
         mix?.via.push(active());
-        if (path.length === 1) track('journey_started');
+        if (!started) track('journey_started');
+        started = true;
         path.push(word);
         draw(!!e.detail);
         if (word === goal) {
@@ -393,6 +395,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   button('reset').onclick = () => {
     el('finish').classList.remove('celebrate');
     path.length = 1;
+    started = false;
     hints.length = 0;
     if (progress.mix) progress.mix.via.length = 0;
     draw();

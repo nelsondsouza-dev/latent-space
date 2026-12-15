@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { checkJourneyEvents } from './journey-events.mjs';
 import { prepare, sampleMap } from './ui-fixtures.mjs';
 import { inspectUI } from './ui-policy.mjs';
 
@@ -280,6 +281,7 @@ try {
       if (touch) await verifyDetectors(context);
       await prepare(context);
       for (const [path, ready] of routes) await check(context, path, ready, sizes, touch, baseURL);
+      if (!touch) await checkJourneyEvents(context);
       await context.close();
     }
     console.log(`Passed ${routes.length * views.length * 2} UI states, keyboard and pointer flows, and negative controls`);

@@ -16,7 +16,7 @@
 index	236713
 #             9750 at the Google Analytics commit (9689 before it, with no headroom): +61 bytes for the shared track helper import
 #             and the journey_started, journey_finished and share_used calls. Nothing else in the bundle changed.
-#             Re-measured after merging origin/main on 2026-12-15: 9748, unchanged budget. The host check in ga.js is not in a bundle.
+#             Re-measured after merging origin/main and adding the once-per-attempt journey_started flag on 2026-12-15: 9734, unchanged budget. The host check in ga.js is not in a bundle.
 journey	9750
 #   research = research-*.js, shared by Compare and Learnings. 7827 bytes plus room for review.
 research	9000
