@@ -18,7 +18,12 @@ try {
   });
   await italy.click();
   assert.equal(await italy.getAttribute('aria-pressed'), 'true');
-  assert.equal(new URL(await p.locator('#compare').getAttribute('href'), p.url()).searchParams.get('w'), 'italy');
+  const example = new URL(await p.locator('#compare').getAttribute('href'), p.url());
+  assert.equal(example.search, '');
+  assert.equal(new URLSearchParams(example.hash.slice(1)).get('w'), 'italy');
+  for (const href of await p.locator('a[href*="compare.html"]').evaluateAll((links) => links.map((a) => a.href))) {
+    assert.equal(new URL(href).search, '');
+  }
   assert.match(await p.locator('#intro h2').textContent(), /Italy/);
   let total = 0;
   for (const [i, s] of studies.entries()) {
@@ -29,8 +34,12 @@ try {
     const v = await browser.newPage({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
     v.setDefaultTimeout(3800);
     for (const [key, href] of counts) {
+      // Each link must work as a fresh visit, with no previous selection or open disclosure.
+      await v.goto('about:blank');
       await v.goto(href);
+      await v.waitForSelector('#chart button');
       await v.click('#all summary');
+      await v.waitForSelector('#all[open] a b');
       const actual = (await v.locator('#all a b').allInnerTexts()).map((n) => (n === 'Outside ten' ? '-' : n === '#10' ? 'X' : n.slice(1))).join('');
       assert.equal(actual, s.pairs[key], key);
       assert.equal(await v.textContent('#anchor'), key.split(' ')[0]);
