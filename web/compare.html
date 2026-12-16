@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Compare · Latent Space · adaptiveweights.com</title>
     <meta property="og:site_name" content="adaptiveweights.com" />
@@ -26,11 +27,11 @@
       </svg>
       <!--DUET-->
       <div id="pairing" hidden>
-        <div id="line-words" aria-hidden="true"></div>
+        <div id="line-words" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
         <h2 tabindex="-1"></h2>
         <p class="solo">Models listing your pick among the ten nearest words</p>
         <div class="columns"><small>Word</small><small id="mine">You</small><small class="solo">Models</small><small class="friend">Friend</small></div>
-        <div id="thread"></div>
+        <div id="thread"><!--DUET_ROWS--></div>
         <button id="send-duet" hidden>Share</button><button id="invite" aria-live="polite"></button>
         <small id="includes"><span class="solo">The link includes your picks. Friends answer before seeing them.</span><span class="friend">The result link includes both sets of picks.</span></small>
         <button id="forward" hidden aria-live="polite">Copy a new invite</button><a id="again">Try five more →</a>

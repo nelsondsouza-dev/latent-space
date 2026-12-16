@@ -10,12 +10,12 @@ export function duet() {
   const cards = [...board.querySelectorAll<HTMLElement>('section')].slice(+deck * 5, +deck * 5 + 5);
   const finish = get('#pairing');
   let picks = reply || '';
-  let current = finish;
+  const steps = [...cards, finish];
   function draw() {
-    current.hidden = true;
     const n = picks.length;
-    current = cards[n] || finish;
-    current.hidden = false;
+    steps.forEach((step, i) => {
+      step.hidden = i !== n;
+    });
     get('#round').textContent = n < 5 ? `${n + 1} / 5` : '';
     get('#previous').hidden = !n || (n === 5 && !!friend);
     board.querySelectorAll('#duet-line polyline').forEach((line, i) => {
@@ -24,23 +24,28 @@ export function duet() {
       line.setAttribute('points', bits ? `2,24 ${points} ${60 * bits.length - 2},24` : '');
     });
     if (n === 5) result();
-    get('h2', current).focus();
+    get('h2', steps[n]).focus();
     scrollTo(0, 0);
   }
   function result() {
-    get('#line-words').innerHTML = cards.map((card) => `<span>${get('h2', card).textContent}</span>`).join('');
+    board.querySelectorAll('#line-words span').forEach((label, i) => {
+      label.textContent = get('h2', cards[i]).textContent;
+    });
     const matches = cards.filter((_, i) => friend?.[i] === picks[i]).length;
     const title = friend ? `${matches} of 5 in common` : 'Your five words';
     get('h2', finish).textContent = title;
     finish.classList.toggle('friends', !!friend);
-    get('#thread').innerHTML = cards
-      .map((card, i) => {
-        const choices = card.querySelectorAll('button');
-        const mine = choices[+picks[i]];
-        const other = friend && choices[+friend[i]];
-        return `<div class="${other === mine ? 'together' : ''}"><b>${get('h2', card).textContent}</b><span>${mine.textContent}</span><i aria-hidden="true"></i><span>${other ? other.textContent : mine.dataset.count}</span></div>`;
-      })
-      .join('');
+    board.querySelectorAll('#thread div').forEach((row, i) => {
+      const card = cards[i];
+      const choices = card.querySelectorAll('button');
+      const mine = choices[+picks[i]];
+      const other = friend && choices[+friend[i]];
+      row.classList.toggle('together', other === mine);
+      const [cue, left, , right] = row.children;
+      cue.textContent = get('h2', card).textContent;
+      left.textContent = mine.textContent;
+      right.textContent = other ? other.textContent : (mine.dataset.count ?? '');
+    });
     get('#mine').textContent = reply ? 'Reply' : 'You';
     get('.columns .friend').textContent = reply ? 'Invite' : 'Friend';
     const next = get('#forward');

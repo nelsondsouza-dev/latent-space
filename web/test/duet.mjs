@@ -93,6 +93,15 @@ async function play(page, bits) {
   return list;
 }
 try {
+  const literal = await player(`${base}#duet=0`);
+  const label = '<em>word</em>';
+  await literal.locator(`${card} h2`).evaluate((el, text) => {
+    el.textContent = text;
+  }, label);
+  await play(literal, '01011');
+  assert.equal(await literal.locator('#thread b').first().textContent(), label);
+  assert.equal(await literal.locator('#line-words span').first().textContent(), label);
+  await literal.close();
   for (const deck of [0, 1]) {
     const sender = await player(deck ? `${base}#duet=1` : `${base}#w=blue`);
     if (!deck) {
