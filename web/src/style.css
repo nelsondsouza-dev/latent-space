@@ -3,6 +3,7 @@
 @layer app {
   :root {
     --top: calc(var(--bar) + 8px);
+    --rail-height: max(46px, 1.8rem + 4px);
     --side: max(var(--pad), (100vw - 1320px) / 2 + var(--pad));
     --flank: var(--touch);
     --controls: calc(var(--w) + 2 * var(--flank) + var(--touch));
@@ -136,9 +137,13 @@
     outline: none;
   }
 
+  #q::placeholder {
+    font-size: min(var(--type-body), 4.8vw, 20px);
+  }
+
   .invitation {
     position: absolute;
-    top: 100%;
+    top: max(100%, var(--rail-height));
     width: max-content;
     max-width: 96vw;
     text-align: center;
@@ -146,7 +151,10 @@
     transform: translateX(-50%);
     color: var(--sub);
     line-height: 1.3;
-    padding: 12px 4px 0;
+    margin-top: 12px;
+    padding: 0 4px;
+    background: var(--bg);
+    box-shadow: 0 0 8px 4px var(--bg);
     font-size: var(--type-small);
     pointer-events: none;
   }
@@ -236,6 +244,8 @@
   @media (max-height: 550px) {
     .invitation {
       max-width: min(33vw, 54vh);
+      margin-top: 4px;
+      line-height: 1.06;
     }
     .invitation span {
       display: none;
@@ -256,7 +266,7 @@
     --side-x: max(15vw, 50vw - 58vh);
     --top-y: 35vh;
     /* Allow a second caption line on narrow screens with enlarged text. */
-    --legend: calc(var(--top) + var(--rail-height, 46px) + 14px + 4.5rem);
+    --legend: calc(var(--top) + var(--rail-height) + 14px + 4.5rem);
     --bottom-y: 68vh;
   }
   body:is(.cmp, .word, .tracing, :has(#map.open), :has(#fail:not([hidden]))) #landmarks {
@@ -388,7 +398,7 @@
   }
   @media (max-width: 379px) {
     #landmarks {
-      --legend: calc(var(--top) + var(--rail-height, 46px) + 14px + 5.75rem);
+      --legend: calc(var(--top) + var(--rail-height) + 14px + 5.75rem);
     }
     .duet {
       padding-inline: 6px;
@@ -397,6 +407,10 @@
   @media (max-height: 550px) {
     #landmarks {
       --legend: 0px;
+      --top-y: max(calc(var(--top) + var(--rail-height) + 38px), 43vh);
+    }
+    #landmarks button {
+      line-height: 1.05;
     }
   }
   #q.miss {
@@ -412,7 +426,7 @@
     justify-content: space-between;
     gap: var(--gap);
     position: absolute;
-    top: calc(100% + 6px);
+    top: calc(max(100%, var(--rail-height)) + 6px);
     left: 0;
     width: max-content;
     max-width: calc(100vw - 2 * var(--side));
@@ -447,7 +461,7 @@
     place-items: center;
     color: var(--ice);
     width: var(--touch);
-    height: 46px;
+    height: var(--rail-height);
     flex: none;
     cursor: pointer;
     background: none;
@@ -462,11 +476,16 @@
     background: var(--tint);
     box-shadow: inset 0 0 0 1px var(--ice);
   }
+  #model-label {
+    display: block;
+    overflow-wrap: anywhere;
+  }
   #tuning {
+    container: tuning / inline-size;
     margin: 0;
-    inset: calc(var(--top) + 55px) var(--side) auto auto;
+    inset: calc(var(--top) + var(--rail-height) + 9px) var(--side) auto auto;
     width: min(348px, 100vw - 2 * var(--side));
-    max-height: calc(100dvh - var(--top) - 63px);
+    max-height: calc(100dvh - var(--top) - var(--rail-height) - 17px);
     background: var(--paper);
     color: var(--ink);
     border: 1px solid var(--edge);
@@ -537,7 +556,7 @@
   }
   @media (max-width: 379px) {
     :root {
-      --w: 120px;
+      --w: 126px;
     }
     .lookup svg {
       display: none;
@@ -556,7 +575,8 @@
       pointer-events: none;
       color: var(--sub);
       font-size: var(--type-body);
-      top: 11px;
+      top: 50%;
+      transform: translateY(-50%);
       z-index: 2;
     }
     .models:not(:has(.prev[hidden]))::before {
@@ -919,9 +939,10 @@
     z-index: 1;
   }
   #rail {
+    container: rail / size;
     width: var(--w);
     margin-inline: var(--flank);
-    height: 46px;
+    height: var(--rail-height);
     display: flex;
     overflow-x: auto;
     overflow-y: hidden;
@@ -1003,6 +1024,16 @@
     cursor: pointer;
     transition: transform var(--quick) var(--ease-out);
   }
+  @container tuning (width < 16rem) {
+    #depth:not([hidden]) {
+      display: grid;
+      grid-template-columns: 1fr auto;
+    }
+    #layer {
+      grid-area: 2 / 1 / 3 / 3;
+      width: 100%;
+    }
+  }
   #depth button:disabled {
     color: var(--ink-dim);
     cursor: default;
@@ -1010,19 +1041,28 @@
   #depth button:enabled:active {
     transform: var(--press);
   }
-  /* a name is shrunk until it fits the item (about 0.56 em per character), never below 11px; below that it wraps at its hyphens */
   #rail b {
-    font-size: clamp(var(--type-caption), calc((var(--w) - 20px) / (var(--n) * 0.56)), var(--type-ui));
+    font-size: var(--type-ui);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
     font-weight: var(--weight-medium);
-    line-height: 1.3;
+    line-height: 1.05;
     white-space: normal;
     text-wrap: balance;
+  }
+  @container rail (height < calc(2.625rem + 4px)) {
+    #rail b {
+      display: block;
+      white-space: nowrap;
+    }
   }
   /* faint arrows beside the centred model: sideways scrolling is possible. */
   .chev {
     position: absolute;
     top: 0;
-    height: 46px;
+    height: var(--rail-height);
     width: var(--touch);
     padding: 0;
     background: none;
@@ -1075,7 +1115,7 @@
   }
   #rail small {
     font-size: var(--type-caption);
-    line-height: 1.4;
+    line-height: 1.1;
     color: var(--ink-dim);
   }
 
@@ -1720,7 +1760,7 @@
     display: none;
   }
   #word {
-    --start: calc(var(--top) + 56px);
+    --start: calc(var(--top) + var(--rail-height) + 10px);
     --reserve: 24px;
     top: var(--start);
     max-height: calc(100dvh - var(--dock) - var(--start) - var(--reserve));
