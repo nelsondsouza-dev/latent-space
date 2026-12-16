@@ -64,6 +64,16 @@ try {
               );
             });
         }, size);
+        const legend = await page.locator('.invitation').evaluate((el) => {
+          const title = el.querySelector('strong');
+          const box = el.getBoundingClientRect();
+          const clear = [...document.querySelectorAll('#landmarks strong')].every((pin) => {
+            const r = pin.getBoundingClientRect();
+            return !pin.offsetWidth || r.top >= box.bottom || r.right <= box.left || r.left >= box.right;
+          });
+          return [parseFloat(getComputedStyle(title).fontSize), parseFloat(getComputedStyle(el).fontSize), clear, el.scrollWidth <= el.clientWidth + 1];
+        });
+        assert.deepEqual(legend, [(16 * size) / 100, (13 * size) / 100, true, true], `Legend at ${width}px, ${size}%`);
         assert.ok(hits.length >= 2 && hits.every(Boolean), `${width}px at ${size}%: ${hits}`);
       }
     }
