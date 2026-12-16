@@ -192,7 +192,8 @@ small {
   text-align: left;
   color: var(--sub);
   font-size: var(--type-ui);
-  margin-top: 16px;
+  margin: 16px auto 0;
+  width: min(796px, 100% - 32px);
 }
 .method a {
   display: inline;
