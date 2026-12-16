@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { checkFormActions } from './form-actions.mjs';
 import { checkJourneyEvents } from './journey-events.mjs';
 import { checkShareEvents } from './share-events.mjs';
 import { prepare, sampleMap } from './ui-fixtures.mjs';
@@ -339,6 +340,7 @@ try {
       if (!touch) {
         await checkJourneyEvents(context);
         await checkShareEvents(context);
+        await checkFormActions(context);
       }
       await context.close();
     }
