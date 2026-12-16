@@ -2,11 +2,12 @@ import { get } from './research-ui';
 
 // A link carries a deck, then optionally an invitation and a reply. Picks stay out of requests.
 export function duet() {
-  const match = /^#duet=([01])(?:\.([01]{5})(?:\.([01]{5}))?)?$/.exec(location.hash);
+  const match = /^#duet=([0-3])(?:\.([01]{5})(?:\.([01]{5}))?)?$/.exec(location.hash);
   const board = get('#duet');
   board.hidden = !match;
   if (!match) return false;
   const [, deck, friend, reply] = match;
+  board.dataset.deck = deck;
   const cards = [...board.querySelectorAll<HTMLElement>('section')].slice(+deck * 5, +deck * 5 + 5);
   const finish = get('#pairing');
   let picks = reply || '';
@@ -80,7 +81,6 @@ export function duet() {
     }
     copy(share, !!friend);
     copy(next, false);
-    get<HTMLAnchorElement>('#again').href = `#duet=${1 - Number(deck)}`;
   }
   board.querySelectorAll<HTMLButtonElement>('section button').forEach((b, i) => {
     b.onclick = () => {

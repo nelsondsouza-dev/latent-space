@@ -145,11 +145,14 @@
 #pairing {
   margin: 12px auto 0;
 }
+#pairing :is(p, #includes) {
+  margin-block: 8px;
+}
 #pairing h2 {
   font-size: var(--type-result);
 }
 #thread {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 #thread div,
 .columns {
@@ -198,13 +201,13 @@
 #line-words {
   width: min(100%, 360px);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: -12px auto 16px;
   color: var(--sub);
   font-size: var(--type-meta);
   line-height: 1.25;
 }
-@container (width < 17rem) {
+@container (width < 18rem) {
   #line-words {
     display: none;
   }
@@ -220,8 +223,45 @@
 #send-duet:not([hidden]) {
   padding-inline: 20px;
 }
-#again {
-  margin-inline: auto;
+#sets {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: var(--type-ui);
+}
+#sets strong {
+  grid-column: 1 / -1;
+}
+#sets a {
+  flex-direction: column;
+  border-radius: var(--card-radius);
+  padding: 4px;
+}
+#sets svg {
+  width: 100%;
+  max-height: 72px;
+}
+#sets a:is(:hover, :focus-visible) {
+  background: var(--paper);
+}
+#duet[data-deck="0"] #sets a[href="#duet=0"],
+#duet[data-deck="1"] #sets a[href="#duet=1"],
+#duet[data-deck="2"] #sets a[href="#duet=2"],
+#duet[data-deck="3"] #sets a[href="#duet=3"] {
+  display: none;
+}
+@container (width < 18rem) {
+  #sets a {
+    flex-direction: row;
+    grid-column: 1 / -1;
+    gap: 8px;
+  }
+  #sets svg {
+    width: 80px;
+  }
 }
 @container (width < 18rem) {
   #thread div,
@@ -278,11 +318,11 @@
   #line-words {
     margin-top: 0;
     margin-bottom: 8px;
-    width: 200px;
+    width: min(100%, 300px);
     font-size: var(--type-caption);
   }
   #duet-line {
-    height: 32px;
+    height: 48px;
     margin: 0 auto;
   }
   #thread {

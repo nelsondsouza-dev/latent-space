@@ -102,8 +102,8 @@ try {
   assert.equal(await literal.locator('#thread b').first().textContent(), label);
   assert.equal(await literal.locator('#line-words span').first().textContent(), label);
   await literal.close();
-  for (const deck of [0, 1]) {
-    const sender = await player(deck ? `${base}#duet=1` : `${base}#w=blue`);
+  for (const deck of [0, 1, 2, 3]) {
+    const sender = await player(deck ? `${base}#duet=${deck}` : `${base}#w=blue`);
     if (!deck) {
       await sender.locator('#chart button').first().waitFor();
       await sender.locator('.duet-launch').click();
@@ -161,18 +161,29 @@ try {
       await sender.locator('.exit').click();
       await sender.locator('#anchor:text-is("blue")').waitFor();
     }
-    await receipt.locator('#again').click();
+    assert.equal(await receipt.locator('#sets a:visible').count(), 3);
+    assert.equal(await receipt.locator(`#sets a[href="#duet=${deck}"]`).isVisible(), false);
+    await receipt.locator(`#sets a[href="#duet=${(deck + 1) % 4}"]`).click();
     const more = await play(receipt, '10100');
     assert.notEqual(more[0][0], host[0][0]);
     assert.deepEqual(
       await receipt.locator('#thread span:last-child').allTextContents(),
       more.map(([w, p]) => `${count(w, p)}/${tables.length}`),
     );
+    if (!deck) {
+      // Returning to the invitation starts a new reply in the same document.
+      await guest.locator('#sets a:visible').first().tap();
+      await guest.locator(card).waitFor();
+      await guest.goBack();
+      await guest.locator('#duet.invited').waitFor();
+      await play(guest, '01101');
+      assert.equal(await guest.locator('#forward').textContent(), 'Invite another friend');
+    }
     await Promise.all([sender, guest, receipt].map((p) => p.close()));
   }
   assert.deepEqual(leaks, []);
   assert.deepEqual(errors, []);
-  console.log('Both sets, all 20 model counts, correction, fresh invitation, reply and new invite passed.');
+  console.log('Four sets, all 40 model counts, correction, fresh invitation, reply and new invite passed.');
 } finally {
   await browser.close();
 }
