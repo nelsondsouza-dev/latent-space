@@ -169,6 +169,7 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     ask.textContent = pass.textContent = 'Copy quiz';
     for (const button of [ask, pass])
       button.onclick = async function copy() {
+        trackEvent('share_used', { where: 'quiz' });
         try {
           await navigator.clipboard.writeText(text);
           if (button.onclick === copy) button.textContent = 'Copied ✓';
