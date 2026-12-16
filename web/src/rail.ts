@@ -1,5 +1,5 @@
 import { formatParams, type Model } from './data';
-import { wheelPixels } from './dom';
+import { requireEl, wheelPixels } from './dom';
 import { rubberband, unrubberband } from './rubber';
 import { Spring } from './spring';
 
@@ -55,7 +55,6 @@ export class Rail {
       b.type = 'button';
       b.tabIndex = -1;
       const name = Object.assign(document.createElement('b'), { textContent: models[m].name });
-      name.style.setProperty('--n', String(models[m].name.length)); // long names shrink to fit
       const label = document.createElement('span');
       label.append(name, ' ', Object.assign(document.createElement('small'), { textContent: `${models[m].lab} · ${formatParams(models[m].params)}` }));
       b.append(label);
@@ -310,6 +309,7 @@ export class Rail {
   private mark(k: number): void {
     this.userScroll = false;
     this.at = k;
+    requireEl('#model-label').textContent = this.items[k].textContent;
     this.prev.hidden = k <= 0;
     this.next.hidden = k >= this.items.length - 1;
     this.items.forEach((b, j) => {

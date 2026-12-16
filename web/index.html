@@ -99,7 +99,7 @@
         <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="Find a word" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search a word" aria-describedby="miss-note" />
       </label>
       <div class="miss-note" id="miss-note" role="status">No match<button id="sample">Try bank</button></div>
-      <div class="invitation"><span>Explore 30,000 words</span>Word → closest match</div>
+      <div class="invitation"><strong>Each dot is a word</strong><span>Arrows show the model’s closest match</span></div>
     </div>
 
     <section id="trace" hidden aria-label="Trace a sentence">
@@ -139,6 +139,7 @@
       </button>
     </div>
     <div popover id="tuning" aria-label="Model settings">
+      <strong id="model-label"></strong>
       <div id="depth" hidden>
         <output for="layer"></output>
         <input id="layer" type="range" min="0" aria-label="Sampled model layer" />
@@ -151,6 +152,15 @@
     <section id="word" aria-label="Nearest words"></section>
 
     <footer class="bottom">
+      <a class="duet" href="./compare.html#duet=0">
+        <svg aria-hidden="true" width="36" height="28" viewBox="0 0 36 28">
+          <ellipse cx="18" cy="14" rx="17" ry="7" transform="rotate(-22 18 14)" stroke="var(--ice)" fill="none"/>
+          <circle cx="9" cy="18" r="7" fill="var(--ice)"/>
+          <circle cx="25" cy="10" r="9" fill="var(--hot)"/>
+          <path d="M25 3Q25 10 32 10Q25 10 25 17Q25 10 18 10Q25 10 25 3" fill="var(--paper)"/>
+        </svg>
+        <strong>Play Word Duet</strong><span>Five words with a friend</span>
+      </a>
       <div class="info">
         <button id="start-trace" hidden aria-controls="trace">
           <svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true" fill="currentColor">
