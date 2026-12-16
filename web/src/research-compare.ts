@@ -1,3 +1,4 @@
+import { duet } from './duet';
 import { endings, type Finding, type Index, link, pair, type Rows } from './findings';
 import { save } from './notebook';
 import { get, method, name } from './research-ui';
@@ -96,6 +97,7 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     const hash = location.hash;
     const q = new URLSearchParams(hash.slice(1));
     guess.close();
+    if (duet()) return;
     const wordId = words.indexOf(q.get('w')?.trim().toLowerCase() || 'sicily');
     const selected = [q.get('m') || pair[0], q.get('vs') || pair[1]];
     if (!q.get('vs') && selected[0] === selected[1]) selected[1] = pair[0];
@@ -258,6 +260,7 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     const seen = ranks.filter(Boolean).length;
     const first = ranks.filter((r) => r === 1).length;
     const hash = new URL(link(f), location.href).hash;
+    get<HTMLAnchorElement>('#duet .exit').href = hash;
     if (!predict) history.replaceState(null, '', hash);
     status.textContent = inPair ? '' : 'Choose a word in either list to save this comparison.';
     get('#outside').textContent = inPair ? '' : `They share ${sharedCount} of 10. Neither list includes “${f.track}”.`;

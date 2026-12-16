@@ -1,0 +1,13 @@
+<svg aria-hidden="true" viewBox="0 0 300 132" xmlns="http://www.w3.org/2000/svg">
+<circle cx="150" cy="66" r="49" fill="var(--warm)"/>
+<path fill="none" stroke="var(--ice)" stroke-width="1.4" d="M124 54C78 64 44 76 44 85C45 101 255 60 256 46C256 38 227 38 175 46" opacity=".5"/>
+<circle cx="63" cy="74" r="4" fill="var(--ice)"/>
+<circle cx="240" cy="39" r="3" fill="var(--hot)"/>
+<path fill="var(--hot)" d="M82 34q0 9 6 9q-6 0-6 9q0-9-6-9q6 0 6-9Z"/>
+<path fill="var(--ice)" d="M216 78q0 9 6 9q-6 0-6 9q0-9-6-9q6 0 6-9Z"/>
+<path fill="none" stroke="var(--gold)" stroke-width="2" d="M95 66H85M215 66H205M130 18L134 28M170 18L166 28M130 114L134 104M170 114L166 104M99 45L110 50M201 45L190 50M99 87L110 82M201 87L190 82"/>
+<path fill="var(--ice)" d="M110 26Q150 58 190 26Q158 66 190 106Q150 74 110 106Q142 66 110 26Z"/>
+<path fill="var(--hot)" d="M150 5C155 53 166 62 210 66C166 70 155 79 150 127C145 79 134 70 90 66C134 62 145 53 150 5Z"/>
+<path fill="var(--paper)" d="M150 26q0 40 34 40q-34 0-34 40q0-40-34-40q34 0 34-40Z"/>
+<circle cx="150" cy="66" r="6" fill="var(--hot)"/>
+</svg>

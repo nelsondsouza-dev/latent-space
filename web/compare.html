@@ -13,6 +13,31 @@
   </head>
   <body data-page="Compare">
     <template id="site-nav"></template>
+    <!--METHOD-->
+    <div id="duet" hidden>
+      <div class="duet-top"><button id="previous" aria-label="Go back one word">←</button><strong>Word Duet</strong><span id="round"></span></div>
+      <svg id="duet-line" viewBox="0 0 300 48" aria-hidden="true" fill="none">
+        <defs>
+          <marker id="bead" markerWidth="6" markerHeight="6" refX="3" refY="3"><circle cx="3" cy="3" r="2.2" fill="var(--ice)" stroke="var(--paper)" stroke-width=".6"/></marker>
+          <marker id="bead-two" markerWidth="6" markerHeight="6" refX="3" refY="3"><path d="M3 .5 5.5 3 3 5.5 .5 3Z" fill="var(--hot)" stroke="var(--paper)" stroke-width=".5"/></marker>
+        </defs>
+        <path stroke="var(--line)" stroke-dasharray="2 4" d="M8 24H292"/>
+        <polyline stroke="var(--ice)" marker-mid="url(#bead)" stroke-width="3"/>
+        <polyline stroke="var(--hot)" marker-mid="url(#bead-two)" stroke-width="2" stroke-dasharray="4 4"/>
+      </svg>
+      <!--DUET-->
+      <div id="pairing" hidden>
+        <h2 tabindex="-1"></h2>
+        <p class="solo">Models listing your pick among the ten nearest words</p>
+        <div class="columns"><small>Word</small><small id="mine">You</small><small class="solo">Models</small><small class="friend">Friend</small></div>
+        <div id="thread"><!--DUET_ROWS--></div>
+        <button id="invite" aria-live="polite"></button>
+        <small id="includes"><span class="solo">The link includes your picks. Friends answer before seeing them.</span><span class="friend">The result link includes both sets of picks.</span></small>
+        <button id="forward" hidden aria-live="polite">Copy a new invite</button><a id="again">Try five more →</a>
+      </div>
+      <small class="duet-note"><span>Pick five, then compare with a friend.</span><span>Your friend has picked. You’ll see both sets at the end.</span></small>
+      <a class="exit" href="#w=sicily">Back to Compare</a>
+    </div>
     <main>
       <div id="unavailable" role="alert">Opening Compare…</div>
       <section id="question" hidden>
@@ -31,6 +56,7 @@
       <div id="chart"></div>
       </div>
       <small>Lines connect matches. Select a word to see its ranks.</small>
+      <a href="#duet=0" class="duet-launch"><b>Word Duet</b> Think alike? Try five words <span>→</span></a>
       <details id="all"><summary>See all models</summary><div></div></details>
       <div class="actions"><button id="save" class="solid">Save to my notebook</button><button id="copy">Copy finding link</button></div>
       <div role="status"></div></div>

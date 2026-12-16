@@ -1,3 +1,4 @@
+@import "./duet.css";
 body {
   min-height: 100dvh;
   padding-bottom: calc(64px + var(--dock));
