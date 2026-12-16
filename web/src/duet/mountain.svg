@@ -1,0 +1,14 @@
+<svg aria-hidden="true" viewBox="0 0 300 132" xmlns="http://www.w3.org/2000/svg">
+<circle cx="150" cy="66" r="51" fill="var(--tint)"/>
+<path fill="none" stroke="var(--ice)" stroke-width="1.4" d="M149 34Q42 45 42 58C42 76 261 55 257 34Q252 20 160 26" opacity=".5"/>
+<circle cx="60" cy="64" r="4" fill="var(--hot)"/>
+<circle cx="240" cy="26" r="3" fill="var(--ice)"/>
+<path fill="var(--ice)" d="M89 19q0 9 6 9q-6 0-6 9q0-9-6-9q6 0 6-9Z"/>
+<path fill="var(--hot)" d="M223 57q0 10 7 10q-7 0-7 10q0-10-7-10q7 0 7-10Z"/>
+<path fill="var(--hot)" d="M147 42V10Q157 16 175 10L166 19L175 25Q158 30 150 26V42Z"/>
+<path fill="var(--ice)" d="M76 105L118 64L125 66L148 31L166 58L174 55L190 75L194 74L223 105Z"/>
+<path fill="var(--paper)" d="M116 82L148 37L174 78L151 60L144 70L140 62Z"/>
+<path fill="none" stroke="var(--paper)" stroke-width="1.8" d="M98 100L119 71L105 98M203 99L176 65L185 87M120 100L139 73L132 99M156 74L170 99"/>
+<path fill="none" stroke="var(--ice)" stroke-width="1.8" d="M112 111H184M130 117H161"/>
+<circle cx="199" cy="42" r="3" fill="var(--hot)"/>
+</svg>

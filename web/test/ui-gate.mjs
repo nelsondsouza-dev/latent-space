@@ -110,6 +110,47 @@ async function checkFinishActions(page) {
   await page.setViewportSize(original);
 }
 
+// A dense patch makes the old fixed-height placement overlap at large text sizes.
+// Keep the same geometry with the synthetic CI vocabulary and the published data.
+async function checkLabelOverlap(context) {
+  const page = await context.newPage();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { models } = JSON.parse(readFileSync('dist/data/models.json', 'utf8'));
+  const vocab = JSON.parse(readFileSync('dist/data/words.json', 'utf8'));
+  vocab.words = ['snow', 'bank', 'milk', 'ice', 'loan', 'cream', 'cold', 'river', 'white', 'blue', 'hot', 'sky', 'rain'];
+  vocab.category.length = vocab.senses.length = vocab.words.length;
+  const points = new Int16Array(vocab.words.length * 3);
+  const rows = new Uint16Array(vocab.words.length * 10);
+  for (let i = 0; i < vocab.words.length; i++) {
+    points[i * 3] = i * 30;
+    rows.set([3, 4, 5, 6, 7, 8, 9, 10, 11, 12], i * 10);
+  }
+  await page.route('**/data/words.json', (r) => r.fulfill({ json: vocab }));
+  await page.route(`**/data/${models[0].file}`, (r) => r.fulfill({ body: Buffer.from(points.buffer) }));
+  await page.route(`**/data/${models[0].nn}`, (r) => r.fulfill({ body: Buffer.from(rows.buffer) }));
+  await page.goto('/?webgl');
+  await page.locator('body.ready').waitFor();
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  for (const word of vocab.words.slice(0, 3)) {
+    await page.locator('#q').fill(word);
+    const focus = page.locator('.label.focus.on').filter({ hasText: word });
+    await focus.waitFor();
+    await page.locator('.label.near.on:visible').first().waitFor();
+    await settle(page);
+    const covered = await focus.evaluate((el) => {
+      const a = el.getBoundingClientRect();
+      return [...document.querySelectorAll('.label.near.on')].some((label) => {
+        const b = label.getBoundingClientRect();
+        return getComputedStyle(label).visibility === 'visible' && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      });
+    });
+    assert.equal(covered, false, `A neighbour covers ${word} at double text size`);
+  }
+  await page.close();
+}
+
 async function checkMapRecovery(page) {
   const painted = () =>
     page.waitForFunction(() => {
@@ -150,6 +191,18 @@ async function exercise(page, path) {
     await page.locator('#q').fill('zzqqzz');
     await page.keyboard.press('Enter');
     await page.locator('#miss-note').waitFor();
+    const viewport = page.viewportSize();
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+      });
+      const rail = await page.locator('#rail').boundingBox();
+      const note = await page.locator('#miss-note').boundingBox();
+      assert.ok(note.y >= rail.y + rail.height, `Search feedback overlaps the model picker at ${width}px, 200%`);
+    }
+    await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+    await page.setViewportSize(viewport);
     await page.locator('#q').fill('');
     await page.locator('#miss-note').waitFor({ state: 'hidden' });
   } else if (path.startsWith('journey')) {
@@ -280,6 +333,7 @@ try {
       await context.route('**/*', (route) => (new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort()));
       if (touch) await verifyDetectors(context);
       await prepare(context);
+      if (touch) await checkLabelOverlap(context);
       for (const [path, ready] of routes) await check(context, path, ready, sizes, touch, baseURL);
       if (!touch) await checkJourneyEvents(context);
       await context.close();

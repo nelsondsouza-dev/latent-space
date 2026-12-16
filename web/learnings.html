@@ -13,6 +13,76 @@
   <body data-page="Learnings">
     <template id="site-nav"></template>
     <main><p role="status">Opening Learnings…</p></main>
+    <template id="lesson">
+      <h1>Spelling or meaning?</h1>
+      <p id="missing-view" role="status" hidden>This view isn’t available in this edition. <a href="./learnings.html">Open the current study</a></p>
+      <article id="puzzle">
+        <section id="lens">
+          <p>Which word comes closest at each layer?</p>
+          <div class="choices" id="words" role="group" aria-label="Choose a word"></div>
+          <div id="readout"></div>
+          <figure id="trace">
+            <figcaption>Neighbours ending in <mark>ly</mark> · out of ten</figcaption>
+            <div id="plot" aria-hidden="true">
+              <svg viewBox="0 0 100 10" preserveAspectRatio="none">
+                <polyline></polyline><polyline></polyline>
+              </svg>
+              <i></i><i></i><span></span>
+            </div>
+            <input type="range" id="scrub" min="0" step="1" value="3" aria-label="Layer sample, nearest words and counts ending in ly" aria-describedby="sampling">
+            <div class="axis"><span>First layer</span><b>Drag to explore</b><span>Last layer</span></div>
+          </figure>
+          <p id="sampling">The stops follow each model’s sampled layers in order. At layer zero, words can tie.</p>
+          <details id="proof"><summary>See all 20 neighbours</summary><div></div></details>
+          <button id="copy-step" aria-live="polite">Copy this view</button>
+          <a href="#fields" hidden>More studies ↓</a>
+        </section>
+        <div id="intro" aria-live="polite">
+          <h2><span></span> at the default layers</h2>
+          <p>Compare the same <span id="word-count"></span> words across <span id="model-count"></span> models. Each model has its own default layer.</p>
+        </div>
+        <div id="pair"></div>
+        <div id="takeaway"></div>
+        <figure id="range">
+          <figcaption id="typical"></figcaption>
+          <div id="threshold" class="choices" role="group" aria-label="Minimum number of neighbours ending in ly">Count models with at least this many “ly” endings in their top ten <span></span></div>
+          <div id="survey" aria-live="polite" aria-atomic="true"></div>
+        </figure>
+        <div class="actions">
+          <a class="solid" id="compare">Compare default lists →</a>
+          <button id="investigate" aria-expanded="false" aria-controls="study"></button>
+        </div>
+        <section id="study" hidden>
+          <h2>How do the models differ?</h2>
+          <p>We checked every word ending in “ly” whose primary WordNet tag here is a noun.</p>
+          <p id="totals"></p>
+          <details>
+            <summary>Check every word</summary>
+            <p>For each word, compare the number of “ly” endings in two top tens. A tick marks a list that meets the cutoff. The last column counts all models that qualify.</p>
+            <div id="nouns"></div>
+          </details>
+          <h2>Inspect individual layers</h2>
+          <p>Each layer is a step in processing the word. Choose any two samples to see their full lists.</p>
+          <div id="layers"></div>
+          <details>
+            <summary>What could explain this?</summary>
+            <p>A shared ending might bring words closer. It might also reflect how a model splits text into tokens. A word like “Italy” shares both spelling and geography with “Sicily”.</p>
+            <p>We picked the cutoff after noticing the pattern. Tags are imperfect, and this is one sentence template. A stronger test would fix a cutoff first, match words by length and frequency, then repeat in different sentences.</p>
+          </details>
+        </section>
+      </article>
+      <section id="directions">
+        <h2>Does it go both ways?</h2>
+        <p>Counts show how many models put the second word in the first word’s top ten. Two words have the same similarity in either direction. Each competes with a different set of neighbours for ten places.</p>
+      </section>
+      <section id="community">
+        <h2>From readers</h2>
+        <p>Found a pattern or a counterexample? Save it in Compare and propose it from your notebook. Reviewed findings appear here.</p>
+        <a href="./compare.html">Explore a word →</a>
+      </section>
+      <section id="notebook"></section>
+    </template>
+    <!--METHOD-->
     <!--FIELD_STUDIES-->
     <noscript>Enable JavaScript to load the word lists.</noscript>
   </body>

@@ -218,6 +218,11 @@ async function main(): Promise<void> {
     search.show(w);
     focus.focusWord(w);
   };
+  requireEl('#sample').onclick = (event) => {
+    input.value = 'bank';
+    search.run(input.value);
+    if (!event.detail) input.select();
+  };
   const hover = new Hover(space, cloud, orbit, labels, (w) => {
     if (document.body.classList.contains('tracing')) labels.setHover(w);
     else chooseWord(w);
@@ -385,7 +390,7 @@ async function main(): Promise<void> {
   // idle turn is still running, so an untouched link keeps its slow turn.
   let urlTimer = 0;
   function scheduleUrl(): void {
-    lists.href = `./compare.html?m=${models.models[current].id}&vs=${models.models[partnerOf()]?.id ?? ''}&w=${words.words[focus.idx] ?? ''}`;
+    lists.href = `./compare.html#m=${models.models[current].id}&vs=${models.models[partnerOf()]?.id ?? ''}&w=${words.words[focus.idx] ?? ''}`;
     clearTimeout(urlTimer);
     urlTimer = window.setTimeout(() => {
       const p = partnerOf();

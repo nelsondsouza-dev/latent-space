@@ -1,0 +1,15 @@
+<svg aria-hidden="true" viewBox="0 0 300 132" xmlns="http://www.w3.org/2000/svg">
+<circle cx="150" cy="66" r="51" fill="var(--warm)"/>
+<path fill="none" stroke="var(--ice)" stroke-width="1.4" d="M145 46C103 36 45 31 43 45C39 64 246 107 256 84Q261 72 191 56" opacity=".5"/>
+<circle cx="61" cy="37" r="4" fill="var(--hot)"/>
+<circle cx="236" cy="69" r="3" fill="var(--ice)"/>
+<path fill="var(--ice)" d="M76 61q0 10 7 10q-7 0-7 10q0-10-7-10q7 0 7-10Z"/>
+<path fill="var(--hot)" d="M213 16q0 10 7 10q-7 0-7 10q0-10-7-10q7 0 7-10Z"/>
+<path fill="var(--hot)" d="M105 86L126 31L147 85L170 25L195 87Z"/>
+<path fill="var(--ice)" d="M87 99L101 76H94L107 56H102L113 34L124 56H119L132 76H125L141 105Q115 108 87 99Z"/>
+<path fill="var(--ice)" d="M116 89L132 63H125L139 41H132L149 10L166 41H159L173 63H166L192 104Q167 114 128 105Z"/>
+<path fill="var(--paper)" d="M111 105C118 90 172 88 147 73C184 88 129 95 142 112Z"/>
+<path fill="var(--ice)" d="M163 103L180 76H173L186 58H180L193 37L207 59H200L214 78H206L216 96Q190 104 163 103Z" stroke="var(--paper)" stroke-width="3"/>
+<path fill="none" stroke="var(--paper)" stroke-width="1.8" d="M113 90V56M104 69L113 78L122 69M149 68V34M138 50L149 61L160 51M193 95V58M184 70L193 79L201 71M113 34L124 56H119L132 76H125L131 87"/>
+<circle cx="99" cy="26" r="3" fill="var(--hot)"/>
+</svg>

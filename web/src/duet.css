@@ -1,0 +1,347 @@
+/* Word Duet */
+#duet:not([hidden]) ~ main,
+.invited .duet-note span:first-child,
+#duet:not(.invited) .duet-note span:last-child,
+#pairing:not([hidden]) ~ .duet-note,
+#pairing:not(.friends) .friend,
+.friends .solo {
+  display: none;
+}
+.duet-launch {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 16px;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  font-size: var(--type-ui);
+  text-wrap: balance;
+}
+.duet-launch b {
+  color: var(--hot);
+}
+.duet-launch span {
+  font-size: var(--type-heading);
+}
+#duet {
+  width: min(100% - 24px, 32rem);
+  margin: clamp(8px, 2vh, 32px) auto 0;
+  text-align: center;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.duet-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: var(--touch);
+  border-bottom: 1px solid var(--line);
+  margin: 0 8px;
+}
+.duet-top strong {
+  grid-column: 2;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  font-size: var(--type-small);
+}
+#round {
+  white-space: nowrap;
+  justify-self: end;
+  font-size: var(--type-ui);
+}
+#previous {
+  justify-self: start;
+  font-size: var(--type-heading);
+  min-width: var(--touch);
+}
+#duet section {
+  padding: clamp(12px, 4vh, 32px) 0 24px;
+}
+#duet section svg {
+  display: block;
+  margin: auto;
+  width: 100%;
+  max-height: min(25svh, 218px);
+}
+#duet-line {
+  display: block;
+  width: min(100%, 360px);
+  height: 52px;
+  margin: 8px auto 0;
+}
+#pairing p {
+  margin: 8px 0;
+  font-size: var(--type-ui);
+}
+#duet:has(#pairing[hidden]) #duet-line {
+  height: 36px;
+  margin-bottom: -12px;
+}
+.friends #mine {
+  color: var(--ice);
+}
+.columns .friend {
+  color: var(--hot);
+}
+#duet h2 {
+  font:
+    normal var(--type-display) / 1.1 Georgia,
+    "DejaVu Serif",
+    serif;
+  text-wrap: balance;
+  outline: none;
+}
+#duet section h2 {
+  font-size: clamp(2rem, 19cqi, 5.5rem);
+  margin-top: 12px;
+}
+#duet p {
+  margin: 12px 0 24px;
+  text-wrap: balance;
+}
+#duet section div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 12px;
+}
+#duet section button {
+  --tone: var(--ice);
+  --fill: var(--tint);
+  border: 1px solid;
+  border-radius: var(--dialog-radius);
+  color: var(--tone);
+  background: var(--fill);
+  font-size: var(--type-heading);
+  letter-spacing: -0.02em;
+  padding: 16px 4px;
+  box-shadow: 0 4px var(--tone);
+  min-height: clamp(56px, 10svh, 84px);
+}
+#duet section button + button {
+  --tone: var(--gold);
+  --fill: var(--warm);
+}
+#duet section button:active {
+  box-shadow: none;
+  transform: var(--press);
+}
+#duet small {
+  font-size: var(--type-ui);
+  text-wrap: balance;
+}
+.duet-note,
+#includes:not([hidden]) {
+  display: block;
+  margin: 8px auto;
+  max-width: 42ch;
+}
+#duet .exit {
+  color: var(--sub);
+  font-weight: var(--weight-normal);
+  font-size: var(--type-ui);
+}
+#pairing {
+  margin: 12px auto 0;
+}
+#pairing :is(p, #includes) {
+  margin-block: 8px;
+}
+#pairing h2 {
+  font-size: var(--type-result);
+}
+#thread {
+  margin-bottom: 12px;
+}
+#thread div,
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 24px 1.25fr;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+  gap: 4px;
+  line-height: 1.2;
+}
+.columns {
+  margin-top: 4px;
+}
+.columns small:first-child,
+#thread b {
+  text-align: left;
+  padding-left: 4px;
+}
+.columns .friend,
+.columns .solo {
+  grid-column: 4;
+}
+#thread span:nth-child(2) {
+  color: var(--ice);
+}
+#thread span {
+  font-weight: var(--weight-strong);
+}
+.friends #thread span:last-child {
+  color: var(--hot);
+}
+#thread i::before {
+  content: "→";
+  font-style: normal;
+}
+.friends #thread i::before {
+  content: "≠";
+}
+.friends #thread .together i::before {
+  content: "=";
+}
+.together {
+  background: var(--tint);
+}
+#line-words {
+  width: min(100%, 360px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: -12px auto 16px;
+  color: var(--sub);
+  font-size: var(--type-meta);
+  line-height: 1.25;
+}
+@container (width < 18rem) {
+  #line-words {
+    display: none;
+  }
+}
+#send-duet:not([hidden]),
+#send-duet[hidden] + #invite {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 12px 32px;
+  min-height: 52px;
+  border-radius: var(--pill);
+}
+#send-duet:not([hidden]) {
+  padding-inline: 20px;
+}
+#sets {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: var(--type-ui);
+}
+#sets strong {
+  grid-column: 1 / -1;
+}
+#sets a {
+  flex-direction: column;
+  border-radius: var(--card-radius);
+  padding: 4px;
+}
+#sets svg {
+  width: 100%;
+  max-height: 72px;
+}
+#sets a:is(:hover, :focus-visible) {
+  background: var(--paper);
+}
+#duet[data-deck="0"] #sets a[href="#duet=0"],
+#duet[data-deck="1"] #sets a[href="#duet=1"],
+#duet[data-deck="2"] #sets a[href="#duet=2"],
+#duet[data-deck="3"] #sets a[href="#duet=3"] {
+  display: none;
+}
+@container (width < 18rem) {
+  #sets a {
+    flex-direction: row;
+    grid-column: 1 / -1;
+    gap: 8px;
+  }
+  #sets svg {
+    width: 80px;
+  }
+}
+@container (width < 18rem) {
+  #thread div,
+  .columns {
+    grid-template-columns: 1fr 24px 1fr;
+    padding: 8px 0;
+  }
+  #thread b,
+  .columns small:first-child {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+  .columns small:first-child {
+    display: none;
+  }
+  .columns .friend,
+  .columns .solo {
+    grid-column: 3;
+  }
+  .duet-top strong {
+    font-size: var(--type-caption);
+    letter-spacing: normal;
+  }
+  #round {
+    font-size: var(--type-caption);
+  }
+  #thread span {
+    font-size: var(--type-ui);
+  }
+}
+@media (max-height: 665px) {
+  #duet {
+    margin-top: 4px;
+  }
+  #duet section {
+    padding: 8px 0 12px;
+  }
+  #duet section svg {
+    max-height: 17svh;
+  }
+  #duet section h2 {
+    margin: 0;
+    font-size: var(--type-display);
+  }
+  #duet p {
+    margin: 8px 0 12px;
+  }
+  #duet .duet-note {
+    margin: 0 auto;
+  }
+  #pairing {
+    margin: 8px auto 0;
+  }
+  #line-words {
+    margin-top: 0;
+    margin-bottom: 8px;
+    width: min(100%, 300px);
+    font-size: var(--type-caption);
+  }
+  #duet-line {
+    height: 48px;
+    margin: 0 auto;
+  }
+  #thread {
+    margin-bottom: 12px;
+  }
+  #thread div,
+  .columns {
+    min-height: 32px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #duet section svg,
+  #duet section h2,
+  #pairing {
+    animation: appear 200ms var(--ease-out);
+  }
+}
+@media (hover: hover) {
+  #duet section button:hover {
+    background: var(--paper);
+  }
+}

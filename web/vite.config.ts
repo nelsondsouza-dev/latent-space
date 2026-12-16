@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { marked } from 'marked';
 import { defineConfig, type Plugin } from 'vite';
+import { duetCards } from './scripts/duet';
 import { fieldStudies } from './scripts/field-studies';
+import type { Model, Models } from './src/data';
 import { NN } from './src/validate';
 
 // Where the support link in the About panel points.
@@ -20,7 +22,7 @@ function pageFromData(dataDir: string): Plugin {
   return {
     name: 'page-from-data',
     transformIndexHtml(html, ctx) {
-      const { models } = JSON.parse(readFileSync(`${dataDir}/models.json`, 'utf8')) as { models: { name: string; lab: string; file: string; nn: string }[] };
+      const { models }: Models = JSON.parse(readFileSync(`${dataDir}/models.json`, 'utf8'));
       const list = models.map((m) => `<li>${escapeHtml(m.name)} (${escapeHtml(m.lab)})</li>`).join('');
       const support = `<p class="support"><a href="${escapeHtml(KOFI_URL)}" target="_blank" rel="noopener">If you find this useful, you can support it</a></p>`;
       const preload = [`models.json`, `words.json`, models[0].file]
@@ -38,6 +40,9 @@ function pageFromData(dataDir: string): Plugin {
           )
           // Only the checked-in guide is rendered. Trace input stays plain text in the browser.
           .replace(/<template id="site-nav">([\s\S]*?)<\/template>/, (_, tool: string) => nav.replace('<!--PAGE_TOOL-->', () => tool))
+          .replace('<!--DUET_ROWS-->', '<div><b></b><span></span><i aria-hidden="true"></i><span></span></div>'.repeat(5))
+          .replace('<!--DUET-->', () => duetCards(dataDir, models))
+          .replace('<!--METHOD-->', () => readFileSync(new URL('./src/method.html', import.meta.url), 'utf8'))
           .replace('<!--TRACE_GUIDE-->', () => marked.parse(readFileSync(new URL('./src/trace-guide.md', import.meta.url), 'utf8'), { async: false }))
           .replace('<!--FIELD_STUDIES-->', () => fieldStudies(escapeHtml))
           .replace('<!--MODEL_COUNT-->', String(models.length))
@@ -51,21 +56,25 @@ function pageFromData(dataDir: string): Plugin {
   };
 }
 
-// Four rows from the same tables as the word card. Changing models needs no extra fetch.
-function landmarks(dir: string, models: { nn: string }[]) {
+// Include the opening model's four rows and their next choices while keeping other models to one caption.
+function landmarks(dir: string, models: Model[]) {
   const { words }: { words: string[] } = JSON.parse(readFileSync(`${dir}/words.json`, 'utf8'));
   const anchors = ['time', 'right', 'python', 'queen'].filter((w) => words.includes(w));
   if (!anchors.length) return '';
   const ids = anchors.map((w) => words.indexOf(w));
-  const nearest = models.map(({ nn }) => {
-    const table = readFileSync(`${dir}/${nn}`);
+  const first = readFileSync(`${dir}/${models[0].nn}`);
+  const row = (id: number) => Array.from({ length: NN }, (_, k) => first.readUInt16LE((id * NN + k) * 2));
+  const nearest = models.map(({ nn }, i) => {
+    const table = i === 0 ? first : readFileSync(`${dir}/${nn}`);
     return ids.map((id) => escapeHtml(words[table.readUInt16LE(id * NN * 2)]));
   });
+  const source = escapeHtml(`${models[0].nn}:${models[0].layer}`);
   return anchors
-    .map(
-      (w, i) =>
-        `<button value="${ids[i]}" data-matches="${nearest.map((row) => row[i]).join(' ')}"><i aria-hidden="true"></i><strong><b>${w}</b><span></span></strong></button>`,
-    )
+    .map((w, i) => {
+      const matches = nearest.map((model) => model[i]).join(' ');
+      const rows = [ids[i], ...row(ids[i])].map((id) => `data-row-${id}="${row(id).join(' ')}"`).join(' ');
+      return `<button value="${ids[i]}" data-matches="${matches}" data-source="${source}" ${rows}><i aria-hidden="true"></i><strong><b>${w}</b><span></span></strong></button>`;
+    })
     .join('');
 }
 
