@@ -34,6 +34,7 @@ function pageFromData(dataDir: string): Plugin {
           .replace('</head>', () => `<script>${readFileSync(new URL('./theme-init.js', import.meta.url), 'utf8').trim()}</script></head>`)
           // Only the checked-in guide is rendered. Trace input stays plain text in the browser.
           .replace(/<template id="site-nav">([\s\S]*?)<\/template>/, (_, tool: string) => nav.replace('<!--PAGE_TOOL-->', () => tool))
+          .replace('<!--DUET_ROWS-->', '<div><b></b><span></span><i aria-hidden="true"></i><span></span></div>'.repeat(5))
           .replace('<!--DUET-->', () => duetCards(dataDir, models))
           .replace('<!--METHOD-->', () => readFileSync(new URL('./src/method.html', import.meta.url), 'utf8'))
           .replace('<!--TRACE_GUIDE-->', () => marked.parse(readFileSync(new URL('./src/trace-guide.md', import.meta.url), 'utf8'), { async: false }))
