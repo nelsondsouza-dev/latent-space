@@ -1,6 +1,7 @@
 [tool.poetry]
 name = "latent-space-pipeline"
 version = "0.1.0"
+license = "Apache-2.0"
 description = "Extract word activations from open-weight LMs and write the Latent Space data files"
 package-mode = false
 
