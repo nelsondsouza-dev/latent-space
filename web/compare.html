@@ -55,7 +55,7 @@
       <button class="winner"></button>
       <button class="winner"></button>
       </div>
-      <form id="search" hidden><input type="search" autocomplete="off" aria-label="Search for a word" placeholder="Type a word" spellcheck="false"><div id="matches"></div></form>
+      <form id="search" action="/" hidden><input type="search" autocomplete="off" aria-label="Search for a word" placeholder="Type a word" spellcheck="false"><div id="matches"></div></form>
       <div class="summary"><p id="overlap" aria-live="polite"></p><p id="outside" role="note"></p><div><button id="ask" aria-live="polite">Copy quiz</button><a id="another"></a></div></div>
       </section>
       <div id="lists" hidden>
@@ -70,7 +70,7 @@
       <div role="status"></div></div>
     </main>
     <dialog id="guess" aria-labelledby="predict">
-      <form method="dialog">
+      <form method="dialog" action="/">
         <p tabindex="-1" autofocus>Closest to</p>
         <strong id="subject"></strong>
         <svg aria-hidden="true" viewBox="0 0 300 44" fill="none" stroke="currentColor" stroke-width="2">

@@ -232,7 +232,7 @@
     <ol id="leaders" aria-label="Top five scores"></ol>
     <a id="view-board" href="./leaderboard.html">View leaderboard →</a>
     <button id="edit-player" hidden>Edit or remove score</button>
-    <form id="rank-form" novalidate>
+    <form id="rank-form" action="/" novalidate>
       <label for="nickname">Username <span>(optional)</span></label>
       <input id="nickname" type="text" maxlength="16" placeholder="Anonymous" aria-describedby="rank-help" autocomplete="off" autocapitalize="off" spellcheck="false" />
       <p id="rank-help">We check your route. Your best score and chosen name are public until midnight UTC. Leave blank to stay anonymous.</p>
@@ -243,7 +243,7 @@
     </form>
   </dialog>
   <dialog id="postcard" aria-label="Share your constellation">
-    <form method="dialog">
+    <form method="dialog" action="/">
       <canvas width="1200" height="900" role="img"></canvas>
       <p>Send the card with your challenge link. Your route stays secret.</p>
       <p>Image unavailable. You can still copy the challenge.</p>
@@ -256,7 +256,7 @@
     </form>
   </dialog>
   <dialog id="solution" aria-labelledby="solution-title">
-    <form method="dialog">
+    <form method="dialog" action="/">
       <h2 id="solution-title">A shortest path</h2>
       <div id="route-body" tabindex="0" role="region" aria-labelledby="solution-title">
         <p id="optimal"></p>
@@ -266,7 +266,7 @@
     </form>
   </dialog>
   <dialog id="rules">
-    <form method="dialog">
+    <form method="dialog" action="/">
       <h2>How to play</h2>
       <p>Start at the blue word. Reach the gold word in as few hops as you can.</p>
       <p>Pick a word to move there. The model gives you up to ten new neighbours each time. Links go one way, so use Undo to go back.</p>
@@ -280,7 +280,7 @@
     </form>
   </dialog>
   <dialog id="copy">
-    <form method="dialog">
+    <form method="dialog" action="/">
       <h2>Challenge a friend</h2>
       <textarea aria-label="Challenge text and link" readonly rows="5"></textarea>
       <button>Close</button>
