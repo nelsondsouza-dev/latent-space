@@ -249,6 +249,12 @@ svg:where(:not(.site-bar svg)) {
 #loading {
   margin: auto;
   text-align: center;
+  padding-inline: 16px;
+}
+#loading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
 }
 #loading a,
 #rematch,
@@ -519,7 +525,33 @@ main:has(#board:not([hidden])) h1 {
   padding: 4px 12px;
   overflow-wrap: anywhere;
 }
-#options small {
+.rank-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch);
+  cursor: pointer;
+  font-weight: var(--weight-strong);
+}
+#show-ranks {
+  accent-color: var(--ice);
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+body:has(#show-ranks:checked) #options button::before {
+  content: attr(data-rank);
+}
+body:not(:has(#show-ranks:checked)) #options button {
+  grid-template-columns: minmax(0, 1fr);
+}
+.rank-note {
+  display: block;
+}
+body:not(:has(#show-ranks:checked)) .rank-note {
+  display: none;
+}
+#options button::before {
   order: 1;
   display: grid;
   place-items: center;
@@ -535,7 +567,7 @@ main:has(#board:not([hidden])) h1 {
 #options button:nth-child(even) {
   grid-template-columns: auto minmax(0, 1fr);
 }
-#options button:nth-child(even) small {
+#options button:nth-child(even)::before {
   order: 0;
 }
 #options button[data-long] {
@@ -552,8 +584,8 @@ main:has(#board:not([hidden])) h1 {
   background: var(--ice);
   color: #0e1d36;
 }
-#options .suggested small,
-#options .goal small {
+#options .suggested::before,
+#options .goal::before {
   background: none;
   color: inherit;
 }
@@ -583,7 +615,7 @@ main:has(#board:not([hidden])) h1 {
     gap: 4px;
     font-size: var(--type-ui);
   }
-  #options small {
+  #options button::before {
     width: 2em;
     height: 2em;
     font-size: var(--type-meta);
@@ -699,7 +731,7 @@ main:has(#board:not([hidden])) h1 {
     min-height: max(var(--touch), 2em);
     border-radius: var(--radius);
   }
-  #options small {
+  #options button::before {
     font-size: var(--type-meta);
     width: 2em;
     height: 2em;
@@ -710,7 +742,7 @@ main:has(#board:not([hidden])) h1 {
     flex-direction: column;
     gap: 0;
   }
-  #options button[data-long] small {
+  #options button[data-long]::before {
     order: 0;
     border: none;
     background: none;
@@ -788,6 +820,13 @@ main:has(#board:not([hidden])) h1 {
   }
 }
 /* Keep the clue and the goal together when the brief is narrow. */
+@container brief (width < 15rem) {
+  @media (max-width: 567px) {
+    .rank-note {
+      min-height: 2lh;
+    }
+  }
+}
 @container brief (width < 17rem) {
   #instruction strong {
     font-size: var(--type-small);
@@ -806,7 +845,7 @@ main:has(#board:not([hidden])) h1 {
     min-height: var(--touch);
     box-shadow: none;
   }
-  #options small {
+  #options button::before {
     font-size: var(--type-caption);
     width: 1.75em;
     height: 1.75em;
@@ -908,11 +947,92 @@ dialog button {
   display: inline-grid;
   color: var(--gold);
 }
-#share span {
+#share > span {
   grid-area: 1 / 1;
 }
-#share span:has(+ :not(:empty)) {
+#share > span:has(+ :not(:empty)) {
   visibility: hidden;
+}
+#share span span + span,
+#game:has(#race:not([hidden])) #finish #share span span:first-child,
+#postcard:has(#save[hidden]) canvas + p,
+#postcard:has(#save:not([hidden])) p + p {
+  display: none;
+}
+#game:has(#race:not([hidden])) #finish #share span span + span {
+  display: inline;
+}
+#finish #share {
+  box-shadow: inset 0 0 0 1px var(--edge);
+  justify-self: center;
+  max-width: 100%;
+  padding: 4px 24px;
+  margin-top: var(--gap);
+  border-radius: var(--pill);
+  background: var(--prize);
+  color: #102038;
+  font-size: var(--type-ui);
+  font-weight: var(--weight-strong);
+}
+#race {
+  width: min(100%, 22rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: var(--type-ui);
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0;
+  flex-wrap: wrap;
+}
+#race span {
+  overflow-wrap: anywhere;
+}
+#race #theirs {
+  color: var(--gold);
+}
+#race #mine {
+  color: var(--ice);
+}
+#race i {
+  flex: 1;
+  min-width: 24px;
+  position: relative;
+  height: 2px;
+  --scale: max(1, var(--pace));
+  --used: calc(100% * var(--pace) / var(--scale));
+  background: linear-gradient(to right, var(--ice) var(--used), var(--edge) 0);
+  margin: 0 4px;
+}
+#race i::before,
+#race i::after {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+#race i::before {
+  content: "✦";
+  left: calc(100% / var(--scale));
+  color: var(--gold);
+  font-size: var(--type-heading);
+}
+#race i::after {
+  content: "";
+  left: var(--used);
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--ice);
+  border-radius: 50%;
+  background: var(--bg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #race i::after {
+    transition: left var(--quick) var(--ease-out);
+  }
+}
+#game:has(#finish:not([hidden])) #advance {
+  background: transparent;
+  color: var(--gold);
 }
 #score {
   border-radius: var(--pill);
@@ -1408,9 +1528,6 @@ textarea {
   #finish:not([hidden]) ~ .trail {
     font-size: var(--type-small);
   }
-  #finish:not(.shortest) ~ .trail #score b {
-    display: none;
-  }
   #trace {
     font-size: var(--type-body);
     padding: 40px 4px 16px;
@@ -1593,6 +1710,13 @@ textarea {
   #board {
     height: 100%;
     max-height: 330px;
+    /* A wrapping clue beside the board must not move the next tap. */
+    align-self: start;
+  }
+  @container board (width < 31rem) {
+    #hub {
+      flex-grow: 0;
+    }
   }
   #finish:not([hidden]) ~ .trail .route {
     flex-wrap: wrap;
@@ -1740,7 +1864,7 @@ textarea {
   #options button {
     min-height: var(--touch);
   }
-  #options small {
+  #options button::before {
     width: 1.75em;
     height: 1.75em;
   }
@@ -2213,7 +2337,31 @@ textarea {
     height: max(180vh, 140rem);
     background: var(--ground);
   }
-  #game .panorama svg {
+  #loading:has(.panorama) {
+    isolation: isolate;
+    width: 100%;
+    flex: 1;
+    overflow: clip;
+    padding-top: clamp(32px, 8svh, 64px);
+    font-size: var(--type-heading);
+    font-family: Georgia, "DejaVu Serif", serif;
+  }
+  #loading .panorama {
+    position: relative;
+    margin-top: 32px;
+    height: min(48svh, 480px);
+  }
+  @media (max-width: 528px) {
+    #loading:has(.panorama) {
+      padding-top: 32px;
+    }
+    #loading .panorama {
+      --daytime: none;
+      height: 128px;
+    }
+  }
+  #game .panorama svg,
+  #loading .panorama svg {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -2287,7 +2435,7 @@ textarea {
       0 3px 0 #061725,
       0 5px 12px #11152d1f;
   }
-  #options small {
+  #options button::before {
     color: #a9cee0;
     border: none;
     background: none;
@@ -2493,7 +2641,7 @@ textarea {
     }
   }
   @media (max-width: 680px) and (min-height: 666px) {
-    body:has(main:not([hidden])) {
+    body:has(main:not([hidden]), #loading .panorama) {
       padding-bottom: 0;
     }
     #game {
