@@ -13,10 +13,14 @@
 #             model wheel, mixed-model scores), + 10% (696.2, rounded up to 697) = 7659. Was 5143 (4675 + 10%).
 #             8808 at d8bcdc7 on 2026-12-12 (difficulty ladder, inline model wheel with sound, distinct finishes,
 #             shareable postcard), + 10% (880.8, rounded up to 881) = 9689.
-index	236713
-#             9750 at the Google Analytics commit (9689 before it, with no headroom): +61 bytes for the shared track helper import
-#             and the journey_started, journey_finished and share_used calls. Nothing else in the bundle changed.
-#             Re-measured after merging origin/main and adding the once-per-attempt journey_started flag on 2026-12-15: 9734, unchanged budget. The host check in ga.js is not in a bundle.
+#             236799 on 2026-12-15 with Google Analytics (main measured 236685 at 30f6ab20 without it): the analytics helper import and
+#             the event calls. No headroom added.
+index	236799
+#             9750 at the Google Analytics commit (9689 before it, with no headroom). Measured 9723 on 2026-12-15 after merging 30f6ab20
+#             (main measured 9640 without it): the analytics helper import and the journey_started, journey_finished and share_used calls.
+#             The host check in ga.js is not in a bundle.
 journey	9750
-#   research = research-*.js, shared by Compare and Learnings. 7827 bytes plus room for review.
-research	9000
+#   research = research-*.js, shared by Compare and Learnings.
+#             9018 on 2026-12-15 with Google Analytics (main measured 8971 at 30f6ab20 without it): the analytics helper import and the
+#             share_used calls on the finding, Compare quiz, Duet and Learnings view buttons. No headroom added.
+research	9018
