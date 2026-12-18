@@ -73,13 +73,33 @@ Compare links record the word, tracked neighbour, models and data edition. The [
 
 ## Coming next
 
-We’re exploring five ways to turn a surprising result into something you can try.
+We’re turning surprising measurements into interactive experiments you can try, break and share.
 
-- **What feels closest to home?** Keep the first word that comes to mind to yourself. Then pick between *family* and *house* and see how Llama and Gemma rank them.
+### Delivered
+
+- ~~**What feels closest to home?** Keep the first word that comes to mind to yourself. Then pick between *family* and *house* and see how Llama and Gemma rank them.~~ Delivered in [Duet](https://adaptiveweights.com/compare#duet=0) across 20 word pairs, all 28 models and private friend comparisons.
+- ~~**Single-pair asymmetry, fixed layer traces and sentence tracing.**~~ Delivered across [Learnings](https://adaptiveweights.com/learnings) (*Does it go both ways?* and sampled-layer traces for *sicily*, *italy* and *july*) and the Map (sentence trace, sampled-layer slider, `Pure cloud` mode and downloadable share cards).
+- ~~**Browsable static hubs for models, matchups and words.**~~ Delivered as static pages under `/models/`, `/words/`, `/compare` matchups, `llms.txt` and `sitemap.xml` with zero server-side compute.
+
+### Planned on the current 28-model dataset
+
+- **A little lost in Sicily.** Guided interactive opener: guess whether *Sicilian* or *sickly* sits closer to *Sicily*, reveal DeepSeek vs Gemma, check all 28 models and flip the pair to separate spelling clues from causes.
+- **The Butter Problem (reinforcement learning sandbox).** Give an agent six moves to reach *sugar* from *milk* in Llama 3.1 70B at layer 13, add a bonus on *butter* to watch reward hacking appear, then cap the bonus to the first visit and compare routes side by side.
+- **Daily Disagreement.** A rotating word where two models sharply disagree, with a quick guess prompt and shareable result card.
 - **The vanishing neighbourhood.** Which dots around *cat* would you bet are in its top ten? Watch the cloud fade until only the neighbours measured before projection remain.
 - **Can you get back?** Take a Journey route like *milk → honey → sugar* into Compare. Reverse each hop, see which models let you retrace the route and share the evidence.
-- **The life of a word.** Follow *bank* across a model’s sampled layers in one view. Does *banker* climb steadily through the ranks, or does it slip back down?
+- **The life of a word.** Follow any word-neighbour pair like *bank* and *banker* across a model’s sampled layers in one view. Does *banker* climb steadily through the ranks, or does it slip back down?
 - **A poem made of neighbours.** Start with *rain → snow → winter → night → dawn*, a path through Qwen2.5-72B. Choose your own turns and line breaks to make a visual poem someone else can retrace.
+- **Agent exploration and cross-model transfer.** Tune how often an agent tries unfamiliar moves in Journey, then move a trained agent onto another model’s graph to see how strategies transfer when moves disappear.
+- **Random-walk drift and bridge removal.** Launch multiple random walks from the same word to watch local choices diverge, and remove frequent bridge words to test network robustness.
+- **Opposites, outliers and model clustering.** Compare antonym pairs like *high/low* and *big/small* against controls, hunt recurring model outliers and compare clustering by shared neighbours against internal representation similarity (linear CKA).
+
+### Later experiments requiring new measurements
+
+- **Context and word senses.** Run matched sentences to compare the same token across contexts and layers (for example, *bat* as an animal vs sports equipment).
+- **Attention inspection.** Record attention weights on real sentences, vary one clue and inspect individual heads without confusing large weights with causal importance.
+- **Activation steering and knowledge editing.** Intervene on internal activations or test controlled single-fact edits against paraphrases, related facts and unrelated controls.
+- **Learning from preferences.** Collect voluntary choices between routes and compare preference learning against hand-specified rewards.
 
 ## Read more
 

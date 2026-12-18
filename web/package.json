@@ -6,13 +6,14 @@
   "type": "module",
   "scripts": {
     "dev": "bun scripts/build-research.ts && vite",
-    "build": "tsc --noEmit && bun scripts/build-research.ts && vite build",
+    "build": "tsc --noEmit && bun scripts/build-research.ts && vite build && bun scripts/build-seo.ts",
     "preview": "vite preview",
     "fake-data": "bun scripts/fake-data.mjs",
     "lint": "biome ci --error-on-warnings .",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "test:ui": "node test/ui-gate.mjs",
+    "test:seo": "node test/seo-gate.mjs",
     "test:agony": "node test/agony-fuzz.mjs",
     "test:perf": "node test/perf-gate.mjs",
     "install:ui": "playwright-core install --only-shell chromium"

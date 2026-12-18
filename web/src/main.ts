@@ -6,9 +6,9 @@ import { WordCard } from './card';
 import { visualCentre } from './centre';
 import { Cloud, mapPixelRatio } from './cloud';
 import { type Mover, topMovers } from './compare';
-import { loadIndex, loadPositions } from './data';
+import { loadIndex, loadNeighbours, loadPositions, type Model } from './data';
 import { Depth } from './depth';
-import { requireEl } from './dom';
+import { closeButton, requireEl } from './dom';
 import { Focus } from './focus';
 import { CloudRenderer } from './gl';
 import { Hover } from './hover';
@@ -26,6 +26,37 @@ import { readView, writeView } from './url';
 const FIRST_MODEL = 0;
 const MOVERS = 7;
 const URL_DELAY = 250;
+const CURATED_HOOKS = ['sicily', 'cat', 'bank', 'python'];
+
+function shortModelName(m: Model, other?: Model): string {
+  if (m.id === 'qwen2.5-72b') return 'Qwen2.5';
+  if (m.id === 'deepseek-r1-distill-llama-70b') return 'DeepSeek';
+  if (other && m.family === other.family) return m.name;
+  return m.family || m.name;
+}
+
+function pickHookPair(words: string[], index: WordIndex, models: Model[], sharedNeighbours: number[][], start: number): { word: number; rival: number } {
+  const curated = CURATED_HOOKS.map((w) => index.lookup(w)).find((i) => i >= 0);
+  const word = curated !== undefined && curated >= 0 ? curated : words.length > 0 ? 0 : -1;
+  if (word < 0 || models.length < 2) return { word: -1, rival: -1 };
+  const deepseek = models.findIndex((m) => m.id === 'deepseek-r1-distill-llama-70b');
+  const qwen = models.findIndex((m) => m.id === 'qwen2.5-72b');
+  let rival = -1;
+  if (models[start]?.id === 'qwen2.5-72b' && deepseek >= 0 && deepseek !== start) rival = deepseek;
+  else if (qwen >= 0 && qwen !== start) rival = qwen;
+  else {
+    let minShared = Infinity;
+    for (let j = 0; j < models.length; j++) {
+      if (j === start) continue;
+      const s = sharedNeighbours[start]?.[j] ?? 1;
+      if (s < minShared) {
+        minShared = s;
+        rival = j;
+      }
+    }
+  }
+  return { word, rival };
+}
 
 const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -77,10 +108,14 @@ async function main(): Promise<void> {
   const cloud = new Cloud({ count: nWords, colors: colorAttr, reducedMotion: reduced });
 
   const space = requireEl('#space');
+  let dismissHook = () => {};
   const orbit = new Orbit(
     space,
     reduced,
-    () => labels.hideHover(),
+    () => {
+      labels.hideHover();
+      dismissHook();
+    },
     (dx) => rail.nudge(dx),
   );
   reducedQuery.addEventListener('change', () => {
@@ -97,19 +132,30 @@ async function main(): Promise<void> {
   const input = requireEl<HTMLInputElement>('#q');
   const railEl = requireEl('#rail');
   const examples = requireEl('#examples');
+  const hookEl = document.createElement('aside');
+  hookEl.id = 'hook';
+  hookEl.setAttribute('aria-label', 'Featured comparison');
+  hookEl.hidden = true;
+  hookEl.inert = true;
+  wordEl.after(hookEl);
   let layoutDirty = true;
   const markLayoutDirty = () => {
     layoutDirty = true;
   };
   const layoutObserver = new ResizeObserver(markLayoutDirty);
-  for (const el of [input, railEl, wordEl, mapEl, cmpEl, examples]) layoutObserver.observe(el);
-  for (const el of [mapEl, wordEl, cmpEl]) {
+  for (const el of [input, railEl, wordEl, mapEl, cmpEl, examples, hookEl]) layoutObserver.observe(el);
+  for (const el of [mapEl, wordEl, cmpEl, hookEl]) {
     el.addEventListener('transitionstart', markLayoutDirty);
     el.addEventListener('transitionend', markLayoutDirty);
   }
   const centreInFreeSpace = (instant = false) => {
     if (!layoutDirty) return;
     layoutDirty = false;
+    if (document.body.classList.contains('pure')) {
+      labels.labelTop = 0;
+      labels.labelBottom = innerHeight;
+      return orbit.setCentreY(innerHeight / 2, instant, innerHeight);
+    }
     const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom);
     if (innerWidth >= innerHeight && focus.idx >= 0) {
       // The focus label rises 28px above its point. Leave another 6px under the model controls.
@@ -125,7 +171,11 @@ async function main(): Promise<void> {
     }
     if (innerWidth >= innerHeight) return orbit.setCentreY((chrome + innerHeight) / 2, instant, innerHeight - chrome - 48);
     const top = Math.max(chrome, shown(wordEl) ? wordEl.getBoundingClientRect().bottom : 0);
-    const bottom = Math.min(mapEl.getBoundingClientRect().top, shown(cmpEl) ? cmpEl.getBoundingClientRect().top : innerHeight);
+    const bottom = Math.min(
+      mapEl.getBoundingClientRect().top,
+      shown(cmpEl) ? cmpEl.getBoundingClientRect().top : innerHeight,
+      shown(hookEl) ? hookEl.getBoundingClientRect().top : innerHeight,
+    );
     labels.labelTop = top + 2;
     labels.labelBottom = bottom - 2;
     orbit.setCentreY((top + bottom) / 2, instant);
@@ -216,6 +266,7 @@ async function main(): Promise<void> {
   );
   const showModels = requireEl<HTMLButtonElement>('#show-models');
   showModels.addEventListener('click', (event) => {
+    dismissHook();
     ui(event.detail === 0, () => modelMap.open());
     mapEl.querySelector<HTMLButtonElement>('.cur')?.focus({ preventScroll: true });
   });
@@ -228,11 +279,14 @@ async function main(): Promise<void> {
     focus: (w) => focus.focusWord(w),
     clear: () => focus.clear(),
   });
+  input.addEventListener('input', () => dismissHook());
   const chooseWord = (w: number) => {
+    dismissHook();
     search.show(w);
     focus.focusWord(w);
   };
   requireEl('#sample').onclick = (event) => {
+    dismissHook();
     input.value = 'bank';
     search.run(input.value);
     if (!event.detail) input.select();
@@ -241,6 +295,15 @@ async function main(): Promise<void> {
     if (document.body.classList.contains('tracing')) labels.setHover(w);
     else chooseWord(w);
   });
+  const shareUrl = () => {
+    const p = partnerOf();
+    const q = new URLSearchParams();
+    if (current !== FIRST_MODEL || depth.step >= 0) q.set('m', models.models[current].id);
+    if (p >= 0) q.set('vs', models.models[p].id);
+    if (depth.layer) q.set('layer', depth.layer);
+    if (focus.idx >= 0) q.set('w', words.words[focus.idx]);
+    return `adaptiveweights.com/${q.size ? `#${q}`.replace(/%2C/g, ',') : ''}`;
+  };
   const card = new WordCard(
     wordEl,
     words.words,
@@ -248,7 +311,14 @@ async function main(): Promise<void> {
     (w) => words.senses[w].map((c) => words.categories[c]),
     cssColor,
     chooseWord,
-    () => search.dismiss(),
+    () => {
+      dismissHook();
+      search.dismiss();
+    },
+    () => ({
+      layer: depth.layer ? `Layer ${depth.layer}` : null,
+      url: shareUrl(),
+    }),
   );
   const panel = new ComparePanel(
     cmpEl,
@@ -284,6 +354,7 @@ async function main(): Promise<void> {
     scheduleUrl();
   }
   const depth: Depth = new Depth(nWords, (positions) => {
+    dismissHook();
     const pos = positions ?? cache.get(current);
     if (!pos) return;
     orbit.setHomeCentre(positions ? visualCentre(pos) : homeCentre(current, pos), reduced);
@@ -323,6 +394,7 @@ async function main(): Promise<void> {
 
   async function select(i: number, instant = false): Promise<void> {
     if (i === want || i < 0) return;
+    dismissHook();
     want = i;
     rail.setCurrent(i);
     const pos = await load(i);
@@ -354,6 +426,7 @@ async function main(): Promise<void> {
   let pendingPartner = 0;
   async function compareWith(j: number, instant = false): Promise<void> {
     if (j === current) return;
+    dismissHook();
     const request = ++pendingPartner;
     const pos = await load(j);
     if (request !== pendingPartner) return;
@@ -391,9 +464,68 @@ async function main(): Promise<void> {
     scheduleUrl();
   }
 
+  const pureToggle = document.createElement('button');
+  pureToggle.type = 'button';
+  pureToggle.id = 'pure-toggle';
+  pureToggle.setAttribute('aria-label', 'Pure cloud');
+  pureToggle.append(
+    Object.assign(document.createElement('span'), { textContent: 'Pure' }),
+    Object.assign(document.createElement('span'), { className: 'full', textContent: ' cloud' }),
+  );
+  requireEl('.bottom .info').after(pureToggle);
+
+  const pureExit = document.createElement('button');
+  pureExit.type = 'button';
+  pureExit.id = 'pure-exit';
+  pureExit.textContent = 'Show controls';
+  pureExit.hidden = true;
+  document.body.append(pureExit);
+
+  let hookActive = false;
+  let hookUntouched = false;
+  dismissHook = () => {
+    const wasUntouched = hookUntouched;
+    hookUntouched = false;
+    if (hookActive) {
+      hookActive = false;
+      hookEl.classList.remove('on');
+      hookEl.hidden = true;
+      hookEl.inert = true;
+      markLayoutDirty();
+    }
+    if (wasUntouched) scheduleUrl();
+  };
+
+  function enterPure(fromKeyboard = false): void {
+    dismissHook();
+    if (document.body.classList.contains('tracing')) requireEl<HTMLButtonElement>('#end-trace').click();
+    search.dismiss();
+    if (slots) endCompare(true);
+    if (modelMap.isOpen) modelMap.close();
+    if (focus.idx >= 0) focus.clear();
+    ui(fromKeyboard, () => {
+      document.body.classList.add('pure');
+      pureExit.hidden = false;
+    });
+    if (fromKeyboard) pureExit.focus({ preventScroll: true });
+  }
+
+  function exitPure(fromKeyboard = false): void {
+    if (!document.body.classList.contains('pure')) return;
+    ui(fromKeyboard, () => {
+      document.body.classList.remove('pure');
+      pureExit.hidden = true;
+    });
+    if (fromKeyboard) pureToggle.focus({ preventScroll: true });
+  }
+
+  pureToggle.addEventListener('click', (e) => enterPure(e.detail === 0));
+  pureExit.addEventListener('click', (e) => exitPure(e.detail === 0));
+
   const traceKey = sentenceTrace(
     index,
     () => {
+      dismissHook();
       pendingPartner++;
       search.dismiss();
       // Stop the idle turn so the reading order stays still between sentences.
@@ -410,6 +542,7 @@ async function main(): Promise<void> {
   let urlTimer = 0;
   function scheduleUrl(): void {
     lists.href = `./compare.html#m=${models.models[current].id}&vs=${models.models[partnerOf()]?.id ?? ''}&w=${words.words[focus.idx] ?? ''}`;
+    if (hookUntouched) return;
     clearTimeout(urlTimer);
     urlTimer = window.setTimeout(() => {
       const p = partnerOf();
@@ -425,7 +558,22 @@ async function main(): Promise<void> {
 
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector(':popover-open')) return;
+    const tag = (document.activeElement as HTMLElement | null)?.tagName;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement as HTMLElement | null)?.isContentEditable;
+    if (document.body.classList.contains('pure')) {
+      if (e.key === 'Escape' || (!typing && (e.key === 'h' || e.key === 'H'))) {
+        e.preventDefault();
+        exitPure(true);
+      }
+      return;
+    }
     if (traceKey(e) || document.activeElement === input) return;
+    if (e.key === 'h' || e.key === 'H') {
+      if (typing) return;
+      e.preventDefault();
+      enterPure(true);
+      return;
+    }
     if (e.key === '/') {
       e.preventDefault();
       input.focus();
@@ -436,7 +584,8 @@ async function main(): Promise<void> {
       if (modelMap.isOpen) {
         ui(true, () => modelMap.close());
         showModels.focus({ preventScroll: true });
-      } else if (focus.idx >= 0) search.dismiss();
+      } else if (hookActive) dismissHook();
+      else if (focus.idx >= 0) search.dismiss();
       else if (slots) endCompare(true);
     }
   });
@@ -456,6 +605,57 @@ async function main(): Promise<void> {
     if (idx >= 0) {
       search.show(idx);
       focus.focusWord(idx, view.v ? 'hold' : 'jump');
+    }
+  } else if (location.search === '' && location.hash === '') {
+    const hook = pickHookPair(words.words, index, models.models, models.shared_neighbours, current);
+    if (hook.word >= 0 && hook.rival >= 0) {
+      const curModel = models.models[current];
+      const rivalModel = models.models[hook.rival];
+      const curLabel = shortModelName(curModel, rivalModel);
+      const rivalLabel = shortModelName(rivalModel, curModel);
+      const hookWordText = words.words[hook.word];
+      const copy = document.createElement('p');
+      copy.className = 'hook-copy';
+      copy.textContent =
+        hookWordText === 'sicily' && curModel.id === 'qwen2.5-72b'
+          ? `${curLabel} puts sicilian next to sicily.`
+          : `${curLabel} groups ${hookWordText} its own way.`;
+      const hd = document.createElement('div');
+      hd.className = 'hook-hd';
+      hd.append(
+        copy,
+        closeButton('Dismiss intro', () => dismissHook()),
+      );
+      const morphBtn = document.createElement('button');
+      morphBtn.type = 'button';
+      morphBtn.id = 'hook-morph';
+      morphBtn.className = 'primary';
+      morphBtn.textContent = `Switch to ${rivalLabel} →`;
+      morphBtn.addEventListener('click', () => {
+        dismissHook();
+        void select(hook.rival);
+      });
+      const pureBtn = document.createElement('button');
+      pureBtn.type = 'button';
+      pureBtn.id = 'hook-pure';
+      pureBtn.textContent = 'Pure cloud';
+      pureBtn.addEventListener('click', (e) => enterPure(e.detail === 0));
+      const row = document.createElement('div');
+      row.className = 'hook-actions';
+      row.append(morphBtn, pureBtn);
+      hookEl.replaceChildren(hd, row);
+      hookActive = true;
+      hookUntouched = true;
+      hookEl.hidden = false;
+      hookEl.inert = false;
+      hookEl.classList.add('on');
+      focus.focusWord(hook.word, 'jump');
+      markLayoutDirty();
+      void loadNeighbours(curModel, nWords, hook.word)
+        .then(({ ids }) => {
+          if (hookActive && current === start && ids.length) copy.textContent = `${curLabel} puts ${words.words[ids[0]]} next to ${hookWordText}.`;
+        })
+        .catch(() => {});
     }
   }
   if (view.v) orbit.setView(...view.v);

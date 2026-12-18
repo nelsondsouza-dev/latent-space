@@ -919,16 +919,80 @@
     inset: auto var(--pad) max(16px, env(safe-area-inset-bottom), var(--dock)) var(--pad);
     display: flex;
     align-items: flex-end;
+    gap: var(--gap);
     pointer-events: none;
   }
   .info {
     display: grid;
     width: min(270px, calc(100vw - 2 * var(--pad) - 192px));
   }
+  body:not(.cmp) .info {
+    width: auto;
+  }
   .info > * {
     grid-area: 1 / 1;
     align-self: end;
     min-width: 0;
+  }
+  #pure-toggle,
+  #pure-exit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--touch);
+    min-height: var(--touch);
+    padding: 0 var(--inset);
+    border: 1px solid var(--edge);
+    border-radius: var(--pill);
+    background: var(--panel);
+    color: var(--ice);
+    font-size: var(--type-small);
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+    transition: transform var(--quick) var(--ease-out);
+  }
+  #pure-exit {
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 4;
+    padding-inline: 18px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 16px #00000024;
+  }
+  #pure-exit[hidden] {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #pure-toggle:hover,
+    #pure-exit:hover,
+    #word .share:enabled:hover,
+    #hook #hook-pure:hover {
+      border-color: var(--ice);
+    }
+    #hook .x:hover {
+      color: var(--ink);
+    }
+    #hook #hook-morph:hover {
+      opacity: 0.9;
+    }
+  }
+  #pure-toggle {
+    gap: 0.28em;
+  }
+  #pure-toggle:active {
+    transform: var(--press);
+  }
+  #pure-exit:active {
+    transform: translateX(-50%) var(--press);
+  }
+  body.cmp #pure-toggle,
+  body.pure :is(.top, .models, .bottom, #word, #hook, #landmarks, #labels, #lines, #trace, #tuning) {
+    display: none;
   }
 
   /* The model rail: every model in one strip, the centred one is current. */
@@ -1221,6 +1285,9 @@
     list-style: none;
   }
   #word li button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     min-width: var(--touch);
     min-height: var(--touch);
     padding: 4px 9px;
@@ -1238,6 +1305,145 @@
     transition:
       opacity 200ms var(--ease-out) calc(var(--i) * 25ms),
       transform 200ms var(--ease-out) calc(var(--i) * 25ms);
+  }
+  #word li button .rk {
+    font-size: var(--type-caption);
+    color: var(--ink-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  #word li button > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #word li button .tag {
+    font-style: normal;
+    font-size: var(--type-caption);
+    font-weight: var(--weight-medium);
+    color: var(--ice);
+  }
+  #word .actions {
+    display: flex;
+    align-items: center;
+    margin-top: 8px;
+  }
+  #word .share {
+    min-width: var(--touch);
+    min-height: var(--touch);
+    padding: 0 14px;
+    font-size: var(--type-small);
+    font-weight: var(--weight-medium);
+    color: var(--ice);
+    background: var(--tint);
+    border: 1px solid var(--edge);
+    border-radius: var(--pill);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform var(--quick) var(--ease-out);
+  }
+  #word .share:disabled {
+    color: var(--ink-dim);
+    background: var(--panel);
+    cursor: default;
+  }
+  #word .share:enabled:active {
+    transform: var(--press);
+  }
+  #hook {
+    position: fixed;
+    top: calc(var(--top) + var(--rail-height) + 10px);
+    right: var(--side);
+    width: min(312px, calc(100vw - 2 * var(--side)));
+    z-index: 2;
+    padding: 10px 12px 12px;
+    border-radius: var(--card-radius);
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    box-shadow: 0 8px 24px #00000018;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+    transform-origin: top right;
+    pointer-events: none;
+    transition:
+      opacity 140ms var(--ease-out),
+      transform 140ms var(--ease-out);
+  }
+  #hook.on {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
+  }
+  #hook[hidden],
+  body:is(.cmp, .tracing, :has(#map.open)) #hook {
+    display: none;
+  }
+  #hook .hook-hd {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--gap);
+  }
+  #hook .hook-copy {
+    margin: 4px 0 0;
+    font-size: var(--type-ui);
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  #hook .x {
+    flex: none;
+    width: var(--touch);
+    height: var(--touch);
+    margin: -4px -6px -4px auto;
+    padding: 0;
+    font: inherit;
+    font-size: var(--type-title);
+    line-height: 1;
+    color: var(--ink-dim);
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      transform var(--quick) var(--ease-out),
+      color var(--quick) ease;
+  }
+  #hook .x:active {
+    transform: var(--press);
+  }
+  #hook .hook-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+    margin-top: 10px;
+  }
+  #hook .hook-actions button {
+    min-width: var(--touch);
+    min-height: var(--touch);
+    padding: 0 12px;
+    border-radius: var(--pill);
+    font-size: var(--type-small);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform var(--quick) var(--ease-out);
+  }
+  #hook .hook-actions button:active {
+    transform: var(--press);
+  }
+  #hook #hook-morph {
+    flex: 1 1 auto;
+    background: var(--ink);
+    color: var(--bg);
+    border: 1px solid var(--ink);
+  }
+  #hook #hook-pure {
+    background: var(--panel);
+    color: var(--ice);
+    border: 1px solid var(--edge);
   }
   #word li button.in {
     opacity: 1;
@@ -1508,6 +1714,21 @@
   #map .plane {
     position: absolute;
     inset: 54px 30px 30px;
+  }
+  #map .cap {
+    position: absolute;
+    inset: auto 16px 8px;
+    margin: 0;
+    font-size: var(--type-caption);
+    line-height: 1.2;
+    color: var(--ink-dim);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--quick) var(--ease-out);
+  }
+  #map.open .cap {
+    opacity: 1;
+    transition-delay: 80ms;
   }
   #map .links {
     position: absolute;
@@ -1802,6 +2023,10 @@
     white-space: nowrap;
   }
   @media (min-width: 568px) and (max-height: 550px) {
+    body.word:not(.cmp) #pure-toggle {
+      margin-left: auto;
+      margin-right: calc(360px * var(--map-k, 0.5) + var(--inset));
+    }
     body.cmp .info {
       --card-space: 380px;
       width: min(270px, 100vw - 604px);
@@ -1820,11 +2045,37 @@
     #word:not(.two) {
       max-width: calc(50vw - var(--pad) - 12px);
     }
+    body.word:not(.cmp) #pure-toggle {
+      --map-k: 0.29;
+    }
+    #hook {
+      width: calc(50vw - var(--side) - 12px);
+      padding: 6px 10px 8px;
+    }
+    #hook .hook-copy {
+      margin-top: 2px;
+      font-size: var(--type-small);
+      line-height: 1.2;
+    }
+    #hook .hook-actions {
+      margin-top: 6px;
+      gap: 4px;
+    }
+    #hook .hook-actions button {
+      padding: 0 8px;
+      font-size: var(--type-meta);
+    }
     #watch-intro {
       right: calc(105px + var(--inset));
     }
     #map:not(.open) {
       --k: 0.29;
+    }
+    body:has(#hook.on) #map:not(.open) {
+      --k: 0.25;
+    }
+    body.word:has(#hook.on):not(.cmp) #pure-toggle {
+      --map-k: 0.25;
     }
   }
   @media (max-height: 450px), (min-width: 541px) and (max-width: 680px), (max-aspect-ratio: 5 / 4) and (max-height: 935px) and (min-width: 681px) {
@@ -1861,7 +2112,17 @@
   }
   @media (max-width: 540px) {
     #word {
-      --reserve: clamp(220px, 34dvh, 300px);
+      --reserve: clamp(160px, 24dvh, 240px);
+    }
+    body:has(#hook.on) #word {
+      --reserve: clamp(236px, 42dvh, 290px);
+    }
+    #hook {
+      top: auto;
+      bottom: calc(max(16px, env(safe-area-inset-bottom), var(--dock)) + var(--touch) + 8px);
+      left: var(--pad);
+      right: var(--pad);
+      width: auto;
     }
     #word:not(.two) li button {
       padding-inline: 4px;
@@ -1871,6 +2132,12 @@
     }
     .info {
       width: calc(100vw - 2 * var(--pad) - 112px);
+    }
+    body:not(.cmp) .info {
+      width: auto;
+    }
+    #start-trace svg {
+      display: none;
     }
     #word.two .hd {
       grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -1893,7 +2160,7 @@
       min-height: var(--touch);
       cursor: pointer;
     }
-    #word.two:has(.fold[aria-expanded="false"]) > :is(.cols, .note) {
+    #word.two:has(.fold[aria-expanded="false"]) > :is(.cols, .note, .actions) {
       display: none;
     }
     #word .hd {
@@ -1908,6 +2175,20 @@
     #cmp .sim {
       margin: 4px 6px;
       font-size: var(--type-caption);
+    }
+  }
+  @media (max-width: 359px) {
+    body:not(.word) #pure-toggle .full {
+      display: none;
+    }
+    #start-trace,
+    #pure-toggle,
+    #show-models {
+      padding-inline: 10px;
+    }
+    #hook .hook-actions button {
+      padding: 0 10px;
+      font-size: var(--type-meta);
     }
   }
   @media (max-width: 540px) {
@@ -1936,8 +2217,9 @@
       max-width: none;
     }
     /* the grown map covers the corner, so the readout steps aside */
-    body:has(#map.open) .info {
+    body:has(#map.open) :is(.info, #pure-toggle) {
       opacity: 0;
+      pointer-events: none;
       transition: opacity 120ms var(--ease-out);
     }
   }
@@ -1948,11 +2230,18 @@
       opacity: 0.4;
     }
     #map,
+    #map .cap,
     #map .ring,
     #cmp,
     #cmp li button,
     #word,
+    #word .share,
     #word li button,
+    #hook,
+    #hook .x,
+    #hook .hook-actions button,
+    #pure-toggle,
+    #pure-exit,
     #rail button,
     #lines {
       transition: none;
@@ -1974,8 +2263,8 @@ body.instant *::before {
   transition: none;
 }
 
-/* Hide the shared (unlayered) navigation for the full-screen trace. */
-.tracing .site-bar {
+/* Hide the shared (unlayered) navigation for the full-screen trace and pure cloud mode. */
+:is(.tracing, .pure) .site-bar {
   display: none;
 }
 
@@ -2000,5 +2289,20 @@ body.instant *::before {
   }
   body:has(:is(#tune, #about):focus-visible) :is(#tuning, #about-map) {
     transition: none;
+  }
+  #pure-exit {
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out),
+      display 180ms allow-discrete;
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+      transform: translateX(-50%) translateY(6px) scale(0.96);
+    }
+  }
+  #pure-exit[hidden] {
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px) scale(0.97);
   }
 }

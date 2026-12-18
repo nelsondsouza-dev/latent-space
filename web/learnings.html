@@ -4,15 +4,38 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Learnings · Latent Space · adaptiveweights.com</title>
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="adaptiveweights.com" />
     <meta name="description" content="Test what brings words together in language models. Change the word or layer, find counterexamples and contribute your own observations." />
+    <meta property="og:title" content="Learnings · Latent Space · adaptiveweights.com" />
+    <meta property="og:description" content="Test what brings words together in language models. Change the word or layer, find counterexamples and contribute your own observations." />
+    <meta property="og:url" content="https://adaptiveweights.com/learnings" />
+    <meta property="og:image" content="https://adaptiveweights.com/og.png" />
     <link rel="canonical" href="https://adaptiveweights.com/learnings" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": "https://adaptiveweights.com/learnings#page",
+      "name": "Learnings",
+      "url": "https://adaptiveweights.com/learnings",
+      "description": "Test what brings words together in language models. Change the word or layer, find counterexamples and contribute your own observations.",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://adaptiveweights.com/#website" }
+    }
+    </script>
     <link rel="icon" href="/favicon.svg" />
     <script type="module" src="./src/research.ts"></script>
   </head>
   <body data-page="Learnings">
     <template id="site-nav"></template>
-    <main><p role="status">Opening Learnings…</p></main>
+    <main>
+      <h1>Spelling or meaning?</h1>
+      <p role="status">Opening Learnings…</p>
+      <p>Compare 30,000 English words across <!--MODEL_COUNT--> open-weight language models at their default layers and sampled depth layers, including WordNet noun studies and layer traces for sicily, italy, and july.</p>
+      <p><a href="/models/">Browse all <!--MODEL_COUNT--> models</a> · <a href="/words/">Explore curated words</a> · <a href="/compare.html">Compare models</a></p>
+    </main>
     <template id="lesson">
       <h1>Spelling or meaning?</h1>
       <p id="missing-view" role="status" hidden>This view isn’t available in this edition. <a href="./learnings.html">Open the current study</a></p>
