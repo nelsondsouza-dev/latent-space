@@ -169,11 +169,16 @@ async function main(): Promise<void> {
   // transitions off and styles flushed, then transitions come back. The cloud morph is
   // content, not chrome, so it still plays.
   const ui = (instant: boolean, fn: () => void) => {
-    if (!instant) return fn();
+    if (!instant) {
+      fn();
+      markLayoutDirty();
+      return;
+    }
     document.body.classList.add('instant');
     fn();
     void document.body.offsetWidth;
     document.body.classList.remove('instant');
+    markLayoutDirty();
   };
 
   const prefetch = (i: number) => {

@@ -93,13 +93,15 @@ async function waitForPaintedMap(page) {
   );
 }
 
-function trackOriginOnly(page, baseURL, violations) {
-  page.on('request', (req) => {
-    const reqUrl = req.url();
+async function trackOriginOnly(context, baseURL, violations) {
+  await context.route('**/*', (route) => {
+    const reqUrl = route.request().url();
     const parsed = new URL(reqUrl);
     if (parsed.origin !== baseURL && parsed.protocol !== 'data:' && parsed.protocol !== 'blob:') {
       violations.push(reqUrl);
+      return route.abort();
     }
+    return route.continue();
   });
 }
 
@@ -114,7 +116,7 @@ async function measureMobileThrottled(browser, baseURL) {
   const pageErrors = [];
   const externalRequests = [];
   page.on('pageerror', (err) => pageErrors.push(err.message));
-  trackOriginOnly(page, baseURL, externalRequests);
+  await trackOriginOnly(context, baseURL, externalRequests);
 
   const cdp = await context.newCDPSession(page);
   await cdp.send('Network.enable');
@@ -152,7 +154,7 @@ async function measureDesktopOrbitP95(browser, baseURL) {
   const pageErrors = [];
   const externalRequests = [];
   page.on('pageerror', (err) => pageErrors.push(err.message));
-  trackOriginOnly(page, baseURL, externalRequests);
+  await trackOriginOnly(context, baseURL, externalRequests);
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await waitForPaintedMap(page);

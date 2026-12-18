@@ -82,6 +82,13 @@ in float vRadius;
 
 out vec4 fragColor;
 
+vec3 linearToSrgb(vec3 c) {
+  vec3 clamped = max(c, vec3(0.0));
+  vec3 lo = clamped * 12.92;
+  vec3 hi = 1.055 * pow(clamped, vec3(1.0 / 2.4)) - 0.055;
+  return mix(lo, hi, step(vec3(0.0031308), clamped));
+}
+
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
   if (d > 1.0) discard;
@@ -91,7 +98,8 @@ void main() {
   float alpha = clamp(core * power + halo * 0.48, 0.0, 1.0) * uFade;
   float highlight = exp(d * d * -19.0) * vSelected * 0.66;
   vec3 tint = mix(vColor, vec3(1.0), highlight);
-  fragColor = vec4(tint * vBright * alpha, alpha);
+  vec3 encoded = linearToSrgb(tint * vBright);
+  fragColor = vec4(encoded * alpha, alpha);
 }
 `;
 
