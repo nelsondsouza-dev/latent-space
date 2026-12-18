@@ -230,7 +230,7 @@ function renderPage(spec: PageShell): string {
     <meta name="twitter:image" content="${esc(ogImg)}" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>${CSS.trim()}</style>
-    <script type="application/ld+json">${JSON.stringify(ld)}</script>
+    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
   </head>
   <body>
     <header class="bar">

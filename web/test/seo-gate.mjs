@@ -155,6 +155,8 @@ export function auditDist(distDir) {
     const rel = relative(distDir, file).replace(/\\/g, '/');
     const html = readFileSync(file, 'utf8');
     const noTemplate = html.replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, '');
+    const leftover = html.match(/<!--\s*[A-Z_]+\s*-->/);
+    assert.ok(!leftover, `${rel}: unreplaced template placeholder ${leftover?.[0]}`);
 
     const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
     assert.ok(titleMatch?.[1]?.trim(), `${rel}: missing <title>`);
@@ -389,6 +391,16 @@ export function verifyDetectors() {
         writeFileSync(join(dir, 'models/index.html'), html);
       }),
     /broken internal link/i,
+  );
+
+  // 7. Unreplaced template placeholder
+  assert.throws(
+    () =>
+      runWithFixture((dir) => {
+        const html = readFileSync(join(dir, 'index.html'), 'utf8').replace('</body>', '<!--MODEL_COUNT--></body>');
+        writeFileSync(join(dir, 'index.html'), html);
+      }),
+    /unreplaced template placeholder/i,
   );
 }
 

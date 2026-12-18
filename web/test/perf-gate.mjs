@@ -6,8 +6,18 @@ import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
 import { startDistServer } from './agony-fuzz.mjs';
 
+function readIndexBudget(rootDir) {
+  const txt = readFileSync(path.join(rootDir, 'scripts/bundle-budget.txt'), 'utf8');
+  for (const line of txt.split('\n')) {
+    const m = /^index\t(\d+)$/.exec(line.trim());
+    if (m) return Number(m[1]);
+  }
+  throw new Error('scripts/bundle-budget.txt missing index budget');
+}
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BUDGETS = {
-  indexJsGzipBytes: 28_000,
+  indexJsGzipBytes: readIndexBudget(path.resolve(HERE, '../..')),
   firstFrameMs: 3000,
   firstPickMs: 3600,
   orbitP95Ms: 25,

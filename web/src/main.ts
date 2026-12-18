@@ -493,6 +493,7 @@ async function main(): Promise<void> {
 
   function enterPure(fromKeyboard = false): void {
     dismissHook();
+    if (document.body.classList.contains('tracing')) requireEl<HTMLButtonElement>('#end-trace').click();
     search.dismiss();
     if (slots) endCompare(true);
     if (modelMap.isOpen) modelMap.close();
@@ -549,21 +550,20 @@ async function main(): Promise<void> {
 
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector(':popover-open')) return;
-    if (traceKey(e) || document.activeElement === input) return;
     const tag = (document.activeElement as HTMLElement | null)?.tagName;
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement as HTMLElement | null)?.isContentEditable;
-    if (e.key === 'h' || e.key === 'H') {
-      if (typing) return;
-      e.preventDefault();
-      if (document.body.classList.contains('pure')) exitPure(true);
-      else enterPure(true);
-      return;
-    }
     if (document.body.classList.contains('pure')) {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' || (!typing && (e.key === 'h' || e.key === 'H'))) {
         e.preventDefault();
         exitPure(true);
       }
+      return;
+    }
+    if (traceKey(e) || document.activeElement === input) return;
+    if (e.key === 'h' || e.key === 'H') {
+      if (typing) return;
+      e.preventDefault();
+      enterPure(true);
       return;
     }
     if (e.key === '/') {
