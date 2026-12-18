@@ -981,6 +981,9 @@
       opacity: 0.9;
     }
   }
+  #pure-toggle {
+    gap: 0.28em;
+  }
   #pure-toggle:active {
     transform: var(--press);
   }
