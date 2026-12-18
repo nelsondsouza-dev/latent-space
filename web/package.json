@@ -13,11 +13,14 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "test:ui": "node test/ui-gate.mjs",
+    "test:agony": "node test/agony-fuzz.mjs",
+    "test:perf": "node test/perf-gate.mjs",
     "install:ui": "playwright-core install --only-shell chromium"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "axe-core": "4.14.0",
+    "fast-check": "^5.0.1",
     "marked": "18.4.1",
     "playwright-core": "1.64.1",
     "typescript": "^7.0.2",

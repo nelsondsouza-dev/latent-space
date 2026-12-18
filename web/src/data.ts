@@ -35,7 +35,7 @@ export interface Models {
   shared_neighbours: number[][];
 }
 
-const DATA = `${import.meta.env.BASE_URL}data/`;
+const DATA = `${import.meta.env.BASE_URL ?? '/'}data/`;
 
 export async function json<T>(url: string): Promise<T | null> {
   try {
@@ -62,6 +62,10 @@ export async function loadIndex(): Promise<{ words: Words; models: Models }> {
 
 // One fetch and one check per file, kept for the session; a failed one is forgotten so it can be retried.
 const loaded = new Map<string, Promise<unknown>>();
+const fullBuffers = new Map<string, Promise<ArrayBuffer>>();
+const depthCache = new Map<string, Promise<unknown>>();
+const nnWordCache = new Map<string, Promise<number[]>>();
+
 function once<T>(file: string, decode: (buf: ArrayBuffer) => T): Promise<T> {
   let p = loaded.get(file) as Promise<T> | undefined;
   if (!p) {
@@ -79,11 +83,41 @@ function once<T>(file: string, decode: (buf: ArrayBuffer) => T): Promise<T> {
   return p;
 }
 
+async function fetchRange(file: string, start: number, end: number): Promise<ArrayBuffer> {
+  const cached = fullBuffers.get(file);
+  if (cached) {
+    const buf = await cached;
+    if (buf.byteLength < end + 1) throw new Error(`${file}: ${buf.byteLength} bytes, expected at least ${end + 1}`);
+    return buf.slice(start, end + 1);
+  }
+  const res = await fetch(DATA + file, { headers: { Range: `bytes=${start}-${end}` } });
+  if (res.status === 206) {
+    const buf = await res.arrayBuffer();
+    const expected = end - start + 1;
+    if (buf.byteLength !== expected) throw new Error(`${file}: ${buf.byteLength} bytes, expected ${expected}`);
+    return buf;
+  }
+  if (res.status === 200) {
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength < end + 1) throw new Error(`${file}: ${buf.byteLength} bytes, expected at least ${end + 1}`);
+    fullBuffers.set(file, Promise.resolve(buf));
+    return buf.slice(start, end + 1);
+  }
+  throw new Error(`${file}: ${res.status}`);
+}
+
 // A depth pair costs about 7 MB. Keep only the current model's pair in memory.
 export function releaseDepth({ depth }: Model): void {
   if (!depth) return;
   loaded.delete(depth.file);
   loaded.delete(depth.nn);
+  fullBuffers.delete(depth.file);
+  fullBuffers.delete(depth.nn);
+  const posPrefix = `${depth.file}:`;
+  const nnPrefix = `${depth.nn}:`;
+  for (const key of depthCache.keys()) {
+    if (key.startsWith(posPrefix) || key.startsWith(nnPrefix)) depthCache.delete(key);
+  }
 }
 
 function unpack(raw: Int16Array, words: number, step: number): Float32Array {
@@ -93,24 +127,72 @@ function unpack(raw: Int16Array, words: number, step: number): Float32Array {
   return out;
 }
 
-// Keep the published frame decoded. For depth, unpack just the requested sample.
+// Keep the published frame decoded. For depth, fetch and unpack just the requested sample.
 export function loadPositions(model: Model, words: number, step = -1): Promise<Float32Array> {
   const { depth, file } = model;
   if (step < 0 || !depth) return once(file, (buf) => unpack(checkPositions(buf, words, file), words, 0));
-  return once(depth.file, (buf) => checkPositions(buf, words * depth.layers.length, depth.file)).then((raw) => unpack(raw, words, step));
+  if (depth.layers[step] === model.layer) return loadPositions(model, words, -1);
+  const key = `${depth.file}:${step}`;
+  let p = depthCache.get(key) as Promise<Float32Array> | undefined;
+  if (!p) {
+    const stride = words * 3 * 2;
+    const start = step * stride;
+    p = fetchRange(depth.file, start, start + stride - 1).then((buf) => unpack(checkPositions(buf, words, depth.file), words, 0));
+    p.catch(() => {
+      if (depthCache.get(key) === p) depthCache.delete(key);
+    });
+    depthCache.set(key, p);
+  }
+  return p;
 }
 
 export function loadNeighbourRows(model: Model, words: number): Promise<Uint16Array> {
   return once(model.nn, (buf) => checkNeighbours(buf, words, model.nn));
 }
 
-/** A word's NN nearest words in this model, nearest first. Loaded when the first word is focused. */
-export async function loadNeighbours(model: Model, words: number, word: number, step = -1) {
-  const depth = step < 0 ? undefined : model.depth;
-  const rows = depth ? await once(depth.nn, (buf) => checkNeighbours(buf, words, depth.nn, depth.layers.length)) : await loadNeighbourRows(model, words);
-  const row = (i: number) => {
-    const offset = (i * words + word) * NN;
+function checkNeighbourRow(buf: ArrayBuffer, words: number, file: string): number[] {
+  const expected = NN * 2;
+  if (buf.byteLength !== expected) throw new Error(`${file}: ${buf.byteLength} bytes, expected ${expected}`);
+  const row = new Uint16Array(buf);
+  for (let i = 0; i < row.length; i++) if (row[i] >= words) throw new Error(`${file}: entry ${i} is word ${row[i]}, but there are ${words} words`);
+  return Array.from(row);
+}
+
+async function loadNeighbourRow(
+  file: string,
+  layerIdx: number,
+  words: number,
+  word: number,
+  cache: Map<string, Promise<unknown>>,
+  key: string,
+): Promise<number[]> {
+  const full = loaded.get(file) as Promise<Uint16Array> | undefined;
+  if (full) {
+    const rows = await full;
+    const offset = (layerIdx * words + word) * NN;
     return Array.from(rows.subarray(offset, offset + NN));
-  };
-  return depth ? { ids: row(step), baseline: row(depth.layers.indexOf(model.layer)) } : { ids: row(0) };
+  }
+  let p = cache.get(key) as Promise<number[]> | undefined;
+  if (!p) {
+    const offsetBytes = (layerIdx * words + word) * NN * 2;
+    p = fetchRange(file, offsetBytes, offsetBytes + NN * 2 - 1).then((buf) => checkNeighbourRow(buf, words, file));
+    p.catch(() => {
+      if (cache.get(key) === p) cache.delete(key);
+    });
+    cache.set(key, p);
+  }
+  return p;
+}
+
+/** A word's NN nearest words in this model, nearest first. Loaded when the first word is focused. */
+export async function loadNeighbours(model: Model, words: number, word: number, step = -1): Promise<{ ids: number[]; baseline?: number[] }> {
+  const depth = step < 0 ? undefined : model.depth;
+  const loadBaseline = () => loadNeighbourRow(model.nn, 0, words, word, nnWordCache, `${model.nn}:${word}`);
+  if (!depth) return { ids: await loadBaseline() };
+  if (depth.layers[step] === model.layer) {
+    const ids = await loadBaseline();
+    return { ids, baseline: [...ids] };
+  }
+  const [ids, baseline] = await Promise.all([loadNeighbourRow(depth.nn, step, words, word, depthCache, `${depth.nn}:${step}:${word}`), loadBaseline()]);
+  return { ids, baseline };
 }
