@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
-import { Matrix4 } from 'three/webgpu';
 import type { Orbit } from '../src/camera';
 import type { Cloud } from '../src/cloud';
 import type { Labels } from '../src/labels';
+import { Mat4 } from '../src/math';
 
 test('taps and clicks select dots and labels, while drags and pinches do not', async () => {
   const canvas = Object.assign(new EventTarget(), { dataset: {} as { idx?: string } });
   const cloud = { settled: true, rest: new Float32Array([0, 0, 0]) };
-  const orbit = { distance: 1, camera: { projectionMatrix: new Matrix4(), matrixWorldInverse: new Matrix4() } };
+  const orbit = { distance: 1, camera: { projectionMatrix: new Mat4(), matrixWorldInverse: new Mat4() } };
   const picks: number[] = [];
   const labels = { setHover: (i: number) => picks.push(i), hideHover: () => picks.push(-1) };
   const send = (type: string, x = 50, primary = true, pointerType = 'touch') =>

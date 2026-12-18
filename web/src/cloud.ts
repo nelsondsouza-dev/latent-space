@@ -1,37 +1,4 @@
-import {
-  cameraViewMatrix,
-  clamp,
-  exp,
-  float,
-  hash,
-  length,
-  mix,
-  negate,
-  positionGeometry,
-  select,
-  sin,
-  smoothstep,
-  textureLoad,
-  uniform,
-  vec2,
-  vec3,
-  vec4,
-  vertexIndex,
-} from 'three/tsl';
-import {
-  AddEquation,
-  BufferAttribute,
-  BufferGeometry,
-  CustomBlending,
-  DataTexture,
-  FloatType,
-  Mesh,
-  OneFactor,
-  OneMinusSrcColorFactor,
-  RGBAFormat,
-  SpriteNodeMaterial,
-  type Vector3,
-} from 'three/webgpu';
+import type { Vec3 } from './math';
 import { Spring } from './spring';
 
 // Share of the morph spent staggering departures. Point i starts when the
@@ -55,163 +22,65 @@ export interface CloudOptions {
   reducedMotion: boolean;
 }
 
-// One indexed mesh avoids the per-instance work of drawing thousands of
-// individual sprites on software renderers. Keep the same two triangles per dot.
-function dotGeometry(n: number): BufferGeometry {
-  const quad = [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0];
-  const corners = new Float32Array(n * 12);
-  const indices = new Uint32Array(n * 6);
-  for (let i = 0; i < n; i++) {
-    const v = i * 4;
-    corners.set(quad, i * 12);
-    indices.set([v, v + 1, v + 2, v, v + 2, v + 3], i * 6);
-  }
-  return new BufferGeometry().setAttribute('position', new BufferAttribute(corners, 3)).setIndex(new BufferAttribute(indices, 1));
-}
-
-// Store each word once, shared by all four corners. Each texel holds three
-// coordinates or colour channels plus a scalar (departure delay or glow).
-const ROW_BITS = 8;
-const ROW_WIDTH = 1 << ROW_BITS;
-
-class WordTexture {
-  readonly data: Float32Array;
-  readonly texture: DataTexture;
-
-  constructor(n: number) {
-    const rows = Math.ceil(n / ROW_WIDTH);
-    this.data = new Float32Array(rows * ROW_WIDTH * 4);
-    this.texture = new DataTexture(this.data, ROW_WIDTH, rows, RGBAFormat, FloatType);
-  }
-
-  write(values: Float32Array, extra?: Float32Array) {
-    for (let i = 0, j = 0; i < values.length; i += 3) {
-      this.data[j++] = values[i];
-      this.data[j++] = values[i + 1];
-      this.data[j++] = values[i + 2];
-      this.data[j++] = extra?.[i / 3] ?? 0;
-    }
-    this.texture.needsUpdate = true;
-  }
-}
-
 export class Cloud {
-  readonly sprite: Mesh;
+  readonly count: number;
   readonly spring = new Spring(1, 1, MORPH_OMEGA);
   /** Positions the cloud is travelling to, or rests at. */
   rest: Float32Array;
 
+  readonly startData: Float32Array; // (from.xyz, delay)
+  readonly targetData: Float32Array; // rest.xyz
+  readonly tintData: Float32Array; // (color.rgb, glow)
+  startVer = 0;
+  targetVer = 0;
+  tintVer = 0;
+
   private from: Float32Array;
   private delay: Float32Array;
   private noise: Float32Array;
-  private start: WordTexture;
-  private target: WordTexture;
-  private tint: WordTexture;
+  private inflight: Uint8Array;
+  private len: Float32Array;
   private fade = 0;
   dirty = true;
   private fadeGoal = 1;
   private pendingSwap: Float32Array | null = null;
 
-  readonly uDpr = uniform(1);
-  readonly uX = uniform(1);
-  readonly uTime = uniform(0);
-  readonly uDist = uniform(3);
-  readonly uPxScale = uniform(0.002); // world units per pixel at unit depth
-  readonly uPx = uniform(POINT_PX);
-  readonly uFade = uniform(0);
-  readonly uDrift = uniform(1);
-  readonly uHover = uniform(-1);
-  readonly uHoverMix = uniform(0);
-  readonly uFocus = uniform(0);
+  readonly uDpr = { value: 1 };
+  readonly uX = { value: 1 };
+  readonly uTime = { value: 0 };
+  readonly uDist = { value: 3 };
+  readonly uPxScale = { value: 0.002 }; // world units per pixel at unit depth
+  readonly uPx = { value: POINT_PX };
+  readonly uFade = { value: 0 };
+  readonly uDrift = { value: 1 };
+  readonly uHover = { value: -1 };
+  readonly uHoverMix = { value: 0 };
+  readonly uFocus = { value: 0 };
 
   private hoverSpring = new Spring(0, 0, 16);
   private focusSpring = new Spring(0, 0, 7);
   reducedMotion: boolean;
-  private n: number;
 
   constructor(opts: CloudOptions) {
     const n = opts.count;
-    this.n = n;
+    this.count = n;
     this.reducedMotion = opts.reducedMotion;
     this.rest = new Float32Array(n * 3);
     this.from = new Float32Array(n * 3);
     this.delay = new Float32Array(n);
     this.noise = Float32Array.from({ length: n }, () => Math.random());
+    this.inflight = new Uint8Array(n);
+    this.len = new Float32Array(n);
 
-    this.start = new WordTexture(n);
-    this.target = new WordTexture(n);
-    this.tint = new WordTexture(n);
-    this.tint.write(opts.colors);
-    // The low two vertex bits select the corner. The rest give the original word index.
-    const word = vertexIndex.shiftRight(2);
-    const at = vec2(word.bitAnd(ROW_WIDTH - 1), word.shiftRight(ROW_BITS));
-    const a = textureLoad(this.start.texture, at);
-    const from = a.xyz;
-    const to = textureLoad(this.target.texture, at).xyz;
-    const delay = a.w;
-    const shade = textureLoad(this.tint.texture, at).toVarying();
-    const glow = shade.w;
-    const color = shade.xyz;
-
-    // The whole morph lives here: one scalar spring on the CPU, a per-point
-    // offset into it on the GPU.
-    const e = clamp(this.uX.sub(delay.mul(STAGGER)).div(1 - STAGGER), 0, 1);
-    const t = this.uTime;
-    const id = float(word);
-    const phase = vec3(hash(id), hash(id.add(7919)), hash(id.add(104729))).mul(6.2831853);
-    const drift = vec3(sin(t.mul(0.31).add(phase.x)), sin(t.mul(0.27).add(phase.y)), sin(t.mul(0.37).add(phase.z))).mul(this.uDrift.mul(0.006));
-    const breath = this.uDrift.mul(sin(t.mul(0.35)).mul(0.008)).add(1);
-    const flight = e.mul(float(1).sub(e));
-    const delta = to.sub(from);
-    const bend = vec3(negate(delta.y), delta.x, 0).mul(flight.mul(ARC));
-    const position = mix(from, to, e).add(bend).mul(breath).add(drift);
-
-    // Everything the fragment stage needs is computed once per vertex.
-    const depth = negate(cameraViewMatrix.mul(vec4(position, 1)).z);
-    const near = float(1)
-      .sub(smoothstep(this.uDist.sub(0.95), this.uDist.add(1.05), depth))
-      .toVarying();
-    const hovered = select(id.equal(this.uHover), float(1), float(0)).mul(this.uHoverMix);
-    const focus = this.uFocus;
-    const sizeGlow = mix(float(1), mix(float(0.75), float(2.4), glow), focus);
-    const px = this.uPx.mul(flight.mul(1.1).add(1)).mul(near.mul(0.75).add(0.6)).mul(sizeGlow).mul(hovered.mul(1.6).add(1));
-    const bright = mix(float(1), mix(float(0.35), float(2.4), glow), focus)
-      .add(hovered.mul(2.0))
-      .toVarying();
-
-    const material = new SpriteNodeMaterial();
-    material.sizeAttenuation = false;
-    material.positionNode = position;
-    material.scaleNode = vec2(px.mul(this.uPxScale));
-    const uv = positionGeometry.xy.add(0.5).toVarying();
-    const d = length(uv.sub(0.5)).mul(2);
-    // Give the core a one-device-pixel transition, even on a magnified word.
-    // A small minimum diameter keeps the far side of the cloud readable.
-    const aa = clamp(float(1.12).div(px.mul(this.uDpr)), 0.02, 0.55).toVarying();
-    const radius = clamp(float(1.26).div(px), 0.435, 0.56).toVarying();
-    const core = float(1).sub(smoothstep(radius.sub(aa), radius.add(aa), d));
-    const power = near.mul(0.57).add(0.41);
-    // Reserve the halo for the hovered word and the active neighbourhood.
-    const selected = clamp(glow.mul(focus).add(hovered.toVarying()), 0, 1);
-    const halo = exp(d.mul(d).mul(-3.6))
-      .mul(float(1).sub(smoothstep(0.8, 1, d)))
-      .mul(selected);
-    const alpha = clamp(core.mul(power).add(halo.mul(0.48)), 0, 1).mul(this.uFade);
-    const highlight = exp(d.mul(d).mul(-19)).mul(selected).mul(0.66);
-    const tint = mix(color, vec3(1, 1, 1), highlight);
-    material.colorNode = vec4(tint.mul(bright).mul(alpha), alpha);
-    material.transparent = true;
-    material.depthWrite = false;
-    material.depthTest = false;
-    // Screen blend: 1 - (1 - src)(1 - dst). Overlaps brighten and glow but each
-    // channel saturates at the sprite's own colour instead of summing to white.
-    material.blending = CustomBlending;
-    material.blendEquation = AddEquation;
-    material.blendSrc = OneFactor;
-    material.blendDst = OneMinusSrcColorFactor;
-
-    this.sprite = new Mesh(dotGeometry(n), material);
-    this.sprite.frustumCulled = false;
+    this.startData = new Float32Array(n * 4);
+    this.targetData = new Float32Array(n * 3);
+    this.tintData = new Float32Array(n * 4);
+    for (let i = 0, j = 0; i < opts.colors.length; i += 3, j += 4) {
+      this.tintData[j] = opts.colors[i];
+      this.tintData[j + 1] = opts.colors[i + 1];
+      this.tintData[j + 2] = opts.colors[i + 2];
+    }
+    this.tintVer++;
   }
 
   /** First model: points rise out of a shrunken, noisy copy of themselves. */
@@ -221,8 +90,8 @@ export class Cloud {
       this.from.set(positions);
     } else {
       this.delay.set(this.noise);
-      for (let i = 0; i < this.n; i++) {
-        for (let k = 0; k < 3; k++) this.from[i * 3 + k] = positions[i * 3 + k] * 0.18 + (this.noise[(i + k * 977) % this.n] - 0.5) * 0.08;
+      for (let i = 0; i < this.count; i++) {
+        for (let k = 0; k < 3; k++) this.from[i * 3 + k] = positions[i * 3 + k] * 0.18 + (this.noise[(i + k * 977) % this.count] - 0.5) * 0.08;
       }
       this.spring.x = 0;
       this.spring.v = 0;
@@ -243,10 +112,8 @@ export class Cloud {
       this.fadeGoal = 0;
       return;
     }
-    const { from, rest, delay, n, spring } = this;
+    const { from, rest, delay, count: n, spring, inflight, len } = this;
     const xdot = spring.v / (1 - STAGGER);
-    const inflight = new Uint8Array(n);
-    const len = new Float32Array(n);
     let num = 0;
     let den = 0;
     let maxLen = 1e-6;
@@ -276,6 +143,8 @@ export class Cloud {
         inflight[i] = 1;
         num += dot;
         den += d2;
+      } else {
+        inflight[i] = 0;
       }
     }
     for (let i = 0; i < n; i++) {
@@ -289,7 +158,7 @@ export class Cloud {
   }
 
   /** Follow the same stagger and arc as the shader for the few labelled points in flight. */
-  position(i: number, point: Vector3) {
+  position(i: number, point: Vec3) {
     const j = i * 3;
     const { from, rest, spring } = this;
     if (spring.settled) return point.fromArray(rest, j);
@@ -316,12 +185,12 @@ export class Cloud {
   /** Highlight a set of points and dim the rest; empty clears. */
   setFocus(indices: number[], weights: number[]): void {
     this.dirty = true;
-    const { data, texture } = this.tint;
-    for (let i = 3; i < data.length; i += 4) data[i] = 0;
-    indices.forEach((idx, k) => {
-      data[idx * 4 + 3] = weights[k];
-    });
-    texture.needsUpdate = true;
+    const { tintData } = this;
+    for (let i = 3; i < tintData.length; i += 4) tintData[i] = 0;
+    for (let k = 0; k < indices.length; k++) {
+      tintData[indices[k] * 4 + 3] = weights[k];
+    }
+    this.tintVer++;
     this.focusSpring.goal = indices.length ? 1 : 0;
   }
 
@@ -364,8 +233,16 @@ export class Cloud {
   }
 
   private markAll(): void {
-    this.start.write(this.from, this.delay);
-    this.target.write(this.rest);
+    const { from, delay, startData, count } = this;
+    for (let i = 0, j = 0, k = 0; i < count; i++, j += 3, k += 4) {
+      startData[k] = from[j];
+      startData[k + 1] = from[j + 1];
+      startData[k + 2] = from[j + 2];
+      startData[k + 3] = delay[i];
+    }
+    this.targetData.set(this.rest);
+    this.startVer++;
+    this.targetVer++;
     this.dirty = true;
   }
 }

@@ -1,7 +1,6 @@
 import './theme';
 import { modelSound } from './model-sound';
 import './style.css';
-import { Matrix4, Scene, WebGPURenderer } from 'three/webgpu';
 import { FOV, Orbit } from './camera';
 import { WordCard } from './card';
 import { visualCentre } from './centre';
@@ -11,9 +10,11 @@ import { loadIndex, loadPositions } from './data';
 import { Depth } from './depth';
 import { requireEl } from './dom';
 import { Focus } from './focus';
+import { CloudRenderer } from './gl';
 import { Hover } from './hover';
 import { Labels } from './labels';
 import { ModelMap } from './map';
+import { Mat4 } from './math';
 import { railOrder, stepFrom } from './order';
 import { categoryColors } from './palette';
 import { ComparePanel } from './panel';
@@ -38,18 +39,16 @@ async function main(): Promise<void> {
   // Fetch starts now; the renderer initialises while the bytes travel.
   const indexP = loadIndex();
   let deviceLost = false;
-  async function createRenderer(canvas: HTMLCanvasElement, forceWebGL: boolean) {
-    const next = new WebGPURenderer({ canvas, antialias: false, alpha: true, forceWebGL });
+  function createRenderer(canvas: HTMLCanvasElement) {
+    const next = new CloudRenderer(canvas);
     next.onDeviceLost = () => {
       deviceLost = true;
     };
-    await next.init();
-    next.setClearColor(0x000000, 0);
     return next;
   }
-  let renderer: WebGPURenderer;
+  let renderer: CloudRenderer;
   try {
-    renderer = await createRenderer(requireEl('#gl'), new URLSearchParams(location.search).has('webgl'));
+    renderer = createRenderer(requireEl('#gl'));
   } catch {
     showFailure();
     document.querySelector('.seo')?.classList.add('show');
@@ -76,8 +75,6 @@ async function main(): Promise<void> {
 
   let reduced = reducedQuery.matches;
   const cloud = new Cloud({ count: nWords, colors: colorAttr, reducedMotion: reduced });
-  const scene = new Scene();
-  scene.add(cloud.sprite);
 
   const space = requireEl('#space');
   const orbit = new Orbit(
@@ -93,14 +90,26 @@ async function main(): Promise<void> {
   });
 
   // On a portrait screen the panels cover a band of the canvas: centre the cloud in the rest.
-  // Read from the DOM every frame because the map grows and the comparison list fills in.
+  // Recompute layout bounds only when observed chrome sizes or panel states change.
   const mapEl = requireEl('#map');
   const cmpEl = requireEl('#cmp');
   const wordEl = requireEl('#word');
   const input = requireEl<HTMLInputElement>('#q');
   const railEl = requireEl('#rail');
   const examples = requireEl('#examples');
+  let layoutDirty = true;
+  const markLayoutDirty = () => {
+    layoutDirty = true;
+  };
+  const layoutObserver = new ResizeObserver(markLayoutDirty);
+  for (const el of [input, railEl, wordEl, mapEl, cmpEl, examples]) layoutObserver.observe(el);
+  for (const el of [mapEl, wordEl, cmpEl]) {
+    el.addEventListener('transitionstart', markLayoutDirty);
+    el.addEventListener('transitionend', markLayoutDirty);
+  }
   const centreInFreeSpace = (instant = false) => {
+    if (!layoutDirty) return;
+    layoutDirty = false;
     const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom);
     if (innerWidth >= innerHeight && focus.idx >= 0) {
       // The focus label rises 28px above its point. Leave another 6px under the model controls.
@@ -128,8 +137,9 @@ async function main(): Promise<void> {
     if (deviceLost || !w || !h) return;
     const pixelRatio = mapPixelRatio(devicePixelRatio, w, h);
     renderer.setPixelRatio(pixelRatio);
-    renderer.setSize(w, h, false);
+    renderer.setSize(w, h);
     orbit.setAspect(w, h);
+    layoutDirty = true;
     centreInFreeSpace(true);
     cloud.setViewport(h, FOV, pixelRatio);
   };
@@ -252,7 +262,10 @@ async function main(): Promise<void> {
     panel,
     labels,
     () => reduced,
-    () => scheduleUrl(),
+    () => {
+      markLayoutDirty();
+      scheduleUrl();
+    },
   );
 
   function display(pos: Float32Array) {
@@ -349,6 +362,7 @@ async function main(): Promise<void> {
       panel.show();
       renderPanel(true, !instant);
     });
+    markLayoutDirty();
     if (restore) {
       orbit.setHomeCentre(homeCentre(current, restore), reduced);
       display(restore);
@@ -367,6 +381,7 @@ async function main(): Promise<void> {
       document.body.classList.remove('cmp');
       panel.hide();
     });
+    markLayoutDirty();
     if (focus.idx >= 0) void focus.showNeighbours(focus.idx);
     scheduleUrl();
   }
@@ -379,9 +394,11 @@ async function main(): Promise<void> {
       // Stop the idle turn so the reading order stays still between sentences.
       orbit.stopIdle();
       orbit.flyTo(null, undefined, reduced);
+      markLayoutDirty();
     },
     (ids) => labels.trace(ids),
   );
+  requireEl('#end-trace').addEventListener('click', markLayoutDirty);
 
   // The shared link: model, second model, word, camera. Camera is left out while the
   // idle turn is still running, so an untouched link keeps its slow turn.
@@ -443,32 +460,34 @@ async function main(): Promise<void> {
 
   let last = performance.now() / 1000;
   let retried = false;
-  async function recover() {
-    // Three cannot resume a lost device. Disposing it also stops its animation loop.
+  function recover() {
     removeEventListener('resize', resize);
-    await renderer.dispose();
+    renderer.dispose();
     if (retried) throw new Error('The replacement graphics device was lost.');
     retried = true;
     deviceLost = false;
+    presented = false;
     const canvas = requireEl<HTMLCanvasElement>('#gl');
     const replacement = canvas.cloneNode(false) as HTMLCanvasElement;
-    renderer = await createRenderer(replacement, true);
+    renderer = createRenderer(replacement);
     canvas.replaceWith(replacement);
     addEventListener('resize', resize);
     resize();
-    await renderer.setAnimationLoop(frame);
+    renderer.setAnimationLoop(frame);
   }
 
-  const lastView = new Matrix4();
-  const lastProjection = new Matrix4();
+  const lastView = new Mat4();
+  const lastProjection = new Mat4();
   let presented = false;
   function frame() {
     if (document.hidden || !innerWidth || !innerHeight) return;
     if (deviceLost) {
-      void recover().catch((err) => {
+      try {
+        recover();
+      } catch (err) {
         console.error(err);
         showFailure('lost');
-      });
+      }
       return;
     }
     const now = performance.now() / 1000;
@@ -489,14 +508,14 @@ async function main(): Promise<void> {
     const unchanged = !cloud.dirty && cloud.still && lastView.equals(camera.matrixWorld) && lastProjection.equals(camera.projectionMatrix);
     if (unchanged && presented) return;
     presented = unchanged;
-    renderer.render(scene, camera);
+    renderer.render(cloud, camera);
     cloud.dirty = !cloud.still;
     if (reduced) {
       lastView.copy(camera.matrixWorld);
       lastProjection.copy(camera.projectionMatrix);
     }
   }
-  await renderer.setAnimationLoop(frame);
+  renderer.setAnimationLoop(frame);
 }
 
 main().catch((err) => {
