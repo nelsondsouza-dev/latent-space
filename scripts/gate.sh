@@ -268,9 +268,9 @@ lane_web_build_ui() {
     (cd "$EXPORT/web" && bun run fake-data >/dev/null && cp public/data/fake/{models,words}.json public/data/) || fail 7 "fixture generation"
   fi
   # typecheck runs in web-static, so skip duplicate tsc --noEmit here.
-  (cd "$EXPORT/web" && bun scripts/build-research.ts && bunx vite build >/dev/null) || fail 7 "web build"
+  (cd "$EXPORT/web" && bun scripts/build-research.ts && bunx vite build >/dev/null && bun scripts/build-seo.ts >/dev/null) || fail 7 "web build"
   local DIST="$EXPORT/web/dist" f name bytes
-  for f in index.html journey.html compare.html learnings.html research/index.json _headers; do
+  for f in index.html journey.html compare.html learnings.html research/index.json _headers llms.txt models/index.html words/index.html sitemap.xml; do
     [ -f "$DIST/$f" ] || fail 7 "dist/$f is missing from the build"
   done
   # One budget per entry (scripts/bundle-budget.txt): journey = journey-*.js, research = research-*.js, index includes shared chunks.
@@ -289,6 +289,7 @@ lane_web_build_ui() {
     [ "${gz[$name]}" -le "${budget[$name]}" ] || fail 7 "JS bundle '$name' is ${gz[$name]} bytes gzip, over its budget ${budget[$name]} (scripts/bundle-budget.txt)"
   done
   step 8 "browser UI checks on the built site"
+  (cd "$EXPORT/web" && bun run test:seo) || fail 8 "SEO checks failed"
   (cd "$EXPORT/web" && bun run test:ui) || fail 8 "UI checks failed (install Chromium with cd web && bun run install:ui)"
   echo ok
 }

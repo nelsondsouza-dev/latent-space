@@ -172,6 +172,109 @@ async function checkMapRecovery(page) {
   assert.ok(await reload.isVisible());
 }
 
+async function checkIntroAndPure(context) {
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.setDefaultTimeout(30000);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('body.ready').waitFor();
+  await page.locator('#hook.on').waitFor();
+  await page.locator('#word.on .share:enabled').waitFor();
+  await page.evaluate(axeSource);
+
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const theme of ['light', 'dark']) {
+      if ((await page.locator('html').getAttribute('data-theme')) !== theme) await page.locator('#theme').click();
+      await settle(page);
+      const state = `bare / ${width}x${height} ${theme}`;
+      const result = await page.evaluate(inspectUI);
+      assert.deepEqual(result.issues, [], `${state} ${result.issues.join(', ')}`);
+      const totals = await page.evaluate(contrast);
+      assert.ok(totals.text && totals.boundary, `${state} incomplete contrast checks`);
+      const findings = await audit(page);
+      assert.deepEqual(findings, [], `${state} accessibility findings ${JSON.stringify(findings)}`);
+      const overlap = await page.evaluate(() => {
+        const box = (s) => {
+          const el = document.querySelector(s);
+          if (!el?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 ? r : null;
+        };
+        const hit = (a, b) =>
+          a && b && Math.min(a.right, b.right) > Math.max(a.left, b.left) + 0.5 && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top) + 0.5;
+        const hook = box('#hook');
+        const word = box('#word');
+        const rail = box('.models');
+        const map = box('#map');
+        const nav = box('.site-bar');
+        const pure = box('#pure-toggle');
+        const hookX = box('#hook .x');
+        const share = box('#word .share');
+        if (!hook || !word || !pure || !hookX || !share) return 'missing element';
+        if (hookX.width < 44 || hookX.height < 44) return 'small hook close target';
+        if (share.height < 44 || pure.height < 44 || pure.width < 44) return 'small action target';
+        for (const [name, other] of [
+          ['word', word],
+          ['models', rail],
+          ['map', map],
+          ['nav', nav],
+          ['pure-toggle', pure],
+        ]) {
+          if (hit(hook, other)) return `hook overlaps ${name}`;
+        }
+        return null;
+      });
+      assert.equal(overlap, null, `${state}: ${overlap}`);
+    }
+  }
+
+  // Morph CTA switches model, dismisses #hook, and marks new neighbours with text badges & ranks.
+  await page.locator('#hook-morph').click();
+  await page.locator('#hook.on').waitFor({ state: 'hidden' });
+  await page.locator('#word li button.mark .tag').first().waitFor();
+  const cardCheck = await page.evaluate(() => ({
+    ranks: document.querySelectorAll('#word li button .rk').length,
+    tag: document.querySelector('#word li button.mark .tag')?.textContent,
+    caption: document.querySelector('#map .cap')?.textContent ?? '',
+  }));
+  assert.equal(cardCheck.ranks, 10);
+  assert.equal(cardCheck.tag, 'new');
+  assert.match(cardCheck.caption, /models · closer = more alike/);
+
+  // Pure cloud toggle -> #pure-exit round-trip (button + Escape).
+  await page.locator('#pure-toggle').click();
+  await page.locator('body.pure').waitFor();
+  await page.locator('#pure-exit').waitFor();
+  const pureOk = await page.evaluate(() => {
+    const exit = document.querySelector('#pure-exit').getBoundingClientRect();
+    const wordVisible = document.querySelector('#word').checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    return exit.width >= 44 && exit.height >= 44 && !wordVisible;
+  });
+  assert.ok(pureOk, 'Pure cloud failed to hide controls or render reachable exit');
+  const pureTotals = await page.evaluate(contrast);
+  assert.ok(pureTotals.text && pureTotals.boundary);
+  await page.locator('#pure-exit').click();
+  await page.locator('body.pure').waitFor({ state: 'detached' });
+
+  // Escape dismisses #hook on fresh bare / load, and replay URLs bypass #hook.
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#hook.on').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#hook.on').waitFor({ state: 'hidden' });
+
+  await page.goto('/?w=sicily', { waitUntil: 'domcontentloaded' });
+  await page.locator('#word.on').waitFor();
+  assert.equal(await page.locator('#hook.on').count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
 async function exercise(page, path) {
   if (!path.startsWith('index')) {
     const map = page.getByRole('link', { name: 'Map', exact: true });
@@ -326,6 +429,7 @@ try {
       if (touch) await verifyDetectors(context);
       await prepare(context);
       if (touch) await checkLabelOverlap(context);
+      if (!touch) await checkIntroAndPure(context);
       for (const [path, ready] of routes) await check(context, path, ready, sizes, touch, baseURL);
       await context.close();
     }
