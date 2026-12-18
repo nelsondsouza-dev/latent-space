@@ -76,6 +76,32 @@ function resolveDistPath(distDir, urlPath, fromHtmlRel = '') {
   return isFile(target) || isFile(`${target}.html`) || isFile(join(target, 'index.html'));
 }
 
+function extractScriptTags(source) {
+  const lower = source.toLowerCase();
+  const out = [];
+  let pos = 0;
+  while (pos < source.length) {
+    const start = lower.indexOf('<script', pos);
+    if (start < 0) break;
+    const nextChar = lower[start + 7] ?? '';
+    if (nextChar && !/[\s>]/.test(nextChar)) {
+      pos = start + 7;
+      continue;
+    }
+    const openEnd = source.indexOf('>', start + 7);
+    if (openEnd < 0) break;
+    const closeStart = lower.indexOf('</script', openEnd + 1);
+    if (closeStart < 0) break;
+    const closeEnd = source.indexOf('>', closeStart + 8);
+    out.push({
+      attrs: source.slice(start + 7, openEnd),
+      body: source.slice(openEnd + 1, closeStart),
+    });
+    pos = closeEnd < 0 ? source.length : closeEnd + 1;
+  }
+  return out;
+}
+
 function stripHtmlBlock(source, tag) {
   const open = `<${tag}`;
   const close = `</${tag}`;
@@ -231,10 +257,12 @@ export function auditDist(distDir) {
     const h1Count = (noTemplate.match(/<h1\b/gi) ?? []).length;
     assert.equal(h1Count, 1, `${rel}: expected single <h1>, found ${h1Count}`);
 
+    const scriptTags = extractScriptTags(html);
+
     if (/^(models|words|compare)\//.test(rel)) {
-      const nonLdScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => {
-        if (/type=["']application\/ld\+json["']/i.test(m[1])) return false;
-        if (/^\s*src=["']\/ga\.js["']\s*$/i.test(m[1]) && m[2].trim() === '') return false;
+      const nonLdScripts = scriptTags.filter(({ attrs, body }) => {
+        if (/type=["']application\/ld\+json["']/i.test(attrs)) return false;
+        if (/^\s*src=["']\/ga\.js["']\s*$/i.test(attrs) && body.trim() === '') return false;
         return true;
       });
       assert.equal(nonLdScripts.length, 0, `${rel}: static SEO page must contain zero executable <script> tags outside /ga.js`);
@@ -244,9 +272,9 @@ export function auditDist(distDir) {
     const visibleLower = visible.toLowerCase();
     const titleLower = title.toLowerCase();
 
-    const ldScripts = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+    const ldScripts = scriptTags.filter(({ attrs }) => /type=["']application\/ld\+json["']/i.test(attrs));
     assert.ok(ldScripts.length >= 1, `${rel}: missing JSON-LD`);
-    for (const [, raw] of ldScripts) {
+    for (const { body: raw } of ldScripts) {
       let nodes;
       try {
         nodes = collectJsonLdNodes(raw);
