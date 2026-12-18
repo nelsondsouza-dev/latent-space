@@ -4,6 +4,9 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { checkFormActions } from './form-actions.mjs';
+import { checkJourneyEvents } from './journey-events.mjs';
+import { checkShareEvents } from './share-events.mjs';
 import { prepare, sampleMap } from './ui-fixtures.mjs';
 import { inspectUI } from './ui-policy.mjs';
 
@@ -596,6 +599,13 @@ try {
   const server = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0 } });
   try {
     const baseURL = `http://127.0.0.1:${server.httpServer.address().port}`;
+    // Every page loads the init file and no Google tag; the init file adds the tag on the production site only. The context below aborts all outside requests.
+    for (const path of [...routes.map(([p]) => p), ...discoverSeoRoutes()]) {
+      const html = await (await fetch(`${baseURL}/${path.replace(/^\//, '').split('?')[0]}`)).text();
+      assert.match(html, /<script src="\/ga\.js"><\/script>/, `${path} lacks the analytics init file`);
+      assert.doesNotMatch(html, /googletagmanager/, `${path} requests the Google tag outside the init file`);
+    }
+    assert.match(await (await fetch(`${baseURL}/ga.js`)).text(), /G-R48SCN885F/);
     for (const touch of [true, false]) {
       const sizes = views.filter(([width]) => (touch ? width < 1000 : width >= 1000));
       const context = await browser.newContext({
@@ -617,6 +627,11 @@ try {
         await checkSeoRoutes(context);
       }
       for (const [path, ready] of routes) await check(context, path, ready, sizes, touch, baseURL);
+      if (!touch) {
+        await checkJourneyEvents(context);
+        await checkShareEvents(context);
+        await checkFormActions(context);
+      }
       await context.close();
     }
     console.log(`Passed ${routes.length * views.length * 2} UI states, keyboard and pointer flows, and negative controls`);

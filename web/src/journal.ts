@@ -1,6 +1,7 @@
 import { endings, examples, type Index, link, pair, type Study } from './findings';
 import { notebook } from './notebook';
 import { get, method, name } from './research-ui';
+import { track } from './track';
 
 export function journal(index: Index, study: Study) {
   const { words, models, version } = index;
@@ -44,6 +45,7 @@ export function journal(index: Index, study: Study) {
   const copy = get('#copy-step');
   const viewLink = () => `${location.origin}${location.pathname}#${new URLSearchParams({ example: word, step: slider.value, version })}`;
   copy.onclick = async () => {
+    track('share_used', { where: 'view' });
     const url = viewLink();
     try {
       await navigator.clipboard.writeText(url);

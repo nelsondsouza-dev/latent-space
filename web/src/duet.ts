@@ -1,4 +1,5 @@
 import { get } from './research-ui';
+import { track } from './track';
 
 // A link carries a deck, then optionally an invitation and a reply. Picks stay out of requests.
 export function duet() {
@@ -64,6 +65,7 @@ export function duet() {
       const link = `${location.origin}${location.pathname}#duet=${deck}.${both ? `${friend}.` : ''}${picks}`;
       if (button === share)
         native.onclick = async () => {
+          track('share_used', { where: 'duet' });
           try {
             await navigator.share({ text, url: link });
           } catch (error) {
@@ -71,6 +73,7 @@ export function duet() {
           }
         };
       button.onclick = async function send() {
+        track('share_used', { where: 'duet' });
         try {
           await navigator.clipboard.writeText(`${text}\n${link}`);
           if (button.onclick === send) button.textContent = 'Copied ✓';
