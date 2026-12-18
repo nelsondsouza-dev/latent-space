@@ -19,5 +19,7 @@
 #   index-*.js (27690) + rubber (2079) + theme (246) = 30015 bytes gzip -9, + ~2000 allowance = 32000.
 index	32000
 journey	9689
-#   research = research-*.js, shared by Compare and Learnings. 7827 bytes plus room for review.
-research	9000
+#   research = research-*.js, shared by Compare and Learnings.
+#              Re-measured after adding Sicily story, Butter UI, and butter-rl.ts:
+#              13884 bytes gzip -9, + ~1100 allowance = 15000.
+research	15000

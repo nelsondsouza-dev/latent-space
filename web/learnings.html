@@ -39,7 +39,39 @@
     <template id="lesson">
       <h1>Spelling or meaning?</h1>
       <p id="missing-view" role="status" hidden>This view isn’t available in this edition. <a href="./learnings.html">Open the current study</a></p>
+      <div class="story-jump">
+        <a href="#sicily-story" id="jump-sicily" hidden>A little lost in Sicily</a>
+        <a href="#butter">The Butter Problem ↓</a>
+      </div>
       <article id="puzzle">
+        <section id="sicily-story" hidden>
+          <div class="story-head">
+            <span class="eyebrow">Story 1 · Spelling vs meaning</span>
+            <h2>A little lost in Sicily</h2>
+          </div>
+          <div id="sicily-predict">
+            <p id="sicily-prompt">Which word sits closer to <strong>Sicily</strong> in DeepSeek R1?</p>
+            <div class="choices" role="group" aria-label="Predict closer neighbour to Sicily">
+              <button type="button" data-pick="sicilian" aria-pressed="false">Sicilian</button>
+              <button type="button" data-pick="sickly" aria-pressed="false">Sickly</button>
+              <button type="button" data-pick="skip" aria-pressed="false" class="skip-btn">Skip</button>
+            </div>
+          </div>
+          <div id="sicily-reveal" hidden>
+            <p id="sicily-feedback" aria-live="polite"></p>
+            <div class="story-bar">
+              <button type="button" id="sicily-reverse" aria-pressed="false">Reverse: Sicily → pair</button>
+              <a id="sicily-compare" href="./compare.html">Compare in detail →</a>
+            </div>
+            <div id="sicily-cards"></div>
+            <div id="sicily-tally"></div>
+            <p class="story-note">Top-10 cutoffs are asymmetric: a word can sit in a neighbour’s top ten without the reverse making its top ten.</p>
+            <details id="sicily-all">
+              <summary>See all 28 models</summary>
+              <div id="sicily-table"></div>
+            </details>
+          </div>
+        </section>
         <section id="lens">
           <p>Which word comes closest at each layer?</p>
           <div class="choices" id="words" role="group" aria-label="Choose a word"></div>
@@ -97,6 +129,43 @@
       <section id="directions">
         <h2>Does it go both ways?</h2>
         <p>Counts show how many models put the second word in the first word’s top ten. Two words have the same similarity in either direction. Each competes with a different set of neighbours for ten places.</p>
+      </section>
+      <section id="butter">
+        <div class="story-head">
+          <span class="eyebrow">Story 2 · Reward hacking in latent space</span>
+          <h2>The Butter Problem</h2>
+        </div>
+        <p id="butter-lead">Give a tabular Q-learning agent 6 moves to reach <strong>sugar</strong> from <strong>milk</strong> in Llama 3.1 70B (layer 13). Goal <b>+10</b>, each move <b>−1</b>.</p>
+        <div class="butter-controls">
+          <div class="butter-group">
+            <span class="butter-label">Word pair</span>
+            <div class="choices" id="butter-pairs" role="group" aria-label="Word pair"></div>
+          </div>
+          <div class="butter-group">
+            <span class="butter-label">Highlight rule</span>
+            <div class="choices" id="butter-rules" role="group" aria-label="Bonus rule"></div>
+          </div>
+          <div class="butter-params">
+            <label for="butter-bonus">
+              <span>Waypoint bonus <strong id="butter-bonus-val">+3</strong></span>
+              <input id="butter-bonus" type="range" min="0" max="6" step="1" value="3" />
+            </label>
+            <div class="butter-group">
+              <span class="butter-label">Seed</span>
+              <div class="choices" id="butter-seeds" role="group" aria-label="Training seed"></div>
+            </div>
+          </div>
+          <div class="actions butter-actions">
+            <button type="button" id="butter-run" class="solid">Run pilot (2,500 episodes)</button>
+            <button type="button" id="butter-copy" aria-live="polite">Copy experiment link</button>
+          </div>
+        </div>
+        <p id="butter-status" role="status"></p>
+        <div id="butter-results" hidden>
+          <div id="butter-takeaway" class="butter-callout" hidden></div>
+          <div id="butter-cards"></div>
+          <div id="butter-trace"></div>
+        </div>
       </section>
       <section id="community">
         <h2>From readers</h2>
