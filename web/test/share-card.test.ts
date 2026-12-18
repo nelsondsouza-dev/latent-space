@@ -118,13 +118,13 @@ describe('share card layout and truncation', () => {
 describe('share card rendering and PNG export', () => {
   test('drawShareCard renders word, ranks, NEW/SHARED badges, and URL within 1200x630', () => {
     const { ctx, texts, rects } = mockCanvasContext();
-    drawShareCard(ctx, sampleSingle);
+    const layout = drawShareCard(ctx, sampleSingle);
     expect(rects[0]).toEqual({ op: 'fill', x: 0, y: 0, w: CARD_WIDTH, h: CARD_HEIGHT });
     expect(texts.some((t) => t.text === 'sicily')).toBe(true);
     expect(texts.some((t) => t.text === '#1')).toBe(true);
     expect(texts.some((t) => t.text === '#10')).toBe(true);
     expect(texts.filter((t) => t.text === 'NEW')).toHaveLength(4);
-    expect(texts.some((t) => t.text.includes('adaptiveweights.com/'))).toBe(true);
+    expect(texts.some((t) => t.text === fitText(ctx, sampleSingle.url, layout.maxUrlWidth))).toBe(true);
     for (const t of texts) {
       expect(t.x).toBeGreaterThanOrEqual(0);
       expect(t.x).toBeLessThanOrEqual(CARD_WIDTH);

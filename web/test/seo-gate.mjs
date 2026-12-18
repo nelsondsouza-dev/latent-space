@@ -76,14 +76,56 @@ function resolveDistPath(distDir, urlPath, fromHtmlRel = '') {
   return isFile(target) || isFile(`${target}.html`) || isFile(join(target, 'index.html'));
 }
 
+function stripHtmlBlock(source, tag) {
+  const open = `<${tag}`;
+  const close = `</${tag}`;
+  const lower = source.toLowerCase();
+  let out = '';
+  let pos = 0;
+  while (pos < source.length) {
+    const start = lower.indexOf(open, pos);
+    if (start < 0) {
+      out += source.slice(pos);
+      break;
+    }
+    const nextChar = lower[start + open.length] ?? '';
+    if (nextChar && !/[\s>]/.test(nextChar)) {
+      out += source.slice(pos, start + open.length);
+      pos = start + open.length;
+      continue;
+    }
+    out += source.slice(pos, start);
+    const closeStart = lower.indexOf(close, start);
+    if (closeStart < 0) break;
+    const closeEnd = lower.indexOf('>', closeStart);
+    pos = closeEnd < 0 ? source.length : closeEnd + 1;
+    out += ' ';
+  }
+  return out;
+}
+
 function extractVisibleText(html) {
-  const body = html.match(/<body\b[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? html;
-  const stripped = body
-    .replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, ' ')
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ');
+  const lower = html.toLowerCase();
+  const bStart = lower.indexOf('<body');
+  const bOpenEnd = bStart >= 0 ? html.indexOf('>', bStart) : -1;
+  const bEnd = bOpenEnd >= 0 ? lower.indexOf('</body', bOpenEnd) : -1;
+  let content = bOpenEnd >= 0 ? html.slice(bOpenEnd + 1, bEnd >= 0 ? bEnd : html.length) : html;
+  for (const tag of ['template', 'script', 'style', 'svg']) {
+    content = stripHtmlBlock(content, tag);
+  }
+  let stripped = '';
+  let inTag = false;
+  for (let i = 0; i < content.length; i++) {
+    const ch = content[i];
+    if (ch === '<') {
+      inTag = true;
+      stripped += ' ';
+    } else if (ch === '>') {
+      inTag = false;
+    } else if (!inTag) {
+      stripped += ch;
+    }
+  }
   return decodeEntities(stripped).replace(/\s+/g, ' ').trim();
 }
 
@@ -122,7 +164,7 @@ function countDataPoints(visibleText, extraEntities = []) {
 function collectJsonLdNodes(rawJson) {
   const parsed = JSON.parse(rawJson);
   assert.ok(parsed && typeof parsed === 'object', 'JSON-LD must be an object');
-  assert.ok(String(parsed['@context'] ?? '').includes('schema.org'), 'JSON-LD missing schema.org @context');
+  assert.ok(parsed['@context'] === 'https://schema.org' || parsed['@context'] === 'http://schema.org', 'JSON-LD missing schema.org @context');
   return Array.isArray(parsed['@graph']) ? parsed['@graph'] : [parsed];
 }
 

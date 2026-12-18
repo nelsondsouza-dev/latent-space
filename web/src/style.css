@@ -2115,7 +2115,7 @@
       --reserve: clamp(160px, 24dvh, 240px);
     }
     body:has(#hook.on) #word {
-      --reserve: clamp(186px, 26dvh, 260px);
+      --reserve: clamp(236px, 42dvh, 290px);
     }
     #hook {
       top: auto;
@@ -2185,6 +2185,10 @@
     #pure-toggle,
     #show-models {
       padding-inline: 10px;
+    }
+    #hook .hook-actions button {
+      padding: 0 10px;
+      font-size: var(--type-meta);
     }
   }
   @media (max-width: 540px) {
