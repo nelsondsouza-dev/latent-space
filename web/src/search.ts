@@ -2,13 +2,28 @@
 export class WordIndex {
   // Built on the first search, not at boot.
   private lower: string[] | null = null;
+  private exact: Map<string, number> | null = null;
 
   constructor(private words: string[]) {}
 
+  private ensure(): string[] {
+    if (this.lower) return this.lower;
+    const lower = new Array<string>(this.words.length);
+    const exact = new Map<string, number>();
+    for (let i = 0; i < this.words.length; i++) {
+      const w = this.words[i].toLowerCase();
+      lower[i] = w;
+      exact.set(w, i);
+    }
+    this.lower = lower;
+    this.exact = exact;
+    return lower;
+  }
+
   /** A trace must never silently substitute a longer or similar word. */
   lookup(q: string): number {
-    this.lower ??= this.words.map((w) => w.toLowerCase());
-    return this.lower.lastIndexOf(q);
+    this.ensure();
+    return this.exact?.get(q) ?? -1;
   }
 
   /** Index of the best match for a lower-case query, or -1. */

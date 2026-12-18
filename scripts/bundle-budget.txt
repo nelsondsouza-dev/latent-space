@@ -13,7 +13,9 @@
 #             model wheel, mixed-model scores), + 10% (696.2, rounded up to 697) = 7659. Was 5143 (4675 + 10%).
 #             8808 at d8bcdc7 on 2026-12-12 (difficulty ladder, inline model wheel with sound, distinct finishes,
 #             shareable postcard), + 10% (880.8, rounded up to 881) = 9689.
-index	236713
+#   Re-measured after replacing three/webgpu with bespoke WebGL2 gl.POINTS renderer:
+#   index-*.js (24091) + rubber (1646) + theme (246) = 25983 bytes gzip -9, + ~2000 allowance = 28000.
+index	28000
 journey	9689
 #   research = research-*.js, shared by Compare and Learnings. 7827 bytes plus room for review.
 research	9000

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { Camera, Mat4 } from '../src/math';
 import { centralPoints, makeCentral, pickNearest } from '../src/pick';
 
 // A 200 x 100 px screen. Identity matrix: a point's x, y are normalised device coordinates and its depth (clip w) is 1,
@@ -71,5 +72,112 @@ describe('centralPoints', () => {
     expect([...out.idx.subarray(0, out.n)]).not.toContain(5);
     const behind = new Float32Array([0, 0, -1]);
     expect(centralPoints(behind, m, 100, 50, W, H, 45, 10, makeCentral(1))).toBe(0);
+  });
+
+  test('spatial grid matches brute force 100% on a 5,000-point cloud across random views', () => {
+    let seed = 0x12345678;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    const n = 5000;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < pos.length; i++) pos[i] = (rand() - 0.5) * 3;
+
+    const brutePick = (m: Float32Array, camDist: number, px: number, py: number, w: number, h: number, radius: number) => {
+      const hw = w / 2;
+      const hh = h / 2;
+      const r2 = radius * radius;
+      let best = -1;
+      let bestScore = Infinity;
+      for (let i = 0; i < n; i++) {
+        const x = pos[i * 3];
+        const y = pos[i * 3 + 1];
+        const z = pos[i * 3 + 2];
+        const cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+        if (cw < 0.05) continue;
+        const sx = ((m[0] * x + m[4] * y + m[8] * z + m[12]) / cw) * hw + hw;
+        const sy = hh - ((m[1] * x + m[5] * y + m[9] * z + m[13]) / cw) * hh;
+        const dx = sx - px;
+        const dy = sy - py;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= r2) continue;
+        const score = d2 * (0.55 + 0.45 * (cw / camDist));
+        if (score < bestScore) {
+          bestScore = score;
+          best = i;
+        }
+      }
+      return best;
+    };
+
+    const bruteCentral = (m: Float32Array, cx: number, cy: number, w: number, h: number, radius: number, maxDepth: number, k: number) => {
+      const out = makeCentral(k);
+      const hw = w / 2;
+      const hh = h / 2;
+      const r2 = radius * radius;
+      let count = 0;
+      let kept = 0;
+      for (let i = 0; i < n; i++) {
+        const x = pos[i * 3];
+        const y = pos[i * 3 + 1];
+        const z = pos[i * 3 + 2];
+        const cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+        if (cw < 0.05 || cw > maxDepth) continue;
+        const sx = ((m[0] * x + m[4] * y + m[8] * z + m[12]) / cw) * hw + hw;
+        const sy = hh - ((m[1] * x + m[5] * y + m[9] * z + m[13]) / cw) * hh;
+        const dx = sx - cx;
+        const dy = sy - cy;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= r2) continue;
+        count++;
+        if (kept === k && d2 >= out.d2[k - 1]) continue;
+        let j = kept < k ? kept++ : k - 1;
+        for (; j > 0 && out.d2[j - 1] > d2; j--) {
+          out.idx[j] = out.idx[j - 1];
+          out.x[j] = out.x[j - 1];
+          out.y[j] = out.y[j - 1];
+          out.d2[j] = out.d2[j - 1];
+        }
+        out.idx[j] = i;
+        out.x[j] = dx + cx;
+        out.y[j] = dy + cy;
+        out.d2[j] = d2;
+      }
+      out.n = kept;
+      return { count, out };
+    };
+
+    const viewProj = new Mat4();
+    for (let trial = 0; trial < 20; trial++) {
+      const w = 390 + Math.floor(rand() * 1000);
+      const h = 500 + Math.floor(rand() * 500);
+      const cam = new Camera(45, w / h, 0.05, 20);
+      const dist = 0.5 + rand() * 4;
+      const yaw = (rand() - 0.5) * Math.PI * 2;
+      const pitch = (rand() - 0.5) * 2.5;
+      const tx = (rand() - 0.5) * 0.5;
+      const ty = (rand() - 0.5) * 0.5;
+      const tz = (rand() - 0.5) * 0.5;
+      cam.position.set(tx + dist * Math.cos(pitch) * Math.sin(yaw), ty + dist * Math.sin(pitch), tz + dist * Math.cos(pitch) * Math.cos(yaw));
+      cam.lookAt(tx, ty, tz);
+      viewProj.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+      const m = viewProj.elements;
+
+      for (let p = 0; p < 5; p++) {
+        const px = rand() * w;
+        const py = rand() * h;
+        const radius = 16 + rand() * 20;
+        expect(pickNearest(pos, m, dist, px, py, w, h, radius)).toBe(brutePick(m, dist, px, py, w, h, radius));
+      }
+
+      const centralOut = makeCentral(18);
+      const rCentral = Math.min(w, h) / 4;
+      const count = centralPoints(pos, m, w / 2, h / 2, w, h, rCentral, dist, centralOut);
+      const ref = bruteCentral(m, w / 2, h / 2, w, h, rCentral, dist, 18);
+      expect(count).toBe(ref.count);
+      expect(centralOut.n).toBe(ref.out.n);
+      expect([...centralOut.idx.subarray(0, centralOut.n)]).toEqual([...ref.out.idx.subarray(0, ref.out.n)]);
+    }
   });
 });

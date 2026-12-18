@@ -1,7 +1,7 @@
-import { Matrix4 } from 'three/webgpu';
 import type { Orbit } from './camera';
 import type { Cloud } from './cloud';
 import type { Labels } from './labels';
+import { Mat4 } from './math';
 import { pickNearest } from './pick';
 
 const RADIUS = { mouse: 16, touch: 30 }; // px; how far from a point the pointer may be and still pick it
@@ -13,7 +13,7 @@ const hoverQuery = matchMedia('(hover: hover) and (pointer: fine)');
 export class Hover {
   private pointer = { x: 0, y: 0, inside: false, dirty: false };
   private down: { x: number; y: number; t: number; word: number } | null = null;
-  private viewProj = new Matrix4();
+  private viewProj = new Mat4();
 
   constructor(
     space: HTMLElement,

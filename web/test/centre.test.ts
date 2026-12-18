@@ -18,4 +18,23 @@ describe('visualCentre', () => {
     visualCentre(pos);
     expect([...pos].filter((_, i) => i % 3 === 0)).toEqual([3, 1, 2]);
   });
+
+  test('matches sort()[n >> 1] on random arrays and duplicate-heavy clouds', () => {
+    let seed = 0x9e3779b9;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    for (const n of [1, 2, 17, 100, 1025]) {
+      const pos = new Float32Array(n * 3);
+      for (let i = 0; i < pos.length; i++) pos[i] = i % 7 === 0 ? 0.25 : (rand() - 0.5) * 4;
+      const got = visualCentre(pos);
+      for (let k = 0; k < 3; k++) {
+        const axis = new Float32Array(n);
+        for (let i = 0; i < n; i++) axis[i] = pos[i * 3 + k];
+        axis.sort();
+        expect(got[k]).toBe(axis[n >> 1]);
+      }
+    }
+  });
 });

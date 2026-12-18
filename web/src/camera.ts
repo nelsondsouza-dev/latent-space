@@ -1,5 +1,5 @@
-import { PerspectiveCamera } from 'three/webgpu';
 import { wheelPixels } from './dom';
+import { Camera } from './math';
 import { Spring } from './spring';
 
 export const FOV = 45;
@@ -15,7 +15,7 @@ const CLOUD_RADIUS = 1.52;
 // ends for good at the first touch. Focus moves are springs, so they can be
 // redirected mid-flight without a jump.
 export class Orbit {
-  readonly camera = new PerspectiveCamera(FOV, 1, 0.05, 20);
+  readonly camera = new Camera(FOV, 1, 0.05, 20);
   yaw = 0.6;
   pitch = 0.28;
   private yawV = 0;
