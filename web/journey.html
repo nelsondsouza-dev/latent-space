@@ -4,11 +4,35 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Semantic Journey · Latent Space · adaptiveweights.com</title>
-    <meta property="og:site_name" content="adaptiveweights.com" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://adaptiveweights.com/journey" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="adaptiveweights.com" />
   <meta name="description" content="A daily word game through the neighbourhoods of open-weight language models. Pick a nearby word and find the shortest route to the goal." />
   <meta property="og:title" content="Semantic Journey · Can you find a shorter path?" />
   <meta property="og:description" content="Up to ten neighbouring words. One destination. A new challenge every day." />
+  <meta property="og:url" content="https://adaptiveweights.com/journey" />
   <meta property="og:image" content="https://adaptiveweights.com/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Semantic Journey · Can you find a shorter path?" />
+  <meta name="twitter:description" content="Up to ten neighbouring words. One destination. A new challenge every day." />
+  <meta name="twitter:image" content="https://adaptiveweights.com/og.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": "https://adaptiveweights.com/journey#app",
+    "name": "Semantic Journey",
+    "url": "https://adaptiveweights.com/journey",
+    "description": "A daily word game through the ten nearest-neighbour neighbourhoods of open-weight language models across Easy, Medium, and Hard levels.",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Any",
+    "isAccessibleForFree": true,
+    "inLanguage": "en",
+    "image": "https://adaptiveweights.com/og.png",
+    "isPartOf": { "@id": "https://adaptiveweights.com/#website" }
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preload" as="fetch" href="/research/index.json" crossorigin />
   <link rel="preload" as="fetch" href="/data/models.json" crossorigin />
@@ -287,6 +311,7 @@
     </form>
   </dialog>
   <div id="toast" role="status"></div>
+  <noscript><p>Semantic Journey is a daily word puzzle through the 10 nearest-neighbour neighbourhoods of 4 open-weight language models across 30,000 English words (Easy, Medium, and Hard). Explore <a href="/models/">all <!--MODEL_COUNT--> models</a> or <a href="/words/">curated words</a>.</p></noscript>
   <script type="module" src="/src/journey-page.ts"></script>
 </body>
 </html>

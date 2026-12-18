@@ -45,13 +45,35 @@
           "description": "An interactive 3D map of how open-weight language models place the same 30,000 words in their internal representation space, with a side-by-side comparison of two models.",
           "applicationCategory": "EducationalApplication",
           "operatingSystem": "Any",
-          "browserRequirements": "Requires WebGPU or WebGL2",
+          "browserRequirements": "Requires WebGL2",
           "isAccessibleForFree": true,
           "inLanguage": "en",
           "image": "https://adaptiveweights.com/og.png",
           "isPartOf": { "@id": "https://adaptiveweights.com/#website" },
           "author": { "@id": "https://adaptiveweights.com/#author" },
           "sameAs": "https://github.com/nelsondsouza-dev/latent-space"
+        },
+        {
+          "@type": "Dataset",
+          "@id": "https://adaptiveweights.com/#dataset",
+          "name": "Latent Space Word Embeddings",
+          "description": "Internal representations and 10 nearest neighbours for 30,000 English words from wordfreq, categorized with WordNet, across open-weight language models under the prompt \"The word is …\".",
+          "url": "https://adaptiveweights.com/",
+          "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "inLanguage": "en",
+          "isPartOf": { "@id": "https://adaptiveweights.com/#website" },
+          "creator": { "@id": "https://adaptiveweights.com/#author" },
+          "citation": [
+            "https://github.com/rspeer/wordfreq",
+            "https://wordnet.princeton.edu/"
+          ],
+          "variableMeasured": [
+            "Cosine similarity",
+            "10 nearest neighbours",
+            "AlignedUMAP 3D coordinates",
+            "Linear CKA similarity",
+            "WordNet category"
+          ]
         },
         {
           "@type": "Person",
@@ -90,6 +112,7 @@
           <p>Word list: <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> by Robyn Speer, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Categories: <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">WordNet</a>.</p>
           <p>Every model sees the same prompt, “The word is …”. A different sentence can change the results.</p>
           <p>Built by <a href="https://github.com/nelsondsouza-dev" target="_blank" rel="noopener">Nelson D&rsquo;souza</a> · <a href="https://github.com/nelsondsouza-dev/latent-space" target="_blank" rel="noopener">source</a></p>
+          <p>Hubs: <a href="/models/">All <!--MODEL_COUNT--> models</a> · <a href="/words/">Curated words</a> · <a href="/compare.html">Compare</a></p>
           <!--SUPPORT-->
       </div>
     </template>
@@ -180,15 +203,16 @@
     </footer>
     <main class="seo">
       <h1>Latent space: how open-weight language models represent words</h1>
-      <p>Latent space is an interactive 3D map of the same 30,000 English words as seen by <!--MODEL_COUNT--> open-weight language models. Each point is a word, placed by one model's internal representation of it. Pick another model and every word glides to its place there; compare two models to see which words moved most and how many of a word's 10 nearest words they share. Search for a word to fly to it. It needs a browser with WebGPU or WebGL2.</p>
+      <p>Adaptive Weights presents Latent Space word embeddings: an interactive 3D map of the same 30,000 English words as seen by <!--MODEL_COUNT--> open-weight language models. Each point is a word, placed by one model's internal representation of it. Pick another model and every word glides to its place there; compare two models to see which words moved most and how many of a word's 10 nearest words they share. Search for a word to fly to it. It needs a browser with WebGL2.</p>
       <h2>Models covered</h2>
       <ul><!--MODEL_LIST--></ul>
       <h2>How it works</h2>
       <p>Every model reads each word in the sentence "The word is &hellip;", and the hidden state at the word's last token is taken at the layer where nearby words share a WordNet category most often. The words are laid out in 3D with AlignedUMAP, fitted jointly across models so a word keeps its place from one model to the next. The model map places models by linear CKA similarity of those representations. Only public open-weight models are used, and the pipeline is open source.</p>
+      <p>Explore hubs: <a href="/models/">All <!--MODEL_COUNT--> models</a> · <a href="/words/">Curated words</a> · <a href="/compare.html">Compare models</a> · <a href="/journey.html">Semantic Journey</a> · <a href="/learnings.html">Learnings</a></p>
     </main>
     <p id="fail" role="alert" hidden
       data-lost="The map lost its graphics connection. Reload the page to try again."
-      data-load="The data could not be loaded. Check your connection and reload.">This needs WebGPU or WebGL2, which this browser does not offer.</p>
+      data-load="The data could not be loaded. Check your connection and reload.">This needs WebGL2, which this browser does not offer.</p>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

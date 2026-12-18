@@ -19,6 +19,7 @@ export class ModelMap {
   private head = document.createElement('div');
   private label = document.createElement('span');
   private chip = document.createElement('button');
+  private caption = document.createElement('p');
   private ring = document.createElement('div');
   private ring2 = document.createElement('div');
   private dots: HTMLButtonElement[] = [];
@@ -111,7 +112,9 @@ export class ModelMap {
       this.dots.push(b);
       this.plane.append(b);
     });
-    root.append(this.head, this.plane);
+    this.caption.className = 'cap';
+    this.caption.textContent = `${models.length} models · closer = more alike`;
+    root.append(this.head, this.plane, this.caption);
 
     root.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && this.open());
     root.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && this.setHot(this.nearest(e.clientX, e.clientY)));

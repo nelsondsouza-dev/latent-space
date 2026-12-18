@@ -45,7 +45,7 @@ function pageFromData(dataDir: string): Plugin {
           .replace('<!--METHOD-->', () => readFileSync(new URL('./src/method.html', import.meta.url), 'utf8'))
           .replace('<!--TRACE_GUIDE-->', () => marked.parse(readFileSync(new URL('./src/trace-guide.md', import.meta.url), 'utf8'), { async: false }))
           .replace('<!--FIELD_STUDIES-->', () => fieldStudies(escapeHtml))
-          .replace('<!--MODEL_COUNT-->', String(models.length))
+          .replaceAll('<!--MODEL_COUNT-->', String(models.length))
           .replace('<!--MODEL_LIST-->', list)
           .replace('<!--LANDMARKS-->', () => landmarks(dataDir, models))
           .replaceAll('<!--INTRO_URL-->', INTRO_URL)

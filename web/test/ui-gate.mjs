@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { checkFormActions } from './form-actions.mjs';
@@ -11,6 +12,71 @@ import { inspectUI } from './ui-policy.mjs';
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const contrast = readFileSync(new URL('./rendered-contrast.js', import.meta.url), 'utf8');
+const DIST_DIR = new URL('../dist', import.meta.url).pathname;
+
+async function analyzeCanvasPixels(page, pngBuffer) {
+  const b64 = pngBuffer.toString('base64');
+  return page.evaluate(async (rawB64) => {
+    const res = await fetch(`data:image/png;base64,${rawB64}`);
+    const bmp = await createImageBitmap(await res.blob());
+    const c = document.createElement('canvas');
+    c.width = bmp.width;
+    c.height = bmp.height;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(bmp, 0, 0);
+    bmp.close();
+    const { data, width, height } = ctx.getImageData(0, 0, c.width, c.height);
+    const cornerOffsets = [0, (width - 1) * 4, (height - 1) * width * 4, (width * height - 1) * 4];
+    let bgR = 0;
+    let bgG = 0;
+    let bgB = 0;
+    for (const o of cornerOffsets) {
+      bgR += data[o];
+      bgG += data[o + 1];
+      bgB += data[o + 2];
+    }
+    bgR /= 4;
+    bgG /= 4;
+    bgB /= 4;
+    let litPixels = 0;
+    let sumY = 0;
+    let upper = 0;
+    let lower = 0;
+    const midY = height / 2;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        const diff = Math.abs(data[i] - bgR) + Math.abs(data[i + 1] - bgG) + Math.abs(data[i + 2] - bgB);
+        if (diff > 36) {
+          litPixels++;
+          sumY += y + 0.5;
+          if (y < midY) upper++;
+          else lower++;
+        }
+      }
+    }
+    return {
+      width,
+      height,
+      litPixels,
+      centroidY: litPixels ? sumY / litPixels / height : 0,
+      upperRatio: litPixels ? upper / litPixels : 0,
+      lowerRatio: litPixels ? lower / litPixels : 0,
+    };
+  }, b64);
+}
+
+function assertCloudCentered(metrics, label) {
+  assert.ok(metrics.litPixels > 50, `${label}: canvas is blank or has too few lit pixels (${metrics.litPixels})`);
+  assert.ok(
+    metrics.centroidY >= 0.3 && metrics.centroidY <= 0.7,
+    `${label}: cloud centroidY=${metrics.centroidY.toFixed(3)} out of [0.30, 0.70] (top/bottom framing bug)`,
+  );
+  assert.ok(
+    metrics.upperRatio >= 0.15 && metrics.lowerRatio >= 0.15,
+    `${label}: cloud skewed vertically (upper=${metrics.upperRatio.toFixed(3)}, lower=${metrics.lowerRatio.toFixed(3)})`,
+  );
+}
 const routes = [
   ['index.html', 'body.ready'],
   ['journey.html?from=moon&to=ocean&m=mixtral-8x7b-v0.1', '#options button'],
@@ -72,6 +138,20 @@ async function verifyDetectors(context) {
   ])
     assert.ok(issues.includes(rule), `Failed to detect ${rule}`);
   await assert.rejects(page.evaluate(contrast), /text p#/);
+
+  // Framing detector negative control: a cloud jammed into the top 15% of the viewport must fail.
+  await page.setContent('<canvas id="bad-gl" width="200" height="400" style="width:200px;height:400px;display:block"></canvas>');
+  await page.evaluate(() => {
+    const c = document.querySelector('#bad-gl');
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#050609';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#93d9ff';
+    ctx.fillRect(40, 10, 120, 45);
+  });
+  const topJammed = await analyzeCanvasPixels(page, await page.locator('#bad-gl').screenshot());
+  assert.throws(() => assertCloudCentered(topJammed, 'negative control'), /centroidY|skewed vertically/);
+
   await page.close();
 }
 
@@ -173,6 +253,209 @@ async function checkMapRecovery(page) {
   await page.setViewportSize({ width: 568, height: 320 });
   await settle(page);
   assert.ok(await reload.isVisible());
+}
+
+async function checkIntroAndPure(context) {
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.setDefaultTimeout(30000);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('body.ready').waitFor();
+  await page.locator('#hook.on').waitFor();
+  await page.locator('#word.on .share:enabled').waitFor();
+  await page.evaluate(axeSource);
+
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const theme of ['light', 'dark']) {
+      if ((await page.locator('html').getAttribute('data-theme')) !== theme) await page.locator('#theme').click();
+      await settle(page);
+      const state = `bare / ${width}x${height} ${theme}`;
+      const result = await page.evaluate(inspectUI);
+      assert.deepEqual(result.issues, [], `${state} ${result.issues.join(', ')}`);
+      const totals = await page.evaluate(contrast);
+      assert.ok(totals.text && totals.boundary, `${state} incomplete contrast checks`);
+      const findings = await audit(page);
+      assert.deepEqual(findings, [], `${state} accessibility findings ${JSON.stringify(findings)}`);
+      const overlap = await page.evaluate(() => {
+        const box = (s) => {
+          const el = document.querySelector(s);
+          if (!el?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 ? r : null;
+        };
+        const hit = (a, b) =>
+          a && b && Math.min(a.right, b.right) > Math.max(a.left, b.left) + 0.5 && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top) + 0.5;
+        const hook = box('#hook');
+        const word = box('#word');
+        const rail = box('.models');
+        const map = box('#map');
+        const nav = box('.site-bar');
+        const pure = box('#pure-toggle');
+        const hookX = box('#hook .x');
+        const share = box('#word .share');
+        if (!hook || !word || !pure || !hookX || !share) return 'missing element';
+        if (hookX.width < 44 || hookX.height < 44) return 'small hook close target';
+        if (share.height < 44 || pure.height < 44 || pure.width < 44) return 'small action target';
+        for (const [name, other] of [
+          ['word', word],
+          ['models', rail],
+          ['map', map],
+          ['nav', nav],
+          ['pure-toggle', pure],
+        ]) {
+          if (hit(hook, other)) return `hook overlaps ${name}`;
+        }
+        return null;
+      });
+      assert.equal(overlap, null, `${state}: ${overlap}`);
+    }
+  }
+
+  // Morph CTA switches model, dismisses #hook, and marks new neighbours with text badges & ranks.
+  await page.locator('#hook-morph').click();
+  await page.locator('#hook.on').waitFor({ state: 'hidden' });
+  await page.locator('#word li button.mark .tag').first().waitFor();
+  const cardCheck = await page.evaluate(() => ({
+    ranks: document.querySelectorAll('#word li button .rk').length,
+    tag: document.querySelector('#word li button.mark .tag')?.textContent,
+    caption: document.querySelector('#map .cap')?.textContent ?? '',
+  }));
+  assert.equal(cardCheck.ranks, 10);
+  assert.equal(cardCheck.tag, 'new');
+  assert.match(cardCheck.caption, /models · closer = more alike/);
+
+  // Pure cloud toggle -> #pure-exit round-trip + centered WebGL cloud across desktop and portrait mobile.
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await settle(page);
+    await page.locator('#pure-toggle').click();
+    await page.locator('body.pure').waitFor();
+    await page.locator('#pure-exit').waitFor();
+    await page.waitForTimeout(800);
+    await settle(page);
+    const pureOk = await page.evaluate(() => {
+      const exit = document.querySelector('#pure-exit').getBoundingClientRect();
+      const wordVisible = document.querySelector('#word').checkVisibility({ opacityProperty: true, visibilityProperty: true });
+      return exit.width >= 44 && exit.height >= 44 && !wordVisible && exit.bottom <= innerHeight;
+    });
+    assert.ok(pureOk, `Pure cloud ${width}x${height} failed to hide controls or render reachable exit`);
+    const cloudMetrics = await analyzeCanvasPixels(page, await page.locator('#gl').screenshot());
+    assertCloudCentered(cloudMetrics, `Pure cloud desktop-context ${width}x${height}`);
+    const pureTotals = await page.evaluate(contrast);
+    assert.ok(pureTotals.text && pureTotals.boundary);
+    await page.locator('#pure-exit').click();
+    await page.locator('body.pure').waitFor({ state: 'detached' });
+  }
+
+  // Escape dismisses #hook on fresh bare / load, and replay URLs bypass #hook.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#hook.on').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#hook.on').waitFor({ state: 'hidden' });
+
+  await page.goto('/?w=sicily', { waitUntil: 'domcontentloaded' });
+  await page.locator('#word.on').waitFor();
+  assert.equal(await page.locator('#hook.on').count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+async function checkPureTouch(context) {
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.setDefaultTimeout(30000);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('body.ready').waitFor();
+  await page.locator('#hook.on').waitFor();
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await settle(page);
+    await page.locator('#hook-pure').tap();
+    await page.locator('body.pure').waitFor();
+    await page.locator('#pure-exit').waitFor();
+    await page.waitForTimeout(800);
+    await settle(page);
+    const metrics = await analyzeCanvasPixels(page, await page.locator('#gl').screenshot());
+    assertCloudCentered(metrics, `Pure cloud touch ${width}x${height}`);
+    await page.locator('#pure-exit').tap();
+    await page.locator('body.pure').waitFor({ state: 'detached' });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('body.ready').waitFor();
+  }
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+function discoverSeoRoutes() {
+  const seoRoutes = ['/models/', '/words/'];
+  const modelsDir = join(DIST_DIR, 'models');
+  if (existsSync(modelsDir)) {
+    const firstModel = readdirSync(modelsDir, { withFileTypes: true }).find((e) => e.isDirectory())?.name;
+    if (firstModel) seoRoutes.push(`/models/${firstModel}/`);
+  }
+  for (const optional of [
+    ['models/qwen2.5-72b/index.html', '/models/qwen2.5-72b/'],
+    ['words/sicily/index.html', '/words/sicily/'],
+    ['compare/deepseek-r1-distill-llama-70b-vs-gemma-3-27b-pt/index.html', '/compare/deepseek-r1-distill-llama-70b-vs-gemma-3-27b-pt/'],
+  ]) {
+    if (existsSync(join(DIST_DIR, optional[0])) && !seoRoutes.includes(optional[1])) seoRoutes.push(optional[1]);
+  }
+  return seoRoutes;
+}
+
+async function checkSeoRoutes(context) {
+  const seoRoutes = discoverSeoRoutes();
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.setDefaultTimeout(30000);
+  for (const route of seoRoutes) {
+    await page.goto(route, { waitUntil: 'domcontentloaded' });
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (const scheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme: scheme });
+        await settle(page);
+        const state = `${route} ${width}x${height} ${scheme}`;
+        const layout = await page.evaluate(() => {
+          const overflow = Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) - innerWidth;
+          const badTargets = [...document.querySelectorAll('nav.top-nav a, .btn, ul.chips li a')]
+            .filter((el) => el.getClientRects().length)
+            .map((el) => ({ text: el.textContent?.trim(), r: el.getBoundingClientRect().toJSON() }))
+            .filter(({ r }) => r.height < 44 || r.left < 0 || r.right > innerWidth + 1);
+          return { overflow, badTargets };
+        });
+        assert.ok(layout.overflow <= 1, `${state}: horizontal overflow ${layout.overflow}px`);
+        assert.deepEqual(layout.badTargets, [], `${state}: target size or clipping issue`);
+        const totals = await page.evaluate(contrast);
+        assert.ok(totals.text > 0, `${state}: contrast check did not measure text`);
+      }
+    }
+  }
+  assert.deepEqual(errors, []);
+  await page.close();
 }
 
 async function exercise(page, path) {
@@ -317,8 +600,8 @@ try {
   try {
     const baseURL = `http://127.0.0.1:${server.httpServer.address().port}`;
     // Every page loads the init file and no Google tag; the init file adds the tag on the production site only. The context below aborts all outside requests.
-    for (const [path] of routes) {
-      const html = await (await fetch(`${baseURL}/${path.split('?')[0]}`)).text();
+    for (const path of [...routes.map(([p]) => p), ...discoverSeoRoutes()]) {
+      const html = await (await fetch(`${baseURL}/${path.replace(/^\//, '').split('?')[0]}`)).text();
       assert.match(html, /<script src="\/ga\.js"><\/script>/, `${path} lacks the analytics init file`);
       assert.doesNotMatch(html, /googletagmanager/, `${path} requests the Google tag outside the init file`);
     }
@@ -335,7 +618,14 @@ try {
       await context.route('**/*', (route) => (new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort()));
       if (touch) await verifyDetectors(context);
       await prepare(context);
-      if (touch) await checkLabelOverlap(context);
+      if (touch) {
+        await checkLabelOverlap(context);
+        await checkPureTouch(context);
+      }
+      if (!touch) {
+        await checkIntroAndPure(context);
+        await checkSeoRoutes(context);
+      }
       for (const [path, ready] of routes) await check(context, path, ready, sizes, touch, baseURL);
       if (!touch) {
         await checkJourneyEvents(context);

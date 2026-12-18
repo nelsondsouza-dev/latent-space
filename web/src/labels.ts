@@ -1,7 +1,7 @@
-import { Matrix4, Vector3 } from 'three/webgpu';
 import type { Orbit } from './camera';
 import type { Cloud } from './cloud';
 import { requireEl } from './dom';
+import { Mat4, Vec3 } from './math';
 import { centralPoints, makeCentral } from './pick';
 import { NN } from './validate';
 
@@ -56,8 +56,8 @@ export class Labels {
   private zoomFree = new Float64Array(ZOOM_POOL); // when a fading element may be given a new word
   private zoomWas = false;
   private central = makeCentral(ZOOM_POOL);
-  private viewProj = new Matrix4();
-  private proj = new Vector3();
+  private viewProj = new Mat4();
+  private proj = new Vec3();
   private screen = { x: 0, y: 0 };
   private landmarks = requireEl('#landmarks');
   private pins = Array.from(this.landmarks.querySelectorAll('button'));
@@ -335,19 +335,31 @@ export class Labels {
       zoomFree[s] = now + ZOOM_FADE;
       el.classList.remove('on');
     });
-    const taken: number[][] = [];
+    const slots = new Int32Array(list);
+    const newlyAssigned: number[] = [];
     for (let k = 0; k < list; k++) {
       const idx = central.idx[k];
       let s = zoomIdx.indexOf(idx);
       if (s < 0) {
         s = zoomIdx.findIndex((w, t) => w < 0 && zoomFree[t] <= now);
-        if (s < 0) continue;
-        zoomIdx[s] = idx;
-        const { el, text } = this.zoom[s];
-        el.dataset.idx = String(idx);
-        text.textContent = this.words[idx];
-        el.dataset.w = String(el.offsetWidth);
+        if (s >= 0) {
+          zoomIdx[s] = idx;
+          const { el, text } = this.zoom[s];
+          el.dataset.idx = String(idx);
+          text.textContent = this.words[idx];
+          newlyAssigned.push(s);
+        }
       }
+      slots[k] = s;
+    }
+    for (let i = 0; i < newlyAssigned.length; i++) {
+      const { el } = this.zoom[newlyAssigned[i]];
+      el.dataset.w = String(el.offsetWidth);
+    }
+    const taken: number[][] = [];
+    for (let k = 0; k < list; k++) {
+      const s = slots[k];
+      if (s < 0) continue;
       const { el } = this.zoom[s];
       const width = Number(el.dataset.w);
       const left = Math.min(central.x[k] + 8, innerWidth - width - 4);

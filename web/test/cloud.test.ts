@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { Vector3 } from 'three/webgpu';
 import { Cloud, mapPixelRatio } from '../src/cloud';
+import { Vec3 } from '../src/math';
 
 test('small screens keep native density and larger screens bound the extra resolution', () => {
   expect(mapPixelRatio(1, 1358, 1154)).toBe(1);
@@ -39,7 +39,7 @@ test('an interrupted flight starts on the drawn arc and lands on the latest word
   cloud.retarget(b);
   // Select the middle of the first dot's staggered flight.
   cloud.spring.x = 0.33 + 0.34 * delays[0];
-  const pin = cloud.position(0, new Vector3());
+  const pin = cloud.position(0, new Vec3());
   cloud.retarget(a);
   expect(pin.x).toBeCloseTo(origin[0]);
   expect(pin.y).toBeCloseTo(origin[1]);
