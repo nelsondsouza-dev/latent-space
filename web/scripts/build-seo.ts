@@ -3,9 +3,14 @@ import { join } from 'node:path';
 import { formatParams, type Model, type Models, type Words } from '../src/data';
 import { checkModels, checkNeighbours, checkWords, NN } from '../src/validate';
 
+function argValue(flag: string, fallback: string): string {
+  const i = process.argv.indexOf(flag);
+  return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+}
+
 const SITE = 'https://adaptiveweights.com';
-const DATA_DIR = 'public/data';
-const DIST_DIR = 'dist';
+const DATA_DIR = argValue('--data-dir', 'public/data');
+const DIST_DIR = argValue('--out-dir', 'dist');
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
 const CURATED_WORDS = [
@@ -96,25 +101,27 @@ const FLAGSHIP_PAIRS: Array<[string, string, string]> = [
 ];
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const enc = (s: string) => esc(encodeURIComponent(s));
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 const cap = (s: string) => s.slice(0, 1).toUpperCase() + s.slice(1);
 const catLabel = (c: string) => c.replace('.', ' · ');
 
 const CSS = `
-:root{color-scheme:light dark;--bg:#f5efdf;--paper:#fff9e9;--card:#fbf5e6;--ink:#20201d;--sub:#4e4b43;--line:#2522192e;--ice:#09537e;--gold:#813806;--hot:#ad4026;--sea:#007262;--tint:#d6e5e6}
+:root{color-scheme:light dark;--ease-out:cubic-bezier(0.23,1,0.32,1);--bg:#f5efdf;--paper:#fff9e9;--card:#fbf5e6;--ink:#20201d;--sub:#4e4b43;--line:#2522192e;--ice:#09537e;--gold:#813806;--hot:#ad4026;--sea:#007262;--tint:#d6e5e6}
 @media (prefers-color-scheme:dark){:root{--bg:#050609;--paper:#14171f;--card:#101218;--ink:#f4f3ee;--sub:#b4becd;--line:#e6edff30;--ice:#93d9ff;--gold:#ffd18d;--hot:#ff9476;--sea:#49cab1;--tint:#19344b}}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.58;font-variant-numeric:tabular-nums}
 a{color:var(--ice);text-decoration-thickness:1px;text-underline-offset:3px}
-a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
 .bar{border-bottom:1px solid var(--line);background:var(--paper)}
 .bar-inner,.wrap{max-width:1040px;margin:0 auto;padding:12px 18px}
 .bar-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);text-decoration:none;min-height:44px}
 .brand small{color:var(--sub);font-weight:400}
 nav.top-nav{display:flex;flex-wrap:wrap;gap:6px}
-nav.top-nav a{display:inline-flex;align-items:center;padding:0 10px;min-height:44px;border-radius:8px;text-decoration:none;color:var(--sub);font-weight:500}
+nav.top-nav a{display:inline-flex;align-items:center;padding:0 10px;min-height:44px;border-radius:8px;text-decoration:none;color:var(--sub);font-weight:500;transition:transform 150ms var(--ease-out),background-color 150ms ease,color 150ms ease}
 nav.top-nav a[aria-current="page"]{background:var(--tint);color:var(--ink)}
+nav.top-nav a:active,.btn:active,ul.chips li a:active{transform:scale(0.97)}
 .wrap{padding-top:22px;padding-bottom:48px}
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:.875rem;color:var(--sub);margin-bottom:10px}
 .crumbs a{color:var(--sub);display:inline-flex;align-items:center;min-height:44px}
@@ -131,7 +138,7 @@ p strong,.answer strong{color:var(--ink)}
 .kpi small{display:block;font-size:.78rem;color:var(--sub);text-transform:uppercase;letter-spacing:.05em}
 .kpi strong{display:block;font-size:1.25rem;margin-top:2px;color:var(--ink)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem;transition:transform 150ms var(--ease-out),background-color 150ms ease,border-color 150ms ease}
 .btn.primary{background:var(--ice);color:#fff;border-color:var(--ice)}
 @media (prefers-color-scheme:dark){.btn.primary{color:#050609}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0 22px}
@@ -149,7 +156,9 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .match{color:var(--sea);font-weight:600}
 .diff{color:var(--hot);font-weight:600}
 ul.chips{list-style:none;padding:0;margin:8px 0 18px;display:flex;flex-wrap:wrap;gap:8px}
-ul.chips li a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink)}
+ul.chips li a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);transition:transform 150ms var(--ease-out),border-color 150ms ease}
+@media (hover:hover) and (pointer:fine){a:hover{text-decoration-thickness:2px}nav.top-nav a:hover{color:var(--ink);background:var(--card)}.btn:hover,ul.chips li a:hover{border-color:var(--ice)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 footer.site-foot{border-top:1px solid var(--line);padding:18px;margin-top:36px;color:var(--sub);font-size:.86rem}
 .foot-inner{max-width:1040px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 .foot-links{display:flex;flex-wrap:wrap;gap:14px}
@@ -442,15 +451,17 @@ const sitemapUrls: string[] = [`${SITE}/`, `${SITE}/journey`, `${SITE}/compare`,
           const peers = rankedPeers(i);
           const top = peers[0];
           const mu = matchupByModel.get(m.id);
-          const cmpHref = mu ? `/compare/${mu.slug}/` : `/compare.html#m=${encodeURIComponent(m.id)}&vs=${encodeURIComponent(top.model.id)}`;
+          const cmpHref = mu
+            ? `/compare/${encodeURIComponent(mu.slug)}/`
+            : `/compare.html#m=${encodeURIComponent(m.id)}&vs=${encodeURIComponent(top.model.id)}`;
           const cmpLabel = mu ? `${mu.a.id === m.id ? mu.b.name : mu.a.name} matchup` : `Compare vs ${top.model.name}`;
           return `<tr>
-            <td><a href="/models/${esc(m.id)}/"><strong>${esc(m.name)}</strong></a><div class="meta">${esc(m.lab)}</div></td>
+            <td><a href="/models/${enc(m.id)}/"><strong>${esc(m.name)}</strong></a><div class="meta">${esc(m.lab)}</div></td>
             <td><span class="pill">${esc(m.kind)}</span></td>
             <td class="num">${esc(formatParams(m.params))}</td>
             <td class="num">Layer ${m.layer}</td>
-            <td><a href="/models/${esc(top.model.id)}/">${esc(top.model.name)}</a> <span class="meta">(${pct(top.cka)} CKA)</span></td>
-            <td><a href="/?m=${esc(m.id)}">Map</a> · <a href="${esc(cmpHref)}">${esc(cmpLabel)}</a></td>
+            <td><a href="/models/${enc(top.model.id)}/">${esc(top.model.name)}</a> <span class="meta">(${pct(top.cka)} CKA)</span></td>
+            <td><a href="/?m=${enc(m.id)}">Map</a> · <a href="${esc(cmpHref)}">${esc(cmpLabel)}</a></td>
           </tr>`;
         })
         .join('');
@@ -466,7 +477,7 @@ const sitemapUrls: string[] = [`${SITE}/`, `${SITE}/journey`, `${SITE}/compare`,
     ? `<h2>Flagship head-to-head comparisons</h2>
       <ul class="chips">${matchups
         .slice(0, 12)
-        .map((mu) => `<li><a href="/compare/${esc(mu.slug)}/">${esc(mu.a.name)} vs ${esc(mu.b.name)}</a></li>`)
+        .map((mu) => `<li><a href="/compare/${enc(mu.slug)}/">${esc(mu.a.name)} vs ${esc(mu.b.name)}</a></li>`)
         .join('')}</ul>`
     : '';
 
@@ -517,7 +528,7 @@ const sitemapUrls: string[] = [`${SITE}/`, `${SITE}/journey`, `${SITE}/compare`,
             '@type': 'ListItem',
             position: idx + 1,
             name: m.name,
-            url: `${SITE}/models/${m.id}/`,
+            url: `${SITE}/models/${encodeURIComponent(m.id)}/`,
           })),
         },
       ],
@@ -543,10 +554,12 @@ for (let i = 0; i < models.length; i++) {
   const peerRows = [...closest3.map((p) => ({ ...p, tag: 'Closest' })), ...furthest2.map((p) => ({ ...p, tag: 'Furthest' }))]
     .map((p) => {
       const directMu = matchups.find((mu) => (mu.a.id === m.id && mu.b.id === p.model.id) || (mu.b.id === m.id && mu.a.id === p.model.id));
-      const cmpHref = directMu ? `/compare/${directMu.slug}/` : `/compare.html#m=${encodeURIComponent(m.id)}&vs=${encodeURIComponent(p.model.id)}`;
+      const cmpHref = directMu
+        ? `/compare/${encodeURIComponent(directMu.slug)}/`
+        : `/compare.html#m=${encodeURIComponent(m.id)}&vs=${encodeURIComponent(p.model.id)}`;
       return `<tr>
         <td><span class="pill">${p.tag}</span></td>
-        <td><a href="/models/${esc(p.model.id)}/"><strong>${esc(p.model.name)}</strong></a><div class="meta">${esc(p.model.lab)} · ${esc(formatParams(p.model.params))} · ${esc(p.model.kind)}</div></td>
+        <td><a href="/models/${enc(p.model.id)}/"><strong>${esc(p.model.name)}</strong></a><div class="meta">${esc(p.model.lab)} · ${esc(formatParams(p.model.params))} · ${esc(p.model.kind)}</div></td>
         <td class="num">${pct(p.cka)}</td>
         <td class="num">${pct(p.shared)}</td>
         <td><a href="${esc(cmpHref)}">Compare</a></td>
@@ -564,17 +577,17 @@ for (let i = 0; i < models.length; i++) {
       const rowA = getRow(i, wid);
       const rowB = getRow(closest.index, wid);
       const overlap = countOverlap(rowA, rowB);
-      const wordHref = curatedSet.has(w) ? `/words/${esc(w)}/` : `/?m=${esc(m.id)}&w=${esc(w)}`;
+      const wordHref = curatedSet.has(w) ? `/words/${encodeURIComponent(w)}/` : `/?m=${encodeURIComponent(m.id)}&w=${encodeURIComponent(w)}`;
       const cat = vocab.categories[vocab.category[wid]];
       return `<tr>
-        <td><a href="${wordHref}"><strong>${esc(w)}</strong></a><div class="meta">${esc(catLabel(cat))}</div></td>
+        <td><a href="${esc(wordHref)}"><strong>${esc(w)}</strong></a><div class="meta">${esc(catLabel(cat))}</div></td>
         <td><strong>${esc(words[rowA[0]])}</strong>, ${rowA
           .slice(1, 5)
           .map((id) => esc(words[id]))
           .join(', ')}</td>
         <td>${esc(words[rowB[0]])}</td>
         <td class="num">${overlap}/10</td>
-        <td><a href="/?m=${esc(m.id)}&w=${esc(w)}">Map</a> · <a href="/compare.html#w=${esc(w)}&m=${esc(m.id)}&vs=${esc(closest.model.id)}">Live</a></td>
+        <td><a href="/?m=${enc(m.id)}&amp;w=${enc(w)}">Map</a> · <a href="/compare.html#w=${enc(w)}&amp;m=${enc(m.id)}&amp;vs=${enc(closest.model.id)}">Live</a></td>
       </tr>`;
     })
     .join('');
@@ -586,13 +599,13 @@ for (let i = 0; i < models.length; i++) {
   const ogPath = `og/models/${m.id}.svg`;
   writeOut(ogPath, renderModelOgSvg(m, closest, sampleWord, sampleNeighbours));
 
-  const canonical = `${SITE}/models/${m.id}/`;
+  const canonical = `${SITE}/models/${encodeURIComponent(m.id)}/`;
   sitemapUrls.push(canonical);
 
   const body = `
     <h1>${esc(m.name)}</h1>
     <div class="answer">
-      <p><strong>${esc(m.name)}</strong> is a <strong>${esc(paramsLabel)}</strong> (${m.params.toLocaleString('en-US')} parameters) <strong>${esc(m.kind)}</strong> language model from <strong>${esc(m.lab)}</strong> (${esc(m.family)} family), sampled at <strong>Layer ${m.layer}</strong> across <strong>${words.length.toLocaleString('en-US')}</strong> English words. Its closest peer by linear CKA is <a href="/models/${esc(closest.model.id)}/"><strong>${esc(closest.model.name)}</strong></a> (<strong>${pct(closest.cka)}</strong> CKA, <strong>${pct(closest.shared)}</strong> shared top-10 neighbours), while its furthest peer is <a href="/models/${esc(furthest2[furthest2.length - 1].model.id)}/"><strong>${esc(furthest2[furthest2.length - 1].model.name)}</strong></a> (<strong>${pct(furthest2[furthest2.length - 1].cka)}</strong> CKA).</p>
+      <p><strong>${esc(m.name)}</strong> is a <strong>${esc(paramsLabel)}</strong> (${m.params.toLocaleString('en-US')} parameters) <strong>${esc(m.kind)}</strong> language model from <strong>${esc(m.lab)}</strong> (${esc(m.family)} family), sampled at <strong>Layer ${m.layer}</strong> across <strong>${words.length.toLocaleString('en-US')}</strong> English words. Its closest peer by linear CKA is <a href="/models/${enc(closest.model.id)}/"><strong>${esc(closest.model.name)}</strong></a> (<strong>${pct(closest.cka)}</strong> CKA, <strong>${pct(closest.shared)}</strong> shared top-10 neighbours), while its furthest peer is <a href="/models/${enc(furthest2[furthest2.length - 1].model.id)}/"><strong>${esc(furthest2[furthest2.length - 1].model.name)}</strong></a> (<strong>${pct(furthest2[furthest2.length - 1].cka)}</strong> CKA).</p>
       <p>${esc(sampledLayersNote)}</p>
     </div>
     <div class="kpis">
@@ -603,9 +616,9 @@ for (let i = 0; i < models.length; i++) {
       <div class="kpi"><small>Mean Peer Overlap</small><strong>${pct(meanShared)}</strong></div>
     </div>
     <div class="actions">
-      <a class="btn primary" href="/?m=${esc(m.id)}">Open ${esc(m.name)} in 3D Map</a>
-      <a class="btn" href="/compare.html#m=${esc(m.id)}&vs=${esc(rival.id)}">Compare vs ${esc(rival.name)}</a>
-      ${flagship ? `<a class="btn" href="/compare/${esc(flagship.slug)}/">Read ${esc(flagship.a.name)} vs ${esc(flagship.b.name)} report</a>` : ''}
+      <a class="btn primary" href="/?m=${enc(m.id)}">Open ${esc(m.name)} in 3D Map</a>
+      <a class="btn" href="/compare.html#m=${enc(m.id)}&amp;vs=${enc(rival.id)}">Compare vs ${esc(rival.name)}</a>
+      ${flagship ? `<a class="btn" href="/compare/${enc(flagship.slug)}/">Read ${esc(flagship.a.name)} vs ${esc(flagship.b.name)} report</a>` : ''}
     </div>
     <h2>${esc(m.name)} ${words.length.toLocaleString('en-US')}-word embeddings: closest and furthest models</h2>
     <p>Linear CKA measures global geometric alignment across all ${words.length.toLocaleString('en-US')} word embeddings; shared neighbours measures the mean overlap of each word’s 10 closest words.</p>
@@ -632,7 +645,7 @@ for (let i = 0; i < models.length; i++) {
       breadcrumbs: [
         { name: 'Latent Space', href: '/' },
         { name: 'Models', href: '/models/' },
-        { name: m.name, href: `/models/${m.id}/` },
+        { name: m.name, href: `/models/${encodeURIComponent(m.id)}/` },
       ],
       jsonLd: [
         {
@@ -700,13 +713,15 @@ for (const mu of matchups) {
 
   const disagreeRows = picked
     .map((c) => {
-      const wordHref = curatedSet.has(c.word) ? `/words/${esc(c.word)}/` : `/compare.html#w=${esc(c.word)}&m=${esc(a.id)}&vs=${esc(b.id)}`;
+      const wordHref = curatedSet.has(c.word)
+        ? `/words/${encodeURIComponent(c.word)}/`
+        : `/compare.html#w=${encodeURIComponent(c.word)}&m=${encodeURIComponent(a.id)}&vs=${encodeURIComponent(b.id)}`;
       return `<tr>
-        <td><a href="${wordHref}"><strong>${esc(c.word)}</strong></a><div class="meta">${esc(catLabel(c.cat))}</div></td>
+        <td><a href="${esc(wordHref)}"><strong>${esc(c.word)}</strong></a><div class="meta">${esc(catLabel(c.cat))}</div></td>
         <td><strong>${esc(words[c.rowA[0]])}</strong>, ${esc(words[c.rowA[1]])}, ${esc(words[c.rowA[2]])}</td>
         <td><strong>${esc(words[c.rowB[0]])}</strong>, ${esc(words[c.rowB[1]])}, ${esc(words[c.rowB[2]])}</td>
         <td class="num">${c.overlap}/10</td>
-        <td><a href="/compare.html#w=${esc(c.word)}&m=${esc(a.id)}&vs=${esc(b.id)}">Replay</a></td>
+        <td><a href="/compare.html#w=${enc(c.word)}&amp;m=${enc(a.id)}&amp;vs=${enc(b.id)}">Replay</a></td>
       </tr>`;
     })
     .join('');
@@ -726,7 +741,7 @@ for (const mu of matchups) {
         const clsB = setA.has(rowB[rank]) ? ' class="match"' : '';
         return `<tr><td class="num">#${rank + 1}</td><td${clsA}>${esc(wa)}</td><td${clsB}>${esc(wb)}</td></tr>`;
       }).join('');
-      const wordLink = curatedSet.has(w) ? `<a href="/words/${esc(w)}/">${esc(w)}</a>` : esc(w);
+      const wordLink = curatedSet.has(w) ? `<a href="/words/${enc(w)}/">${esc(w)}</a>` : esc(w);
       return `<h3>“${wordLink}” — ${ov}/10 shared neighbours (${rowA[0] === rowB[0] ? 'same #1' : `split #1: ${esc(words[rowA[0]])} vs ${esc(words[rowB[0]])}`})</h3>
       <div class="table-wrap"><table>
         <thead><tr><th class="num">Rank</th><th>${esc(a.name)} (Layer ${a.layer})</th><th>${esc(b.name)} (Layer ${b.layer})</th></tr></thead>
@@ -735,13 +750,13 @@ for (const mu of matchups) {
     })
     .join('');
 
-  const canonical = `${SITE}/compare/${slug}/`;
+  const canonical = `${SITE}/compare/${encodeURIComponent(slug)}/`;
   sitemapUrls.push(canonical);
 
   const body = `
     <h1>${esc(a.name)} vs ${esc(b.name)}</h1>
     <div class="answer">
-      <p><strong>${esc(angle)}:</strong> Comparing <a href="/models/${esc(a.id)}/"><strong>${esc(a.name)}</strong></a> (${esc(formatParams(a.params))}, ${esc(a.kind)}, Layer ${a.layer}) and <a href="/models/${esc(b.id)}/"><strong>${esc(b.name)}</strong></a> (${esc(formatParams(b.params))}, ${esc(b.kind)}, Layer ${b.layer}) across <strong>${words.length.toLocaleString('en-US')}</strong> English words yields <strong>${pct(cka)}</strong> linear CKA similarity (${cka.toFixed(4)}) and <strong>${pct(shared)}</strong> mean 10-nearest-neighbour overlap. They pick the exact same rank-1 neighbour on <strong>${rank1Matches.toLocaleString('en-US')}</strong> words (${pct(rank1Matches / words.length)}), while sharing zero top-10 neighbours on <strong>${zeroOverlap.toLocaleString('en-US')}</strong> words.</p>
+      <p><strong>${esc(angle)}:</strong> Comparing <a href="/models/${enc(a.id)}/"><strong>${esc(a.name)}</strong></a> (${esc(formatParams(a.params))}, ${esc(a.kind)}, Layer ${a.layer}) and <a href="/models/${enc(b.id)}/"><strong>${esc(b.name)}</strong></a> (${esc(formatParams(b.params))}, ${esc(b.kind)}, Layer ${b.layer}) across <strong>${words.length.toLocaleString('en-US')}</strong> English words yields <strong>${pct(cka)}</strong> linear CKA similarity (${cka.toFixed(4)}) and <strong>${pct(shared)}</strong> mean 10-nearest-neighbour overlap. They pick the exact same rank-1 neighbour on <strong>${rank1Matches.toLocaleString('en-US')}</strong> words (${pct(rank1Matches / words.length)}), while sharing zero top-10 neighbours on <strong>${zeroOverlap.toLocaleString('en-US')}</strong> words.</p>
     </div>
     <div class="kpis">
       <div class="kpi"><small>Linear CKA</small><strong>${pct(cka)} (${cka.toFixed(4)})</strong></div>
@@ -751,10 +766,10 @@ for (const mu of matchups) {
       <div class="kpi"><small>High-Overlap (&ge;7/10)</small><strong>${highOverlap.toLocaleString('en-US')}</strong></div>
     </div>
     <div class="actions">
-      <a class="btn primary" href="/compare.html#w=sicily&amp;m=${esc(a.id)}&amp;vs=${esc(b.id)}">Open live comparison</a>
-      <a class="btn" href="/?m=${esc(a.id)}&amp;vs=${esc(b.id)}">Compare on 3D Map</a>
-      <a class="btn" href="/models/${esc(a.id)}/">${esc(a.name)} profile</a>
-      <a class="btn" href="/models/${esc(b.id)}/">${esc(b.name)} profile</a>
+      <a class="btn primary" href="/compare.html#w=sicily&amp;m=${enc(a.id)}&amp;vs=${enc(b.id)}">Open live comparison</a>
+      <a class="btn" href="/?m=${enc(a.id)}&amp;vs=${enc(b.id)}">Compare on 3D Map</a>
+      <a class="btn" href="/models/${enc(a.id)}/">${esc(a.name)} profile</a>
+      <a class="btn" href="/models/${enc(b.id)}/">${esc(b.name)} profile</a>
     </div>
     <h2>Top disagreeing words across the 30,000-word vocabulary</h2>
     <p>Words where ${esc(a.name)} and ${esc(b.name)} share the fewest top-10 nearest neighbours, sampled across distinct WordNet categories.</p>
@@ -883,13 +898,13 @@ for (const w of curatedWordIds) {
       const isWinner = row[0] === top1WinnerId;
       const peer = rankedPeers(i)[0].model;
       return `<tr>
-        <td><a href="/models/${esc(m.id)}/"><strong>${esc(m.name)}</strong></a><div class="meta">${esc(m.lab)} · ${esc(formatParams(m.params))} · Layer ${m.layer}</div></td>
+        <td><a href="/models/${enc(m.id)}/"><strong>${esc(m.name)}</strong></a><div class="meta">${esc(m.lab)} · ${esc(formatParams(m.params))} · Layer ${m.layer}</div></td>
         <td class="${isWinner ? 'match' : 'diff'}">${esc(words[row[0]])}</td>
         <td>${row
           .slice(1, 5)
           .map((id) => esc(words[id]))
           .join(', ')}</td>
-        <td><a href="/compare.html#w=${esc(w)}&amp;m=${esc(m.id)}&amp;vs=${esc(peer.id)}">Compare</a></td>
+        <td><a href="/compare.html#w=${enc(w)}&amp;m=${enc(m.id)}&amp;vs=${enc(peer.id)}">Compare</a></td>
       </tr>`;
     })
     .join('');
@@ -898,7 +913,7 @@ for (const w of curatedWordIds) {
     ? outlierList.map((o) => `${o.m.name} puts “${words[o.row[0]]}” at #1 (${o.consensusOverlap}/10 consensus overlap)`).join('; ')
     : `All ${models.length} models agree on “${words[top1WinnerId]}” at #1`;
 
-  const canonical = `${SITE}/words/${w}/`;
+  const canonical = `${SITE}/words/${encodeURIComponent(w)}/`;
   sitemapUrls.push(canonical);
 
   const body = `
@@ -913,8 +928,8 @@ for (const w of curatedWordIds) {
       <div class="kpi"><small>Top Outlier #1</small><strong>${esc(words[topOutlier.row[0]])}</strong></div>
     </div>
     <div class="actions">
-      <a class="btn primary" href="/?w=${esc(w)}">Explore “${esc(w)}” on 3D Map</a>
-      <a class="btn" href="/compare.html#w=${esc(w)}">Compare all models on “${esc(w)}”</a>
+      <a class="btn primary" href="/?w=${enc(w)}">Explore “${esc(w)}” on 3D Map</a>
+      <a class="btn" href="/compare.html#w=${enc(w)}">Compare all models on “${esc(w)}”</a>
     </div>
     <h2>Consensus top 10 neighbours across ${models.length} models</h2>
     <div class="table-wrap"><table>
@@ -938,7 +953,7 @@ for (const w of curatedWordIds) {
       breadcrumbs: [
         { name: 'Latent Space', href: '/' },
         { name: 'Words', href: '/words/' },
-        { name: w, href: `/words/${w}/` },
+        { name: w, href: `/words/${encodeURIComponent(w)}/` },
       ],
       jsonLd: [
         {
@@ -966,7 +981,7 @@ for (const w of curatedWordIds) {
               <td><strong>${esc(w)}</strong></td>
               <td>${esc(catLabel(vocab.categories[vocab.category[idx]]))}</td>
               <td>${esc(words[r[0]])}, ${esc(words[r[1]])}, ${esc(words[r[2]])}</td>
-              <td><a href="/?w=${esc(w)}">Map</a> · <a href="/compare.html#w=${esc(w)}">Compare</a></td>
+              <td><a href="/?w=${enc(w)}">Map</a> · <a href="/compare.html#w=${enc(w)}">Compare</a></td>
             </tr>`;
           })
           .join('');
@@ -991,11 +1006,11 @@ for (const w of curatedWordIds) {
         const rows = wordSummaries
           .map(
             (s) => `<tr>
-              <td><a href="/words/${esc(s.word)}/"><strong>${esc(s.word)}</strong></a><div class="meta">${esc(catLabel(s.category))}</div></td>
+              <td><a href="/words/${enc(s.word)}/"><strong>${esc(s.word)}</strong></a><div class="meta">${esc(catLabel(s.category))}</div></td>
               <td><strong>${esc(s.top1Word)}</strong> <span class="meta">(${s.top1Count}/${models.length})</span></td>
               <td class="num">${s.distinctTop1}</td>
               <td>${esc(s.outlierName)} <span class="meta">(${esc(s.outlierTop1)})</span></td>
-              <td><a href="/?w=${esc(s.word)}">Map</a> · <a href="/compare.html#w=${esc(s.word)}">Compare</a></td>
+              <td><a href="/?w=${enc(s.word)}">Map</a> · <a href="/compare.html#w=${enc(s.word)}">Compare</a></td>
             </tr>`,
           )
           .join('');
@@ -1070,21 +1085,25 @@ for (const w of curatedWordIds) {
     for (const mu of matchups) {
       const cka = catalog.similarity[mu.aIdx][mu.bIdx];
       const sh = catalog.shared_neighbours[mu.aIdx][mu.bIdx];
-      lines.push(`- [${mu.a.name} vs ${mu.b.name}](${SITE}/compare/${mu.slug}/): ${mu.angle} — ${pct(cka)} CKA, ${pct(sh)} shared neighbours.`);
+      lines.push(
+        `- [${mu.a.name} vs ${mu.b.name}](${SITE}/compare/${encodeURIComponent(mu.slug)}/): ${mu.angle} — ${pct(cka)} CKA, ${pct(sh)} shared neighbours.`,
+      );
     }
     lines.push('');
   }
 
   lines.push('## Models');
   for (const m of models) {
-    lines.push(`- [${m.name}](${SITE}/models/${m.id}/): ${m.lab}, ${formatParams(m.params)}, ${m.kind}, Layer ${m.layer}.`);
+    lines.push(`- [${m.name}](${SITE}/models/${encodeURIComponent(m.id)}/): ${m.lab}, ${formatParams(m.params)}, ${m.kind}, Layer ${m.layer}.`);
   }
   lines.push('');
 
   if (wordSummaries.length) {
     lines.push('## Curated Words');
     for (const s of wordSummaries) {
-      lines.push(`- [${s.word}](${SITE}/words/${s.word}/): ${s.category}, consensus #1 "${s.top1Word}" (${s.top1Count}/${models.length} models).`);
+      lines.push(
+        `- [${s.word}](${SITE}/words/${encodeURIComponent(s.word)}/): ${s.category}, consensus #1 "${s.top1Word}" (${s.top1Count}/${models.length} models).`,
+      );
     }
     lines.push('');
   }

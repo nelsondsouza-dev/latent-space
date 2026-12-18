@@ -151,6 +151,11 @@ async function main(): Promise<void> {
   const centreInFreeSpace = (instant = false) => {
     if (!layoutDirty) return;
     layoutDirty = false;
+    if (document.body.classList.contains('pure')) {
+      labels.labelTop = 0;
+      labels.labelBottom = innerHeight;
+      return orbit.setCentreY(innerHeight / 2, instant, innerHeight);
+    }
     const chrome = Math.max(input.getBoundingClientRect().bottom, railEl.getBoundingClientRect().bottom);
     if (innerWidth >= innerHeight && focus.idx >= 0) {
       // The focus label rises 28px above its point. Leave another 6px under the model controls.
@@ -497,17 +502,20 @@ async function main(): Promise<void> {
     search.dismiss();
     if (slots) endCompare(true);
     if (modelMap.isOpen) modelMap.close();
-    document.body.classList.add('pure');
-    pureExit.hidden = false;
-    markLayoutDirty();
+    if (focus.idx >= 0) focus.clear();
+    ui(fromKeyboard, () => {
+      document.body.classList.add('pure');
+      pureExit.hidden = false;
+    });
     if (fromKeyboard) pureExit.focus({ preventScroll: true });
   }
 
   function exitPure(fromKeyboard = false): void {
     if (!document.body.classList.contains('pure')) return;
-    document.body.classList.remove('pure');
-    pureExit.hidden = true;
-    markLayoutDirty();
+    ui(fromKeyboard, () => {
+      document.body.classList.remove('pure');
+      pureExit.hidden = true;
+    });
     if (fromKeyboard) pureToggle.focus({ preventScroll: true });
   }
 

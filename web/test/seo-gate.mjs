@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix, relative, resolve } from 'node:path';
+
+const WEB_DIR = resolve(import.meta.dirname, '..');
 
 const SITE = 'https://adaptiveweights.com';
 const SITE_ORIGIN = new URL(SITE).origin;
@@ -51,8 +54,14 @@ function isFile(p) {
 }
 
 function resolveDistPath(distDir, urlPath, fromHtmlRel = '') {
-  const clean = urlPath.split('#')[0].split('?')[0];
-  if (!clean) return true;
+  const cleanRaw = urlPath.split('#')[0].split('?')[0];
+  if (!cleanRaw) return true;
+  let clean;
+  try {
+    clean = decodeURIComponent(cleanRaw);
+  } catch {
+    return false;
+  }
   let rel;
   if (clean.startsWith('/')) {
     rel = clean.slice(1);
@@ -402,6 +411,102 @@ export function verifyDetectors() {
       }),
     /unreplaced template placeholder/i,
   );
+
+  // 8. Real build-seo.ts escaping (HTML + JSON-LD </script> breakout) and percent-encoding
+  {
+    const tmp = mkdtempSync(join(tmpdir(), 'seo-gate-hostile-'));
+    try {
+      const dataDir = join(tmp, 'data');
+      const outDir = join(tmp, 'out');
+      mkdirSync(join(dataDir, 'fake'), { recursive: true });
+      mkdirSync(join(outDir, 'models'), { recursive: true });
+      mkdirSync(join(outDir, 'words'), { recursive: true });
+      makeFixtureDist(outDir);
+      writeFileSync(join(outDir, 'og.png'), 'png');
+      writeFileSync(join(outDir, 'favicon.svg'), '<svg/>');
+
+      const hostileModelName = 'Evil</script><b>"&Model';
+      const hostileWords = ['rock&roll#1%2+3', 'evil</script><b>"&word', ...Array.from({ length: 10 }, (_, i) => `word${i}`)];
+      writeFileSync(
+        join(dataDir, 'words.json'),
+        JSON.stringify({
+          words: hostileWords,
+          categories: ['noun.artifact'],
+          category: Array(hostileWords.length).fill(0),
+          senses: Array.from({ length: hostileWords.length }, () => []),
+        }),
+      );
+      const nn = new Uint16Array(hostileWords.length * 10);
+      for (let w = 0; w < hostileWords.length; w++) {
+        for (let k = 0; k < 10; k++) nn[w * 10 + k] = (w + k + 1) % hostileWords.length;
+      }
+      writeFileSync(join(dataDir, 'fake/m0.nn.bin'), Buffer.from(nn.buffer));
+      writeFileSync(join(dataDir, 'fake/m1.nn.bin'), Buffer.from(nn.buffer));
+      writeFileSync(
+        join(dataDir, 'models.json'),
+        JSON.stringify({
+          models: [
+            {
+              id: 'm0',
+              name: hostileModelName,
+              lab: 'TestLab',
+              family: 'TestFam',
+              kind: 'base',
+              params: 7_000_000_000,
+              layer: 12,
+              pos: [0, 0],
+              file: 'fake/m0.bin',
+              nn: 'fake/m0.nn.bin',
+            },
+            {
+              id: 'm1',
+              name: 'PeerModel',
+              lab: 'PeerLab',
+              family: 'PeerFam',
+              kind: 'code',
+              params: 3_000_000_000,
+              layer: 8,
+              pos: [1, 0],
+              file: 'fake/m1.bin',
+              nn: 'fake/m1.nn.bin',
+            },
+          ],
+          similarity: [
+            [1, 0.75],
+            [0.75, 1],
+          ],
+          shared_neighbours: [
+            [1, 0.5],
+            [0.5, 1],
+          ],
+        }),
+      );
+
+      execFileSync('bun', ['scripts/build-seo.ts', '--data-dir', dataDir, '--out-dir', outDir], {
+        cwd: WEB_DIR,
+        stdio: 'pipe',
+      });
+
+      auditDist(outDir);
+      const modelHtml = readFileSync(join(outDir, 'models/m0/index.html'), 'utf8');
+      const wordsHtml = readFileSync(join(outDir, 'words/index.html'), 'utf8');
+      assert.ok(!/<b>/i.test(modelHtml), 'hostile HTML payload rendered unescaped <b> element on model page');
+      assert.ok(!/<b>/i.test(wordsHtml), 'hostile HTML payload rendered unescaped <b> element on words page');
+      assert.ok(modelHtml.includes('href="/?m=m0&amp;w=rock%26roll%231%252%2B3"'), 'model page failed to percent-encode special characters in Map URL');
+      assert.ok(
+        modelHtml.includes('href="/compare.html#w=rock%26roll%231%252%2B3&amp;m=m0&amp;vs=m1"'),
+        'model page failed to percent-encode special characters in Compare hash URL',
+      );
+      assert.ok(wordsHtml.includes('href="/?w=rock%26roll%231%252%2B3"'), 'words page failed to percent-encode special characters in Map URL');
+      const ldMatch = modelHtml.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i);
+      assert.ok(ldMatch, 'generated model page missing JSON-LD');
+      const ldParsed = JSON.parse(ldMatch[1]);
+      const appNode = ldParsed['@graph'].find((n) => n['@type'] === 'SoftwareApplication');
+      assert.equal(appNode?.name, hostileModelName, 'JSON-LD did not preserve hostile model name safely');
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  }
 }
 
 verifyDetectors();

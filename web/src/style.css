@@ -960,9 +960,26 @@
     transform: translateX(-50%);
     z-index: 4;
     padding-inline: 18px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 16px #00000024;
   }
   #pure-exit[hidden] {
     display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #pure-toggle:hover,
+    #pure-exit:hover,
+    #word .share:enabled:hover,
+    #hook #hook-pure:hover {
+      border-color: var(--ice);
+    }
+    #hook .x:hover {
+      color: var(--ink);
+    }
+    #hook #hook-morph:hover {
+      opacity: 0.9;
+    }
   }
   #pure-toggle:active {
     transform: var(--press);
@@ -1341,16 +1358,20 @@
     border: 1px solid var(--edge);
     box-shadow: 0 8px 24px #00000018;
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-4px) scale(0.97);
+    transform-origin: top right;
     pointer-events: none;
     transition:
-      opacity 180ms var(--ease-out),
-      transform 180ms var(--ease-out);
+      opacity 140ms var(--ease-out),
+      transform 140ms var(--ease-out);
   }
   #hook.on {
     opacity: 1;
     transform: none;
     pointer-events: auto;
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
   }
   #hook[hidden],
   body:is(.cmp, .tracing, :has(#map.open)) #hook {
@@ -1383,6 +1404,12 @@
     border-radius: var(--radius);
     cursor: pointer;
     touch-action: manipulation;
+    transition:
+      transform var(--quick) var(--ease-out),
+      color var(--quick) ease;
+  }
+  #hook .x:active {
+    transform: var(--press);
   }
   #hook .hook-actions {
     display: flex;
@@ -2204,6 +2231,7 @@
     #word .share,
     #word li button,
     #hook,
+    #hook .x,
     #hook .hook-actions button,
     #pure-toggle,
     #pure-exit,
@@ -2254,5 +2282,20 @@ body.instant *::before {
   }
   body:has(:is(#tune, #about):focus-visible) :is(#tuning, #about-map) {
     transition: none;
+  }
+  #pure-exit {
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out),
+      display 180ms allow-discrete;
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+      transform: translateX(-50%) translateY(6px) scale(0.96);
+    }
+  }
+  #pure-exit[hidden] {
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px) scale(0.97);
   }
 }
