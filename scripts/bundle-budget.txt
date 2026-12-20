@@ -17,7 +17,14 @@
 #   index-*.js (24091) + rubber (1646) + theme (246) = 25983 bytes gzip -9, + ~2000 allowance = 28000.
 #   Re-measured after first-10s hook, pure cloud mode, self-explaining card/map, and canvas share card:
 #   index-*.js (27690) + rubber (2079) + theme (246) = 30015 bytes gzip -9, + ~2000 allowance = 32000.
+#   Re-measured on 2026-12-18 after merging origin/main with Google Analytics:
+#   index-*.js (27800) + rubber-*.js (2079) + track-*.js (283) = 30162 bytes gzip -9 (under 32000 budget, unchanged).
 index	32000
-journey	9689
-#   research = research-*.js, shared by Compare and Learnings. 7827 bytes plus room for review.
-research	9000
+#             9724 on 2026-12-18 after merging origin/main (4fb63e0) with Google Analytics (9689 before it):
+#             the analytics helper import and the journey_started, journey_finished and share_used calls.
+#             The host check in ga.js is not in a bundle. No headroom added.
+journey	9724
+#   research = research-*.js, shared by Compare and Learnings. 7827 bytes plus room for review (9000 on origin/main).
+#             9018 on 2026-12-18 after merging origin/main (4fb63e0) with Google Analytics:
+#             the analytics helper import and the share_used calls on the finding, Compare quiz, Duet and Learnings view buttons. No headroom added.
+research	9018

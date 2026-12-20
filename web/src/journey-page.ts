@@ -7,6 +7,7 @@ import { postcard } from './journey-postcard';
 import { modelWheel } from './journey-wheel';
 import { loadLadder, type Round, roundFor } from './round';
 import { leaderboard } from './scores/dialog';
+import { track } from './track';
 import { checkModels } from './validate';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -34,6 +35,7 @@ function notify(text: string) {
 }
 
 async function share(text: string, status: Element, copy = false) {
+  track('share_used');
   if (!copy && navigator.share) {
     try {
       await navigator.share({ text });
@@ -88,6 +90,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   const draft = import.meta.env.DEV && import.meta.env.MODE === 'leaderboard' && graphs.length > 1 ? readDraft(key(true)) : null;
   const progress = restore(draft ?? saved(graphs.length > 1), graphs.length > 1 ? graphs : graphs[0], dist, start);
   const { path, hints } = progress;
+  let started = path.length > 1;
   const active = () => progress.mix?.active ?? 0;
   const advance = link('advance');
   const today = link('today');
@@ -376,10 +379,14 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
         const from = e.detail && !reduced.matches && b.getBoundingClientRect();
         unsavedMix = false;
         mix?.via.push(active());
+        if (!started) track('journey_started');
+        started = true;
         path.push(word);
         draw(!!e.detail);
-        if (word === goal) el('finish').classList.add('celebrate');
-        else if (!e.detail) options.querySelector('button')?.focus();
+        if (word === goal) {
+          track('journey_finished');
+          el('finish').classList.add('celebrate');
+        } else if (!e.detail) options.querySelector('button')?.focus();
         else {
           el('hub').focus();
           if (from) {
@@ -404,6 +411,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   button('reset').onclick = () => {
     el('finish').classList.remove('celebrate');
     path.length = 1;
+    started = false;
     hints.length = 0;
     if (progress.mix) progress.mix.via.length = 0;
     draw();

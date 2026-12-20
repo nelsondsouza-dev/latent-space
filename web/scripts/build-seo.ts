@@ -239,6 +239,7 @@ function renderPage(spec: PageShell): string {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>${CSS.trim()}</style>
     <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+    <script src="/ga.js"></script>
   </head>
   <body>
     <header class="bar">

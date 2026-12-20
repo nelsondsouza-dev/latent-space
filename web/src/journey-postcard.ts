@@ -1,5 +1,6 @@
 import { requireEl } from './dom';
 import type { Challenge, Progress } from './journey';
+import { track } from './track';
 
 /** A reproducible sky for each route. Never draw or send the intermediate words. */
 export function postcard(game: Challenge, progress: Progress, model: string, dist: Int32Array, text: string, copy: () => void) {
@@ -117,6 +118,7 @@ export function postcard(game: Challenge, progress: Progress, model: string, dis
   const data = { text, files: [new File([bytes], save.download, { type: 'image/png' })] };
   send.hidden = !navigator.canShare(data);
   send.onclick = async () => {
+    track('share_used');
     try {
       await navigator.share(data);
     } catch (error) {
