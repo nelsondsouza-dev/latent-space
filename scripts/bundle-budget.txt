@@ -17,9 +17,17 @@
 #   index-*.js (24091) + rubber (1646) + theme (246) = 25983 bytes gzip -9, + ~2000 allowance = 28000.
 #   Re-measured after first-10s hook, pure cloud mode, self-explaining card/map, and canvas share card:
 #   index-*.js (27690) + rubber (2079) + theme (246) = 30015 bytes gzip -9, + ~2000 allowance = 32000.
+#   Re-measured on 2026-12-18 after merging origin/main with Google Analytics:
+#   index-*.js (27800) + rubber-*.js (2079) + track-*.js (283) = 30162 bytes gzip -9 (under 32000 budget, unchanged).
+#   Re-measured on 2026-12-20 after merging origin/main (PR #13 GA4) with PR #52 (Sicily story + Butter):
+#   index-*.js (27801) + rubber-*.js (1808) + track-*.js (723) = 30332 bytes gzip -9 (under 32000 budget).
 index	32000
-journey	9689
+#             9724 on 2026-12-18 after merging origin/main (4fb63e0) with Google Analytics (9689 before it):
+#             the analytics helper import and the journey_started, journey_finished and share_used calls.
+#             The host check in ga.js is not in a bundle. No headroom added.
+#             Re-measured on 2026-12-20 combined build: journey-*.js = 9706 bytes gzip -9 (under 9724 budget).
+journey	9724
 #   research = research-*.js, shared by Compare and Learnings.
-#              Re-measured after adding Sicily story, Butter UI, and butter-rl.ts:
-#              13884 bytes gzip -9, + ~1100 allowance = 15000.
+#              Re-measured on 2026-12-20 combined build (PR #13 analytics + PR #52 Sicily story, Butter UI, butter-rl.ts):
+#              13939 bytes gzip -9 (under 15000 budget).
 research	15000

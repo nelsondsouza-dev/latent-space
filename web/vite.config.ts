@@ -11,6 +11,9 @@ const KOFI_URL = 'https://ko-fi.com/nelsondsouza';
 
 const INTRO_URL = 'https://youtu.be/PQtjtt-FNEM';
 
+// The init file loads the Google tag itself, and only on the production site. The dev server leaves it out.
+const GA_TAG = '<script src="/ga.js"></script>';
+
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Fills the placeholders in index.html from public/data/models.json, so the text a crawler reads and
@@ -18,7 +21,7 @@ const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 function pageFromData(dataDir: string): Plugin {
   return {
     name: 'page-from-data',
-    transformIndexHtml(html) {
+    transformIndexHtml(html, ctx) {
       const { models }: Models = JSON.parse(readFileSync(`${dataDir}/models.json`, 'utf8'));
       const list = models.map((m) => `<li>${escapeHtml(m.name)} (${escapeHtml(m.lab)})</li>`).join('');
       const support = `<p class="support"><a href="${escapeHtml(KOFI_URL)}" target="_blank" rel="noopener">If you find this useful, you can support it</a></p>`;
@@ -31,7 +34,10 @@ function pageFromData(dataDir: string): Plugin {
         .replace('aria-current="page">', 'aria-current="page"><i class="lens" aria-hidden="true"></i>');
       return (
         html
-          .replace('</head>', () => `<script>${readFileSync(new URL('./theme-init.js', import.meta.url), 'utf8').trim()}</script></head>`)
+          .replace(
+            '</head>',
+            () => `<script>${readFileSync(new URL('./theme-init.js', import.meta.url), 'utf8').trim()}</script>${ctx.server ? '' : GA_TAG}</head>`,
+          )
           // Only the checked-in guide is rendered. Trace input stays plain text in the browser.
           .replace(/<template id="site-nav">([\s\S]*?)<\/template>/, (_, tool: string) => nav.replace('<!--PAGE_TOOL-->', () => tool))
           .replace('<!--DUET_ROWS-->', '<div><b></b><span></span><i aria-hidden="true"></i><span></span></div>'.repeat(5))

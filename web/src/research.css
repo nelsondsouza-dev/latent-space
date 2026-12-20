@@ -188,6 +188,13 @@ small {
   padding-top: 8px;
   font-size: var(--type-ui);
 }
+.privacy {
+  text-align: left;
+  color: var(--sub);
+  font-size: var(--type-ui);
+  margin: 16px auto 0;
+  width: min(796px, 100% - 32px);
+}
 .method a {
   display: inline;
   text-decoration: underline;

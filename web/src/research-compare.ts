@@ -2,6 +2,7 @@ import { duet } from './duet';
 import { endings, type Finding, type Index, link, pair, type Rows } from './findings';
 import { save } from './notebook';
 import { get, method, name } from './research-ui';
+import { track as trackEvent } from './track';
 
 export function compare(index: Index, load: (w: string) => Promise<Rows>) {
   const { models, words, version } = index;
@@ -168,6 +169,7 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     ask.textContent = pass.textContent = 'Copy quiz';
     for (const button of [ask, pass])
       button.onclick = async function copy() {
+        trackEvent('share_used', { where: 'quiz' });
         try {
           await navigator.clipboard.writeText(text);
           if (button.onclick === copy) button.textContent = 'Copied ✓';
@@ -286,6 +288,7 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
       }
     };
     get('#copy').onclick = async () => {
+      trackEvent('share_used', { where: 'finding' });
       try {
         await navigator.clipboard.writeText(location.href);
         status.textContent = 'Link copied';
