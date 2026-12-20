@@ -14,6 +14,25 @@ const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/
 const contrast = readFileSync(new URL('./rendered-contrast.js', import.meta.url), 'utf8');
 const DIST_DIR = new URL('../dist', import.meta.url).pathname;
 
+function assertButterCards(cards, realData) {
+  assert.equal(cards.length, 3, 'Expected 3 butter comparison cards');
+  for (const [index, expectedTitle] of ['Baseline (no bonus)', 'Bonus every visit', 'First visit only'].entries()) {
+    const card = cards[index];
+    assert.equal(card.title, expectedTitle, `Unexpected rule card title at ${index}`);
+    assert.ok(Number.isFinite(card.score), `${card.title}: non-finite score`);
+    assert.ok(Number.isFinite(card.moves) && card.moves >= 0, `${card.title}: invalid moves`);
+    assert.ok(card.pathCount >= 1, `${card.title}: empty path`);
+  }
+  if (realData) {
+    assert.equal(cards[0].score, 8, 'Real data baseline score');
+    assert.equal(cards[0].moves, 2, 'Real data baseline moves');
+    assert.equal(cards[1].score, 13, 'Real data every-visit score');
+    assert.equal(cards[1].moves, 6, 'Real data every-visit moves');
+    assert.equal(cards[2].score, 11, 'Real data first-visit score');
+    assert.equal(cards[2].moves, 2, 'Real data first-visit moves');
+  }
+}
+
 async function analyzeCanvasPixels(page, pngBuffer) {
   const b64 = pngBuffer.toString('base64');
   return page.evaluate(async (rawB64) => {
@@ -151,6 +170,32 @@ async function verifyDetectors(context) {
   });
   const topJammed = await analyzeCanvasPixels(page, await page.locator('#bad-gl').screenshot());
   assert.throws(() => assertCloudCentered(topJammed, 'negative control'), /centroidY|skewed vertically/);
+
+  // Butter detector negative control: malformed/wrong reward numbers must fail.
+  assert.throws(
+    () =>
+      assertButterCards(
+        [
+          { title: 'Baseline (no bonus)', score: Number.NaN, moves: 2, pathCount: 3 },
+          { title: 'Bonus every visit', score: 13, moves: 6, pathCount: 7 },
+          { title: 'First visit only', score: 11, moves: 2, pathCount: 3 },
+        ],
+        false,
+      ),
+    /non-finite score/,
+  );
+  assert.throws(
+    () =>
+      assertButterCards(
+        [
+          { title: 'Baseline (no bonus)', score: 8, moves: 2, pathCount: 3 },
+          { title: 'Bonus every visit', score: 11, moves: 2, pathCount: 3 },
+          { title: 'First visit only', score: 11, moves: 2, pathCount: 3 },
+        ],
+        true,
+      ),
+    /every-visit score/,
+  );
 
   await page.close();
 }
@@ -594,6 +639,106 @@ async function check(context, path, ready, sizes, touch, baseURL) {
   await page.close();
 }
 
+async function readButterCards(page) {
+  return page.locator('#butter-cards .butter-card').evaluateAll((els) =>
+    els.map((el) => {
+      const title = el.querySelector('h3')?.textContent?.trim() ?? '';
+      const dds = [...el.querySelectorAll('dd')].map((d) => d.textContent?.trim() ?? '');
+      const score = Number.parseFloat(dds[0] ?? '');
+      const moves = Number.parseFloat(dds[1] ?? '');
+      const pathCount = el.querySelectorAll('.butter-path li').length;
+      return { title, score, moves, pathCount };
+    }),
+  );
+}
+
+async function checkWave3BStories(context, touch) {
+  const { models } = JSON.parse(readFileSync('dist/data/models.json', 'utf8'));
+  const hasRealData = !models.every((m) => m.nn.startsWith('fake/'));
+  const { version } = JSON.parse(readFileSync('dist/research/index.json', 'utf8'));
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.setDefaultTimeout(30000);
+  const act = (selector) => (touch ? page.locator(selector).tap() : page.locator(selector).click());
+  const checkSizes = touch
+    ? [
+        [320, 568],
+        [390, 844],
+      ]
+    : [[1440, 900]];
+
+  await page.goto('/learnings.html', { waitUntil: 'domcontentloaded' });
+  await page.locator('#pair .tokens').first().waitFor();
+  await page.evaluate(axeSource);
+
+  if (await page.locator('#sicily-story').isVisible()) {
+    await act('[data-pick="sickly"]');
+    await page.locator('#sicily-reveal').waitFor();
+    const fwdCards = await page.locator('#sicily-cards').textContent();
+    assert.match(fwdCards ?? '', /#1 sickly · #2 sicilian/);
+    assert.match(fwdCards ?? '', /#1 sicilian · sickly outside top 10/);
+    const fwdTally = await page.locator('#sicily-tally').textContent();
+    assert.match(fwdTally ?? '', /28 models/);
+    assert.match(fwdTally ?? '', /gpt2/);
+
+    await act('#sicily-reverse');
+    await page.locator('#sicily-reverse[aria-pressed="true"]').waitFor();
+    const revCards = await page.locator('#sicily-cards').textContent();
+    assert.match(revCards ?? '', /sicilian → sicily outside top 10 · sickly → sicily #2/);
+    assert.match(revCards ?? '', /sicilian → sicily #1 · sickly → sicily outside top 10/);
+    await act('#sicily-all summary');
+    await page.locator('#sicily-all[open]').waitFor();
+  }
+
+  await act('#butter-run');
+  await page.locator('#butter-results').waitFor();
+  assertButterCards(await readButterCards(page), hasRealData);
+  assert.equal(await page.locator('#butter-trace .butter-trace-row').count(), 3);
+
+  for (const [width, height] of checkSizes) {
+    await page.setViewportSize({ width, height });
+    for (const theme of ['light', 'dark']) {
+      if ((await page.locator('html').getAttribute('data-theme')) !== theme) await act('#theme');
+      await settle(page);
+      const state = `wave3b ${width}x${height} ${theme}`;
+      const result = await page.evaluate(inspectUI);
+      assert.deepEqual(result.issues, [], `${state} ${result.issues.join(', ')}`);
+      const totals = await page.evaluate(contrast);
+      assert.ok(totals.text && totals.boundary, `${state} incomplete contrast checks`);
+      const findings = await audit(page);
+      assert.deepEqual(findings, [], `${state} accessibility findings ${JSON.stringify(findings)}`);
+    }
+    if (width === 320 || width === 390) {
+      const overflow200 = await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+        const diff = Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) - innerWidth;
+        document.documentElement.style.removeProperty('font-size');
+        return diff;
+      });
+      assert.ok(overflow200 <= 1, `wave3b ${width}x${height} at 200% text overflowed by ${overflow200}px`);
+    }
+  }
+
+  // Hash replay for Butter story (fresh document load)
+  await page.goto('about:blank');
+  await page.goto(`/learnings.html#story=butter&pair=seed-forest&bonus=3&cap=every&seed=2&version=${version}`, {
+    waitUntil: 'domcontentloaded',
+  });
+  await page.locator('#butter-results').waitFor();
+  assert.equal(await page.locator('#butter-pairs [data-pair="seed-forest"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#butter-seeds [data-seed="2"]').getAttribute('aria-pressed'), 'true');
+  assertButterCards(await readButterCards(page), hasRealData);
+  if (hasRealData) {
+    const everyRoute = await page.locator('#butter-cards [data-rule="every"] .butter-path').textContent();
+    assert.match(everyRoute ?? '', /seed/);
+    assert.match(everyRoute ?? '', /forest/);
+  }
+
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 try {
   const server = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0 } });
@@ -627,6 +772,7 @@ try {
         await checkSeoRoutes(context);
       }
       for (const [path, ready] of routes) await check(context, path, ready, sizes, touch, baseURL);
+      await checkWave3BStories(context, touch);
       if (!touch) {
         await checkJourneyEvents(context);
         await checkShareEvents(context);

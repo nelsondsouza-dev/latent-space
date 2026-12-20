@@ -82,6 +82,17 @@ if (!fake) {
     study.nouns.push(j);
     study.counts.push(rowsFor(w).map((row) => endings(words, row)));
   });
+  if (words.includes('sicilian') && words.includes('sickly')) {
+    const sicilianId = words.indexOf('sicilian');
+    const sicklyId = words.indexOf('sickly');
+    const sicilyId = words.indexOf('sicily');
+    study.sicilyStory = {
+      sicilianId,
+      sicklyId,
+      revSicilian: rowsFor('sicilian').map((row) => row.indexOf(sicilyId) + 1),
+      revSickly: rowsFor('sickly').map((row) => row.indexOf(sicilyId) + 1),
+    };
+  }
   for (const [word, track] of [
     ['love', 'hate'],
     ['python', 'java'],

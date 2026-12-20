@@ -1,3 +1,4 @@
+import { mountButter } from './butter-ui';
 import { endings, examples, type Index, link, pair, type Study } from './findings';
 import { notebook } from './notebook';
 import { get, method, name } from './research-ui';
@@ -216,6 +217,117 @@ export function journal(index: Index, study: Study) {
   }
   if (!replay()) show();
   window.addEventListener('hashchange', replay);
+  if (study.sicilyStory && study.examples.sicily && !ids.includes(-1)) {
+    const sicilyMeta = study.sicilyStory;
+    const sicilySection = get('#sicily-story');
+    const reveal = get('#sicily-reveal');
+    const reverseBtn = get<HTMLButtonElement>('#sicily-reverse');
+    const pickButtons = sicilySection.querySelectorAll<HTMLButtonElement>('[data-pick]');
+    const fwdSic = study.examples.sicily.rows.map((r) => r.indexOf(sicilyMeta.sicilianId) + 1);
+    const fwdSick = study.examples.sicily.rows.map((r) => r.indexOf(sicilyMeta.sicklyId) + 1);
+    const fmtRank = (r: number) => (r ? `#${r}` : 'outside top 10');
+    let guess: 'sicilian' | 'sickly' | 'skip' | null = null;
+    let reversed = false;
+
+    sicilySection.hidden = false;
+    get('#jump-sicily').hidden = false;
+    get('#sicily-all summary').textContent = `See all ${total} models`;
+
+    const renderSicily = () => {
+      const rSic = reversed ? sicilyMeta.revSicilian : fwdSic;
+      const rSick = reversed ? sicilyMeta.revSickly : fwdSick;
+      const dSic = fwdSic[ids[0]];
+      const dSick = fwdSick[ids[0]];
+      const gSic = fwdSic[ids[1]];
+      if (guess === 'sickly') {
+        get('#sicily-feedback').textContent =
+          `Good catch — DeepSeek R1 puts “sickly” at ${fmtRank(dSick)} and “sicilian” at ${fmtRank(dSic)}, while Gemma 3 puts “sicilian” ${fmtRank(gSic)}. Spelling pattern (-ly) is a clue, not proof of meaning.`;
+      } else if (guess === 'sicilian') {
+        get('#sicily-feedback').textContent =
+          `Most people guess “sicilian” — and Gemma 3 agrees (${fmtRank(gSic)}). DeepSeek R1 puts “sickly” at ${fmtRank(dSick)} ahead of “sicilian” (${fmtRank(dSic)}). Spelling pattern (-ly) is a clue, not proof of meaning.`;
+      } else {
+        get('#sicily-feedback').textContent =
+          `DeepSeek R1 puts “sickly” at ${fmtRank(dSick)} and “sicilian” at ${fmtRank(dSic)}, while Gemma 3 puts “sicilian” ${fmtRank(gSic)}. Spelling pattern (-ly) is a clue, not proof of meaning.`;
+      }
+
+      reverseBtn.setAttribute('aria-pressed', String(reversed));
+      reverseBtn.textContent = reversed ? 'Reversed: pair → Sicily' : 'Reverse: Sicily → pair';
+      get<HTMLAnchorElement>('#sicily-compare').href =
+        `./compare.html#${new URLSearchParams({ w: reversed ? 'sickly' : 'sicily', track: reversed ? 'sicily' : 'sickly', m: models[ids[0]].id, vs: models[ids[1]].id, version })}`;
+
+      get('#sicily-cards').innerHTML = ids
+        .map((i) => {
+          const sRank = rSic[i];
+          const kRank = rSick[i];
+          let summary: string;
+          if (reversed) {
+            summary = `sicilian → sicily ${fmtRank(sRank)} · sickly → sicily ${fmtRank(kRank)}`;
+          } else if (sRank && kRank) {
+            summary = kRank < sRank ? `#${kRank} sickly · #${sRank} sicilian` : `#${sRank} sicilian · #${kRank} sickly`;
+          } else if (sRank) {
+            summary = `#${sRank} sicilian · sickly outside top 10`;
+          } else if (kRank) {
+            summary = `#${kRank} sickly · sicilian outside top 10`;
+          } else {
+            summary = 'both outside top 10';
+          }
+          return `<div class="sicily-card"><div class="model"><b>${name(models[i])}</b><small>Layer ${models[i].layer}</small></div><p>${summary}</p></div>`;
+        })
+        .join('');
+
+      let sicWins = 0;
+      let sickWins = 0;
+      let neither = 0;
+      const neitherNames: string[] = [];
+      for (let i = 0; i < total; i++) {
+        const s = rSic[i];
+        const k = rSick[i];
+        if (s > 0 && (k === 0 || s < k)) sicWins++;
+        else if (k > 0 && (s === 0 || k < s)) sickWins++;
+        else {
+          neither++;
+          neitherNames.push(models[i].name);
+        }
+      }
+      const label = reversed ? 'pair → Sicily' : 'Sicily → pair';
+      get('#sicily-tally').innerHTML = `<div class="sicily-bar" aria-hidden="true">
+          <span class="seg-sic" style="flex:${sicWins}"></span>
+          <span class="seg-sick" style="flex:${sickWins}"></span>
+          <span class="seg-none" style="flex:${neither}"></span>
+        </div>
+        <p class="sicily-counts"><b>${total} models (${label}):</b> <span>Sicilian closer <b>${sicWins}</b></span> · <span>Sickly closer <b>${sickWins}</b></span> · <span>Neither <b>${neither}</b>${neitherNames.length ? ` (${neitherNames.join(', ')})` : ''}</span></p>`;
+
+      get('#sicily-table').innerHTML =
+        `<div class="sicily-row sicily-head"><span>Model</span><span>${reversed ? 'Sicilian → Sicily' : 'Sicilian'}</span><span>${reversed ? 'Sickly → Sicily' : 'Sickly'}</span></div>` +
+        models
+          .map(
+            (m, i) =>
+              `<div class="sicily-row"><span>${name(m)}</span><span data-label="${reversed ? 'Sicilian → Sicily' : 'Sicilian'}">${fmtRank(rSic[i])}</span><span data-label="${reversed ? 'Sickly → Sicily' : 'Sickly'}">${fmtRank(rSick[i])}</span></div>`,
+          )
+          .join('');
+    };
+
+    pickButtons.forEach((btn) => {
+      btn.onclick = () => {
+        const p = btn.dataset.pick as 'sicilian' | 'sickly' | 'skip';
+        guess = p;
+        pickButtons.forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        reveal.hidden = false;
+        renderSicily();
+        if (p === 'skip') get('#lens').scrollIntoView({ block: 'start' });
+      };
+    });
+
+    reverseBtn.onclick = () => {
+      reversed = !reversed;
+      renderSicily();
+    };
+
+    if (new URLSearchParams(location.hash.slice(1)).has('example')) get('#lens').scrollIntoView({ block: 'start' });
+  }
+  mountButter(index);
   const table = get<HTMLDetailsElement>('#study details');
   const rows = () => Array.from(table.querySelectorAll('a'));
   table.onclick = (event) => {

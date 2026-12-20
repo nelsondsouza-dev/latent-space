@@ -8,12 +8,19 @@ export type Index = {
   models: { id: string; name: string; layer: number }[];
 };
 export type Rows = number[][];
+export type SicilyStory = {
+  sicilianId: number;
+  sicklyId: number;
+  revSicilian: number[];
+  revSickly: number[];
+};
 export type Study = {
   nouns: number[];
   counts: number[][];
   examples: Record<string, { rows: Rows; depth: { layer: number; row: number[] }[][] }>;
   directions: { word: string; track: string; forward: number; reverse: number; first: number }[];
   reviewed: ReturnType<typeof evidence>[];
+  sicilyStory?: SicilyStory;
 };
 
 export function key(f: Finding) {
