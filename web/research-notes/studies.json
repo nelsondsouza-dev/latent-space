@@ -6,7 +6,7 @@
     "progress": [
       {
         "label": "Reported · Wording and relay experiments",
-        "description": "Matched wording changes and counterfactual decoding on fictional race records. The relay protocol was locked on 21 December 2026 (ID fe773bac). Its primary metric was full-vocabulary top-one next-token accuracy, with stable joint recovery and harm tracked separately."
+        "description": "Matched wording changes and counterfactual decoding on fictional race records. Relay protocol locked 21 December 2026 (ID fe773bac). The primary metric was full-vocabulary top-one next-token accuracy against direct decoding, with stable joint recovery and harm tracked separately. The note below reports both."
       },
       {
         "label": "Planned public updates",
