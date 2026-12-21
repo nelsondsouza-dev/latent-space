@@ -84,6 +84,36 @@ PY
     cp "$WORK/$f" "$OUT/$f" || refuse "cannot copy $f"
   done
 fi
+notes_files=()
+if [ -f "$EXPORT/web/research-notes/index.html" ]; then
+  pages+=(research-notes/index.html)
+  note_entries=$(python3 -I - "$EXPORT/web/research-notes/notes.json" <<'PYNOTE'
+import json, re, sys
+notes = json.load(open(sys.argv[1]))
+slugs = [note["slug"] for note in notes]
+figures = sorted({f for note in notes for f in note["figures"]})
+if not slugs or len(set(slugs)) != len(slugs) or not all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", s) for s in slugs):
+    sys.exit("invalid research note slugs")
+if not figures or not all(re.fullmatch(r"notes/[a-z0-9-]+\.png", f) for f in figures):
+    sys.exit("invalid research note figure paths")
+for slug in slugs:
+    print(f"research-notes/{slug}.html")
+for figure in figures:
+    print(figure)
+PYNOTE
+  ) || refuse "invalid research note registry"
+  while IFS= read -r f; do
+    case "$f" in
+      research-notes/*) pages+=("$f") ;;
+      notes/*) notes_files+=("$f") ;;
+    esac
+  done <<< "$note_entries"
+  mkdir "$OUT/research-notes" || refuse "cannot create research-notes/"
+  mkdir "$OUT/notes" || refuse "cannot create notes/"
+  for f in "${notes_files[@]}"; do
+    cp "$DIST/$f" "$OUT/$f" || refuse "cannot copy $f"
+  done
+fi
 for f in "${pages[@]}" _headers ga.js favicon.svg og.png robots.txt sitemap.xml llms.txt; do
   [ -f "$DIST/$f" ] || refuse "build output lacks $f"
   cp "$DIST/$f" "$OUT/$f" || refuse "cannot copy $f"
@@ -135,7 +165,7 @@ if [ $preview -eq 1 ]; then printf 'User-agent: *\nDisallow: /\n' >"$OUT/robots.
 
 # Allowlist: only the files above and the referenced bundles, under the per-file limit.
 declare -A allowed=([index.html]=1 [journey.html]=1 [_headers]=1 [ga.js]=1 [favicon.svg]=1 [og.png]=1 [robots.txt]=1 [sitemap.xml]=1 [llms.txt]=1)
-for f in "${pages[@]}" "${research_files[@]}" "${seo_files[@]}"; do allowed["$f"]=1; done
+for f in "${pages[@]}" "${research_files[@]}" "${seo_files[@]}" "${notes_files[@]}"; do allowed["$f"]=1; done
 for f in "${data_files[@]}"; do allowed["data/$f"]=1; done
 for f in "${asset_files[@]}"; do allowed["$f"]=1; done
 while IFS= read -r -d '' p; do

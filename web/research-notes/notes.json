@@ -1,0 +1,21 @@
+[
+  {
+    "slug": "shared-ai-mistakes",
+    "number": "01",
+    "topic": "Factual retrieval",
+    "date": "2026-12-21",
+    "title": "Can we predict a large language model’s exact mistake?",
+    "description": "A controlled LLM experiment fully repaired 318 of 530 stable shared errors. Eight new shared errors appeared and 204 cases lost stable joint correctness.",
+    "lead": "Two large language models (LLMs) can independently give the same wrong answer. We’re investigating whether we can forecast that exact error, identify its cause and repair it.",
+    "summary": "On 96 held-out fictional race worlds, the decoder fully repaired 318 of 530 stable shared errors. Eight new shared errors appeared, and 204 previously jointly correct cases lost that stability. Qwen3 0.6B showed no overall improvement.",
+    "image": "/notes/01-research-journey.png",
+    "imageAlt": "Actual 30,000-word Qwen3-8B-Base projection from our 28-model word map.",
+    "imageCaption": "The original Latent Space project maps 30,000 words across 28 open-weight models. Each dot here is a word in Qwen3-8B-Base.",
+    "figures": [
+      "notes/01-research-journey.png",
+      "notes/02-one-shared-mistake.png",
+      "notes/03-model-accuracy.png",
+      "notes/04-shared-mistakes.png"
+    ]
+  }
+]

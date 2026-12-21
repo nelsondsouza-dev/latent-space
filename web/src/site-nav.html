@@ -1,11 +1,16 @@
 <header class="site-bar">
-<a href="./" class="brand" aria-label="adaptiveweights Latent Space map"><svg width="32" height="32" viewBox="-18 -18 36 36" aria-hidden="true"><use href="./favicon.svg#sunburst"/></svg>
+<a href="/" class="brand" aria-label="adaptiveweights Latent Space map"><svg width="32" height="32" viewBox="-18 -18 36 36" aria-hidden="true"><use href="/favicon.svg#sunburst"/></svg>
 <span>adaptiveweights <small>Latent Space</small></span></a>
-<nav aria-label="Explore">
-  <a id="explore" href="./" data-tab="Map"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="8" r="2.5"/><circle cx="18" cy="5" r="2"/><circle cx="14" cy="18" r="3"/><path d="m7.5 7.5 8.5-2M6.8 10l5.2 6m3-1 2.4-8"/></svg>Map</a>
-  <a class="journey" href="./journey.html" data-tab="Journey"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><path d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h12m-3.5-3.5L19 6l-3.5 3.5"/></svg>Journey</a>
-  <a id="compare-lists" href="./compare.html" data-tab="Compare"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h3c5 0 7 14 12 14h3M3 19h3c5 0 7-14 12-14h3M3 12h3m12 0h3"/></svg>Compare</a>
-  <a href="./learnings.html" data-tab="Learnings"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Learnings</a>
+<button type="button" id="site-menu" aria-label="<!--CURRENT_TAB--> navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+  <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  <span><!--CURRENT_TAB--></span>
+</button>
+<nav id="primary-navigation" aria-label="Explore">
+  <a id="explore" href="/" data-tab="Map"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="8" r="2.5"/><circle cx="18" cy="5" r="2"/><circle cx="14" cy="18" r="3"/><path d="m7.5 7.5 8.5-2M6.8 10l5.2 6m3-1 2.4-8"/></svg>Map</a>
+  <a class="journey" href="/journey.html" data-tab="Journey"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><path d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h12m-3.5-3.5L19 6l-3.5 3.5"/></svg>Journey</a>
+  <a id="compare-lists" href="/compare.html" data-tab="Compare"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h3c5 0 7 14 12 14h3M3 19h3c5 0 7-14 12-14h3M3 12h3m12 0h3"/></svg>Compare</a>
+  <a href="/learnings.html" data-tab="Learnings"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Learnings</a>
+  <a href="/research-notes/" data-tab="Research"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6m-5 0v7l-5.5 8.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-2.5L14 10V3M8 14h8"/></svg>Research</a>
 </nav>
 <div class="site-tools">
   <!--PAGE_TOOL-->

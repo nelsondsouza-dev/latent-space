@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, posix, relative, resolve } from 'node:path';
+import { dirname, join, posix, relative, resolve } from 'node:path';
 
 const WEB_DIR = resolve(import.meta.dirname, '..');
 
@@ -209,7 +209,18 @@ function canonicalMatchesFile(canonicalUrl, relHtml) {
 }
 
 export function auditDist(distDir) {
-  const required = ['index.html', 'journey.html', 'compare.html', 'learnings.html', 'models/index.html', 'words/index.html', 'llms.txt', 'sitemap.xml'];
+  const required = [
+    'index.html',
+    'journey.html',
+    'compare.html',
+    'learnings.html',
+    'research-notes/index.html',
+    'research-notes/shared-ai-mistakes.html',
+    'models/index.html',
+    'words/index.html',
+    'llms.txt',
+    'sitemap.xml',
+  ];
   for (const f of required) {
     assert.ok(isFile(join(distDir, f)), `Missing required output: ${f}`);
   }
@@ -351,6 +362,7 @@ export function auditDist(distDir) {
 
 function makeFixtureDist(root) {
   const write = (rel, content) => {
+    mkdirSync(dirname(join(root, rel)), { recursive: true });
     writeFileSync(join(root, rel), content, 'utf8');
   };
   const page = ({ title, desc, canon, h1, ld, body }) =>
@@ -365,6 +377,8 @@ function makeFixtureDist(root) {
     ['journey.html', `${SITE}/journey`, 'Journey'],
     ['compare.html', `${SITE}/compare`, 'Compare'],
     ['learnings.html', `${SITE}/learnings`, 'Learnings'],
+    ['research-notes/index.html', `${SITE}/research-notes/`, 'Research'],
+    ['research-notes/shared-ai-mistakes.html', `${SITE}/research-notes/shared-ai-mistakes`, 'Shared AI mistakes'],
     ['models/index.html', `${SITE}/models/`, 'Models'],
     ['words/index.html', `${SITE}/words/`, 'Words'],
   ]) {
@@ -382,7 +396,7 @@ function makeFixtureDist(root) {
   }
   write(
     'sitemap.xml',
-    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc></url><url><loc>${SITE}/journey</loc></url><url><loc>${SITE}/compare</loc></url><url><loc>${SITE}/learnings</loc></url><url><loc>${SITE}/models/</loc></url><url><loc>${SITE}/words/</loc></url></urlset>`,
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc></url><url><loc>${SITE}/journey</loc></url><url><loc>${SITE}/compare</loc></url><url><loc>${SITE}/learnings</loc></url><url><loc>${SITE}/research-notes/</loc></url><url><loc>${SITE}/research-notes/shared-ai-mistakes</loc></url><url><loc>${SITE}/models/</loc></url><url><loc>${SITE}/words/</loc></url></urlset>`,
   );
   write('llms.txt', `# Test\n- ${SITE}/\n- ${SITE}/journey\n- ${SITE}/models/\n- ${SITE}/words/\n`);
 }

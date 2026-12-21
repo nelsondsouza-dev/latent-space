@@ -38,10 +38,14 @@ export function inspectUI() {
     }
     header.push([id, r]);
   }
-  const tabs = [...document.querySelectorAll('.site-bar nav a')].filter(visible);
+  const tabs = [...document.querySelectorAll('.site-bar nav a')];
+  const menu = document.querySelector('#site-menu');
+  const menuVisible = menu && visible(menu);
+  const expectVisible = !menuVisible || menu.getAttribute('aria-expanded') === 'true';
   const current = tabs.filter((el) => el.matches('[aria-current=page]'));
   if (
-    tabs.map((el) => el.textContent.trim()).join() !== 'Map,Journey,Compare,Learnings' ||
+    tabs.map((el) => el.textContent.trim()).join() !== 'Map,Journey,Compare,Learnings,Research' ||
+    tabs.some((tab) => Boolean(visible(tab)) !== expectVisible) ||
     current.length !== 1 ||
     current[0].textContent.trim() !== document.body.dataset.page
   )

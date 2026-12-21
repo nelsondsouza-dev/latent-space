@@ -1,0 +1,333 @@
+@import "./design.css";
+
+body {
+  font-size: var(--type-body);
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+}
+main a,
+.notes-footer a {
+  color: var(--ice);
+  text-underline-offset: 3px;
+}
+main,
+.notes-footer {
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.notes-intro,
+.research-intro {
+  max-width: 810px;
+  margin: clamp(32px, 6vw, 76px) 0 32px;
+}
+.notes-back {
+  display: inline-flex;
+  min-height: var(--touch);
+  align-items: center;
+  font-size: var(--type-ui);
+  text-decoration: none;
+  margin-bottom: 12px;
+}
+.notes-label {
+  color: var(--gold);
+  font-size: var(--type-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: var(--weight-strong);
+}
+h1 {
+  font-size: var(--type-display);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.1;
+  margin: 12px 0 18px;
+}
+.notes-lead {
+  max-width: 710px;
+  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+  color: var(--sub);
+  line-height: 1.5;
+}
+.notes-byline,
+figcaption,
+.notes-footer {
+  font-size: var(--type-ui);
+  color: var(--sub);
+}
+.notes-body {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.notes-body > h2 {
+  margin-top: clamp(34px, 6vw, 64px);
+  padding-top: clamp(28px, 4vw, 46px);
+  border-top: 1px solid var(--line);
+}
+.notes-body > h2:first-child {
+  margin-top: 28px;
+  padding-top: 0;
+  border-top: 0;
+}
+h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 0 0 18px;
+}
+figure {
+  margin: 26px 0;
+}
+figure img,
+.archive-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--card-radius);
+  border: 1px solid var(--line);
+}
+figcaption {
+  margin-top: 8px;
+}
+blockquote {
+  margin: 18px 0;
+  padding: 13px 20px;
+  background: var(--card);
+  border-left: 3px solid var(--gold);
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+  font-weight: var(--weight-strong);
+}
+.notes-equation {
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ice);
+  overflow-wrap: anywhere;
+}
+.notes-equation code {
+  display: block;
+  font-size: var(--type-ui);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+caption {
+  color: var(--sub);
+  text-align: left;
+  margin-bottom: 8px;
+}
+th,
+td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+td,
+thead th:not(:first-child) {
+  text-align: right;
+}
+.notes-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  margin: 0 8px 8px 0;
+  padding: 8px 16px;
+  background: var(--tint);
+  border: 1px solid var(--ice);
+  border-radius: var(--radius);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+  transition: transform var(--quick) var(--ease-out);
+}
+.notes-action:active {
+  transform: var(--press);
+}
+.notes-action.secondary {
+  background: transparent;
+  border-color: var(--edge);
+}
+.notes-footer {
+  padding-block: 28px;
+}
+.notes-footer p {
+  max-width: 760px;
+}
+.research-intro > p:last-child {
+  max-width: 660px;
+  margin-bottom: 0;
+}
+.research-main > section {
+  margin-top: clamp(36px, 7vw, 72px);
+}
+.research-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.research-section-head h2 {
+  margin-bottom: 12px;
+}
+.research-section-head p {
+  margin: 0 0 12px;
+  color: var(--sub);
+  font-size: var(--type-meta);
+}
+.study {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 5vw, 60px);
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--card);
+}
+.study-status {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--sea);
+  font-size: var(--type-ui);
+  font-weight: var(--weight-strong);
+}
+.study-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.study h3,
+.archive-entry h3 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 12px 0 0;
+}
+.study-heading p {
+  color: var(--sub);
+  margin-bottom: 0;
+}
+.study-progress {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+.study-progress > div + div {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.study-progress dt {
+  font-weight: var(--weight-strong);
+}
+.study-progress dd {
+  margin: 4px 0 0;
+  color: var(--sub);
+}
+.archive-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  gap: clamp(18px, 4vw, 40px);
+  align-items: center;
+  margin-block: 24px 32px;
+}
+.archive-image {
+  display: block;
+}
+.archive-copy .notes-label {
+  margin: 0 0 8px;
+}
+.archive-copy h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.archive-copy h3 a:focus-visible {
+  color: var(--ice);
+}
+.archive-copy > p:not(.notes-label) {
+  color: var(--sub);
+  margin-bottom: 8px;
+}
+.archive-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .archive-copy h3 a:hover {
+    color: var(--ice);
+  }
+  .archive-link:hover,
+  .notes-back:hover {
+    text-decoration: underline;
+  }
+  .notes-action:hover {
+    box-shadow: inset 0 0 0 1px var(--ice);
+  }
+}
+.research-invitation {
+  padding-block: 28px;
+  border-block: 1px solid var(--line);
+}
+.research-invitation p {
+  max-width: 66ch;
+}
+@media (max-width: 680px) {
+  .study,
+  .archive-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .research-section-head {
+    display: block;
+  }
+}
+@media (max-width: 480px) {
+  th,
+  td {
+    font-size: var(--type-small);
+    padding: 8px 4px;
+  }
+}
+
+@media (min-width: 960px) {
+  .note-main article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: 32px 44px;
+    margin-top: 44px;
+  }
+  .notes-intro,
+  .notes-feature {
+    margin: 0;
+  }
+  .notes-intro h1 {
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+  }
+  .notes-body {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
+.research-glossary {
+  margin: 0;
+}
+.research-glossary dt {
+  font-weight: var(--weight-strong);
+  margin-top: 16px;
+}
+.research-glossary dd {
+  margin: 4px 0 0;
+  color: var(--sub);
+}

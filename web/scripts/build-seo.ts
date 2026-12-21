@@ -1,7 +1,9 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import notes from '../research-notes/notes.json';
 import { formatParams, type Model, type Models, type Words } from '../src/data';
 import { checkModels, checkNeighbours, checkWords, NN } from '../src/validate';
+import { noteUrls } from './research-notes';
 
 function argValue(flag: string, fallback: string): string {
   const i = process.argv.indexOf(flag);
@@ -250,6 +252,7 @@ function renderPage(spec: PageShell): string {
           ${navLink('/journey.html', 'Journey', false)}
           ${navLink('/compare.html', 'Compare', spec.current === 'compare')}
           ${navLink('/learnings.html', 'Learnings', false)}
+          ${navLink('/research-notes/', 'Research', false)}
           ${navLink('/models/', 'Models', spec.current === 'models')}
           ${navLink('/words/', 'Words', spec.current === 'words')}
         </nav>
@@ -269,6 +272,7 @@ function renderPage(spec: PageShell): string {
           <a href="/compare.html">Interactive Compare</a>
           <a href="/journey.html">Journey</a>
           <a href="/learnings.html">Learnings</a>
+          <a href="/research-notes/">Research</a>
           <a href="/llms.txt">llms.txt</a>
           <a href="https://github.com/nelsondsouza-dev/latent-space" rel="noopener noreferrer">GitHub</a>
         </div>
@@ -435,7 +439,7 @@ for (let i = 0; i < models.length; i++) {
   }
 }
 
-const sitemapUrls: string[] = [`${SITE}/`, `${SITE}/journey`, `${SITE}/compare`, `${SITE}/learnings`, `${SITE}/models/`, `${SITE}/words/`];
+const sitemapUrls: string[] = [`${SITE}/`, `${SITE}/journey`, `${SITE}/compare`, `${SITE}/learnings`, ...noteUrls, `${SITE}/models/`, `${SITE}/words/`];
 
 // 1. Generate /models/index.html
 {
@@ -1074,6 +1078,8 @@ for (const w of curatedWordIds) {
     `- [3D Latent Space Map](${SITE}/): Interactive WebGL2 3D embedding cloud for all ${models.length} models and ${words.length.toLocaleString('en-US')} words.`,
     `- [Semantic Journey](${SITE}/journey): Daily word-hopping game across 10-nearest-neighbour graphs.`,
     `- [Interactive Compare](${SITE}/compare): Side-by-side 10-nearest-neighbour comparison across models.`,
+    `- [Research](${SITE}/research-notes/): Active studies and reported research notes.`,
+    ...notes.map((note) => `- [${note.title}](${SITE}/research-notes/${note.slug}): ${note.description}`),
     `- [Learnings](${SITE}/learnings): Layer-by-layer and spelling-vs-meaning empirical studies.`,
     `- [Model Directory](${SITE}/models/): Static index of all ${models.length} open-weight models.`,
     `- [Word Directory](${SITE}/words/): Index of curated words and cross-model consensus.`,

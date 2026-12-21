@@ -26,7 +26,10 @@ index	32000
 #             the analytics helper import and the journey_started, journey_finished and share_used calls.
 #             The host check in ga.js is not in a bundle. No headroom added.
 #             Re-measured on 2026-12-20 combined build: journey-*.js = 9706 bytes gzip -9 (under 9724 budget).
-journey	9724
+#             9729 on 2026-12-21 after the shared navigation and theme chunk changes. Journey code is unchanged,
+#             but compressed import filenames differ. New budget 9760 = measured 9729 + 31 bytes of headroom,
+#             a 36-byte increase from the previous budget of 9724.
+journey	9760
 #   research = research-*.js, shared by Compare and Learnings.
 #              Re-measured on 2026-12-20 combined build (PR #13 analytics + PR #52 Sicily story, Butter UI, butter-rl.ts):
 #              13939 bytes gzip -9 (under 15000 budget).

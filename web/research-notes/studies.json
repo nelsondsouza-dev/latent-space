@@ -1,0 +1,21 @@
+[
+  {
+    "title": "Shared errors and factual retrieval",
+    "status": "Ongoing programme",
+    "question": "Can we predict the exact wrong answer two LLMs will give? Can we recover the right one while preserving answers they already get right?",
+    "progress": [
+      {
+        "label": "Reported · Wording and relay experiments",
+        "description": "Matched wording changes and counterfactual decoding on fictional race records. Relay protocol locked 21 December 2026 (ID fe773bac). The primary metric was full-vocabulary top-one next-token accuracy against direct decoding, with stable joint recovery and harm tracked separately. The note below reports both."
+      },
+      {
+        "label": "Planned public updates",
+        "description": "Larger model audits on Qwen3 8B and OLMo 2 7B, and transfer tests with new relationships involving loans and sales."
+      },
+      {
+        "label": "Open question",
+        "description": "Whether latent representations can predict a specific shared error better than simpler baselines."
+      }
+    ]
+  }
+]

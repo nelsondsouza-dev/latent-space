@@ -1876,6 +1876,17 @@ textarea {
     align-content: center;
   }
 }
+@media (min-width: 568px) and (max-width: 650px) and (max-height: 430px) {
+  /* Leave room for the daily/mix controls beside the five navigation targets. */
+  .site-bar nav a[data-tab],
+  .site-bar nav a[aria-current] {
+    font-size: 0;
+    padding: 0;
+  }
+  .site-bar nav svg {
+    display: block;
+  }
+}
 @media (min-width: 568px) and (max-width: 779px) and (max-height: 430px) {
   /* Keep the prompt, five touch rows and model wheel in view together. */
   h1 {

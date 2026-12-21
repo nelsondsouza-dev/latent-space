@@ -3,6 +3,7 @@ import { marked } from 'marked';
 import { defineConfig, type Plugin } from 'vite';
 import { duetCards } from './scripts/duet';
 import { fieldStudies } from './scripts/field-studies';
+import { notePages, researchNotes } from './scripts/research-notes';
 import type { Model, Models } from './src/data';
 import { NN } from './src/validate';
 
@@ -30,6 +31,7 @@ function pageFromData(dataDir: string): Plugin {
         .join('\n    ');
       const page = html.match(/<body data-page="(\w+)"/)?.[1];
       const nav = readFileSync(new URL('./src/site-nav.html', import.meta.url), 'utf8')
+        .replaceAll('<!--CURRENT_TAB-->', page ?? 'Menu')
         .replace(`data-tab="${page}"`, 'aria-current="page"')
         .replace('aria-current="page">', 'aria-current="page"><i class="lens" aria-hidden="true"></i>');
       return (
@@ -82,6 +84,12 @@ export default defineConfig(({ mode }) => ({
   // Only the local preview connects to the emulator. No score service in the static release.
   server: mode === 'leaderboard' ? { proxy: { '/api/score': 'http://127.0.0.1:8789' } } : undefined,
   // Keep native preload hints. A separate preload shim on every entry would consume the map’s remaining budget.
-  build: { target: 'es2022', modulePreload: { polyfill: false }, rolldownOptions: { input: ['index.html', 'journey.html', 'compare.html', 'learnings.html'] } },
-  plugins: [pageFromData(`${import.meta.dirname}/public/data`)],
+  build: {
+    target: 'es2022',
+    modulePreload: { polyfill: false },
+    rolldownOptions: {
+      input: ['index.html', 'journey.html', 'compare.html', 'learnings.html', ...notePages],
+    },
+  },
+  plugins: [researchNotes(), pageFromData(`${import.meta.dirname}/public/data`)],
 }));
