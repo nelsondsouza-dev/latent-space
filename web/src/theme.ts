@@ -20,6 +20,7 @@ const menuNav = document.querySelector<HTMLElement>('#primary-navigation');
 if (menu && menuNav) {
   const open = () => menu.getAttribute('aria-expanded') === 'true';
   const setOpen = (expanded: boolean) => menu.setAttribute('aria-expanded', String(expanded));
+  const contains = (target: EventTarget | null) => target instanceof Node && (menu.contains(target) || menuNav.contains(target));
   menu.addEventListener('click', () => setOpen(!open()));
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && open()) {
@@ -28,7 +29,20 @@ if (menu && menuNav) {
     }
   });
   document.addEventListener('click', (event) => {
-    if (open() && event.target instanceof Node && !menu.contains(event.target) && !menuNav.contains(event.target)) setOpen(false);
+    if (open() && !contains(event.target)) setOpen(false);
   });
+  document.addEventListener('focusin', (event) => {
+    if (open() && !contains(event.target)) setOpen(false);
+  });
+  addEventListener('pageshow', () => setOpen(false));
   matchMedia('(max-width: 379px) and (max-height: 665px)').addEventListener('change', () => setOpen(false));
 }
+
+// Keyboard navigation takes effect immediately, with no shared-tab animation.
+let keyboardNavigation = false;
+document.addEventListener('click', (event) => {
+  keyboardNavigation = event.detail === 0 && event.target instanceof Element && Boolean(event.target.closest('a[href]'));
+});
+addEventListener('pageswap', (event) => {
+  if (keyboardNavigation) event.viewTransition?.skipTransition();
+});
