@@ -101,6 +101,8 @@ const routes = [
   ['journey.html?from=moon&to=ocean&m=mixtral-8x7b-v0.1', '#options button'],
   ['compare.html', '#chart button'],
   ['learnings.html', '#pair .tokens'],
+  ['research-notes/', '.archive-entry'],
+  ['research-notes/shared-ai-mistakes', '.notes-body'],
 ];
 const views = [
   [320, 568],
@@ -504,6 +506,26 @@ async function checkSeoRoutes(context) {
 }
 
 async function exercise(page, path) {
+  if (path.startsWith('research-notes')) {
+    const images = await page.locator('main img').evaluateAll(async (els) => {
+      await Promise.all(els.map((image) => image.decode()));
+      return els.map((image) => image.naturalWidth);
+    });
+    assert.equal(images.length, path.endsWith('/') ? 1 : 4);
+    assert.ok(images.every((width) => width > 0));
+    if (path.endsWith('/')) {
+      await page.getByRole('link', { name: 'Read research note 01' }).click();
+      await page.locator('.notes-body').waitFor();
+    }
+    await page.getByRole('link', { name: 'Glossary' }).click();
+    assert.equal(new URL(page.url()).hash, '#glossary');
+    await page.getByRole('heading', { name: 'Glossary' }).waitFor();
+    await page.getByRole('link', { name: 'All research notes' }).click();
+    await page.locator('.archive-entry').waitFor();
+    await page.getByRole('link', { name: 'Map', exact: true }).click();
+    await page.locator('body.ready').waitFor();
+    return;
+  }
   if (!path.startsWith('index')) {
     const map = page.getByRole('link', { name: 'Map', exact: true });
     const destination = new URL(await map.getAttribute('href'), page.url());
@@ -615,6 +637,18 @@ async function check(context, path, ready, sizes, touch, baseURL) {
       const state = `${path} ${width}x${height} ${theme}`;
       const result = await page.evaluate(inspectUI);
       assert.deepEqual(result.issues, [], `${state} ${result.issues.join(', ')}`);
+      if (await page.locator('#site-menu').isVisible()) {
+        await page.locator('#site-menu').press('Enter');
+        await settle(page);
+        assert.deepEqual((await page.evaluate(inspectUI)).issues, [], `${state} open navigation menu`);
+        await page.keyboard.press('Tab');
+        assert.ok(await page.getByRole('link', { name: 'Map', exact: true }).evaluate((el) => el === document.activeElement));
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('#site-menu').getAttribute('aria-expanded'), 'false');
+        assert.ok(await page.locator('#site-menu').evaluate((el) => document.activeElement === el));
+        await page.locator('#theme').focus();
+        await page.keyboard.press('Tab');
+      }
       baseline ??= result.layout;
       assert.deepEqual(result.layout, baseline, `${state} theme change shifted header`);
       const totals = await page.evaluate(contrast);
