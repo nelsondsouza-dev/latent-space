@@ -131,6 +131,10 @@ td {
 td,
 thead th:not(:first-child) {
   text-align: right;
+  overflow-wrap: normal;
+}
+td {
+  white-space: nowrap;
 }
 .notes-action {
   display: inline-flex;
