@@ -1,12 +1,14 @@
-[Our earlier experiments](/research-notes/shared-defaults) considered whether language models could predict and repair shared factual mistakes. This note extends that work in two directions. First, we evaluate advance forecasts of specific wrong names in a new open-response film-credit panel. Second, we test retrieval from provided evidence when two factual records in the same document compete for the answer.
+[My earlier experiments](/research-notes/shared-defaults) considered whether language models could predict and repair shared factual mistakes. This note extends that work in two directions. First, I evaluate advance forecasts of specific wrong names in a new open-response film-credit panel. Second, I test retrieval from provided evidence when two factual records in the same document compete for the answer.
+
+I am the sole human investigator. I use GPT-6.3 Astra High with persistent memory as my AI research assistant.
 
 The two tasks have distinct endpoints. A forecast is fixed before target answers exist and evaluated against the held responses. An intervention is evaluated by its actual correction and harm rates. In the evidence-reading task, the reference fact is provided in the input, making it possible to test access to the relevant record directly.
 
 ## Forecasting exact mistakes in a new film panel
 
-Our primary analysis uses 2,048 previously unasked film titles with catalogued non-English originals and at least ten votes. Two additional English catalog strata bring the wider comparison to 4,096 titles. The principal models were Qwen3 8B Base and Qwen3 14B Base, and the advance proxy was Qwen3 1.7B Base. All target questions were in English and required a full director name without answer choices.
+My primary analysis uses 2,048 previously unasked film titles with catalogued non-English originals and at least ten votes. Two additional English catalog strata bring the wider comparison to 4,096 titles. The principal models were Qwen3 8B Base and Qwen3 14B Base, and the advance proxy was Qwen3 1.7B Base. All target questions were in English and required a full director name without answer choices.
 
-We used historical, non-overlapping film titles as a reference for a representation-neighbor forecast. The target language models processed the title and catalog prefix before the factual questions were presented. An auxiliary smaller model answered the director question itself. Both the identity forecasts and their risk assignments were frozen before any held target answer was collected. We included comparisons based on title trigrams, nearest release year, catalog language and shuffled reference assignments.
+I used historical, non-overlapping film titles as a reference for a representation-neighbor forecast. The target language models processed the title and catalog prefix before the factual questions were presented. An auxiliary smaller model answered the director question itself. Both the identity forecasts and their risk assignments were frozen before any held target answer was collected. I included comparisons based on title trigrams, nearest release year, catalog language and shuffled reference assignments.
 
 Of the 2,048 first-prompt cases, the two target models agreed on a usable name in 465 cases: 328 correct and 137 wrong. All questions remained in the evaluation denominator, including disagreements and unusable responses.
 
@@ -38,11 +40,11 @@ The 43 correct target agreements that matched the small-reader forecast are cons
 
 ## Verification and the availability of a correct replacement
 
-We evaluated a separate verification policy that selects OLMo 2 7B as an additional reader when its calibrated probability of correctness could exceed the original agreement by a fixed margin. The scoring procedure did not receive the small-model forecast.
+I evaluated a separate verification policy that selects OLMo 2 7B as an additional reader when its calibrated probability of correctness could exceed the original agreement by a fixed margin. The scoring procedure did not receive the small-model forecast.
 
 <table>
-<caption>Verification of the 465 agreements. The fixes and harms column gives corrections / previously correct agreements spoiled.</caption>
-<thead><tr><th scope="col">Policy</th><th scope="col">Extra calls</th><th scope="col">Fixes / harms</th><th scope="col">Final correct</th></tr></thead>
+<caption>Verification of the 465 agreements. The fixes and harms column gives corrections / previously correct agreements spoiled. Final is the correct count after intervention.</caption>
+<thead><tr><th scope="col">Policy</th><th scope="col">Extra calls</th><th scope="col">Fixes / harms</th><th scope="col">Final</th></tr></thead>
 <tbody>
 <tr><th scope="row">Retain original agreement</th><td>0</td><td>0 / 0</td><td>328</td></tr>
 <tr><th scope="row">Calibrated probability advantage above 0.50</th><td>116</td><td>15 / 0</td><td>343</td></tr>
@@ -69,9 +71,9 @@ There is a further cost constraint. Starting with OLMo on all 2,048 films yielde
 
 ## Retrieval when two records compete
 
-We tested a separate problem in which the credited fact is present in a provided report. The sample comprises 104 new football matches, each containing two goal records. Each record names the scorer and the provider of the assist. Each match supplies four questions, yielding 416 distinct requests.
+I tested a separate problem in which the credited fact is present in a provided report. The sample comprises 104 new football matches, each containing two goal records. Each record names the scorer and the provider of the assist. Each match supplies four questions, yielding 416 distinct requests.
 
-The models were OLMo 2 1B and Qwen3 1.7B Base. Each generated its first answer line freely. We compared the full two-goal report with the requested minute alone, and with four controls retaining the original context length and target positions: replacing the rival event's names with anonymous labels, changing its goal and assist markers, making both changes, and substituting neutral stadium content. The required record, date and question stayed fixed across conditions.
+The models were OLMo 2 1B and Qwen3 1.7B Base. Each generated its first answer line freely. I compared the full two-goal report with the requested minute alone, and with four controls retaining the original context length and target positions: replacing the rival event's names with anonymous labels, changing its goal and assist markers, making both changes, and substituting neutral stadium content. The required record, date and question stayed fixed across conditions.
 
 For example, a 2 February 2016 report of West Ham United against Aston Villa names Michail Antonio as the 58th-minute scorer and Mark Noble as the assist provider. It also names Cheikhou Kouyaté as the 85th-minute scorer and Enner Valencia as the assist provider. With both records present, both models answered Enner Valencia when asked for the 58th-minute assist. With the 85th-minute record removed, both answered Mark Noble. This abbreviated example was selected after scoring.
 
@@ -107,7 +109,7 @@ The pre-question forecast of the exact shared wrong role also failed: only four 
 
 ## Next experiment
 
-We are extending the evidence-reading test to natural-language NFL game narratives. In this setting a sentence containing a relevant touchdown yardage can omit the credited full name, requiring information from surrounding text. The next task separates passers from receivers and includes reports in which the same receiver can legitimately occur in more than one event. Each model processes the held reports without the questions, and forecast policies are locked before target generation.
+I am extending the evidence-reading test to natural-language NFL game narratives. In this setting a sentence containing a relevant touchdown yardage can omit the credited full name, requiring information from surrounding text. The next task separates passers from receivers and includes reports in which the same receiver can legitimately occur in more than one event. Each model processes the held reports without the questions, and forecast policies are locked before target generation.
 
 The held study protocol compares complete narratives, selected passages and a cheap text-based baseline. The target is reliable evidence selection while preserving the relationships that the answer depends on. Performance on previously unseen report formats and the ability to predict the exact mistaken role remain unresolved. Results from this trial will be reported separately after evaluation.
 

@@ -2,7 +2,7 @@
   {
     "title": "Shared errors and factual retrieval",
     "status": "Ongoing programme",
-    "question": "Can we predict the exact wrong answer two LLMs will give? Can we recover the right one while preserving answers they already get right?",
+    "question": "Can the exact wrong answer two LLMs will give be predicted? Can an intervention recover the correct answer while preserving already correct responses?",
     "progress": [
       {
         "label": "Next held-out study · NFL game narratives",

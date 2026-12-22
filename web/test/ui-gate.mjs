@@ -509,6 +509,8 @@ async function checkSeoRoutes(context) {
 async function exercise(page, path) {
   if (path.startsWith('research-notes')) {
     const images = await page.locator('main img').evaluateAll(async (els) => {
+      // Lazy figures farther down a long note need to be requested before decoding.
+      for (const image of els) image.loading = 'eager';
       await Promise.all(els.map((image) => image.decode()));
       return els.map((image) => image.naturalWidth);
     });
