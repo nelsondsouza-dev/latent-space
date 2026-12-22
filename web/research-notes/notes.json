@@ -52,5 +52,21 @@
       "notes/11-predicted-wrong-director.png",
       "notes/10-less-context-more-correct.png"
     ]
+  },
+  {
+    "slug": "forward-reverse-recall",
+    "number": "04",
+    "topic": "Selective abstention and reversal",
+    "date": "2026-12-22",
+    "title": "A model can recall a fact in one direction and fail in the other",
+    "description": "In a synthetic 146M-parameter model, 256 of 256 forward-only facts were recalled forward and none in reverse. A post-hoc static readout recovered 159 but unconditional substitution lost 120 of 128 correct practiced answers. A separate abstention experiment failed its coverage gate.",
+    "lead": "Two development experiments examine when a large language model declines an unreliable answer and why a learned relationship can be difficult to retrieve in reverse. Both expose limitations of potential correction strategies.",
+    "summary": "On 256 synthetic forward-only associations, unrestricted generation recalled 256 forward and zero reverse. A post-hoc first-block weight readout recovered 159 but unconditional substitution lost 120 of 128 practiced correct answers. A separate OLMo 2 7B Instruct abstention experiment failed its minimum 15% coverage and matched-confidence criteria.",
+    "image": "/notes/14-forward-reverse-diagnostics.png",
+    "imageAlt": "A synthetic 146M-parameter Stage 1b model generated all 256 forward-only objects correctly and zero reverse subjects. These subjects never occupied the final answer position during training. A post-hoc, whitened first attention block OV projection recovered 159 subjects, with median rank one. Unwhitened recovery was 51 of 256 and the whitened all-block sum recovered 7 of 256. Replacing every generated answer lost 120 of 128 previously correct practiced reverse answers.",
+    "imageCaption": "The same 256 forward-only associations evaluated through ordinary generation and a separate static full-vocabulary readout. The 256 forward-only subjects never occupied the final answer position during training. The post-hoc readout spoiled most practiced answers when substituted unconditionally.",
+    "figures": [
+      "notes/14-forward-reverse-diagnostics.png"
+    ]
   }
 ]
