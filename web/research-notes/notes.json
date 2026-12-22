@@ -33,5 +33,24 @@
     "figures": [
       "notes/05-shared-defaults.png"
     ]
+  },
+  {
+    "slug": "competing-facts",
+    "number": "03",
+    "topic": "Factual retrieval",
+    "date": "2026-12-22",
+    "title": "When relevant facts compete",
+    "description": "On 416 questions from 104 two-goal football reports, retaining the requested minute raised joint correctness from 306 to 371. There were 85 gains and 20 losses.",
+    "lead": "When the answer is already in the report, how does a language model choose the relevant fact? We test competing goal records, advance forecasts of wrong film credits, and the costs and harms of a separate verification policy.",
+    "summary": "On 416 football questions from 104 two-goal reports, retaining the requested minute raised joint correctness from 306 to 371 (85 gained, 20 lost), with about 38% fewer input tokens. On 2,048 film questions, a small reader named 33 of 137 shared wrong answers and matched 43 correct agreements.",
+    "image": "/notes/09-answer-in-report-hook.png",
+    "imageAlt": "Abbreviated report of West Ham versus Aston Villa on 2 February 2016. Minute 58: Michail Antonio scored, assisted by Mark Noble. Minute 85: Cheikhou Kouyaté scored, assisted by Enner Valencia. Asked for the assist in minute 58, both OLMo 2 1B and Qwen3 1.7B answered Enner Valencia with both goals present and Mark Noble with only minute 58 present. The example was selected after scoring.",
+    "imageCaption": "Abbreviated West Ham United versus Aston Villa report, 2 February 2016. Both readers gave the wrong assist provider with both goal records present and the correct provider with the requested minute alone. The example was selected after scoring; the full experiment follows below.",
+    "figures": [
+      "notes/09-answer-in-report-hook.png",
+      "notes/12-predictor-baselines.png",
+      "notes/11-predicted-wrong-director.png",
+      "notes/10-less-context-more-correct.png"
+    ]
   }
 ]

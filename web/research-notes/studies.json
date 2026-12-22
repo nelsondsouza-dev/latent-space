@@ -5,20 +5,24 @@
     "question": "Can we predict the exact wrong answer two LLMs will give? Can we recover the right one while preserving answers they already get right?",
     "progress": [
       {
-        "label": "Reported · Wording and relay experiments",
-        "description": "Matched wording changes and counterfactual decoding on fictional race records. Relay protocol locked 21 December 2026 (ID fe773bac). The primary metric was full-vocabulary top-one next-token accuracy against direct decoding, with stable joint recovery and harm tracked separately. Research Note 01 reports both."
+        "label": "Next held-out study · NFL game narratives",
+        "description": "The held experiment tests passer/receiver retrieval in natural-language game reports, where the play sentence may omit a player name and context elsewhere may be essential. Forecasts are locked before target generation; results will be reported separately."
+      },
+      {
+        "label": "Reported · Film and football experiments",
+        "description": "On 2,048 primary film questions, a smaller LLM named 33 of 137 shared wrong directors and matched 43 correct agreements. On 416 football requests, keeping the requested minute raised joint correctness from 306 to 371 (85 gained, 20 lost). The report has a clean event-time key (Research Note 03)."
       },
       {
         "label": "Reported · Book and music experiments",
         "description": "On 3,584 book titles, the small LLM anticipated 70 of 182 stable shared errors and matched 114 stable correct answers. On 1,331 song credits, all 257 usable Qwen3 14B blank-title matches were wrong. Adding “solo” to Artist produced no joint recovery of 209 original shared errors, including 54 with unusable replies, and created 32 new shared errors (Research Note 02)."
       },
       {
-        "label": "Next held-out study · Film titles",
-        "description": "A 4,096-title held-out film panel tests neutral title representations for forecasting exact wrong directors against lexical, historical and small-reader controls. Verification cost and harm are measured separately. Results will follow after evaluation."
+        "label": "Reported · Wording and relay experiments",
+        "description": "Matched wording changes and counterfactual decoding on fictional race records. Relay protocol locked 21 December 2026 (ID fe773bac). The primary metric was full-vocabulary top-one next-token accuracy against direct decoding, with stable joint recovery and harm tracked separately. Research Note 01 reports both."
       },
       {
         "label": "Open question",
-        "description": "Whether latent representations add predictive information beyond behavior and simple controls, and whether verification improves factual accuracy at a practical cost."
+        "description": "Whether advance forecasts add predictive information beyond simple controls, and whether evidence selection improves factual retrieval at a practical cost while preserving necessary relationships."
       }
     ]
   }
