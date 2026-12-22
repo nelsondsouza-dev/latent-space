@@ -32,7 +32,7 @@ function studyCards() {
 
 function archive() {
   return [...notes]
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .sort((a, b) => b.date.localeCompare(a.date) || Number(b.number) - Number(a.number))
     .map(
       (note) => `<article class="archive-entry">
         <div class="archive-image"><img src="${escapeHtml(note.image)}" width="1600" height="1000" alt="" /></div>
