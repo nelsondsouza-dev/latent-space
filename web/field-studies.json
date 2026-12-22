@@ -5,7 +5,7 @@
     {
       "title": "Why does Tuesday lead to Thursday?",
       "question": "Do weekday names form a ring in rank order?",
-      "prediction": "We expected the previous and next day to dominate.",
+      "prediction": "I expected the previous and next day to dominate.",
       "observed": "Both adjacent days appeared for every day in every model (7 × 2 × 28 = 392/392). Yet for Tuesday, Thursday beat both Monday and Wednesday in 16/28. For Thursday, Tuesday beat both Wednesday and Friday in 15/28. DeepSeek and Gemma both put this two-day jump first in both directions.",
       "control": "Compare predecessor against successor for each anchor from Monday through Sunday. The successor won in 26, 24, 18, 4, 3, 13 and 11 of 28 respectively. The preference flips between Wednesday and Thursday.",
       "challenge": "All 28 models list Friday for Thursday. None ranks it first. Reverse the question and 17 put Thursday first for Friday. Wednesday still takes first place in 11 lists for Tuesday and 13 for Thursday.",
@@ -35,7 +35,7 @@
     {
       "title": "Son and daughter favour plurals. Brother and sister favour each other.",
       "question": "For “daughter”, which ranks higher, “daughters” or “son”?",
-      "prediction": "We expected the same preference across the family.",
+      "prediction": "I expected the same preference across the family.",
       "observed": "For son and daughter, sons and daughters take 50/56 first places and beat the counterpart on 53/56 lists. One son list has neither. For brother and sister the plurals take 14/56 firsts and the counterpart wins 42/56 direct comparisons. Gemma ranks daughters #1, granddaughter #2 and son #3 for daughter.",
       "control": "All ten probes form plurals by adding s. Counterpart wins out of 56 are 33 for parents, 2 for children, 42 for siblings, 30 for aunt/uncle and 42 for grandparents. A visible candidate beats an omitted one. Two omissions count as unresolved.",
       "challenge": "A long shared stem alone would also favor grandmothers. It appears in 22/28 but never first. Grandfather beats it in 21/28. Conversely sons wins 25 firsts despite the short stem.",
@@ -69,7 +69,7 @@
     {
       "title": "Where the ordinal sequence breaks",
       "question": "Is first as tightly linked to second as the rest of the ordinal sequence?",
-      "prediction": "We expected a broadly continuous chain, with fewer choices at the endpoint.",
+      "prediction": "I expected a broadly continuous chain, with fewer choices at the endpoint.",
       "observed": "First → second appears in 15/28, once at #1. Second → first appears in 18/28, never at #1. Across every adjacent pair from second through tenth, both directions combined, 447/448 ranks are visible. Only ninth → tenth misses once. All 28 rank third first for second.",
       "control": "Being at the end of a sequence cannot explain the whole pattern. All 28 models list ninth for tenth, and 18 put it first. In a second test using counting words, 25 include two for one. From three to ten, the preceding number appears in all 224 lists.",
       "challenge": "Firstly appears for first in 26/28 and leads 16. Last makes only 13/28. Gemma begins firstly, earliest, originally. DeepSeek begins second, last, firstly. The sequential reading survives in some lists.",
@@ -114,7 +114,7 @@
     {
       "title": "Why does “swam” lead to “ran” in one model and “swami” in another?",
       "question": "Which four-letter irregular past-tense verbs bring “ran” into the top ten?",
-      "prediction": "After seeing the split for “swam”, we looked for the same preference across eleven verbs.",
+      "prediction": "After seeing the split for “swam”, I looked for the same preference across eleven verbs.",
       "observed": "Gemma lists ran for 10/11 selected probes, DeepSeek for 4/11. For swam the columns share zero words. Gemma starts ran, rode, sank, drank, flew. DeepSeek starts swami, swan, swat, swab, swag. Across the 28 models ran appears 18/28 and swan 5/28.",
       "control": "Hold length and irregular past usage fixed. For sang, rang, sank and swam, ran appears 21, 22, 14 and 18 times (75/112). For flew, drew, wore, tore, blew, rode and fell the counts are 6, 5, 7, 5, 3, 13 and 6 (45/196).",
       "challenge": "Movement alone fits swam but poorly separates rang (22) from flew (6). At other lengths sat, ate and drank give 15, 12 and 13. Base verbs remain strong where selectable, including sing for sang (27/28) and ring for rang (24/28).",
@@ -146,7 +146,7 @@
     {
       "title": "Opposites and synonyms can both come first",
       "question": "Can the same neighbourhood support both opposites and near-synonyms at rank one?",
-      "prediction": "We expected above to pair with below and the three downward expressions to compete more evenly.",
+      "prediction": "I expected above to pair with below and the three downward expressions to compete more evenly.",
       "observed": "For above, below, beneath and underneath, 330/336 directed checks land in the top ten (4 × 3 × 28). In 22/28 models all twelve links are present. Yet beneath and underneath are mutual #1 in 27/28. Above and below are mutual #1 in 16/28.",
       "control": "For below, above wins 17 firsts, beneath 5 and underneath 6. Every candidate is present in all 28. Gemma ranks them underneath, beneath, above while DeepSeek has above, underneath, beneath. Thus a change at the top can occur without any loss of coverage.",
       "challenge": "The three-word containment set has 161/168 links. Within → inside wins all 28 and inside → within wins 25. Outside → inside also wins 25. Shared direction alone does not predict the nearest choice.",
@@ -178,13 +178,13 @@
     {
       "title": "Tablets gain capsules and keep laptops",
       "question": "If the singular and plural are each other’s nearest words, do they keep the same associations?",
-      "prediction": "We expected number-matched neighbours to change in parallel.",
+      "prediction": "I expected number-matched neighbours to change in parallel.",
       "observed": "Tablet and tablets are each other’s #1 in 28/28. Yet tablet → capsule hits 7/28, tablets → capsules 22/28. The plural result contains all seven singular hits plus 15 more. The reverse check goes from 14/28 for capsule → tablet to 24/28 for capsules → tablets, retaining all 14.",
       "control": "The same comparison with laptop goes from 27/28 to 23/28. Cross-number controls give tablet → laptops 10/28 and tablets → laptop 6/28, versus tablet → capsules 7/28 and tablets → capsule 2/28. In Gemma, laptop ranks #2 for tablet and laptops #2 for tablets, with capsules #4 for tablets.",
       "challenge": "Capsules and laptops coexist in 18/28 plural lists. Pills occurs in 25/28 and beats laptops in 16 of the 20 lists containing both. The reverse laptops → tablets drops from the singular pair’s 15 to 9.",
       "lesson": "Reciprocal first place does not guarantee interchangeable neighbourhoods. Counting coexistence separates an added association from a complete switch.",
       "alternative": "Number agreement can favor matching forms. The decline for the device pair argues against a uniform plural advantage.",
-      "limits": "The markers are imperfect sense proxies. We cannot tell which usage a model would choose in context.",
+      "limits": "The markers are imperfect sense proxies. These markers cannot establish which usage a model would choose in context.",
       "followUp": "Repeat the paired test on other count nouns with device and non-device readings.",
       "pairs": {
         "tablet tablets": "1111111111111111111111111111",
@@ -208,7 +208,7 @@
     {
       "title": "What changes between “favor” and “favour”?",
       "question": "When two spellings rank each other first, how much of the rest of their neighbourhood survives?",
-      "prediction": "We expected similar overlap across spelling variants.",
+      "prediction": "I expected similar overlap across spelling variants.",
       "observed": "Across 12 spelling pairs there are 292 mutual firsts in 336 pair–model checks. Favor and favour are mutual firsts in 25/28. Remove each counterpart. Just 3/9 remaining words coincide in each displayed model. DeepSeek shares favors, favored, favoured. Gemma shares favors, favours, prosper.",
       "control": "Try this with “gray” and “grey”. For each spelling, remove the other spelling from its ten words. Compare the nine remaining words within the same model, counting exact matches. DeepSeek shares eight and Gemma shares all nine. Across twelve pairs, overlap ranges from three to eight for DeepSeek and three to nine for Gemma.",
       "challenge": "Both spellings of grey rank each other first in all 28 models. That agreement alone would hide how much their remaining lists differ from the pattern for “favor” and “favour”.",
@@ -248,7 +248,7 @@
     {
       "title": "What links Ottawa and Canberra?",
       "question": "Is the Canberra–Ottawa link simply part of a broad Australia–Canada association?",
-      "prediction": "If so, we expected other cross-country city pairs with similar coverage to compete for first place too.",
+      "prediction": "If so, I expected other cross-country city pairs with similar coverage to compete for first place too.",
       "observed": "Ottawa → Canberra reaches 19/28, first in 9. Canberra → Ottawa reaches 24/28, first in 12. The pair has 43/56 directed hits, 21 firsts and 9 mutual firsts. Toronto and Melbourne have 44/56 hits but only one first and no mutual firsts.",
       "control": "Vancouver and Sydney have 25/56 hits and no firsts. Canada and Australia have 53/56 and 15 firsts. Restrict to lists with both candidates. Canberra beats Toronto for Ottawa in 10/17 and Ottawa beats Melbourne for Canberra in 12/20. Melbourne beats Vancouver for Toronto in only 6/23. Toronto beats Sydney for Melbourne in 2/20.",
       "challenge": "Gemma gives both capitals mutual #1, yet DeepSeek has Toronto #1 for Ottawa and Brisbane #1 for Canberra. Other cross-country links can be widespread too, including Montreal → Melbourne at 24/28 with no firsts.",
@@ -284,7 +284,7 @@
     {
       "title": "The distance from milk to sugar changes with depth",
       "question": "Does the milk-to-sugar route suggested by Journey depend on the layer?",
-      "prediction": "We expected stable food associations to make the route fairly insensitive to depth.",
+      "prediction": "I expected stable food associations to make the route fairly insensitive to depth.",
       "observed": "On Llama-3.1-70B, only L80 of nine samples lists either endpoint for the other. Sugar is #10 for milk and milk #7 for sugar there. At default L13 two distinct two-hop paths work. Milk → butter → sugar uses ranks 3 and 9. Milk → honey → sugar uses 10 and 2. Use the butter and honey rows below to check the second hops in Llama-3.1-70B.",
       "control": "In slider order the two lists share 3, 0, 2, 1, 0, 1, 0, 0 and 1 words out of ten. L0 shares water, butter and flour. L80 shares only honey. Dairy stays in milk’s top four at all nine samples, and sugars ranks first for sugar at all nine.",
       "challenge": "Greater overlap does not guarantee a direct link. L0 has the largest overlap yet neither endpoint appears. Among the 28 default layers sugar appears for milk in only four, including DeepSeek at #6.",
@@ -308,8 +308,8 @@
     {
       "title": "Why bigger and smaller both lead to larger",
       "question": "Does putting an adjective into the comparative or superlative make its opposite the closest word?",
-      "prediction": "We expected paired extremes to become stronger at the superlative.",
-      "observed": "We checked three forms of each pair in both directions. High and low, higher and lower, highest and lowest take 50, 39 and 56 first places respectively out of 56 per pair. The equivalent forms of big and small appear in 156 of 168 top tens but never take first place. Hot and cold fall between them, with 1, 4 and 4 first places.",
+      "prediction": "I expected paired extremes to become stronger at the superlative.",
+      "observed": "I checked three forms of each pair in both directions. High and low, higher and lower, highest and lowest take 50, 39 and 56 first places respectively out of 56 per pair. The equivalent forms of big and small appear in 156 of 168 top tens but never take first place. Hot and cold fall between them, with 1, 4 and 4 first places.",
       "control": "For all 156 hits of the big/small pairs, the corresponding large form is present and outranks the paired word. Larger ranks first 28/28 for bigger and 24/28 for smaller. DeepSeek has larger, smaller, higher for bigger. Gemma has larger, big, smaller.",
       "challenge": "Reverse the anchor. Larger puts bigger first in 18 and smaller in 10. Largest puts biggest first in 19 and smallest in 8. The weaker showing of small against big cannot be generalised to small against every size word.",
       "lesson": "Choosing a different label for one pole can change the apparent strength of opposition dramatically. A test built from one antonym pair can end up measuring competition between two near-synonyms.",
@@ -364,13 +364,13 @@
     {
       "title": "Red breaks the colour wheel",
       "question": "Do word neighbours follow a six-colour painter’s wheel?",
-      "prediction": "We expected first places and coverage to decline with distance around red, orange, yellow, green, blue, purple and back to red.",
+      "prediction": "I expected first places and coverage to decline with distance around red, orange, yellow, green, blue, purple and back to red.",
       "observed": "Track every ordered pair of different colours, all 30 × 28 = 840 checks. One-step pairs take 62/336 firsts, two-step pairs 42/336 and opposite pairs 8/168. But top-ten coverage is 304/336, 306/336 and 149/168 respectively.",
       "control": "Split the two-step links by the two alternating triangles. Red, yellow and blue supply 40/168 firsts and 167/168 hits. Orange, green and purple supply 2/168 firsts and 139/168 hits. The same wheel distance hides different results.",
       "challenge": "All four directed adjacent links involving red together take 0/112 firsts. For red, blue beats both adjacent colours in 27/28, counting an omitted rival below any visible rank. Restrict to both words visible and yellow beats red for orange in 18/19, blue beats red for purple in 22/23.",
       "lesson": "Nearby colours on the wheel take first place more often overall. But red, yellow and blue account for 40 of 42 first places two steps apart. Combining the two triangles would hide that difference.",
       "alternative": "Some colour names also label fruit, surnames or political groups. Shared conventional lists could also favour a particular trio.",
-      "limits": "This wheel gives us an order to test. It does not measure perceptual distance. A first place means the closest of all 29,999 other words.",
+      "limits": "This wheel defines an order to test. It does not measure perceptual distance. A first place means the closest of all 29,999 other words.",
       "followUp": "Repeat with a different fixed hue order and compare the same ranks before adding more words.",
       "pairs": {
         "red orange": "98-48---46--79-682-4X8---X-8",
@@ -408,13 +408,13 @@
     {
       "title": "How often does “apple” lead to “google”?",
       "question": "If Google, Amazon and Yahoo rank close together, does apple join that group too?",
-      "prediction": "The two words appeared together in DeepSeek. We expected to see the connection in many other lists.",
+      "prediction": "The two words appeared together in DeepSeek. I expected to see the connection in many other lists.",
       "observed": "Across the six directions between google, yahoo and amazon, 136 of 168 checks found a top-ten link. Thirteen models have all six. Yet only DeepSeek R1 Distill · Llama 70B L36 lists google for apple (#2), and it places apple #2 for google, #7 for yahoo and #10 for python.",
       "control": "For the same anchor apple, apples takes 28/28 firsts. Banana and pear each appear in 25/28, together in 22. Even the exceptional DeepSeek list has banana at #3. For google, compare apple (6/28) with amazon and yahoo (22/28 each).",
       "challenge": "The connection is not unique in reverse. Five other models put apple near google. All five also put both pear and banana near apple. Only Phi-4-reasoning L12 joins DeepSeek in listing apple for python (#9). Yahoo lists apple just once.",
       "lesson": "A striking association in a default column can be atypical even when related brand names reliably find each other. Checking several incoming lists tests whether the exception extends beyond a single word pair.",
       "alternative": "Apple, amazon, yahoo and python all allow other readings. A high rank for a name does not resolve its sense.",
-      "limits": "We picked these names after seeing the DeepSeek result. The word list had no exact match for microsoft.",
+      "limits": "I picked these names after seeing the DeepSeek result. The word list had no exact match for microsoft.",
       "followUp": "Test a fixed roster of ambiguous and unambiguous company names with the same incoming and outgoing checks.",
       "pairs": {
         "apple google": "-2--------------------------",

@@ -509,6 +509,8 @@ async function checkSeoRoutes(context) {
 async function exercise(page, path) {
   if (path.startsWith('research-notes')) {
     const images = await page.locator('main img').evaluateAll(async (els) => {
+      // Lazy figures farther down a long note need to be requested before decoding.
+      for (const image of els) image.loading = 'eager';
       await Promise.all(els.map((image) => image.decode()));
       return els.map((image) => image.naturalWidth);
     });
@@ -648,6 +650,26 @@ async function check(context, path, ready, sizes, touch, baseURL) {
       const state = `${path} ${width}x${height} ${theme}`;
       const result = await page.evaluate(inspectUI);
       assert.deepEqual(result.issues, [], `${state} ${result.issues.join(', ')}`);
+      if (path.startsWith('research-notes/')) {
+        const brokenWords = await page.locator('.notes-body th, .notes-body td').evaluateAll((cells) => {
+          const broken = [];
+          for (const cell of cells) {
+            const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) {
+              const node = walker.currentNode;
+              for (const match of node.textContent.matchAll(/[\p{L}\p{N}]+/gu)) {
+                const word = document.createRange();
+                word.setStart(node, match.index);
+                word.setEnd(node, match.index + match[0].length);
+                const lines = new Set([...word.getClientRects()].map((rect) => Math.round(rect.top)));
+                if (lines.size > 1) broken.push(match[0]);
+              }
+            }
+          }
+          return broken;
+        });
+        assert.deepEqual(brokenWords, [], `${state} research table words split across lines`);
+      }
       if (await page.locator('#site-menu').isVisible()) {
         await page.locator('#site-menu').press('Enter');
         await settle(page);

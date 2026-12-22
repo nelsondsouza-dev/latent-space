@@ -4,12 +4,12 @@
     "number": "01",
     "topic": "Factual retrieval",
     "date": "2026-12-21",
-    "title": "Can we predict a large language model’s exact mistake?",
+    "title": "Can I predict a large language model’s exact mistake?",
     "description": "A controlled LLM experiment fully repaired 318 of 530 stable shared errors. Eight new shared errors appeared and 204 cases lost stable joint correctness.",
-    "lead": "Two large language models (LLMs) can independently give the same wrong answer. We’re investigating whether we can forecast that exact error, identify its cause and repair it.",
+    "lead": "Two large language models (LLMs) can independently give the same wrong answer. I’m investigating whether I can forecast that exact error, identify its cause and repair it.",
     "summary": "On 96 held-out fictional race worlds, the decoder fully repaired 318 of 530 stable shared errors. Eight new shared errors appeared, and 204 previously jointly correct cases lost that stability. Qwen3 0.6B showed no overall improvement.",
     "image": "/notes/01-research-journey.png",
-    "imageAlt": "Actual 30,000-word Qwen3-8B-Base projection from our 28-model word map.",
+    "imageAlt": "Actual 30,000-word Qwen3-8B-Base projection from the 28-model Latent Space word map.",
     "imageCaption": "The original Latent Space project maps 30,000 words across 28 open-weight models. Each dot here is a word in Qwen3-8B-Base.",
     "figures": [
       "notes/01-research-journey.png",
@@ -25,13 +25,32 @@
     "date": "2026-12-21",
     "title": "Sometimes the song title makes no difference",
     "description": "In an exploratory test on 1,331 song credits, 257 usable Qwen3 14B Base answers matched the blank-title reply, and all 257 were wrong.",
-    "lead": "On 1,331 song credits, 257 usable Qwen3 14B Base answers matched the corresponding blank-title reply. All 257 were wrong. We test exact pre-answer forecasts and the limits of correction across book and music questions.",
+    "lead": "On 1,331 song credits, 257 usable Qwen3 14B Base answers matched the corresponding blank-title reply. All 257 were wrong. This note tests exact pre-answer forecasts and the limits of correction across book and music questions.",
     "summary": "In 1,331 held-out song credits, 257 usable Qwen3 14B Base answers matched the blank-title reply, and all were wrong. Adding “solo” to Artist reduced shared errors from 209 to 77. None of the original 209 became jointly correct; 54 became unusable and 32 new shared errors appeared. Unusable pairs rose from 42 to 188. Singer changed only from 74 to 72 shared errors.",
     "image": "/notes/05-shared-defaults.png",
     "imageAlt": "In the 1,331-song sample, 257 usable Qwen3 14B answers matched its blank-title answer, and all 257 were wrong. After adding “solo” to Artist, none of the original 209 shared errors became jointly correct: 45 remained shared errors, 110 disagreed, and 54 had an unusable reply. There were 32 new shared errors; 89 jointly correct remained 89.",
     "imageCaption": "In this exploratory sample of 1,331 song credits from 494 reference artists, 257 usable Qwen3 14B Base answers matched the blank-title reply, and all were wrong. The right panel follows the 209 original shared errors after adding “solo” to Artist. Unusable pairs rose from 42 to 188, while joint correctness remained at 89.",
     "figures": [
       "notes/05-shared-defaults.png"
+    ]
+  },
+  {
+    "slug": "competing-facts",
+    "number": "03",
+    "topic": "Factual retrieval",
+    "date": "2026-12-22",
+    "title": "When relevant facts compete",
+    "description": "On 416 questions from 104 two-goal football reports, retaining the requested minute raised joint correctness from 306 to 371. There were 85 gains and 20 losses.",
+    "lead": "When the answer is already in the report, how does a language model choose the relevant fact? The experiments test competing goal records, advance forecasts of wrong film credits, and the costs and harms of a separate verification policy.",
+    "summary": "On 416 football questions from 104 two-goal reports, retaining the requested minute raised joint correctness from 306 to 371 (85 gained, 20 lost), with about 38% fewer input tokens. On 2,048 film questions, a small reader named 33 of 137 shared wrong answers and matched 43 correct agreements.",
+    "image": "/notes/09-answer-in-report-hook.png",
+    "imageAlt": "Abbreviated report of West Ham versus Aston Villa on 2 February 2016. Minute 58: Michail Antonio scored, assisted by Mark Noble. Minute 85: Cheikhou Kouyaté scored, assisted by Enner Valencia. Asked for the assist in minute 58, both OLMo 2 1B and Qwen3 1.7B answered Enner Valencia with both goals present and Mark Noble with only minute 58 present. The example was selected after scoring.",
+    "imageCaption": "Abbreviated West Ham United versus Aston Villa report, 2 February 2016. Both readers gave the wrong assist provider with both goal records present and the correct provider with the requested minute alone. The example was selected after scoring; the full experiment follows below.",
+    "figures": [
+      "notes/09-answer-in-report-hook.png",
+      "notes/12-predictor-baselines.png",
+      "notes/11-predicted-wrong-director.png",
+      "notes/10-less-context-more-correct.png"
     ]
   }
 ]

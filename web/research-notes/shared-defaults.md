@@ -1,8 +1,8 @@
-This report extends [our earlier controlled relay experiments](/research-notes/shared-ai-mistakes) to real-world factual questions about books and music. We evaluate three separate outcomes: whether a small model can forecast the specific wrong name two larger language models (LLMs) will produce before either is queried, whether a change in the factual cue changes the answer, and whether a verification policy recovers the correct fact while preserving existing correct responses.
+This report extends [my earlier controlled relay experiments](/research-notes/shared-ai-mistakes) to real-world factual questions about books and music. I evaluate three separate outcomes: whether a small model can forecast the specific wrong name two larger language models (LLMs) will produce before either is queried, whether a change in the factual cue changes the answer, and whether a verification policy recovers the correct fact while preserving existing correct responses.
 
 ## Open-response forecasting on book titles
 
-We reserved 3,584 book titles and cross-checked title and author metadata across two book catalogs. The target language models, Qwen3 8B Base and Qwen3 14B Base, generated author names without a list of candidate answers. We defined a stable shared error as an identical normalized wrong author name under two differently worded questions for each of the two target models.
+I reserved 3,584 book titles and cross-checked title and author metadata across two book catalogs. The target language models, Qwen3 8B Base and Qwen3 14B Base, generated author names without a list of candidate answers. I defined a stable shared error as an identical normalized wrong author name under two differently worded questions for each of the two target models.
 
 Both readers were stably correct for 514 titles and stably wrong for 182. An auxiliary Qwen3 1.7B Base model generated its own answer in advance of either target request. Predictions were frozen before collecting target responses and replayed without access to the labels or target outputs.
 
@@ -23,9 +23,9 @@ A title-only hidden-state predictor trained on earlier film errors placed 32 sha
 
 ## Controlled removal of the song title
 
-We examined 1,618 previously unqueried song credits, with a primary subset of 1,331 charted titles from 494 artists. The primary subset excluded competing recordings by different artists known to the two catalogs. The reference records were derived from a US Hot 100 chart archive and cross-checked against a recording catalog. Coverage gaps, alias resolution and shared upstream catalog errors remain possible.
+I examined 1,618 previously unqueried song credits, with a primary subset of 1,331 charted titles from 494 artists. The primary subset excluded competing recordings by different artists known to the two catalogs. The reference records were derived from a US Hot 100 chart archive and cross-checked against a recording catalog. Coverage gaps, alias resolution and shared upstream catalog errors remain possible.
 
-We tested Qwen3 8B Base, Qwen3 14B Base and OLMo 2 7B using open-response generation. Questions contained a title, chart year and requested artist field. The two Qwen models were the principal pair in the following comparisons. We crossed two field labels, “Artist” and “Singer,” with the presence or absence of the word “solo.” Responses were normalized to names, including group names and mononyms. Rejected or unusable responses stayed in the denominators.
+I tested Qwen3 8B Base, Qwen3 14B Base and OLMo 2 7B using open-response generation. Questions contained a title, chart year and requested artist field. The two Qwen models were the principal pair in the following comparisons. I crossed two field labels, “Artist” and “Singer,” with the presence or absence of the word “solo.” Responses were normalized to names, including group names and mononyms. Rejected or unusable responses stayed in the denominators.
 
 <table>
 <caption>Correct answers per LLM, out of 1,331 per condition</caption>
@@ -62,15 +62,15 @@ In the Artist condition, adding “solo” reduced the number of identical wrong
 
 The intervention also created 32 new shared errors in other cases. Joint correctness remained at 89 questions. Pairs with at least one unusable response rose from 42 to 188. The Singer comparison changed only from 74 to 72 shared errors. Pooling over the two fields, the observed shared-error rate declined by 5.03 percentage points (artist-clustered 95% bootstrap interval 3.73–6.34 points). Joint accuracy changed by only +0.04 percentage points (artist-clustered 95% interval −0.24 to +0.30). The frequency of unusable replies changed substantially. Among the 745 questions with usable replies in every condition, the observed shared-error rate declined by 1.54 percentage points, compared with 5.03 points overall. Lower agreement on an incorrect name therefore gives insufficient evidence of improved factual recovery.
 
-We also evaluated the small-reader advance predictor on this panel. It named 27 of 209 original shared errors (12.9% of the errors, or 2.03% of all 1,331 questions). A same-year rotation of its guesses named 19. The paired advantage over this control was 0.60 percentage points, with an artist-clustered 95% interval of −0.16 to +1.43. It failed the prespecified joint criterion. Adding a neutral title representation to the behavioral forecast did not reliably improve both proper scoring rules.
+I also evaluated the small-reader advance predictor on this panel. It named 27 of 209 original shared errors (12.9% of the errors, or 2.03% of all 1,331 questions). A same-year rotation of its guesses named 19. The paired advantage over this control was 0.60 percentage points, with an artist-clustered 95% interval of −0.16 to +1.43. It failed the prespecified joint criterion. Adding a neutral title representation to the behavioral forecast did not reliably improve both proper scoring rules.
 
 ## Verification and generation-level intervention
 
-We investigated post-generation error detection and recovery separately from advance prediction.
+I investigated post-generation error detection and recovery separately from advance prediction.
 
-A secondary routing comparison followed a failed format screen. We are testing routing on an independently held-out cohort, accounting for the number of extra calls and the harm rate. This note reports the generation-time development screen below.
+A secondary routing comparison followed a failed format screen. I am testing routing on an independently held-out cohort, accounting for the number of extra calls and the harm rate. This note reports the generation-time development screen below.
 
-We also tested an intervention at generation time using Qwen3 8B Base. We partially subtracted each token's score under an otherwise matched blank-cue prompt from its score under the original factual question. On 941 previously studied development items spanning books, film series and racing starting positions, the lighter intervention corrected nine initial mistakes and spoiled four correct answers. Only five of its correct replacements were new to the observed response pool. Of 224 changed normalized answers, 170 were new wrong names under the same comparison. The stronger intervention corrected 20 and spoiled 29. Neither setting met the prespecified development criterion, and no held-out evaluation followed.
+I also tested an intervention at generation time using Qwen3 8B Base. I partially subtracted each token's score under an otherwise matched blank-cue prompt from its score under the original factual question. On 941 previously studied development items spanning books, film series and racing starting positions, the lighter intervention corrected nine initial mistakes and spoiled four correct answers. Only five of its correct replacements were new to the observed response pool. Of 224 changed normalized answers, 170 were new wrong names under the same comparison. The stronger intervention corrected 20 and spoiled 29. Neither setting met the prespecified development criterion, and no held-out evaluation followed.
 
 ## Interpretation and next experiment
 

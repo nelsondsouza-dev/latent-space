@@ -48,7 +48,7 @@ export function notebook(version: string) {
       const el = document.createElement('article');
       el.innerHTML = `<h3></h3><small></small><label>Private note<textarea rows="2" maxlength="180" placeholder="What surprised you?"></textarea></label>
     <small role="status"></small><div class="actions">${current ? '<a class="solid">Replay →</a>' : 'Older data edition · replay unavailable'}<button>Remove</button></div>
-    ${current ? '<details><summary>Propose for publication</summary><p>Open a public GitHub issue draft with the word pair, models, edition and replay link. Your private note stays here. Add your observation there. You’ll need a GitHub account to post. We check the numbers and review the interpretation before publication.</p><a target="_blank" rel="noopener noreferrer">Open GitHub draft ↗</a></details>' : ''}`;
+    ${current ? '<details><summary>Propose for publication</summary><p>Open a public GitHub issue draft with the word pair, models, edition and replay link. Your private note stays here. Add your observation there. You’ll need a GitHub account to post. I check the numbers and review the interpretation before publication.</p><a target="_blank" rel="noopener noreferrer">Open GitHub draft ↗</a></details>' : ''}`;
       get('h3', el).textContent = `${f.word} → ${f.track}`;
       get('small', el).textContent = `${f.models.join(' · ')} · ${f.version}`;
       if (current) {
