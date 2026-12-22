@@ -8,9 +8,9 @@ I ran a development experiment using an OLMo 2 7B Instruct checkpoint and a low-
 
 The data contained 4,800 previously studied factual questions. I separated them by normalized title and reference person into 3,200 training questions, 800 development questions and 800 screening questions. These are development and screening sets drawn from previously used domains. Transfer to independent, reserved domains remains untested, and their data were excluded.
 
-An initial supervised fine-tuning (SFT) pass taught the adapter to give a previously generated correct answer or decline under an optional-answer prompt. The untrained model answered 730 of the 3,200 training questions correctly under forced-answer prompting. Of those, 695 met the negative-log-probability cutoff and supplied answer labels. Another 849 examples supplied refusal labels. Group Relative Policy Optimization (GRPO) then used the same adapter for 800 updates and 25,600 sampled rollouts. The model was rewarded for correct responses, penalized for wrong or invalid attempts, and received zero answer utility for abstention. The training also included a penalty for low attempt coverage.
+An initial supervised fine-tuning (SFT) pass taught the adapter to give a previously generated correct answer or decline under an optional-answer prompt. Before adapter training, the base checkpoint answered 730 of the 3,200 training questions correctly under forced-answer prompting. Of those, 695 met the negative-log-probability cutoff and supplied answer labels. Another 849 examples supplied refusal labels. Group Relative Policy Optimization (GRPO) then used the same adapter for 800 updates and 25,600 sampled rollouts. The model was rewarded for correct responses, penalized for wrong or invalid attempts, and received zero answer utility for abstention. The training also included a penalty for low attempt coverage.
 
-On each 800-question split, the frozen gate required 15–75% optional-answer coverage, at most 5% invalid responses, positive utility that exceeded the untrained optional-answer condition, forced-answer correctness no more than five percentage points below the untrained model, and utility at least as high as the matched-coverage baseline selected by generated-token negative log probability.
+On each 800-question split, the frozen gate required 15–75% optional-answer coverage, at most 5% invalid responses, positive utility that exceeded the base optional-answer condition, forced-answer correctness no more than five percentage points below the base checkpoint, and utility at least as high as the matched-coverage baseline selected by generated-token negative log probability.
 
 ## Higher precision, lower coverage
 
@@ -20,7 +20,7 @@ The table shows the number of correct responses divided by the number of attempt
 <caption>Correct responses among attempted responses, except where specified. Each split contains 800 questions.</caption>
 <thead><tr><th scope="col">Measurement</th><th scope="col">Development</th><th scope="col">Screening</th></tr></thead>
 <tbody>
-<tr><th scope="row">Untrained optional answers</th><td>102/254<br>(40.2%)</td><td>107/252<br>(42.5%)</td></tr>
+<tr><th scope="row">Base optional answers</th><td>102/254<br>(40.2%)</td><td>107/252<br>(42.5%)</td></tr>
 <tr><th scope="row">After supervised fine-tuning</th><td>136/208<br>(65.4%)</td><td>128/210<br>(61.0%)</td></tr>
 <tr><th scope="row">Final GRPO adapter</th><td>53/60<br>(88.3%)</td><td>44/55<br>(80.0%)</td></tr>
 <tr><th scope="row">Base confidence ranking, matched coverage</th><td>58/60<br>(96.7%)</td><td>53/55<br>(96.4%)</td></tr>
@@ -29,7 +29,7 @@ The table shows the number of correct responses divided by the number of attempt
 </tbody>
 </table>
 
-The adapter improved forced-answer correctness on both sets. Its optional-answer precision also increased, while its answer coverage fell below the prespecified 15% minimum on both evaluation splits. At the same final attempt count, ranking the untrained model’s generated answers by summed negative log probability produced more correct responses on both splits.
+The adapter improved forced-answer correctness on both sets. Its optional-answer precision also increased, while its answer coverage fell below the prespecified 15% minimum on both evaluation splits. At the same final attempt count, ranking the base checkpoint’s generated answers by summed negative log probability produced more correct responses on both splits.
 
 With utility +1 for a correct answer, −2 for an incorrect or invalid attempt, and zero for abstention, the final adapter achieved +39 and +22 on the two splits. The matched-confidence comparator achieved +54 and +49.
 
@@ -168,7 +168,7 @@ These measured observations motivate independent tests of calibrated abstention,
 <dd>A domain excluded from training and development evaluation, reserved for a future independent test.</dd>
 </dl>
 
-This draft reports exploratory local development studies and synthetic experiments with pinned model checkpoints. Independent external replication and transfer to the reserved evaluation domains are pending.
+This note reports exploratory local development studies and synthetic experiments with pinned model checkpoints. Independent external replication and transfer to the reserved evaluation domains are pending.
 
 <a class="notes-action" href="https://x.com/nelsondsouzaa">Follow the research on X</a>
 <a class="notes-action secondary" href="/research-notes/">Back to Research</a>

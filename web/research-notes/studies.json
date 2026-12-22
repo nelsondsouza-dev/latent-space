@@ -10,7 +10,7 @@
       },
       {
         "label": "Reported · Selective abstention",
-        "description": "OLMo 2 7B Instruct improved forced correctness from 176 to 197 of 800 development questions and from 185 to 212 of 800 screening questions. Optional-answer coverage after GRPO fell to 7.50% and 6.875%, below the 15% floor. The policy also trailed the untrained matched-coverage confidence comparator (Research Note 04)."
+        "description": "OLMo 2 7B Instruct improved forced correctness from 176 to 197 of 800 development questions and from 185 to 212 of 800 screening questions. Optional-answer coverage after GRPO fell to 7.50% and 6.875%, below the 15% floor. The policy also trailed the base matched-coverage confidence comparator (Research Note 04)."
       },
       {
         "label": "Reported · Synthetic reversal and static readout",
