@@ -8,7 +8,7 @@ Start with **Money flows between banks**, then choose **Birds rest along river b
 
 ### What made this map?
 
-We placed each of 30,000 words in the same prompt, **“The word is …”**, and recorded the model’s internal representation. We compressed those numbers into three dimensions. Nearby dots can suggest a relationship, but the projection distorts distances.
+I placed each of 30,000 words in the same prompt, **“The word is …”**, and recorded the model’s internal representation. I compressed those numbers into three dimensions. Nearby dots can suggest a relationship, but the projection distorts distances.
 
 ### What changes across models?
 
