@@ -2,15 +2,27 @@
   {
     "title": "Shared errors and factual retrieval",
     "status": "Ongoing programme",
-    "question": "Can the exact wrong answer two LLMs will give be predicted? Can an intervention recover the correct answer while preserving already correct responses?",
+    "question": "Can the exact wrong answer two LLMs will give be predicted? Can a model reliably abstain, retrieve a fact by the requested relation or recover a correct answer while preserving previously correct responses?",
     "progress": [
       {
-        "label": "Next held-out study · NFL game narratives",
-        "description": "The held experiment tests passer/receiver retrieval in natural-language game reports, where the play sentence may omit a player name and context elsewhere may be essential. Forecasts are locked before target generation; results will be reported separately."
+        "label": "Active · Answer-balanced reversal and twin worlds",
+        "description": "A frozen 72-run A100 experiment with approximately 146M-parameter causal language models tests whether balancing source and final-answer exposure and varying the requested relation enable reverse recall. Three seeds, matched role assignments and practice crossovers compare six training configurations using unrestricted generation. Complete audited outcomes will follow separately. Both reserved evaluation domains remain sealed."
+      },
+      {
+        "label": "Reported · Selective abstention",
+        "description": "OLMo 2 7B Instruct improved forced correctness from 176 to 197 of 800 development questions and from 185 to 212 of 800 screening questions. Optional-answer coverage after GRPO fell to 7.50% and 6.875%, below the 15% floor. The policy also trailed the base matched-coverage confidence comparator (Research Note 04)."
+      },
+      {
+        "label": "Reported · Synthetic reversal and static readout",
+        "description": "Both development regimes achieved 256/256 forward and 0/256 unrestricted reverse accuracy on forward-only associations. In Stage 1b, a post-hoc whitened first-block OV readout recovered 159/256 names but unconditional substitution lost 120/128 previously correct practiced answers. A reconstructed initialization recovered 109/256 with the trained embeddings. The answer-position confound and initialization alignment require further tests (Research Note 04)."
+      },
+      {
+        "label": "Earlier research · Narrative evidence extension",
+        "description": "The natural-language NFL passer/receiver trial following the football experiments has completed its internal evaluation. Detailed outcomes will be reported separately."
       },
       {
         "label": "Reported · Film and football experiments",
-        "description": "On 2,048 primary film questions, a smaller LLM named 33 of 137 shared wrong directors and matched 43 correct agreements. On 416 football requests, keeping the requested minute raised joint correctness from 306 to 371 (85 gained, 20 lost). The report has a clean event-time key (Research Note 03)."
+        "description": "The 4,096-title film follow-up is complete; Note 03 reports the primary 2,048-title panel. A smaller LLM named 33 of 137 shared wrong directors and matched 43 correct agreements. On 416 football requests, keeping the requested minute raised joint correctness from 306 to 371 (85 gained, 20 lost)."
       },
       {
         "label": "Reported · Book and music experiments",
@@ -22,7 +34,7 @@
       },
       {
         "label": "Open question",
-        "description": "Whether advance forecasts add predictive information beyond simple controls, and whether evidence selection improves factual retrieval at a practical cost while preserving necessary relationships."
+        "description": "Whether exact error forecasts add information beyond simple controls, and whether safe abstention, role-sensitive retrieval and correction can generalize while preserving already correct answers."
       }
     ]
   }
