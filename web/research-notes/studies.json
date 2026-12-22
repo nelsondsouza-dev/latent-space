@@ -6,11 +6,11 @@
     "progress": [
       {
         "label": "Reported · Wording and relay experiments",
-        "description": "Controlled relay experiment on fictional race records. Protocol locked 21 December 2026 (ID fe773bac). Primary metric: full-vocabulary top-one next-token accuracy versus direct decoding, with joint recovery and harm tracked (Research Note 01)."
+        "description": "Matched wording changes and counterfactual decoding on fictional race records. Relay protocol locked 21 December 2026 (ID fe773bac). The primary metric was full-vocabulary top-one next-token accuracy against direct decoding, with stable joint recovery and harm tracked separately. Research Note 01 reports both."
       },
       {
         "label": "Reported · Book and music experiments",
-        "description": "On 3,584 book titles, the small LLM anticipated 70 of 182 stable shared errors and matched 114 stable correct answers. On 1,331 song credits, all 257 usable Qwen3 14B blank-title matches were wrong. Adding “solo” fully repaired 0 of 209 original shared errors and introduced 32 new ones (Research Note 02)."
+        "description": "On 3,584 book titles, the small LLM anticipated 70 of 182 stable shared errors and matched 114 stable correct answers. On 1,331 song credits, all 257 usable Qwen3 14B blank-title matches were wrong. Adding “solo” to Artist produced no joint recovery of 209 original shared errors, including 54 with unusable replies, and created 32 new shared errors (Research Note 02)."
       },
       {
         "label": "Next held-out study · Film titles",

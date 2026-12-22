@@ -23,13 +23,13 @@
     "number": "02",
     "topic": "Factual retrieval",
     "date": "2026-12-21",
-    "title": "When the song title makes no difference",
-    "description": "All 257 usable Qwen3 14B replies matching its blank-title reply were wrong. Adding “solo” fully repaired zero of 209 original shared errors.",
-    "lead": "Removing a song title exposed a pattern of cue-independent wrong answers. Across held-out book and music questions, we test exact pre-answer forecasts, changes in factual cues and the costs of verification.",
-    "summary": "On 1,331 held-out song credits, all 257 usable Qwen3 14B answers matching the corresponding blank-title answer were wrong. Adding “solo” reduced shared errors from 209 to 77, but fully repaired none of the original 209 and introduced 32 new shared errors.",
+    "title": "Sometimes the song title makes no difference",
+    "description": "In an exploratory test on 1,331 song credits, 257 usable Qwen3 14B Base answers matched the blank-title reply, and all 257 were wrong.",
+    "lead": "On 1,331 song credits, 257 usable Qwen3 14B Base answers matched the corresponding blank-title reply. All 257 were wrong. We test exact pre-answer forecasts and the limits of correction across book and music questions.",
+    "summary": "In 1,331 held-out song credits, 257 usable Qwen3 14B Base answers matched the blank-title reply, and all were wrong. Adding “solo” to Artist reduced shared errors from 209 to 77. None of the original 209 became jointly correct; 54 became unusable and 32 new shared errors appeared. Unusable pairs rose from 42 to 188. Singer changed only from 74 to 72 shared errors.",
     "image": "/notes/05-shared-defaults.png",
-    "imageAlt": "On 1,331 held-out song credits, all 257 usable Qwen3 14B answers matching its blank-title answer were wrong. Adding “solo” fully repaired zero of 209 original shared errors: 45 remained shared errors, 110 disagreed, and 54 had an unusable reply. There were 32 new shared errors; 89 jointly correct remained 89.",
-    "imageCaption": "Controlled cue-removal and wording study on 1,331 song credits from 494 reference artists. The left panel is a conditional comparison of Qwen3 14B answers with a blank title; the right panel follows the original shared errors of Qwen3 8B and 14B after adding “solo” to the Artist prompt.",
+    "imageAlt": "In the 1,331-song sample, 257 usable Qwen3 14B answers matched its blank-title answer, and all 257 were wrong. After adding “solo” to Artist, none of the original 209 shared errors became jointly correct: 45 remained shared errors, 110 disagreed, and 54 had an unusable reply. There were 32 new shared errors; 89 jointly correct remained 89.",
+    "imageCaption": "In this exploratory sample of 1,331 song credits from 494 reference artists, 257 usable Qwen3 14B Base answers matched the blank-title reply, and all were wrong. The right panel follows the 209 original shared errors after adding “solo” to Artist. Unusable pairs rose from 42 to 188, while joint correctness remained at 89.",
     "figures": [
       "notes/05-shared-defaults.png"
     ]

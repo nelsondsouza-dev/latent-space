@@ -49,7 +49,7 @@ We tested Qwen3 8B Base, Qwen3 14B Base and OLMo 2 7B using open-response genera
 </tbody>
 </table>
 
-A separate comparison removed the song title while retaining the same year and answer field. Among the 257 usable Qwen3 14B title-present responses that exactly matched the corresponding blank-title answer, every response was incorrect. This is an observed conditional result in the selected song-credit sample. It supports investigating cue-independent default answers. Identifying a neural circuit and establishing the reliability of blank-title agreement in other domains remain open questions.
+A separate comparison removed the song title while retaining the same year and answer field. In this primary sample of 1,331 credits, 257 usable Qwen3 14B Base title-present responses exactly matched the corresponding blank-title answer. All 257 were incorrect. This is an observed conditional result in the selected song-credit sample. It supports investigating cue-independent default answers. Identifying a neural circuit and establishing the reliability of blank-title agreement in other domains remain open questions.
 
 ## Distinguishing a decline in shared errors from recovery
 
@@ -60,7 +60,7 @@ In the Artist condition, adding “solo” reduced the number of identical wrong
 - 54 yielded at least one unusable response.
 - Zero became jointly correct.
 
-The intervention also created 32 new shared errors in other cases. Joint correctness remained at 89 questions. Pooling over the two fields, the observed shared-error rate declined by 5.03 percentage points (artist-clustered 95% bootstrap interval 3.73–6.34 points). Joint accuracy changed by only +0.04 percentage points (artist-clustered 95% interval −0.24 to +0.30). The frequency of unusable replies changed substantially, and the observed decrease was smaller among questions with usable replies in every condition. Lower agreement on an incorrect name therefore gives insufficient evidence of improved factual recovery.
+The intervention also created 32 new shared errors in other cases. Joint correctness remained at 89 questions. Pairs with at least one unusable response rose from 42 to 188. The Singer comparison changed only from 74 to 72 shared errors. Pooling over the two fields, the observed shared-error rate declined by 5.03 percentage points (artist-clustered 95% bootstrap interval 3.73–6.34 points). Joint accuracy changed by only +0.04 percentage points (artist-clustered 95% interval −0.24 to +0.30). The frequency of unusable replies changed substantially, and the observed decrease was smaller among questions with usable replies in every condition. Lower agreement on an incorrect name therefore gives insufficient evidence of improved factual recovery.
 
 We also evaluated the small-reader advance predictor on this panel. It named 27 of 209 original shared errors (12.9% of the errors, or 2.03% of all 1,331 questions). A same-year rotation of its guesses named 19. The paired advantage over this control was 0.60 percentage points, with an artist-clustered 95% interval of −0.16 to +1.43. It failed the prespecified joint criterion. Adding a neutral title representation to the behavioral forecast did not reliably improve both proper scoring rules.
 
@@ -68,9 +68,9 @@ We also evaluated the small-reader advance predictor on this panel. It named 27 
 
 We investigated post-generation error detection and recovery separately from advance prediction.
 
-A secondary routing comparison on the song panel started with OLMo 2 7B and used Qwen3 14B as an additional reader. On the same check budget, preferring lower summed token surprise repaired 51 answers and spoiled eight, raising correct first-reader decisions from 254 to 297 of 1,331. A more conservative calibrated rule repaired 14, spoiled zero and raised the count to 268. These comparisons used token probabilities, required 1,082 extra calls and followed a failed format screen. They are exploratory evidence for an independently held-out routing trial. The next held-out trial must estimate the harm rate.
+A secondary routing comparison followed a failed format screen. We are testing routing on an independently held-out cohort, accounting for the number of extra calls and the harm rate. This note reports the generation-time development screen below.
 
-We also tested an intervention at generation time. We partially subtracted each token's score under an otherwise matched blank-cue prompt from its score under the original factual question. On 941 previously studied development items spanning books, film series and racing starting positions, the lighter intervention corrected nine initial mistakes and spoiled four correct answers. Only five of its correct replacements were new to the observed response pool. The stronger intervention corrected 20 and spoiled 29. Neither setting met the prespecified development criterion, and no held-out evaluation followed.
+We also tested an intervention at generation time using Qwen3 8B Base. We partially subtracted each token's score under an otherwise matched blank-cue prompt from its score under the original factual question. On 941 previously studied development items spanning books, film series and racing starting positions, the lighter intervention corrected nine initial mistakes and spoiled four correct answers. Only five of its correct replacements were new to the observed response pool. Of 224 changed normalized answers, 170 were new wrong names under the same comparison. The stronger intervention corrected 20 and spoiled 29. Neither setting met the prespecified development criterion, and no held-out evaluation followed.
 
 ## Interpretation and next experiment
 
