@@ -17,5 +17,21 @@
       "notes/03-model-accuracy.png",
       "notes/04-shared-mistakes.png"
     ]
+  },
+  {
+    "slug": "shared-defaults",
+    "number": "02",
+    "topic": "Factual retrieval",
+    "date": "2026-12-21",
+    "title": "When the song title makes no difference",
+    "description": "All 257 usable Qwen3 14B replies matching its blank-title reply were wrong. Adding “solo” fully repaired zero of 209 original shared errors.",
+    "lead": "Removing a song title exposed a pattern of cue-independent wrong answers. Across held-out book and music questions, we test exact pre-answer forecasts, changes in factual cues and the costs of verification.",
+    "summary": "On 1,331 held-out song credits, all 257 usable Qwen3 14B answers matching the corresponding blank-title answer were wrong. Adding “solo” reduced shared errors from 209 to 77, but fully repaired none of the original 209 and introduced 32 new shared errors.",
+    "image": "/notes/05-shared-defaults.png",
+    "imageAlt": "On 1,331 held-out song credits, all 257 usable Qwen3 14B answers matching its blank-title answer were wrong. Adding “solo” fully repaired zero of 209 original shared errors: 45 remained shared errors, 110 disagreed, and 54 had an unusable reply. There were 32 new shared errors; 89 jointly correct remained 89.",
+    "imageCaption": "Controlled cue-removal and wording study on 1,331 song credits from 494 reference artists. The left panel is a conditional comparison of Qwen3 14B answers with a blank title; the right panel follows the original shared errors of Qwen3 8B and 14B after adding “solo” to the Artist prompt.",
+    "figures": [
+      "notes/05-shared-defaults.png"
+    ]
   }
 ]

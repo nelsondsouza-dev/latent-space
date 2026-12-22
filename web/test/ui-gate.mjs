@@ -13,6 +13,7 @@ import { inspectUI } from './ui-policy.mjs';
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const contrast = readFileSync(new URL('./rendered-contrast.js', import.meta.url), 'utf8');
 const DIST_DIR = new URL('../dist', import.meta.url).pathname;
+const notes = JSON.parse(readFileSync(new URL('../research-notes/notes.json', import.meta.url), 'utf8'));
 
 function assertButterCards(cards, realData) {
   assert.equal(cards.length, 3, 'Expected 3 butter comparison cards');
@@ -102,7 +103,7 @@ const routes = [
   ['compare.html', '#chart button'],
   ['learnings.html', '#pair .tokens'],
   ['research-notes/', '.archive-entry'],
-  ['research-notes/shared-ai-mistakes', '.notes-body'],
+  ...notes.map(({ slug }) => [`research-notes/${slug}`, '.notes-body']),
 ];
 const views = [
   [320, 568],
@@ -511,17 +512,27 @@ async function exercise(page, path) {
       await Promise.all(els.map((image) => image.decode()));
       return els.map((image) => image.naturalWidth);
     });
-    assert.equal(images.length, path.endsWith('/') ? 1 : 4);
-    assert.ok(images.every((width) => width > 0));
+    assert.ok(images.every((width) => width === 1600));
     if (path.endsWith('/')) {
-      await page.getByRole('link', { name: 'Read research note 01' }).click();
+      assert.equal(images.length, notes.length);
+      const ordered = [...notes].sort((a, b) => b.date.localeCompare(a.date) || Number(b.number) - Number(a.number));
+      assert.deepEqual(
+        await page.locator('.archive-link').evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+        ordered.map(({ slug }) => `/research-notes/${slug}`),
+      );
+      await page.getByRole('link', { name: `Read research note ${ordered[0].number}` }).click();
       await page.locator('.notes-body').waitFor();
+      assert.equal(new URL(page.url()).pathname, `/research-notes/${ordered[0].slug}`);
+    } else {
+      const note = notes.find(({ slug }) => path === `research-notes/${slug}`);
+      assert.ok(note);
+      assert.equal(images.length, note.figures.length);
     }
     await page.getByRole('link', { name: 'Glossary' }).click();
     assert.equal(new URL(page.url()).hash, '#glossary');
     await page.getByRole('heading', { name: 'Glossary' }).waitFor();
     await page.getByRole('link', { name: 'All research notes' }).click();
-    await page.locator('.archive-entry').waitFor();
+    await page.locator('.archive-entry').first().waitFor();
     await page.getByRole('link', { name: 'Map', exact: true }).click();
     await page.locator('body.ready').waitFor();
     return;

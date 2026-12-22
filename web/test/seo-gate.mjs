@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, posix, relative, resolve } from 'node:path';
 
 const WEB_DIR = resolve(import.meta.dirname, '..');
+const notes = JSON.parse(readFileSync(join(WEB_DIR, 'research-notes/notes.json'), 'utf8'));
 
 const SITE = 'https://adaptiveweights.com';
 const SITE_ORIGIN = new URL(SITE).origin;
@@ -215,7 +216,7 @@ export function auditDist(distDir) {
     'compare.html',
     'learnings.html',
     'research-notes/index.html',
-    'research-notes/shared-ai-mistakes.html',
+    ...notes.map(({ slug }) => `research-notes/${slug}.html`),
     'models/index.html',
     'words/index.html',
     'llms.txt',
@@ -372,16 +373,17 @@ function makeFixtureDist(root) {
 
   const validLd = (name, url) => JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name, url });
 
-  for (const [rel, canon, title] of [
+  const pages = [
     ['index.html', `${SITE}/`, 'Index'],
     ['journey.html', `${SITE}/journey`, 'Journey'],
     ['compare.html', `${SITE}/compare`, 'Compare'],
     ['learnings.html', `${SITE}/learnings`, 'Learnings'],
     ['research-notes/index.html', `${SITE}/research-notes/`, 'Research'],
-    ['research-notes/shared-ai-mistakes.html', `${SITE}/research-notes/shared-ai-mistakes`, 'Shared AI mistakes'],
+    ...notes.map(({ slug, number }) => [`research-notes/${slug}.html`, `${SITE}/research-notes/${slug}`, `Research note ${number}`]),
     ['models/index.html', `${SITE}/models/`, 'Models'],
     ['words/index.html', `${SITE}/words/`, 'Words'],
-  ]) {
+  ];
+  for (const [rel, canon, title] of pages) {
     write(
       rel,
       page({
@@ -396,7 +398,7 @@ function makeFixtureDist(root) {
   }
   write(
     'sitemap.xml',
-    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc></url><url><loc>${SITE}/journey</loc></url><url><loc>${SITE}/compare</loc></url><url><loc>${SITE}/learnings</loc></url><url><loc>${SITE}/research-notes/</loc></url><url><loc>${SITE}/research-notes/shared-ai-mistakes</loc></url><url><loc>${SITE}/models/</loc></url><url><loc>${SITE}/words/</loc></url></urlset>`,
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(([, canon]) => `<url><loc>${canon}</loc></url>`).join('')}</urlset>`,
   );
   write('llms.txt', `# Test\n- ${SITE}/\n- ${SITE}/journey\n- ${SITE}/models/\n- ${SITE}/words/\n`);
 }
