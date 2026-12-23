@@ -68,5 +68,22 @@
     "figures": [
       "notes/14-forward-reverse-diagnostics.png"
     ]
+  },
+  {
+    "slug": "twin-world-reversal",
+    "number": "05",
+    "topic": "Factual retrieval",
+    "date": "2026-12-23",
+    "title": "Balanced exposure still gave zero paired reversals",
+    "description": "On a frozen 72-run A100 twin-world batch (146M, 3 seeds), all six ordinary decoders scored 0/768 paired while a separate head trained directly on those same inverse facts returned 3,072/3,072.",
+    "lead": "After balancing input and output exposure with matched synthetic twin worlds, every ordinary decoder still scored 0/768 paired on reverse recall. A separate orthogonal head trained directly on the inverse of those same facts returned 3,072/3,072, while the decoder in the same checkpoint returned 3/3,072.",
+    "summary": "Across 72 synthetic A100 runs with balanced input/output exposure, all six ordinary decoders scored 0/768 paired (CE 0, Adjoint OV 1, FIM 0, Binding 3, Dense 29, Blind 27 out of 3,072). Inside the binding model, a separate orthogonal operator trained directly on the inverse of these same facts returned 3,072/3,072 (not held-out reversal), while its ordinary decoder returned 3/3,072. Post-hoc, CE replayed the forward target on 1,318/3,072 strict prompts (720/812 shared wrongs with Adjoint OV), and top-1 log probability matched CE alert precision across 2,478 total alerts (12 runs, 40.3% of CE errors) using 6,809 fewer simulated forward calls.",
+    "image": "/notes/15-twin-world-reversal.png",
+    "imageAlt": "Two-panel summary of the 72-run twin-world batch. Left: World 1 maps A to B under roleA and X to B under roleB; World 2 swaps roleA and roleB so the byte-identical reverse prompt flips from A to X, with equal input and output counts. Right: ordinary decoders scored 0 to 29 out of 3,072 strict reverse questions (0/768 paired for all six). A separate orthogonal operator head trained directly on the inverse of these same facts (not held-out or recovered reversal) returned 3,072/3,072 (768/768 paired); dense and identity auxiliary heads returned 0/3,072 self-copies (identity by construction).",
+    "imageCaption": "Matched twin-world design (left) and strict reverse counts out of 3,072 across 72 A100 runs (right). Every ordinary decoder scored 0/768 paired. The 3,072/3,072 operator head was trained directly on the inverse of these same facts — not held-out or recovered reversal.",
+    "figures": [
+      "notes/15-twin-world-reversal.png",
+      "notes/16-forward-replay-and-confidence.png"
+    ]
   }
 ]
