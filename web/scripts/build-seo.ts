@@ -274,6 +274,7 @@ function renderPage(spec: PageShell): string {
           <a href="/learnings.html">Learnings</a>
           <a href="/research-notes/">Research</a>
           <a href="/llms.txt">llms.txt</a>
+          <a href="mailto:nelson@adaptiveweights.com">nelson@adaptiveweights.com</a>
           <a href="https://github.com/nelsondsouza-dev/latent-space" rel="noopener noreferrer">GitHub</a>
         </div>
       </div>
