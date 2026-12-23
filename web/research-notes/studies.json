@@ -5,8 +5,8 @@
     "question": "Can the exact wrong answer two LLMs will give be predicted? Can a model reliably abstain, retrieve a fact by the requested relation or recover a correct answer while preserving previously correct responses?",
     "progress": [
       {
-        "label": "Active · Answer-balanced reversal and twin worlds",
-        "description": "A frozen 72-run A100 experiment with approximately 146M-parameter causal language models tests whether balancing source and final-answer exposure and varying the requested relation enable reverse recall. Three seeds, matched role assignments and practice crossovers compare six training configurations using unrestricted generation. Complete audited outcomes will follow separately. Both reserved evaluation domains remain sealed."
+        "label": "Reported · Answer-balanced reversal and twin worlds",
+        "description": "In the frozen 72-run A100 batch (14.12 units, 3,806s), all six ordinary decoders scored 0/768 paired on unrestricted reverse recall (CE 0, Adjoint OV 1, FIM 0, Binding 3, Dense 29, Blind 27 out of 3,072). Inside the binding checkpoint, a separate orthogonal relation operator hit 3,072/3,072 (768/768 paired) while dense and identity heads self-copied. Post-hoc, CE replayed the same-role forward target on 1,318/3,072 prompts (720/812 shared wrongs with Adjoint OV), but top-1 log probability matched its 2,478 pooled alerts at 6,809 fewer forward calls. Both reserved cold domains stayed sealed (Research Note 05)."
       },
       {
         "label": "Reported · Selective abstention",
