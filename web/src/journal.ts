@@ -10,7 +10,7 @@ export function journal(index: Index, study: Study) {
   const nouns = study.nouns.map((id) => words[id]);
   const cutoffs = [3, 5, 7];
   const total = models.length;
-  const compareUrl = (w: string, track = '') => `./compare.html#${new URLSearchParams({ w, version, ...(track ? { track } : {}) })}`;
+  const compareUrl = (w: string, track = '') => `./compare#${new URLSearchParams({ w, version, ...(track ? { track } : {}) })}`;
   let word = examples[0];
   let threshold = 5;
   const group = (list: string[]) => list.map((w) => `<button aria-pressed="false">${w}</button>`).join('');
@@ -22,7 +22,7 @@ export function journal(index: Index, study: Study) {
     )
     .join('');
   const main = get('main');
-  main.replaceChildren(get<HTMLTemplateElement>('#lesson').content);
+  main.replaceChildren(get('h1', main), get<HTMLTemplateElement>('#lesson').content);
   get('#words').innerHTML = group(examples);
   get('#threshold span').innerHTML = group(cutoffs.map(String));
   const investigateLabel = `Check all ${nouns.length} nouns ↓`;
@@ -253,7 +253,7 @@ export function journal(index: Index, study: Study) {
       reverseBtn.setAttribute('aria-pressed', String(reversed));
       reverseBtn.textContent = reversed ? 'Reversed: pair → Sicily' : 'Reverse: Sicily → pair';
       get<HTMLAnchorElement>('#sicily-compare').href =
-        `./compare.html#${new URLSearchParams({ w: reversed ? 'sickly' : 'sicily', track: reversed ? 'sicily' : 'sickly', m: models[ids[0]].id, vs: models[ids[1]].id, version })}`;
+        `./compare#${new URLSearchParams({ w: reversed ? 'sickly' : 'sicily', track: reversed ? 'sicily' : 'sickly', m: models[ids[0]].id, vs: models[ids[1]].id, version })}`;
 
       get('#sicily-cards').innerHTML = ids
         .map((i) => {

@@ -65,7 +65,7 @@ export function unpack(block: Uint16Array, offset: number, models: number): Rows
 }
 export const endings = (words: string[], row: number[]) => row.filter((i) => words[i].endsWith('ly')).length;
 export function link(f: Finding) {
-  return `./compare.html#${new URLSearchParams({ w: f.word, track: f.track, m: f.models[0], vs: f.models[1], version: f.version })}`;
+  return `./compare#${new URLSearchParams({ w: f.word, track: f.track, m: f.models[0], vs: f.models[1], version: f.version })}`;
 }
 export function draft(f: Finding) {
   const url = new URL('https://github.com/nelsondsouza-dev/latent-space/issues/new');

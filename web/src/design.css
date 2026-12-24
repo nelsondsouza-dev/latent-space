@@ -693,3 +693,47 @@
     }
   }
 }
+
+/* The plain account under a tool: what it is, with real results. Quiet, and always below the first screen. */
+.about-tool {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 40px max(16px, (100% - 720px) / 2) calc(40px + var(--dock));
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--sub);
+  font-size: var(--type-ui);
+  line-height: 1.6;
+  text-align: left;
+}
+.about-tool h2 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: var(--type-heading);
+}
+.about-tool h3 {
+  margin: 20px 0 6px;
+  color: var(--ink);
+  font-size: var(--type-ui);
+}
+.about-tool p {
+  margin: 0 0 12px;
+}
+.about-tool b {
+  color: var(--ink);
+}
+.about-list {
+  columns: 2 280px;
+  padding: 0;
+  list-style: none;
+}
+/* Room for the tool to fill the screen while it loads, so nothing below it moves into view and back. */
+.js :is(body[data-page="Compare"], body[data-page="Learnings"]) main {
+  min-height: calc(100svh - var(--bar));
+}
+#duet:not([hidden]) ~ .about-tool {
+  display: none;
+}
+h1.opening {
+  font-size: var(--type-heading);
+}

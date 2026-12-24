@@ -2,5 +2,5 @@
 // view goes on to the explorer's own page unchanged. The home page's own sections (#maps, #play) stay here.
 {
   const shared = new URLSearchParams(`${location.hash.split('#').at(-1)}&${location.search.slice(1)}`);
-  if (['m', 'vs', 'layer', 'w', 'v'].some((key) => shared.get(key))) location.replace(`/explore.html${location.search}${location.hash}`);
+  if (['m', 'vs', 'layer', 'w', 'v'].some((key) => shared.get(key))) location.replace(`/explore${location.search}${location.hash}`);
 }

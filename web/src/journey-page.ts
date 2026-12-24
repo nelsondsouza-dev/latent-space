@@ -99,6 +99,11 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
   advance.textContent = round.action;
   advance.title = `${round.next.from} → ${round.next.to}`;
   const date = now.toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  // The heading is in the page from the start. The pair takes its place when the game opens.
+  const heading = el('loading').querySelector('h1') as HTMLElement;
+  heading.className = '';
+  heading.replaceChildren(el<HTMLTemplateElement>('heading').content);
+  el('instruction').before(heading);
   el('from').textContent = game.from;
   el('to').textContent = el('destination').textContent = el('target-word').textContent = game.to;
   document.title = `${game.from} → ${game.to} · Semantic Journey`;
@@ -212,7 +217,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       link('break').hidden = missing === -1;
       if (missing >= 0) {
         link('break').textContent = `Missing ${words[path[missing]]} → ${words[path[missing + 1]]} ↗`;
-        link('break').href = `./explore.html?${new URLSearchParams({ m: game.m, vs: other.m, w: words[path[missing]] })}`;
+        link('break').href = `./explore?${new URLSearchParams({ m: game.m, vs: other.m, w: words[path[missing]] })}`;
       }
       el('contrast').textContent = `${second.name} keeps ${matches} of your ${path.length - 1} links.`;
       link('rematch').href = query(other);
@@ -252,7 +257,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
           // Browser Back can still restore the state of the history entry.
         }
       }
-      link('board-link').href = link('view-board').href = `./leaderboard.html${url(!!mix)}${target ? `&score=${target}` : ''}${unsavedMix ? '#continue' : ''}`;
+      link('board-link').href = link('view-board').href = `./leaderboard${url(!!mix)}${target ? `&score=${target}` : ''}${unsavedMix ? '#continue' : ''}`;
     }
     el('edition').textContent = target ? `${mix ? 'Mixed · ' : ''}${target === dist[start] ? 'Match' : 'Beat'} ${target} hops` : mode;
     const race = el('race');
@@ -283,7 +288,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     } catch {
       notify('Progress cannot be saved in this browser');
     }
-    link('explore').href = `./explore.html?${new URLSearchParams({ m: model.id })}`;
+    link('explore').href = `./explore?${new URLSearchParams({ m: model.id })}`;
     el('board').hidden = won;
     // Keep a single next-pair link in the tab order, beside the level choice after a win.
     if (advance.hidden === won) {

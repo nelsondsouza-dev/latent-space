@@ -8,7 +8,7 @@ const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
 try {
   const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce' });
   page.setDefaultTimeout(8000);
-  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/?webgl`);
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/explore?webgl`);
   await page.locator('body.ready').waitFor();
   await page.evaluate(() => document.fonts.ready);
   for (const [width, height] of [

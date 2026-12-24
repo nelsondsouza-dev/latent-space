@@ -15,6 +15,7 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
   get('.pickers').innerHTML = picker('Left') + picker('Right');
   get('#all summary').textContent = `See all ${models.length} models`;
   get('#lists').insertAdjacentHTML('beforeend', method(index));
+  get('.split').prepend(get<HTMLTemplateElement>('#heading').content);
   const anchor = get('#anchor'),
     form = get<HTMLFormElement>('#search'),
     input = get<HTMLInputElement>('#search input');
@@ -106,7 +107,7 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     close();
     if ((q.has('version') && q.get('version') !== version) || a < 0 || b < 0 || a === b || wordId < 0) {
       return problem(
-        '<h1>This comparison is unavailable.</h1><p>Check the word, models and data edition in your link.</p><a class="solid" href="./compare.html">Start a new comparison</a>',
+        '<h1>This comparison is unavailable.</h1><p>Check the word, models and data edition in your link.</p><a class="solid" href="./compare">Start a new comparison</a>',
       );
     }
     // Render only the vocabulary entry, never the text supplied by a link.
@@ -213,7 +214,7 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
       get('small', label).textContent = `Layer ${model.layer}`;
       for (const option of s.options) option.disabled = option.index === (side === 0 ? b : a);
     });
-    get<HTMLAnchorElement>('#explore').href = `./explore.html?${new URLSearchParams({ m: models[a].id })}`;
+    get<HTMLAnchorElement>('#explore').href = `./explore?${new URLSearchParams({ m: models[a].id })}`;
     const list = (row: number[]) =>
       row
         .map((id, i) => {
@@ -282,7 +283,7 @@ export function compare(index: Index, load: (w: string) => Promise<Rows>) {
     get('#save').onclick = () => {
       try {
         save(f);
-        status.innerHTML = 'Saved in this browser. <a href="./learnings.html#notebook">Open notebook →</a>';
+        status.innerHTML = 'Saved in this browser. <a href="./learnings#notebook">Open notebook →</a>';
       } catch {
         status.textContent = 'Couldn’t save in this browser. Copy the finding link instead.';
       }

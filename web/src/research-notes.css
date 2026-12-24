@@ -338,3 +338,53 @@ td {
   margin: 4px 0 0;
   color: var(--sub);
 }
+
+.notes-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--type-ui);
+  color: var(--sub);
+}
+.notes-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  gap: 8px;
+}
+.notes-crumbs li + li::before {
+  content: "/";
+}
+.notes-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  text-decoration: none;
+}
+.notes-more {
+  display: grid;
+  max-width: 760px;
+  margin: 48px auto 0;
+  border-top: 1px solid var(--line);
+}
+.notes-more a {
+  display: block;
+  padding: 12px 0;
+  text-decoration: none;
+}
+.notes-more small {
+  display: block;
+  color: var(--sub);
+}
+.lost-links {
+  padding: 0;
+  list-style: none;
+}
+.lost-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+}

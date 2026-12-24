@@ -2660,3 +2660,18 @@ textarea {
     }
   }
 }
+
+/* Placed past the body's own box, so the game keeps the whole screen to lay itself out. */
+body[data-page="Journey"] {
+  position: relative;
+}
+.about-tool {
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+h1.opening {
+  font: inherit;
+  letter-spacing: normal;
+  text-align: center;
+}

@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>Semantic Journey · Latent Space · adaptiveweights.com</title>
+  <title>Semantic Journey: a daily semantic word game</title>
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://adaptiveweights.com/journey" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="adaptiveweights.com" />
-  <meta name="description" content="A daily word game through the neighbourhoods of open-weight language models. Pick a nearby word and find the shortest route to the goal." />
-  <meta property="og:title" content="Semantic Journey · Can you find a shorter path?" />
-  <meta property="og:description" content="Up to ten neighbouring words. One destination. A new challenge every day." />
+  <meta name="description" content="A daily semantic word game. Hop between words that AI language models keep close and find the shortest route from the start word to the goal." />
+  <meta property="og:title" content="Semantic Journey: a daily semantic word game" />
+  <meta property="og:description" content="A daily semantic word game. Hop between words that AI language models keep close and find the shortest route from the start word to the goal." />
   <meta property="og:url" content="https://adaptiveweights.com/journey" />
   <meta property="og:image" content="https://adaptiveweights.com/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Semantic Journey · Can you find a shorter path?" />
-  <meta name="twitter:description" content="Up to ten neighbouring words. One destination. A new challenge every day." />
+  <meta name="twitter:title" content="Semantic Journey: a daily semantic word game" />
+  <meta name="twitter:description" content="A daily semantic word game. Hop between words that AI language models keep close and find the shortest route from the start word to the goal." />
   <meta name="twitter:image" content="https://adaptiveweights.com/og.png" />
   <script type="application/ld+json">
   {
@@ -24,13 +24,14 @@
     "@id": "https://adaptiveweights.com/journey#app",
     "name": "Semantic Journey",
     "url": "https://adaptiveweights.com/journey",
-    "description": "A daily word game through the ten nearest-neighbour neighbourhoods of open-weight language models across Easy, Medium, and Hard levels.",
+    "description": "A daily semantic word game. Hop between words that AI language models keep close and find the shortest route from the start word to the goal.",
     "applicationCategory": "GameApplication",
     "operatingSystem": "Any",
     "isAccessibleForFree": true,
     "inLanguage": "en",
     "image": "https://adaptiveweights.com/og.png",
-    "isPartOf": { "@id": "https://adaptiveweights.com/#website" }
+    "isPartOf": { "@id": "https://adaptiveweights.com/#website" },
+    "author": { "@type": "Person", "@id": "https://adaptiveweights.com/#author", "name": "Nelson Dsouza" }
   }
   </script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -155,24 +156,25 @@
     <button id="help" aria-label="How to play"><span>How to play</span><b aria-hidden="true">?</b></button>
   </template>
   <div id="loading" role="status">
+    <h1 class="opening">Semantic Journey: a daily word game</h1>
     <p>Loading nearby words…</p>
     <div class="panorama" aria-hidden="true">
       <svg viewBox="0 0 1200 460" preserveAspectRatio="none"><use href="#coast"/></svg>
     </div>
   </div>
-  <template id="unknown">Unknown challenge. <a href="journey.html">Play today’s pair</a></template>
+  <template id="heading"><span id="from"></span><svg viewBox="0 0 88 24" role="img" aria-label="to"><circle cx="4" cy="12" r="3"/><path d="M13 12h65" stroke-dasharray="2 6"/><path d="m74 5 8 7-8 7"/></svg><span id="to"></span></template>
+  <template id="unknown">Unknown challenge. <a href="./journey">Play today’s pair</a></template>
   <template id="unavailable">Journey data unavailable for this route. <a id="retry" href="">Try again</a></template>
   <main id="game" hidden>
     <div id="pulse" aria-hidden="true"></div>
     <section class="brief">
       <div class="game-label">
         <div id="edition"></div>
-        <a id="board-link" href="./leaderboard.html" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5m-5 2v6m-5 1h10"/></svg>Leaderboard</a>
+        <a id="board-link" href="./leaderboard" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5m-5 2v6m-5 1h10"/></svg>Leaderboard</a>
       </div>
       <div id="race" hidden>
         <span>You <b id="mine"></b></span><i aria-hidden="true"></i><span>Friend <b id="theirs"></b></span>
       </div>
-      <h1><span id="from"></span><svg viewBox="0 0 88 24" role="img" aria-label="to"><circle cx="4" cy="12" r="3"/><path d="M13 12h65" stroke-dasharray="2 6"/><path d="m74 5 8 7-8 7"/></svg><span id="to"></span></h1>
       <p id="instruction"><strong>Which way to <span id="target-word"></span>?</strong><span id="clue"></span><span class="rank-note"> Ranked by closeness to “<span id="near"></span>”.</span></p>
     </section>
     <div id="board" role="group" aria-label="Choose your next word" aria-describedby="instruction">
@@ -241,11 +243,17 @@
       </div>
       <div class="pairs">
         <a id="resume" hidden>Resume mix</a>
-        <a id="today" href="journey.html">Daily</a>
+        <a id="today" href="./journey">Daily</a>
         <a id="next" aria-label="Next pair" title="Play a different pair at this difficulty"><span>Next<span> pair</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </div>
     </footer>
   </main>
+  <section class="about-tool" aria-labelledby="how">
+    <h2 id="how">How a hop works</h2>
+    <p>Journey is a word game. You start on one word and try to reach another. Each hop moves you to one of up to ten words that an open-weight language model keeps closest to the word you are on. Closeness is the cosine similarity between the model’s representations of the two words.</p>
+    <p>Links go one way: a word can list a neighbour that does not list it back. A new pair appears every day at midnight UTC, then Medium and Hard follow Easy.</p>
+    <!--JOURNEY_ROUTE-->
+  </section>
   <dialog id="standings" aria-labelledby="rank-title">
     <div class="rank-head">
       <h2 id="rank-title">Leaderboard</h2>
@@ -254,7 +262,7 @@
     <p id="rank-puzzle"></p>
     <p id="rank-state" role="status" tabindex="-1"></p>
     <ol id="leaders" aria-label="Top five scores"></ol>
-    <a id="view-board" href="./leaderboard.html">View leaderboard →</a>
+    <a id="view-board" href="./leaderboard">View leaderboard →</a>
     <button id="edit-player" hidden>Edit or remove score</button>
     <form id="rank-form" action="/" novalidate>
       <label for="nickname">Username <span>(optional)</span></label>

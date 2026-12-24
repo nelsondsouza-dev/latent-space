@@ -10,7 +10,7 @@ browser set viewport 390 844 >/dev/null
 browser open "${base%/}/learnings.html" >/dev/null
 browser click '#theme' >/dev/null
 browser eval 'sessionStorage.setItem("expected", document.documentElement.dataset.theme)' >/dev/null
-for page in index journey compare learnings; do
+for page in explore journey compare learnings; do
   browser open "${base%/}/$page.html" >/dev/null
   browser wait --fn 'document.querySelector("body.ready, #options button, #chart, #pair") !== null' >/dev/null
   browser eval 'if (document.documentElement.dataset.theme !== sessionStorage.getItem("expected")) throw Error("Theme lost")' >/dev/null
