@@ -166,7 +166,7 @@ const overlaps = (page, a, b) =>
     [a, b],
   );
 
-async function checkFit(context) {
+async function checkFit(context, realData) {
   const page = await context.newPage();
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/#maps', { waitUntil: 'load' });
@@ -185,8 +185,10 @@ async function checkFit(context) {
     assert.ok(!(await overlaps(page, '[data-view=maps] .miss', `[data-view=maps] ${other}`)), `an unknown word's message covers ${other}`);
 
   await page.evaluate(() => (location.hash = 'play'));
-  await page.locator('#j-lead').waitFor();
-  assert.ok(!(await overlaps(page, '#j-ask', '#j-lead')), 'the crossing and its explanation overlap');
+  await page.locator('[data-view=play]').waitFor();
+  // the stand-in data has no crossing to offer
+  if (realData || (await page.locator('#lake').isVisible()))
+    assert.ok(!(await overlaps(page, '#j-ask', '#j-lead')), 'the crossing and its explanation overlap');
 
   // whatever does not fit above the buttons can be scrolled to
   await page.evaluate(() => (location.hash = 'home'));
@@ -286,5 +288,5 @@ export async function checkHome(context, { touch, realData }) {
     }
   }
   await checkTrouble(context);
-  await checkFit(context);
+  await checkFit(context, realData);
 }
