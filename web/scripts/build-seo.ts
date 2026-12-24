@@ -621,8 +621,7 @@ interface WordSummary {
   top1Word: string;
   top1Count: number;
   distinctTop1: number;
-  outlierName: string;
-  outlierTop1: string;
+  outlier?: { name: string; top1: string };
 }
 
 const wordSummaries: WordSummary[] = [];
@@ -670,8 +669,9 @@ for (const w of curatedWordIds) {
     })
     .sort((a, b) => a.top1VoteCount - b.top1VoteCount || a.consensusOverlap - b.consensusOverlap || b.m.params - a.m.params);
 
-  const topOutlier = modelOutlierScores[0];
+  // No outlier when every model picks the same first word.
   const outlierList = modelOutlierScores.filter((x) => x.row[0] !== top1WinnerId).slice(0, 4);
+  const topOutlier = outlierList.at(0);
 
   wordSummaries.push({
     word: w,
@@ -680,8 +680,7 @@ for (const w of curatedWordIds) {
     top1Word: words[top1WinnerId],
     top1Count: top1WinnerCount,
     distinctTop1: sortedRank1.length,
-    outlierName: topOutlier.m.name,
-    outlierTop1: words[topOutlier.row[0]],
+    outlier: topOutlier && { name: topOutlier.m.name, top1: words[topOutlier.row[0]] },
   });
 
   const consensusRows = consensusTop10
@@ -740,7 +739,7 @@ for (const w of curatedWordIds) {
       <div class="kpi"><small>Primary Category</small><strong>${esc(catLabel(cat))}</strong></div>
       <div class="kpi"><small>Consensus #1</small><strong>${esc(words[top1WinnerId])} (${top1WinnerCount}/${models.length})</strong></div>
       <div class="kpi"><small>Distinct #1 Picks</small><strong>${sortedRank1.length}</strong></div>
-      <div class="kpi"><small>Top Outlier #1</small><strong>${esc(words[topOutlier.row[0]])}</strong></div>
+      <div class="kpi"><small>Top Outlier #1</small><strong>${topOutlier ? esc(words[topOutlier.row[0]]) : 'None'}</strong></div>
     </div>
     <div class="actions">
       <a class="btn primary" href="/explore?w=${enc(w)}">Explore “${esc(w)}” on 3D Map</a>
@@ -825,7 +824,7 @@ for (const w of curatedWordIds) {
               <td><a href="/words/${enc(s.word)}/"><strong>${esc(s.word)}</strong></a><div class="meta">${esc(catLabel(s.category))}</div></td>
               <td><strong>${esc(s.top1Word)}</strong> <span class="meta">(${s.top1Count}/${models.length})</span></td>
               <td class="num">${s.distinctTop1}</td>
-              <td>${esc(s.outlierName)} <span class="meta">(${esc(s.outlierTop1)})</span></td>
+              <td>${s.outlier ? `${esc(s.outlier.name)} <span class="meta">(${esc(s.outlier.top1)})</span>` : 'None, all agree'}</td>
               <td><a href="/explore?w=${enc(s.word)}">Map</a> · <a href="/compare#w=${enc(s.word)}">Compare</a></td>
             </tr>`,
           )

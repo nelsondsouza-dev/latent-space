@@ -4,6 +4,11 @@
 # The key file in web/public proves that the sender runs the site. It is public by design.
 set -euo pipefail
 
+case "${1:-}" in
+  '' | --dry-run) ;;
+  *) echo "usage: scripts/notify-search.sh [--dry-run]" >&2; exit 2 ;;
+esac
+
 HOST=adaptiveweights.com
 cd "$(git rev-parse --show-toplevel)/web/public"
 key=$(ls | grep -xE '[0-9a-f]{32}\.txt')

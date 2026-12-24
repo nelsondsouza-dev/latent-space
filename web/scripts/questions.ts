@@ -147,7 +147,7 @@ ${king
   .join('\n')}
 </tbody></table></div>
 <h2>What about king − man + woman = queen?</h2>
-<p>That famous sum comes from ${paper('https://arxiv.org/abs/1301.3781', 'Mikolov and colleagues (2013)')}, who found that simple arithmetic on word vectors can land near the right word. This page asks an easier question: with no arithmetic at all, which word is nearest to “king”? It does not test the sum.</p>
+<p>That famous sum comes from ${paper('https://aclanthology.org/N13-1090/', 'Mikolov, Yih and Zweig (2013)')}, who found that simple arithmetic on word vectors can land near the right word. This page asks an easier question: with no arithmetic at all, which word is nearest to “king”? It does not test the sum.</p>
 <h2>See it for yourself</h2>
 <p><a href="/words/king/">The full lists for “king”</a>, <a href="/words/queen/">the lists for “queen”</a>, or <a href="/explore?w=king">“king” on the 3D map</a>.</p>
 ${measured}`,

@@ -24,8 +24,8 @@ nav.top-nav a{display:inline-flex;align-items:center;padding:0 10px;min-height:4
 nav.top-nav a[aria-current="page"]{background:var(--tint);color:var(--ink)}
 nav.top-nav a:active,.btn:active,ul.chips li a:active{transform:scale(0.97)}
 .wrap{padding-top:22px;padding-bottom:48px}
-.crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:.875rem;color:var(--sub);margin-bottom:10px}
-.crumbs a{color:var(--sub)}.crumbs a,.crumbs span{display:inline-flex;align-items:center;min-height:44px}
+.crumbs{line-height:1.6;font-size:.875rem;color:var(--sub);margin-bottom:10px}
+.crumbs a{color:var(--sub);display:inline-flex;align-items:center;min-height:44px}
 h1{font-size:clamp(1.65rem,3.5vw,2.45rem);line-height:1.15;letter-spacing:-.02em;margin:4px 0 12px}
 h2{font-size:1.25rem;line-height:1.25;margin:28px 0 10px;letter-spacing:-.01em}
 h3{font-size:1.02rem;margin:18px 0 8px}
@@ -88,7 +88,7 @@ export function renderPage(spec: PageShell): string {
     .map((c, idx) =>
       idx === spec.breadcrumbs.length - 1
         ? `<span aria-current="page">${esc(c.name)}</span>`
-        : `<a href="${esc(c.href)}">${esc(c.name)}</a><span aria-hidden="true">/</span>`,
+        : `<a href="${esc(c.href)}">${esc(c.name)}</a> <span aria-hidden="true">/</span> `,
     )
     .join('');
 

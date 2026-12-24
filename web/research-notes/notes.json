@@ -82,7 +82,7 @@
       "notes/14-forward-reverse-diagnostics.png"
     ],
     "seoTitle": "The reversal curse: a model knows a fact only one way",
-    "seoDescription": "A small language model recalled 256 of 256 invented facts forwards and none in reverse. Reading its weights directly recovered up to 159 of them.",
+    "seoDescription": "A small language model recalled 256 of 256 invented facts forwards and none in reverse. A later look at its weights recovered 159 in one run, 14 in another.",
     "updated": "2026-12-24",
     "citations": [
       {
