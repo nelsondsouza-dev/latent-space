@@ -137,8 +137,8 @@ ${measured}
       description: `In ${queenFirst} of ${n} open language models “queen” is the closest word to “king”. See every model’s answer, and where queen disappears.`,
       answer: `Often, but not always. “Queen” is the closest word to “king” in ${queenFirst} of ${n} open-weight language models, and “kings” is closest in ${kingsFirst}. Queen is among the ten closest words in ${queenNear} of the ${n}.`,
       body: `<h2>Where does queen go?</h2>
-<p>It depends on the layer. A language model reads a word through dozens of layers, and each one moves the points. In ${lost} of ${n} models, “queen” drops out of the ten words closest to “king” in at least one of the layers sampled here. <a href="/#watch">A four-minute film</a> follows her through one model.</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Model</th><th scope="col">Closest to “king”</th><th scope="col" class="num">Place of “queen”</th><th scope="col" class="num">Sampled layers with “queen” in the ten closest</th></tr></thead><tbody>
+<p>It depends on the layer. A language model reads a word through dozens of layers, and each one moves the points. In ${lost} of ${n} models, “queen” drops out of the ten words closest to “king” in at least one of the layers sampled here. <a href="/#watch">A four-minute film</a> follows her through one model. The last column counts the sampled layers where “queen” is among the ten closest words.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Model</th><th scope="col">Closest to “king”</th><th scope="col" class="num">Place of “queen”</th><th scope="col" class="num">Layers with “queen”</th></tr></thead><tbody>
 ${king
   .map(
     (k) =>
@@ -155,9 +155,9 @@ ${measured}`,
   ];
 }
 
-/** Every page under /questions/, the list first. */
-export function questionPages(atlas: Atlas): Array<PageShell & { path: string }> {
-  const list = questions(atlas);
+/** Every page under /questions/, the list first. Stand-in data has no real answers, so it gets the list page only. */
+export function questionPages(atlas: Atlas, standIn = false): Array<PageShell & { path: string }> {
+  const list = standIn ? [] : questions(atlas);
   const n = atlas.catalog.models.length;
   const home = { name: 'Latent Space', href: '/' };
   const hub = { name: 'Questions', href: '/questions/' };

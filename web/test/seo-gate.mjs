@@ -245,9 +245,25 @@ function canonicalMatchesFile(canonicalUrl, relHtml) {
   assert.equal(u.pathname, expectedPath, `Canonical ${canonicalUrl} does not match ${relHtml} (expected ${expectedPath})`);
 }
 
+/** The page shown for an address that does not exist. Search engines must not list it, and its links must lead somewhere. */
+function checkNotFoundPage(distDir) {
+  const html = readFileSync(join(distDir, '404.html'), 'utf8');
+  assert.ok(/<meta\b[^>]*\bname="robots"[^>]*\bcontent="noindex"/i.test(html), '404.html: must be noindex');
+  assert.ok(!/<link\b[^>]*\brel="canonical"/i.test(html), '404.html: must not have a canonical address');
+  assert.equal((html.match(/<h1\b/gi) ?? []).length, 1, '404.html: expected single <h1>');
+  const paths = anchorHrefs(html).map(internalPath).filter(Boolean);
+  assert.ok(paths.includes('/'), '404.html: no link to the home page');
+  for (const path of paths) {
+    // It is shown at any address, so a relative link would point somewhere different each time.
+    assert.ok(path.startsWith('/'), `404.html: link "${path}" is not absolute`);
+    if (!LEADERBOARD.test(path)) assert.ok(resolveDistPath(distDir, path, '404.html'), `404.html: broken internal link "${path}"`);
+  }
+}
+
 export function auditDist(distDir) {
   const required = [
     'index.html',
+    '404.html',
     'explore.html',
     'journey.html',
     'compare.html',
@@ -270,7 +286,8 @@ export function auditDist(distDir) {
     extraEntities = models.flatMap((m) => [m.name, m.lab, m.family]);
   }
 
-  const htmlFiles = collectHtmlFiles(distDir);
+  checkNotFoundPage(distDir);
+  const htmlFiles = collectHtmlFiles(distDir).filter((file) => relative(distDir, file) !== '404.html');
   assert.ok(htmlFiles.length >= 6, `Expected at least 6 HTML pages, found ${htmlFiles.length}`);
 
   const titles = new Map();
@@ -492,6 +509,10 @@ function makeFixtureDist(root) {
     'sitemap.xml',
     `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(([, canon]) => `<url><loc>${canon}</loc></url>`).join('')}</urlset>`,
   );
+  write(
+    '404.html',
+    '<!doctype html><html><head><title>Lost</title><meta name="robots" content="noindex"></head><body><h1>Lost</h1><a href="/">Home</a></body></html>',
+  );
   write('llms.txt', `# Test\n- ${SITE}/\n- ${SITE}/journey\n- ${SITE}/models/\n- ${SITE}/words/\n`);
 }
 
@@ -617,6 +638,12 @@ export function verifyDetectors() {
   rejects((dir) => {
     for (const file of collectHtmlFiles(dir)) writeFileSync(file, readFileSync(file, 'utf8').replaceAll('<a href="/words/">link</a>', ''));
   }, /orphan page/);
+  rejects((dir) => rmSync(join(dir, '404.html')), /Missing required output: 404/);
+  rejects(edit('404.html', 'noindex', 'index'), /must be noindex/);
+  rejects(edit('404.html', '</head>', `<link rel="canonical" href="${SITE}/"></head>`), /must not have a canonical/);
+  rejects(edit('404.html', 'href="/"', 'href="/words/"'), /no link to the home page/);
+  rejects(edit('404.html', '</body>', '<a href="words/">Words</a></body>'), /is not absolute/);
+  rejects(edit('404.html', '</body>', '<a href="/gone">Gone</a></body>'), /404\.html: broken internal link/);
 
   // 9. Real build-seo.ts escaping (HTML + JSON-LD </script> breakout) and percent-encoding
   {

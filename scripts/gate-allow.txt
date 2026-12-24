@@ -2,3 +2,4 @@
 # Add a line only for a value that is public on purpose; every entry is reviewed like code.
 1.2.0.2	a four-part package version in pipeline/poetry.lock, not an IP address
 nelson@adaptiveweights.com	public author contact email intentionally displayed on adaptiveweights.com
+915f7916eabad3d830f5702071d8a303	public IndexNow key, served at the site root so search engines can check who sent a page list

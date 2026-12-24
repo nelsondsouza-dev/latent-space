@@ -151,7 +151,7 @@ function learningsSicily(dir: string, models: Model[]) {
   const cutoff = 5;
   const meet = (model: number) => nouns.filter((j) => endings(words, row(tables[model], j)) >= cutoff).length;
   const name = (i: number) => escapeHtml(models[i].name);
-  return `<h3>A little lost in Sicily</h3><p>For “sicily”, ${name(a)} has “sickly” ${place(ranks[a][1])} and “sicilian” ${place(ranks[a][0])}. ${name(b)} has “sicilian” ${place(ranks[b][0])}. Across all ${models.length} models, “sicilian” ranks closer in ${first}, “sickly” in ${second}, and neither is in the top ten in ${models.length - first - second}. ${endings(words, rows[a])} of the first model’s ten neighbours end in “ly”, against ${endings(words, rows[b])} in the second. Of ${nouns.length} nouns ending in “ly”, ${meet(a)} have at least ${cutoff} such neighbours in the first model and ${meet(b)} in the second.</p>`;
+  return `<h3>A little lost in Sicily</h3><p>For “sicily”, ${name(a)} has “sickly” ${place(ranks[a][1])} and “sicilian” ${place(ranks[a][0])}. ${name(b)} has “sicilian” ${place(ranks[b][0])}. Across all ${models.length} models, “sicilian” ranks closer in ${first}, “sickly” in ${second}, and neither is in the top ten in ${models.length - first - second}. In the first model, ${endings(words, rows[a])} of the ten neighbours end in “ly”, against ${endings(words, rows[b])} in the second. Of ${nouns.length} nouns ending in “ly”, ${meet(a)} have at least ${cutoff} such neighbours in the first model and ${meet(b)} in the second.</p>`;
 }
 
 // The page's opening run of the Butter Problem: the first word pair, the default bonus and seed 1.

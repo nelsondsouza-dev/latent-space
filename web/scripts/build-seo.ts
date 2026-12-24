@@ -886,7 +886,7 @@ const atlas: Atlas = {
     return depth.layers.map((_, layer) => Array.from(table.subarray((layer * words.length + w) * NN, (layer * words.length + w) * NN + NN)));
   },
 };
-const answers = fake ? [] : questionPages(atlas);
+const answers = questionPages(atlas, fake);
 for (const { path, ...page } of answers) {
   writeOut(DIST_DIR, path, renderPage(page));
   sitemapUrls.push(page.canonical);
@@ -926,9 +926,7 @@ for (const { path, ...page } of answers) {
     lines.push('');
   }
 
-  if (answers.length) {
-    lines.push('## Questions', ...answers.map((page) => `- [${page.title}](${page.canonical}): ${page.description}`), '');
-  }
+  lines.push('## Questions', ...answers.map((page) => `- [${page.title}](${page.canonical}): ${page.description}`), '');
 
   lines.push('## Models');
   for (const m of models) {

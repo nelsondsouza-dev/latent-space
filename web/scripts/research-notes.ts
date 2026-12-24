@@ -100,6 +100,7 @@ function renderNote(slug: string) {
   const note = allNotes[at];
   if (!note) throw new Error(`Unknown research note ${slug}`);
   const head = noteHead(note);
+  checkNoteHead(note);
   const url = `${SITE}${notePath(slug)}`;
   const citations = note.citations ?? [];
   const crumbs = [

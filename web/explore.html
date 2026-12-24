@@ -123,7 +123,7 @@
           <p>Data: <a href="/data/words.json">30,000 words and categories</a> · <a href="/data/models.json">model list and similarities</a> (JSON).</p>
           <p>Every model sees the same prompt, “The word is …”. A different sentence can change the results.</p>
           <p>Built by <a href="https://github.com/nelsondsouza-dev" target="_blank" rel="noopener">Nelson Dsouza</a> · <a href="mailto:nelson@adaptiveweights.com">nelson@adaptiveweights.com</a> · <a href="https://github.com/nelsondsouza-dev/latent-space" target="_blank" rel="noopener">source</a></p>
-          <p>Hubs: <a href="/models/">All <!--MODEL_COUNT--> models</a> · <a href="/words/">Curated words</a> · <a href="/compare">Compare</a> · <a href="/research-notes/">Research notes</a></p>
+          <p>Hubs: <a href="/models/">All <!--MODEL_COUNT--> models</a> · <a href="/words/">Curated words</a> · <a href="/compare">Compare</a> · <a href="/questions/">Questions</a> · <a href="/research-notes/">Research notes</a></p>
           <!--SUPPORT-->
       </div>
     </template>
@@ -219,7 +219,7 @@
       <ul><!--MODEL_LIST--></ul>
       <h2>How it works</h2>
       <p>Every model reads each word in the sentence "The word is &hellip;", and the hidden state at the word's last token is taken at the layer where nearby words share a WordNet category most often. The words are laid out in 3D with AlignedUMAP, fitted jointly across models so a word keeps its place from one model to the next. The model map places models by linear CKA similarity of those representations. Only public open-weight models are used, and the pipeline is open source.</p>
-      <p>Explore hubs: <a href="/models/">All <!--MODEL_COUNT--> models</a> · <a href="/words/">Curated words</a> · <a href="/compare">Compare models</a> · <a href="/journey">Semantic Journey</a> · <a href="/learnings">Learnings</a> · <a href="/research-notes/">Research notes</a></p>
+      <p>Explore hubs: <a href="/models/">All <!--MODEL_COUNT--> models</a> · <a href="/words/">Curated words</a> · <a href="/compare">Compare models</a> · <a href="/journey">Semantic Journey</a> · <a href="/learnings">Learnings</a> · <a href="/questions/">Questions</a> · <a href="/research-notes/">Research notes</a></p>
     </main>
     <p id="fail" role="alert" hidden
       data-lost="The map lost its graphics connection. Reload the page to try again."
