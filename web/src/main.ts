@@ -303,7 +303,7 @@ async function main(): Promise<void> {
     if (p >= 0) q.set('vs', models.models[p].id);
     if (depth.layer) q.set('layer', depth.layer);
     if (focus.idx >= 0) q.set('w', words.words[focus.idx]);
-    return `adaptiveweights.com/${q.size ? `#${q}`.replace(/%2C/g, ',') : ''}`;
+    return `adaptiveweights.com/explore${q.size ? `#${q}`.replace(/%2C/g, ',') : ''}`;
   };
   const card = new WordCard(
     wordEl,

@@ -1,6 +1,6 @@
 # Latent Space
 
-[Explore the map](https://adaptiveweights.com/) · [Compare models](https://adaptiveweights.com/compare) · [Play Journey](https://adaptiveweights.com/journey) · [Read the findings](https://adaptiveweights.com/learnings) · [Watch the four-minute film](https://youtu.be/PQtjtt-FNEM)
+[Visit the site](https://adaptiveweights.com/) · [Explore the map](https://adaptiveweights.com/explore) · [Compare models](https://adaptiveweights.com/compare) · [Play Journey](https://adaptiveweights.com/journey) · [Read the findings](https://adaptiveweights.com/learnings) · [Watch the four-minute film](https://youtu.be/PQtjtt-FNEM)
 
 **What makes two words neighbours inside a language model?** We gave 28 open-weight models the same 30,000 English words. Latent Space lets you pick a word, see which other words have the most similar internal representations, and check whether a pattern survives a change of model or layer.
 
@@ -166,7 +166,7 @@ From `web/`, run `bun run build` to type-check and bundle, then `bun run preview
 
 ## Licence
 
-The same terms as [wordfreq](https://github.com/rspeer/wordfreq), which the vocabulary comes from. Copyright 2026 Nelson D'souza.
+The same terms as [wordfreq](https://github.com/rspeer/wordfreq), which the vocabulary comes from. Copyright 2026 Nelson Dsouza.
 
 - **Code** (everything in this repository that is not a data file or third-party material listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)): Apache License 2.0. See [LICENSE](LICENSE).
 - **Data** (the word list, layouts, neighbour lists and research files that the pipeline writes and the site serves under `/data` and `/research`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (attribution, share-alike). You may share and adapt them, including commercially, if you credit Latent Space (adaptiveweights.com), link the licence, say what you changed, and share what you build from them under the same licence.

@@ -212,7 +212,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
       link('break').hidden = missing === -1;
       if (missing >= 0) {
         link('break').textContent = `Missing ${words[path[missing]]} → ${words[path[missing + 1]]} ↗`;
-        link('break').href = `./?${new URLSearchParams({ m: game.m, vs: other.m, w: words[path[missing]] })}`;
+        link('break').href = `./explore.html?${new URLSearchParams({ m: game.m, vs: other.m, w: words[path[missing]] })}`;
       }
       el('contrast').textContent = `${second.name} keeps ${matches} of your ${path.length - 1} links.`;
       link('rematch').href = query(other);
@@ -283,7 +283,7 @@ function play(round: Round, models: Model[], words: string[], graphs: Uint16Arra
     } catch {
       notify('Progress cannot be saved in this browser');
     }
-    link('explore').href = `./?${new URLSearchParams({ m: model.id })}`;
+    link('explore').href = `./explore.html?${new URLSearchParams({ m: model.id })}`;
     el('board').hidden = won;
     // Keep a single next-pair link in the tab order, beside the level choice after a win.
     if (advance.hidden === won) {

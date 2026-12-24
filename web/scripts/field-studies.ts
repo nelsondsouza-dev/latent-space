@@ -23,7 +23,7 @@ export function fieldStudies(html: (s: string) => string) {
     <h3>Try it yourself</h3>
     <p>Open a pair below. In Compare, choose “See all 28 models” to check each rank. “Outside ten” gives no exact rank. When two candidates are both missing, their relative proximity is unknown.</p>
     <p>${html(s.followUp)}</p>
-    ${s.pairs['milk sugar'] ? '<p><a href="./?w=milk&amp;m=llama-3.1-70b&amp;layer=80">Milk at layer 80 →</a> · <a href="./?w=sugar&amp;m=llama-3.1-70b&amp;layer=80">Sugar at layer 80 →</a></p>' : ''}
+    ${s.pairs['milk sugar'] ? '<p><a href="./explore.html?w=milk&amp;m=llama-3.1-70b&amp;layer=80">Milk at layer 80 →</a> · <a href="./explore.html?w=sugar&amp;m=llama-3.1-70b&amp;layer=80">Sugar at layer 80 →</a></p>' : ''}
     <table><caption>Models out of 28</caption><thead><tr><th>Open a pair</th><th>Top ten</th><th>First</th></tr></thead><tbody>${rows.join('')}</tbody></table>
     </details>`;
   });

@@ -60,7 +60,7 @@ function renderNote(slug: string) {
     image: SITE + note.image,
     datePublished: note.date,
     inLanguage: 'en',
-    author: { '@type': 'Person', name: 'Nelson D’Souza' },
+    author: { '@type': 'Person', name: 'Nelson Dsouza' },
     isPartOf: { '@id': `${SITE}/#website` },
   };
   const fields = {

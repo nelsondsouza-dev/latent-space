@@ -56,10 +56,11 @@ venv=$(poetry -C "$REPO/pipeline" env list --full-path 2>/dev/null | head -1 | s
 (cd "$EXPORT/pipeline" && "$venv/bin/python" check.py) || refuse "pipeline/check.py failed on the data"
 (cd "$EXPORT/web" && bun install --frozen-lockfile --ignore-scripts >/dev/null && bun run build >/dev/null) || refuse "web build failed"
 (cd "$EXPORT/web" && bun scripts/check-journeys.ts) || refuse "check-journeys failed"
+(cd "$EXPORT/web" && bun scripts/check-home.ts) || refuse "check-home failed"
 
 DIST="$EXPORT/web/dist"
 mkdir -p "$OUT/data"
-pages=(index.html journey.html)
+pages=(index.html explore.html journey.html)
 research_files=()
 if [ -f "$EXPORT/web/compare.html" ]; then
   pages+=(compare.html learnings.html)
@@ -114,7 +115,8 @@ PYNOTE
     cp "$DIST/$f" "$OUT/$f" || refuse "cannot copy $f"
   done
 fi
-for f in "${pages[@]}" _headers ga.js favicon.svg og.png robots.txt sitemap.xml llms.txt; do
+mkdir "$OUT/film" || refuse "cannot create film/"
+for f in "${pages[@]}" _headers ga.js moved.js film/poster.webp favicon.svg og.png robots.txt sitemap.xml llms.txt; do
   [ -f "$DIST/$f" ] || refuse "build output lacks $f"
   cp "$DIST/$f" "$OUT/$f" || refuse "cannot copy $f"
 done
@@ -136,6 +138,13 @@ html_files=()
 for f in "${pages[@]}"; do html_files+=("$DIST/$f"); done
 mapfile -t asset_files < <(grep -ohE 'assets/[A-Za-z0-9._-]+\.(js|css)' "${html_files[@]}" | LC_ALL=C sort -u)
 [ ${#asset_files[@]} -gt 0 ] || refuse "the pages reference no bundles"
+# The home page's fonts are named by its styles, and the word pairs it loads later are named by its script.
+while IFS= read -r f; do asset_files+=("$f"); done < <(
+  cd "$DIST" && {
+    grep -ohE 'assets/[A-Za-z0-9._-]+\.woff2' assets/*.css
+    grep -ohE 'shared-_drift-[A-Za-z0-9_-]+\.js' assets/index-*.js | sed 's|^|assets/|'
+  } | LC_ALL=C sort -u
+)
 # Older builds have no ladder. Never admit an arbitrary JSON asset or a second list.
 mapfile -t ladders < <(grep -ohE 'assets/ladder-[A-Za-z0-9_-]+\.json' "$DIST"/assets/journey-*.js | LC_ALL=C sort -u)
 if [ ${#ladders[@]} -gt 0 ]; then
@@ -164,7 +173,7 @@ done
 if [ $preview -eq 1 ]; then printf 'User-agent: *\nDisallow: /\n' >"$OUT/robots.txt"; fi
 
 # Allowlist: only the files above and the referenced bundles, under the per-file limit.
-declare -A allowed=([index.html]=1 [journey.html]=1 [_headers]=1 [ga.js]=1 [favicon.svg]=1 [og.png]=1 [robots.txt]=1 [sitemap.xml]=1 [llms.txt]=1)
+declare -A allowed=([_headers]=1 [ga.js]=1 [moved.js]=1 [film/poster.webp]=1 [favicon.svg]=1 [og.png]=1 [robots.txt]=1 [sitemap.xml]=1 [llms.txt]=1)
 for f in "${pages[@]}" "${research_files[@]}" "${seo_files[@]}" "${notes_files[@]}"; do allowed["$f"]=1; done
 for f in "${data_files[@]}"; do allowed["data/$f"]=1; done
 for f in "${asset_files[@]}"; do allowed["$f"]=1; done

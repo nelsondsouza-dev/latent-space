@@ -36,7 +36,7 @@ export class WordCard {
     private cssColor: (word: number) => string,
     onWord: (word: number) => void,
     onClose: () => void,
-    private shareMeta: () => { layer: string | null; url: string } = () => ({ layer: null, url: 'adaptiveweights.com/' }),
+    private shareMeta: () => { layer: string | null; url: string } = () => ({ layer: null, url: 'adaptiveweights.com/explore' }),
   ) {
     const head = document.createElement('div');
     head.className = 'hd';

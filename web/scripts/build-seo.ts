@@ -248,7 +248,7 @@ function renderPage(spec: PageShell): string {
       <div class="bar-inner">
         <a class="brand" href="/">Adaptive Weights <small>Latent Space</small></a>
         <nav class="top-nav" aria-label="Primary">
-          ${navLink('/', 'Map', false)}
+          ${navLink('/explore.html', 'Map', false)}
           ${navLink('/journey.html', 'Journey', false)}
           ${navLink('/compare.html', 'Compare', spec.current === 'compare')}
           ${navLink('/learnings.html', 'Learnings', false)}
@@ -266,7 +266,7 @@ function renderPage(spec: PageShell): string {
       <div class="foot-inner">
         <span>Adaptive Weights · Latent Space · Open-weight embeddings on static hosting</span>
         <div class="foot-links">
-          <a href="/">3D Map</a>
+          <a href="/explore.html">3D Map</a>
           <a href="/models/">Models</a>
           <a href="/words/">Words</a>
           <a href="/compare.html">Interactive Compare</a>
@@ -440,7 +440,16 @@ for (let i = 0; i < models.length; i++) {
   }
 }
 
-const sitemapUrls: string[] = [`${SITE}/`, `${SITE}/journey`, `${SITE}/compare`, `${SITE}/learnings`, ...noteUrls, `${SITE}/models/`, `${SITE}/words/`];
+const sitemapUrls: string[] = [
+  `${SITE}/`,
+  `${SITE}/explore`,
+  `${SITE}/journey`,
+  `${SITE}/compare`,
+  `${SITE}/learnings`,
+  ...noteUrls,
+  `${SITE}/models/`,
+  `${SITE}/words/`,
+];
 
 // 1. Generate /models/index.html
 {
@@ -466,7 +475,7 @@ const sitemapUrls: string[] = [`${SITE}/`, `${SITE}/journey`, `${SITE}/compare`,
             <td class="num">${esc(formatParams(m.params))}</td>
             <td class="num">Layer ${m.layer}</td>
             <td><a href="/models/${enc(top.model.id)}/">${esc(top.model.name)}</a> <span class="meta">(${pct(top.cka)} CKA)</span></td>
-            <td><a href="/?m=${enc(m.id)}">Map</a> · <a href="${esc(cmpHref)}">${esc(cmpLabel)}</a></td>
+            <td><a href="/explore.html?m=${enc(m.id)}">Map</a> · <a href="${esc(cmpHref)}">${esc(cmpLabel)}</a></td>
           </tr>`;
         })
         .join('');
@@ -498,7 +507,7 @@ const sitemapUrls: string[] = [`${SITE}/`, `${SITE}/journey`, `${SITE}/compare`,
       <div class="kpi"><small>Top CKA pair</small><strong>${pct(bestPair.cka)}</strong></div>
     </div>
     <div class="actions">
-      <a class="btn primary" href="/">Open 3D Latent Space Map</a>
+      <a class="btn primary" href="/explore.html">Open 3D Latent Space Map</a>
       <a class="btn" href="/words/">Browse ${curatedWordIds.length || words.length} words</a>
       <a class="btn" href="/compare.html">Interactive Compare</a>
     </div>
@@ -514,7 +523,7 @@ const sitemapUrls: string[] = [`${SITE}/`, `${SITE}/journey`, `${SITE}/compare`,
       canonical: `${SITE}/models/`,
       current: 'models',
       breadcrumbs: [
-        { name: 'Latent Space', href: '/' },
+        { name: 'Latent Space', href: '/explore' },
         { name: 'Models', href: '/models/' },
       ],
       jsonLd: [
@@ -582,7 +591,7 @@ for (let i = 0; i < models.length; i++) {
       const rowA = getRow(i, wid);
       const rowB = getRow(closest.index, wid);
       const overlap = countOverlap(rowA, rowB);
-      const wordHref = curatedSet.has(w) ? `/words/${encodeURIComponent(w)}/` : `/?m=${encodeURIComponent(m.id)}&w=${encodeURIComponent(w)}`;
+      const wordHref = curatedSet.has(w) ? `/words/${encodeURIComponent(w)}/` : `/explore.html?m=${encodeURIComponent(m.id)}&w=${encodeURIComponent(w)}`;
       const cat = vocab.categories[vocab.category[wid]];
       return `<tr>
         <td><a href="${esc(wordHref)}"><strong>${esc(w)}</strong></a><div class="meta">${esc(catLabel(cat))}</div></td>
@@ -592,7 +601,7 @@ for (let i = 0; i < models.length; i++) {
           .join(', ')}</td>
         <td>${esc(words[rowB[0]])}</td>
         <td class="num">${overlap}/10</td>
-        <td><a href="/?m=${enc(m.id)}&amp;w=${enc(w)}">Map</a> · <a href="/compare.html#w=${enc(w)}&amp;m=${enc(m.id)}&amp;vs=${enc(closest.model.id)}">Live</a></td>
+        <td><a href="/explore.html?m=${enc(m.id)}&amp;w=${enc(w)}">Map</a> · <a href="/compare.html#w=${enc(w)}&amp;m=${enc(m.id)}&amp;vs=${enc(closest.model.id)}">Live</a></td>
       </tr>`;
     })
     .join('');
@@ -621,7 +630,7 @@ for (let i = 0; i < models.length; i++) {
       <div class="kpi"><small>Mean Peer Overlap</small><strong>${pct(meanShared)}</strong></div>
     </div>
     <div class="actions">
-      <a class="btn primary" href="/?m=${enc(m.id)}">Open ${esc(m.name)} in 3D Map</a>
+      <a class="btn primary" href="/explore.html?m=${enc(m.id)}">Open ${esc(m.name)} in 3D Map</a>
       <a class="btn" href="/compare.html#m=${enc(m.id)}&amp;vs=${enc(rival.id)}">Compare vs ${esc(rival.name)}</a>
       ${flagship ? `<a class="btn" href="/compare/${enc(flagship.slug)}/">Read ${esc(flagship.a.name)} vs ${esc(flagship.b.name)} report</a>` : ''}
     </div>
@@ -648,7 +657,7 @@ for (let i = 0; i < models.length; i++) {
       current: 'models',
       ogImage: `${SITE}/${ogPath}`,
       breadcrumbs: [
-        { name: 'Latent Space', href: '/' },
+        { name: 'Latent Space', href: '/explore' },
         { name: 'Models', href: '/models/' },
         { name: m.name, href: `/models/${encodeURIComponent(m.id)}/` },
       ],
@@ -772,7 +781,7 @@ for (const mu of matchups) {
     </div>
     <div class="actions">
       <a class="btn primary" href="/compare.html#w=sicily&amp;m=${enc(a.id)}&amp;vs=${enc(b.id)}">Open live comparison</a>
-      <a class="btn" href="/?m=${enc(a.id)}&amp;vs=${enc(b.id)}">Compare on 3D Map</a>
+      <a class="btn" href="/explore.html?m=${enc(a.id)}&amp;vs=${enc(b.id)}">Compare on 3D Map</a>
       <a class="btn" href="/models/${enc(a.id)}/">${esc(a.name)} profile</a>
       <a class="btn" href="/models/${enc(b.id)}/">${esc(b.name)} profile</a>
     </div>
@@ -795,7 +804,7 @@ for (const mu of matchups) {
       canonical,
       current: 'compare',
       breadcrumbs: [
-        { name: 'Latent Space', href: '/' },
+        { name: 'Latent Space', href: '/explore' },
         { name: 'Compare', href: '/compare.html' },
         { name: `${a.name} vs ${b.name}`, href: `/compare/${slug}/` },
       ],
@@ -933,7 +942,7 @@ for (const w of curatedWordIds) {
       <div class="kpi"><small>Top Outlier #1</small><strong>${esc(words[topOutlier.row[0]])}</strong></div>
     </div>
     <div class="actions">
-      <a class="btn primary" href="/?w=${enc(w)}">Explore “${esc(w)}” on 3D Map</a>
+      <a class="btn primary" href="/explore.html?w=${enc(w)}">Explore “${esc(w)}” on 3D Map</a>
       <a class="btn" href="/compare.html#w=${enc(w)}">Compare all models on “${esc(w)}”</a>
     </div>
     <h2>Consensus top 10 neighbours across ${models.length} models</h2>
@@ -956,7 +965,7 @@ for (const w of curatedWordIds) {
       canonical,
       current: 'words',
       breadcrumbs: [
-        { name: 'Latent Space', href: '/' },
+        { name: 'Latent Space', href: '/explore' },
         { name: 'Words', href: '/words/' },
         { name: w, href: `/words/${encodeURIComponent(w)}/` },
       ],
@@ -986,7 +995,7 @@ for (const w of curatedWordIds) {
               <td><strong>${esc(w)}</strong></td>
               <td>${esc(catLabel(vocab.categories[vocab.category[idx]]))}</td>
               <td>${esc(words[r[0]])}, ${esc(words[r[1]])}, ${esc(words[r[2]])}</td>
-              <td><a href="/?w=${enc(w)}">Map</a> · <a href="/compare.html#w=${enc(w)}">Compare</a></td>
+              <td><a href="/explore.html?w=${enc(w)}">Map</a> · <a href="/compare.html#w=${enc(w)}">Compare</a></td>
             </tr>`;
           })
           .join('');
@@ -996,7 +1005,7 @@ for (const w of curatedWordIds) {
             <p><strong>Fixture edition:</strong> This CI fixture build indexes <strong>${words.length.toLocaleString('en-US')}</strong> words across <strong>${models.length}</strong> models and <strong>${vocab.categories.length}</strong> categories. Full curated word pages are generated from the 28-model published dataset.</p>
           </div>
           <div class="actions">
-            <a class="btn primary" href="/">Open 3D Map</a>
+            <a class="btn primary" href="/explore.html">Open 3D Map</a>
             <a class="btn" href="/models/">Browse ${models.length} models</a>
           </div>
           <div class="table-wrap"><table>
@@ -1015,7 +1024,7 @@ for (const w of curatedWordIds) {
               <td><strong>${esc(s.top1Word)}</strong> <span class="meta">(${s.top1Count}/${models.length})</span></td>
               <td class="num">${s.distinctTop1}</td>
               <td>${esc(s.outlierName)} <span class="meta">(${esc(s.outlierTop1)})</span></td>
-              <td><a href="/?w=${enc(s.word)}">Map</a> · <a href="/compare.html#w=${enc(s.word)}">Compare</a></td>
+              <td><a href="/explore.html?w=${enc(s.word)}">Map</a> · <a href="/compare.html#w=${enc(s.word)}">Compare</a></td>
             </tr>`,
           )
           .join('');
@@ -1049,7 +1058,7 @@ for (const w of curatedWordIds) {
       canonical: `${SITE}/words/`,
       current: 'words',
       breadcrumbs: [
-        { name: 'Latent Space', href: '/' },
+        { name: 'Latent Space', href: '/explore' },
         { name: 'Words', href: '/words/' },
       ],
       jsonLd: [
@@ -1076,7 +1085,8 @@ for (const w of curatedWordIds) {
     `Dataset scope: ${models.length} models, ${words.length.toLocaleString('en-US')} words, ${vocab.categories.length} WordNet categories, 10 nearest cosine neighbours per word at each model's optimal WordNet-category layer.`,
     '',
     '## Core Pages',
-    `- [3D Latent Space Map](${SITE}/): Interactive WebGL2 3D embedding cloud for all ${models.length} models and ${words.length.toLocaleString('en-US')} words.`,
+    `- [Home](${SITE}/): The word maps explained step by step, five playable experiments, a word game and the short research notes.`,
+    `- [3D Latent Space Map](${SITE}/explore): Interactive WebGL2 3D embedding cloud for all ${models.length} models and ${words.length.toLocaleString('en-US')} words.`,
     `- [Semantic Journey](${SITE}/journey): Daily word-hopping game across 10-nearest-neighbour graphs.`,
     `- [Interactive Compare](${SITE}/compare): Side-by-side 10-nearest-neighbour comparison across models.`,
     `- [Research](${SITE}/research-notes/): Active studies and reported research notes.`,

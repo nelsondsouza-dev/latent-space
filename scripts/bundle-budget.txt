@@ -1,7 +1,7 @@
 # Maximum gzip -9 size, in bytes, of the JavaScript in web/dist/assets, one budget per entry: name<TAB>bytes.
 # The gate measures each file with `gzip -9c` and sums per entry. Built on stand-in data (as the gate does) and
 # measured at 513d8b1 on 2026-12-12.
-#   index   = index-*.js plus every shared chunk, i.e. every assets/*.js that is neither journey-*.js nor research-*.js
+#   index   = (until the split below) index-*.js plus every shared chunk
 #             230557 (index-*.js) + 1274 (data-*.js) = 231831, + 1600 allowance (the growth one feature commit added:
 #             228310 at 1e03750 over 226710 at 7d992e5) = 233431
 #             Re-measured at 14ecf9a on 2026-12-12 (layer slider, explorer layout fixes, sentence trace): 233748,
@@ -21,7 +21,13 @@
 #   index-*.js (27800) + rubber-*.js (2079) + track-*.js (283) = 30162 bytes gzip -9 (under 32000 budget, unchanged).
 #   Re-measured on 2026-12-20 after merging origin/main (PR #13 GA4) with PR #52 (Sicily story + Butter):
 #   index-*.js (27801) + rubber-*.js (1808) + track-*.js (723) = 30332 bytes gzip -9 (under 32000 budget).
-index	32000
+#   Split on 2026-12-23, when the redesign became the home page and the explorer moved to explore.html. `index` became:
+#   explore = explore-*.js plus the shared chunks: 27842 + data 1582 + findings 781 + journey 2181 + rubber 321 + theme 588
+#             + track 566 = 33861 bytes gzip -9. The shared journey and findings code was counted under journey and research before.
+explore	34900
+#   home = index-*.js (36874) + shared-_drift-*.js (14886, loaded only on the open source page) = 51760 bytes gzip -9,
+#          + about 2000 allowance.
+home	53800
 #             9724 on 2026-12-18 after merging origin/main (4fb63e0) with Google Analytics (9689 before it):
 #             the analytics helper import and the journey_started, journey_finished and share_used calls.
 #             The host check in ga.js is not in a bundle. No headroom added.

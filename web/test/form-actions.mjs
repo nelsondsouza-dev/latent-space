@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 export async function checkFormActions(context) {
   const page = await context.newPage();
   const pages = [
-    '/index.html?w=rainbow#m=llama-3.1-70b&w=rainbow',
+    '/explore.html?w=rainbow#m=llama-3.1-70b&w=rainbow',
     '/compare.html#w=rainbow&track=rainbows&m=llama-3.1-70b',
     '/compare.html#duet=0.01011.10010',
     '/journey.html?from=moon&to=ocean&m=mixtral-8x7b-v0.1',

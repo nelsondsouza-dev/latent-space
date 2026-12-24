@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { checkFormActions } from './form-actions.mjs';
+import { checkHome } from './home-checks.mjs';
 import { checkJourneyEvents } from './journey-events.mjs';
 import { checkShareEvents } from './share-events.mjs';
 import { prepare, sampleMap } from './ui-fixtures.mjs';
@@ -98,7 +99,7 @@ function assertCloudCentered(metrics, label) {
   );
 }
 const routes = [
-  ['index.html', 'body.ready'],
+  ['explore.html', 'body.ready'],
   ['journey.html?from=moon&to=ocean&m=mixtral-8x7b-v0.1', '#options button'],
   ['compare.html', '#chart button'],
   ['learnings.html', '#pair .tokens'],
@@ -258,7 +259,7 @@ async function checkLabelOverlap(context) {
   await page.route('**/data/words.json', (r) => r.fulfill({ json: vocab }));
   await page.route(`**/data/${models[0].file}`, (r) => r.fulfill({ body: Buffer.from(points.buffer) }));
   await page.route(`**/data/${models[0].nn}`, (r) => r.fulfill({ body: Buffer.from(rows.buffer) }));
-  await page.goto('/?webgl');
+  await page.goto('/explore.html?webgl');
   await page.locator('body.ready').waitFor();
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%';
@@ -308,7 +309,7 @@ async function checkIntroAndPure(context) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.setDefaultTimeout(30000);
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/explore.html', { waitUntil: 'domcontentloaded' });
   await page.locator('body.ready').waitFor();
   await page.locator('#hook.on').waitFor();
   await page.locator('#word.on .share:enabled').waitFor();
@@ -407,12 +408,12 @@ async function checkIntroAndPure(context) {
 
   // Escape dismisses #hook on fresh bare / load, and replay URLs bypass #hook.
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/explore.html', { waitUntil: 'domcontentloaded' });
   await page.locator('#hook.on').waitFor();
   await page.keyboard.press('Escape');
   await page.locator('#hook.on').waitFor({ state: 'hidden' });
 
-  await page.goto('/?w=sicily', { waitUntil: 'domcontentloaded' });
+  await page.goto('/explore.html?w=sicily', { waitUntil: 'domcontentloaded' });
   await page.locator('#word.on').waitFor();
   assert.equal(await page.locator('#hook.on').count(), 0);
   assert.deepEqual(errors, []);
@@ -424,7 +425,7 @@ async function checkPureTouch(context) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.setDefaultTimeout(30000);
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/explore.html', { waitUntil: 'domcontentloaded' });
   await page.locator('body.ready').waitFor();
   await page.locator('#hook.on').waitFor();
   for (const [width, height] of [
@@ -442,10 +443,28 @@ async function checkPureTouch(context) {
     assertCloudCentered(metrics, `Pure cloud touch ${width}x${height}`);
     await page.locator('#pure-exit').tap();
     await page.locator('body.pure').waitFor({ state: 'detached' });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/explore.html', { waitUntil: 'domcontentloaded' });
     await page.locator('body.ready').waitFor();
   }
   assert.deepEqual(errors, []);
+  await page.close();
+}
+
+// People share links to the word explorer from when it opened at the home address. They must land on its own page unchanged.
+async function checkOldLinks(context) {
+  const page = await context.newPage();
+  for (const link of ['?m=gpt2&w=sicily', '#m=gpt2&vs=phi-2', '?webgl#w=moon', '?utm_source=a#layer=0', '#v=1.00,0.50,2.00']) {
+    await page.goto('about:blank');
+    await page.goto(`/${link}`, { waitUntil: 'commit' });
+    await page.waitForURL((url) => url.pathname === '/explore.html');
+    await page.locator('body.ready').waitFor();
+    if (link.includes('w=')) assert.match(page.url(), /[?&#]w=(sicily|moon)/, `${link} lost its word`);
+  }
+  for (const link of ['', '#maps', '#play', '#note-2', '?utm_source=a']) {
+    await page.goto('about:blank');
+    await page.goto(`/${link}`, { waitUntil: 'load' });
+    assert.equal(new URL(page.url()).pathname, '/', `${link} should stay on the home page`);
+  }
   await page.close();
 }
 
@@ -539,10 +558,10 @@ async function exercise(page, path) {
     await page.locator('body.ready').waitFor();
     return;
   }
-  if (!path.startsWith('index')) {
+  if (!path.startsWith('explore')) {
     const map = page.getByRole('link', { name: 'Map', exact: true });
     const destination = new URL(await map.getAttribute('href'), page.url());
-    assert.equal(destination.pathname, '/');
+    assert.equal(destination.pathname, '/explore.html');
     const current = new URL(page.url());
     const selection = path.startsWith('compare') ? new URLSearchParams(current.hash.slice(1)) : current.searchParams;
     if (path.startsWith('compare')) {
@@ -552,7 +571,7 @@ async function exercise(page, path) {
     assert.equal(destination.searchParams.get('m'), selection.get('m'));
     assert.ok(!destination.searchParams.has('w') && !destination.searchParams.has('vs'), `Map tab should open the overview: ${destination}`);
   }
-  if (path.startsWith('index')) {
+  if (path.startsWith('explore')) {
     await page.locator('#q').fill('zzqqzz');
     await page.keyboard.press('Enter');
     await page.locator('#miss-note').waitFor();
@@ -618,8 +637,8 @@ async function check(context, path, ready, sizes, touch, baseURL) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.setDefaultTimeout(30000);
   console.log(path, touch ? 'touch' : 'mouse');
-  if (path.startsWith('index') && !process.argv.includes('--full-map')) await sampleMap(page, baseURL);
-  const recover = touch && path.startsWith('index');
+  if (path.startsWith('explore') && !process.argv.includes('--full-map')) await sampleMap(page, baseURL);
+  const recover = touch && path.startsWith('explore');
   await page.goto(`/${path}${recover ? '?webgl' : ''}`, { waitUntil: 'domcontentloaded' });
   await page.locator(ready).first().waitFor();
   await page.evaluate(axeSource);
@@ -691,8 +710,8 @@ async function check(context, path, ready, sizes, touch, baseURL) {
         assert.deepEqual(findings, [], `${state} accessibility findings ${JSON.stringify(findings)}`);
       }
     }
-    if ((width === 390 || width === 1440) && (path.startsWith('index') || path.startsWith('journey'))) {
-      const [trigger, overlay] = path.startsWith('index') ? ['#about', '#about-map:popover-open'] : ['#help', '#rules[open]'];
+    if ((width === 390 || width === 1440) && (path.startsWith('explore') || path.startsWith('journey'))) {
+      const [trigger, overlay] = path.startsWith('explore') ? ['#about', '#about-map:popover-open'] : ['#help', '#rules[open]'];
       await act(trigger);
       await page.locator(overlay).waitFor();
       await page.keyboard.press('Escape');
@@ -812,7 +831,7 @@ try {
   try {
     const baseURL = `http://127.0.0.1:${server.httpServer.address().port}`;
     // Every page loads the init file and no Google tag; the init file adds the tag on the production site only. The context below aborts all outside requests.
-    for (const path of [...routes.map(([p]) => p), ...discoverSeoRoutes()]) {
+    for (const path of ['', ...routes.map(([p]) => p), ...discoverSeoRoutes()]) {
       const html = await (await fetch(`${baseURL}/${path.replace(/^\//, '').split('?')[0]}`)).text();
       assert.match(html, /<script src="\/ga\.js"><\/script>/, `${path} lacks the analytics init file`);
       assert.doesNotMatch(html, /googletagmanager/, `${path} requests the Google tag outside the init file`);
@@ -834,7 +853,9 @@ try {
         await checkLabelOverlap(context);
         await checkPureTouch(context);
       }
+      await checkHome(context, { touch, realData: !JSON.parse(readFileSync('dist/data/models.json', 'utf8')).models.every((m) => m.nn.startsWith('fake/')) });
       if (!touch) {
+        await checkOldLinks(context);
         await checkIntroAndPure(context);
         await checkSeoRoutes(context);
       }
