@@ -9,7 +9,7 @@ const notes = JSON.parse(readFileSync(join(WEB_DIR, 'research-notes/notes.json')
 
 const SITE = 'https://adaptiveweights.com';
 const SITE_ORIGIN = new URL(SITE).origin;
-const GENERATED = /^(models|words|compare)\//;
+const GENERATED = /^(models|words|compare|questions)\//;
 const DETAIL = /^(models|words|compare)\/[^/]+\/index\.html$/;
 const CKA_GLOSS = 'a 0 to 100% score for how alike two maps are';
 // The leaderboard is served beside the build, so it has no file here.

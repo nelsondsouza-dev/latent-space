@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import notes from '../research-notes/notes.json';
 import { formatParams, type Model, type Models, type Words } from '../src/data';
 import { checkModels, checkNeighbours, checkWords, NN } from '../src/validate';
+import { type Atlas, questionPages } from './questions';
 import { notePath, noteUrls } from './research-notes';
 import { AUTHOR, esc, renderPage, SITE, writeOut } from './seo-page';
 
@@ -125,7 +126,7 @@ const fake = models.every((m) => m.nn.startsWith('fake/'));
 const modelIdx = new Map(models.map((m, i) => [m.id, i]));
 
 // Clear previously generated SEO hub directories inside dist/ so stale outputs never linger.
-for (const dir of ['models', 'words', 'compare']) {
+for (const dir of ['models', 'words', 'compare', 'questions']) {
   rmSync(join(DIST_DIR, dir), { recursive: true, force: true });
 }
 
@@ -870,6 +871,27 @@ for (const w of curatedWordIds) {
   );
 }
 
+// Pages that answer common questions, on real data only: the stand-in data has no "king" or "apple".
+const atlas: Atlas = {
+  catalog,
+  words,
+  closest: getRow,
+  byLayer: (m, w) => {
+    const { depth, id } = models[m];
+    if (!depth) return [];
+    const buf = readFileSync(join(DATA_DIR, depth.nn));
+    const stride = words.length * NN;
+    if (buf.byteLength !== depth.layers.length * stride * 2) throw new Error(`Unexpected size of the layer table for ${id}`);
+    const table = new Uint16Array(buf.buffer, buf.byteOffset, buf.byteLength / 2);
+    return depth.layers.map((_, layer) => Array.from(table.subarray((layer * words.length + w) * NN, (layer * words.length + w) * NN + NN)));
+  },
+};
+const answers = fake ? [] : questionPages(atlas);
+for (const { path, ...page } of answers) {
+  writeOut(DIST_DIR, path, renderPage(page));
+  sitemapUrls.push(page.canonical);
+}
+
 // 5. Write dist/llms.txt
 {
   const lines: string[] = [
@@ -902,6 +924,10 @@ for (const w of curatedWordIds) {
       );
     }
     lines.push('');
+  }
+
+  if (answers.length) {
+    lines.push('## Questions', ...answers.map((page) => `- [${page.title}](${page.canonical}): ${page.description}`), '');
   }
 
   lines.push('## Models');

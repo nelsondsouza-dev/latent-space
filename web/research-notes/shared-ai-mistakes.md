@@ -11,6 +11,8 @@ I put that sentence into a fictional relay record containing three other years a
 
 Both models picked the wrong winner in 72 of 128 “finished just after” cases and 6 of 128 “was slower than” cases. Only one of the original 72 became correct for both models under both questions. The evaluation needs to track each exact error and each harmed answer, even when the headline rate improves.
 
+Shared mistakes are common beyond this example. [Kim and colleagues (2025)](https://arxiv.org/abs/2506.07962) compared over 350 language models and found that, on one leaderboard, two models that were both wrong gave the same wrong answer 60% of the time. This note asks whether one exact shared mistake can be predicted and repaired.
+
 ## Counterfactual decoding with four queries
 
 I ask who won and who lost. I then reverse every race relation in the document, preserving the names, and ask both questions again. For each token in the full vocabulary, the decoder takes its highest next-token probability across those four prompts and shortlists the two largest peaks.

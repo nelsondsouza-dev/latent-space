@@ -39,6 +39,8 @@ A retrospective inspection of the reinforcement samples found that 2,453 of 3,20
 
 ## A controlled reversal experiment
 
+This failure has a name. Berglund and colleagues called it the [reversal curse](https://arxiv.org/abs/2309.12288) in 2023: a model trained on “A is B” does not automatically learn “B is A”. They showed it by fine-tuning large models. This experiment looks for the same failure in a small model trained from scratch, where every fact and its position can be controlled.
+
 To examine retrieval of the same relation in opposite directions, I used a causal language model with approximately 146 million parameters and a 32,000-token vocabulary, trained on synthetic relations with known forward and inverse answers. A typical abstract relation has the form
 
 ```text

@@ -4,6 +4,8 @@
 
 ## Why I built twin worlds
 
+This note follows up the [reversal curse](https://arxiv.org/abs/2309.12288), the finding by Berglund and colleagues (2023) that a model trained on “A is B” does not automatically learn “B is A”.
+
 In [Research Note 04](/research-notes/forward-reverse-recall), a 146M-parameter Transformer learned 256 forward-only facts at 256/256 accuracy, failed all 256 reverse prompts (0/256), and still held 159/256 exact answers inside a static whitened readout of its first attention block's OV projection.
 
 There was a big caveat. In that earlier experiment, the 256 forward-only subjects appeared as inputs during training and **zero times** as final answers. A raw 0/256 score could not separate "the model failed to invert the fact" from "the model only emits tokens it has practiced emitting in the answer slot."

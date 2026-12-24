@@ -190,6 +190,7 @@ export function renderPage(spec: PageShell): string {
           <a href="/journey">Journey</a>
           <a href="/learnings">Learnings</a>
           <a href="/research-notes/">Research</a>
+          <a href="/questions/">Questions</a>
           <a href="/llms.txt">llms.txt</a>
           <a href="mailto:nelson@adaptiveweights.com">nelson@adaptiveweights.com</a>
           <a href="https://github.com/nelsondsouza-dev/latent-space" rel="noopener noreferrer">GitHub</a>

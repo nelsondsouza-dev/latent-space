@@ -16,6 +16,15 @@
       "notes/02-one-shared-mistake.png",
       "notes/03-model-accuracy.png",
       "notes/04-shared-mistakes.png"
+    ],
+    "seoTitle": "Why do AI models make the same mistakes? An experiment",
+    "seoDescription": "Two models gave the same wrong answer 530 times. Asking four linked questions fully repaired 318, made 8 new shared mistakes and unsettled 204 cases.",
+    "updated": "2026-12-24",
+    "citations": [
+      {
+        "title": "Kim et al. (2025), Correlated Errors in Large Language Models",
+        "url": "https://arxiv.org/abs/2506.07962"
+      }
     ]
   },
   {
@@ -32,7 +41,9 @@
     "imageCaption": "In this exploratory sample of 1,331 song credits from 494 reference artists, 257 usable Qwen3 14B Base answers matched the blank-title reply, and all were wrong. The right panel follows the 209 original shared errors after adding “solo” to Artist. Unusable pairs rose from 42 to 188, while joint correctness remained at 89.",
     "figures": [
       "notes/05-shared-defaults.png"
-    ]
+    ],
+    "seoTitle": "When an AI ignores the question: 257 songs, 257 wrong",
+    "seoDescription": "On 257 of 1,331 songs, a model gave the artist it gives when the title is left blank. All 257 were wrong. What that says about how it answers."
   },
   {
     "slug": "competing-facts",
@@ -51,7 +62,9 @@
       "notes/12-predictor-baselines.png",
       "notes/11-predicted-wrong-director.png",
       "notes/10-less-context-more-correct.png"
-    ]
+    ],
+    "seoTitle": "Does extra context confuse an AI? 416 football questions",
+    "seoDescription": "Shown only the minute being asked about, two AI models were both right on 371 of 416 football questions, up from 306. The change also cost 20 answers."
   },
   {
     "slug": "forward-reverse-recall",
@@ -67,6 +80,15 @@
     "imageCaption": "The same 256 forward-only associations evaluated through ordinary generation and a separate static full-vocabulary readout. The 256 forward-only subjects never occupied the final answer position during training. The post-hoc readout spoiled most practiced answers when substituted unconditionally.",
     "figures": [
       "notes/14-forward-reverse-diagnostics.png"
+    ],
+    "seoTitle": "The reversal curse: a model knows a fact only one way",
+    "seoDescription": "A small language model recalled 256 of 256 invented facts forwards and none in reverse. Reading its weights directly recovered up to 159 of them.",
+    "updated": "2026-12-24",
+    "citations": [
+      {
+        "title": "Berglund et al. (2023), The Reversal Curse: LLMs trained on \"A is B\" fail to learn \"B is A\"",
+        "url": "https://arxiv.org/abs/2309.12288"
+      }
     ]
   },
   {
@@ -84,6 +106,15 @@
     "figures": [
       "notes/15-twin-world-reversal.png",
       "notes/16-forward-replay-and-confidence.png"
+    ],
+    "seoTitle": "Does balanced training fix the reversal curse? 0 of 768",
+    "seoDescription": "With every name practised equally in both positions, six versions of a small model still scored 0 of 768 on reversed pairs over 72 training runs.",
+    "updated": "2026-12-24",
+    "citations": [
+      {
+        "title": "Berglund et al. (2023), The Reversal Curse: LLMs trained on \"A is B\" fail to learn \"B is A\"",
+        "url": "https://arxiv.org/abs/2309.12288"
+      }
     ]
   }
 ]
