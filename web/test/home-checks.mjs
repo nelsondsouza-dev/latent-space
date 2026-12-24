@@ -105,7 +105,7 @@ async function checkFilm(page, state) {
   assert.equal(await page.locator('#film iframe').count(), 0, `${state} the player loaded before Play`);
   await page.locator('#roll').click();
   const player = page.locator('#film iframe');
-  assert.match(await player.getAttribute('src'), /^https:\/\/www\.youtube-nocookie\.com\/embed\/PQtjtt-FNEM\?/, `${state} player address`);
+  assert.match(await player.getAttribute('src'), /^https:\/\/www\.youtube\.com\/embed\/PQtjtt-FNEM\?/, `${state} player address`);
   assert.equal(await player.getAttribute('referrerpolicy'), 'strict-origin-when-cross-origin', `${state} player referrer`);
   assert.equal(await page.evaluate(() => document.activeElement?.localName), 'iframe', `${state} focus did not move to the player`);
   await page.evaluate(() => (location.hash = 'maps'));

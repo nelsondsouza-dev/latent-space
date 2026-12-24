@@ -2,7 +2,9 @@
 import { track } from '../track';
 import { $, all, el } from './core';
 
-const PLAYER = 'https://www.youtube-nocookie.com/embed/PQtjtt-FNEM?autoplay=1&playsinline=1&rel=0&cc_load_policy=1';
+// The regular player, not youtube-nocookie.com: when YouTube asks a viewer to prove they are a person,
+// only the regular one can use their sign-in. The privacy one shows an error instead of the film.
+const PLAYER = 'https://www.youtube.com/embed/PQtjtt-FNEM?autoplay=1&playsinline=1&rel=0&cc_load_policy=1';
 
 let poster: HTMLImageElement | null = null;
 

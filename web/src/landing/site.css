@@ -189,7 +189,7 @@ p.on > a:not(.btn) {
   align-items: center;
   gap: 28px;
   padding-inline: max(clamp(20px, 4vw, 60px), (100% - 1560px) / 2);
-  background: rgb(11 16 24 / 0.985);
+  background: #0b1018;
   color: var(--moon);
 }
 .brand {
