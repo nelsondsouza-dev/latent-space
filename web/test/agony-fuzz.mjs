@@ -274,7 +274,7 @@ async function verifyDetectors(browser, baseURL) {
 }
 
 const ROUTES = [
-  { name: 'Map', path: '/', ready: 'body.ready' },
+  { name: 'Map', path: '/explore.html', ready: 'body.ready' },
   { name: 'Journey', path: '/journey.html', ready: '#options button, #advance' },
   { name: 'Compare', path: '/compare.html', ready: '#chart button, #question' },
   { name: 'Learnings', path: '/learnings.html', ready: '#pair .tokens, #puzzle' },
@@ -339,7 +339,7 @@ async function runFuzz() {
       // Choose action weighted by current page and global transitions
       const r = rand();
       const pathname = new URL(page.url()).pathname;
-      const onMap = pathname === '/' || pathname === '/index.html';
+      const onMap = pathname === '/explore.html';
       const onJourney = pathname.includes('journey');
       const onCompare = pathname.includes('compare');
       const onLearnings = pathname.includes('learnings');
@@ -362,7 +362,7 @@ async function runFuzz() {
             : await page.goBack({ waitUntil: 'domcontentloaded', timeout: 5000 });
           if (resp) {
             const p = new URL(page.url()).pathname;
-            currentRoute = ROUTES.find((rt) => (rt.path === '/' ? p === '/' || p === '/index.html' : p === rt.path)) ?? ROUTES[0];
+            currentRoute = ROUTES.find((rt) => p === rt.path) ?? ROUTES[0];
             contextLossesOnMap = 0;
             await waitRouteReady(page, currentRoute);
           }
@@ -457,7 +457,7 @@ async function runFuzz() {
           actionName = 'urlMutate';
           const queries = [
             '/?m=gpt2&w=river&v=0.4,0.2,2.1',
-            '/#m=llama-3.1-8b&w=queen&layer=0',
+            '/explore.html#m=llama-3.1-8b&w=queen&layer=0',
             '/?m=nonexistent&w=not_a_real_word&v=bad,1,2&layer=999',
             '/?vs=gpt2&w=bank',
           ];
@@ -573,7 +573,7 @@ async function runFuzz() {
       await page.waitForTimeout(30);
 
       const postPath = new URL(page.url()).pathname;
-      const isMapNow = postPath === '/' || postPath === '/index.html';
+      const isMapNow = postPath === '/explore.html';
       const checkCanvas = isMapNow && contextLossesOnMap <= 1 && (await page.locator('body.ready').count()) > 0 && (await page.locator('#fail').isHidden());
       const violations = await collectInvariantViolations(page, state, { checkMapCanvas: checkCanvas });
       if (violations.length > 0) {

@@ -212,6 +212,7 @@ function canonicalMatchesFile(canonicalUrl, relHtml) {
 export function auditDist(distDir) {
   const required = [
     'index.html',
+    'explore.html',
     'journey.html',
     'compare.html',
     'learnings.html',
@@ -375,6 +376,7 @@ function makeFixtureDist(root) {
 
   const pages = [
     ['index.html', `${SITE}/`, 'Index'],
+    ['explore.html', `${SITE}/explore`, 'Explore'],
     ['journey.html', `${SITE}/journey`, 'Journey'],
     ['compare.html', `${SITE}/compare`, 'Compare'],
     ['learnings.html', `${SITE}/learnings`, 'Learnings'],
@@ -582,12 +584,15 @@ export function verifyDetectors() {
       const wordsHtml = readFileSync(join(outDir, 'words/index.html'), 'utf8');
       assert.ok(!/<b>/i.test(modelHtml), 'hostile HTML payload rendered unescaped <b> element on model page');
       assert.ok(!/<b>/i.test(wordsHtml), 'hostile HTML payload rendered unescaped <b> element on words page');
-      assert.ok(modelHtml.includes('href="/?m=m0&amp;w=rock%26roll%231%252%2B3"'), 'model page failed to percent-encode special characters in Map URL');
+      assert.ok(
+        modelHtml.includes('href="/explore.html?m=m0&amp;w=rock%26roll%231%252%2B3"'),
+        'model page failed to percent-encode special characters in Map URL',
+      );
       assert.ok(
         modelHtml.includes('href="/compare.html#w=rock%26roll%231%252%2B3&amp;m=m0&amp;vs=m1"'),
         'model page failed to percent-encode special characters in Compare hash URL',
       );
-      assert.ok(wordsHtml.includes('href="/?w=rock%26roll%231%252%2B3"'), 'words page failed to percent-encode special characters in Map URL');
+      assert.ok(wordsHtml.includes('href="/explore.html?w=rock%26roll%231%252%2B3"'), 'words page failed to percent-encode special characters in Map URL');
       const ldMatch = modelHtml.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i);
       assert.ok(ldMatch, 'generated model page missing JSON-LD');
       const ldParsed = JSON.parse(ldMatch[1]);

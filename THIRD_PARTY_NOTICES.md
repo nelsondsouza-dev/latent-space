@@ -122,4 +122,6 @@ THE SOFTWARE.
 ## Fonts and other files
 
 - Newsreader Italic (`prototypes/connected-home/public/lab/italic.woff2`): copyright 2020 The Newsreader Project Authors (<http://github.com/productiontype/Newsreader>), licensed under the SIL Open Font License 1.1. The licence text is in [`prototypes/connected-home/public/lab/newsreader-LICENSE`](prototypes/connected-home/public/lab/newsreader-LICENSE).
+- Instrument Sans (`web/src/landing/fonts/instrument-sans.woff2`, Latin subset from Google Fonts): copyright 2022 The Instrument Sans Project Authors (<https://github.com/Instrument/instrument-sans>), licensed under the SIL Open Font License 1.1. The licence text is in [`web/src/landing/fonts/instrument-sans-OFL.txt`](web/src/landing/fonts/instrument-sans-OFL.txt).
+- Noto Serif Display (`web/src/landing/fonts/noto-serif-display.woff2`, Latin subset from Google Fonts): copyright 2012 Google Inc., licensed under the SIL Open Font License 1.1. The licence text is in [`web/src/landing/fonts/noto-serif-display-OFL.txt`](web/src/landing/fonts/noto-serif-display-OFL.txt).
 - No other font file is checked in under `web/public`, `docs` or `prototypes`.

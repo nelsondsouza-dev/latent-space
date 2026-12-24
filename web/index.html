@@ -1,224 +1,254 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="referrer" content="no-referrer" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Latent Space · Explore words on adaptiveweights.com</title>
-    <meta name="description" content="Explore how open-weight language models represent words: an interactive 3D embedding space of 30,000 words. Compare Llama, Qwen, Gemma, Mistral and GPT-2." />
-    <meta name="author" content="Nelson Dsouza" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href="https://adaptiveweights.com/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="adaptiveweights.com" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Latent Space · How language models group words · adaptiveweights.com" />
-    <meta property="og:description" content="The same 30,000 words, placed by different open-weight language models. Switch model and watch them move." />
-    <meta property="og:url" content="https://adaptiveweights.com/" />
-    <meta property="og:image" content="https://adaptiveweights.com/og.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A cloud of 30,000 words drawn as points in three dimensions" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Latent Space · How language models group words · adaptiveweights.com" />
-    <meta name="twitter:description" content="The same 30,000 words, placed by different open-weight language models. Switch model and watch them move." />
-    <meta name="twitter:image" content="https://adaptiveweights.com/og.png" />
-    <meta name="twitter:image:alt" content="A cloud of 30,000 words drawn as points in three dimensions" />
-    <script type="application/ld+json">
+<head>
+<meta charset="utf-8">
+<!--MOVED-->
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adaptive Weights · Every AI has its own map of meaning</title>
+<meta name="description" content="See how 28 open AI models arrange 30,000 words. Fly through the maps, play with them, and read the experiments behind them.">
+<meta name="author" content="Nelson Dsouza">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://adaptiveweights.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="adaptiveweights.com">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Adaptive Weights · Every AI has its own map of meaning">
+<meta property="og:description" content="See how 28 open AI models arrange 30,000 words. Fly through the maps, play with them, and read the experiments behind them.">
+<meta property="og:url" content="https://adaptiveweights.com/">
+<meta property="og:image" content="https://adaptiveweights.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A cloud of 30,000 words drawn as points in three dimensions">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Adaptive Weights · Every AI has its own map of meaning">
+<meta name="twitter:description" content="See how 28 open AI models arrange 30,000 words. Fly through the maps, play with them, and read the experiments behind them.">
+<meta name="twitter:image" content="https://adaptiveweights.com/og.png">
+<meta name="twitter:image:alt" content="A cloud of 30,000 words drawn as points in three dimensions">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebSite",
-          "@id": "https://adaptiveweights.com/#website",
-          "url": "https://adaptiveweights.com/",
-          "name": "Adaptive Weights",
-          "alternateName": "adaptiveweights.com",
-          "inLanguage": "en",
-          "author": { "@id": "https://adaptiveweights.com/#author" }
-        },
-        {
-          "@type": "WebApplication",
-          "@id": "https://adaptiveweights.com/#app",
-          "url": "https://adaptiveweights.com/",
-          "name": "Latent Space",
-          "description": "An interactive 3D map of how open-weight language models place the same 30,000 words in their internal representation space, with a side-by-side comparison of two models.",
-          "applicationCategory": "EducationalApplication",
-          "operatingSystem": "Any",
-          "browserRequirements": "Requires WebGL2",
-          "isAccessibleForFree": true,
-          "inLanguage": "en",
-          "image": "https://adaptiveweights.com/og.png",
-          "isPartOf": { "@id": "https://adaptiveweights.com/#website" },
-          "author": { "@id": "https://adaptiveweights.com/#author" },
-          "sameAs": "https://github.com/nelsondsouza-dev/latent-space"
-        },
-        {
-          "@type": "Dataset",
-          "@id": "https://adaptiveweights.com/#dataset",
-          "name": "Latent Space Word Embeddings",
-          "description": "Internal representations and 10 nearest neighbours for 30,000 English words from wordfreq, categorized with WordNet, across open-weight language models under the prompt \"The word is …\".",
-          "url": "https://adaptiveweights.com/",
-          "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-          "inLanguage": "en",
-          "isPartOf": { "@id": "https://adaptiveweights.com/#website" },
-          "creator": { "@id": "https://adaptiveweights.com/#author" },
-          "citation": [
-            "https://github.com/rspeer/wordfreq",
-            "https://wordnet.princeton.edu/"
-          ],
-          "variableMeasured": [
-            "Cosine similarity",
-            "10 nearest neighbours",
-            "AlignedUMAP 3D coordinates",
-            "Linear CKA similarity",
-            "WordNet category"
-          ]
-        },
-        {
-          "@type": "Person",
-          "@id": "https://adaptiveweights.com/#author",
-          "name": "Nelson Dsouza",
-          "email": "mailto:nelson@adaptiveweights.com",
-          "url": "https://github.com/nelsondsouza-dev",
-          "sameAs": [
-            "https://orcid.org/0009-0008-5328-2722",
-            "https://github.com/nelsondsouza-dev"
-          ]
-        }
-      ]
+      "@type": "WebSite",
+      "@id": "https://adaptiveweights.com/#website",
+      "url": "https://adaptiveweights.com/",
+      "name": "Adaptive Weights",
+      "alternateName": "adaptiveweights.com",
+      "inLanguage": "en",
+      "author": { "@id": "https://adaptiveweights.com/#author" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://adaptiveweights.com/#author",
+      "name": "Nelson Dsouza",
+      "email": "mailto:nelson@adaptiveweights.com",
+      "url": "https://github.com/nelsondsouza-dev",
+      "sameAs": ["https://orcid.org/0009-0008-5328-2722", "https://github.com/nelsondsouza-dev"]
     }
-    </script>
-    <!--PRELOAD-->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  </head>
-  <body data-page="Map">
-    <div id="space">
-      <canvas id="gl" aria-label="Three-dimensional cloud of words"></canvas>
-      <svg id="lines" aria-hidden="true">
-        <defs><marker id="stop" markerWidth="8" markerHeight="8" refX="4" refY="4">
-          <circle cx="4" cy="4" r="2.5" fill="var(--gold)" stroke="var(--bg)" />
-        </marker></defs>
-      </svg>
-      <div id="labels" aria-hidden="true"></div>
+  ]
+}
+</script>
+<meta name="research-version" content="%RESEARCH_VERSION%">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/src/landing/fonts.css">
+<link rel="stylesheet" href="/src/landing/site.css">
+<link rel="stylesheet" href="/src/landing/scenes.css">
+<!--PRELOAD-->
+</head>
+<body data-page="Home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3.5v17l14-8.5z"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#home" aria-label="adaptiveweights home"><svg class="sun" viewBox="-18 -18 36 36" aria-hidden="true"></svg>adaptiveweights</a>
+  <nav class="nav" aria-label="Main"><a href="#maps">Maps</a><a href="#play">Play</a><a href="#research">Research</a><a href="#open">Open source</a></nav>
+  <a class="gh" href="https://github.com/nelsondsouza-dev/latent-space"><svg aria-hidden="true"><use href="#i-star"/></svg>Star<span class="wide">&nbsp;on GitHub</span></a>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="more">Menu</button>
+</header>
+<nav id="more" hidden aria-label="All pages">
+  <a href="#home">Home<small>The cloud, and the story behind it</small></a>
+  <a href="#maps">Maps<small>Compare what any two models keep next to a word</small></a>
+  <a href="/explore.html">Explorer<small>One map at full size, layer by layer</small></a>
+  <a href="#play">Play<small>Cross a lake of words, one meaning at a time</small></a>
+  <a href="#research">Research<small>Five experiments, with the misses left in</small></a>
+  <a href="#open">Open source<small>Read it, run it, build on it</small></a>
+</nav>
+<main id="main" tabindex="-1">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="fir" d="m0 0-3 13 2-1-5 11 3-2-6 12 4-2-7 13 10-2v6h4v-6l10 2-7-13 4 2-6-12 3 2-5-11 2 1Z"/><g id="grove"><use href="#fir" transform="translate(0 18) scale(.64)"/><use href="#fir" x="11"/><use href="#fir" transform="translate(25 8) scale(.88)"/><use href="#fir" transform="translate(34 21) scale(.64)"/></g><g id="coast"><path fill="var(--peak)" d="M0 79l43 39 19-5 88 55 75-19 77 59 31-1 89 44 36-6 63 26 32-6 42 14 74-8 106-54 13 4 35-28 27 5 116-96 29 9 67-56 25 21 9-4 61 56 68-23v340H0Z"/><path fill="var(--snow)" d="m0 79 43 39 19-5 88 55-57-18-28-16-6 5-31-12L0 99Zm225 70 77 59-45-22 5 11-43-30-26 12Zm645 49 116-96 29 9 67-56 25 21 9-4 61 56-64-34 8 13-24-9-17-22-21 29-6-3-38 37 3-15-38-6-19 27 3-13-53 48 6-15Z"/><path fill="var(--ridge)" d="M0 156 92 87l28 12 13-5 105 102 43-13 82 47 14-2 25 28 70 17 55 31 108 5 63-35 45-17 9-15 37-6 89-62 33 16 51-23 49 9 39-24 49 17 121-71v330H0Z"/><path fill="var(--face)" d="m0 156 92-69-21 59-10-3-23 44 7-26-45 55Zm92-69 28 12 13-5 105 102-70-45-29-30-2 24-15-33-13-1Zm689 149 97-62-14 35-30-2ZM1200 98v40l-106 51 13-17-28-3Z"/><path fill="var(--spur)" d="M0 165q46 22 74 42l23-5 9 10 12-4 44 14 28 24 95 4 93 39 83 6 87 37H0Zm1200-18-71 25-39 37-74 22-42-5-70 37-68 8-37 23-64 4-90 34h555Z"/><path fill="var(--lake)" d="M0 308h1200v152H0z"/><g opacity=".3" transform="matrix(1 0 0 -.62 0 499)"><path fill="var(--peak)" d="M0 79l43 39 19-5 88 55 75-19 77 59 31-1 89 44 36-6 63 26 32-6 42 14 74-8 106-54 13 4 35-28 27 5 116-96 29 9 67-56 25 21 9-4 61 56 68-23v229H0Z"/></g><g stroke="var(--glint)" stroke-linecap="round" fill="none"><path opacity=".76" d="M451 329h42m13 0h11m12 0h68m7 0h60m-111 7h99m-88 4h33m8 0h14m-52 12h83m-117 5h47m5 0h13m12 1h74m-126 12h67m7 0h19m-131 8h41m27 1h6m7 0h48m-96 10h105m-109 6h10m18 0h34m-24 6h22"/><path d="M274 314h243m132 1h302m-134 4h135m-466 1H350m345 11h171M420 344h117m158-3h93m-365 19h50m221 1h37M339 369h84m251 12h113"/><path stroke-width="3" d="M325 323h89m330 1h73m-421 28h46m343 15h111M232 380h125m33 11h28"/></g><g fill="var(--wood)"><path d="M0 238q88-6 161 38l107 6 79 24 76 5-5 4H0Zm1200-2-36-8-66 18-120 20-76 36-118 11 48 5h368Z"/><use href="#grove" transform="translate(59 208) scale(1.1)"/><use href="#grove" transform="translate(124 243) scale(.73)"/><use href="#grove" transform="translate(167 251) scale(.67)"/><use href="#grove" transform="translate(1096 216) scale(.77)"/><use href="#grove" transform="translate(1145 183) scale(1.2)"/><use href="#grove" transform="translate(1018 235) scale(.52)"/></g><g fill="var(--ground)"><path d="M0 269q78-4 119 37l97 20 27 27 87 12 96 36q139 31 280 7l85-10 118-43 75-7 52-25 92-13 72-47v200H0Z"/><use href="#grove" transform="translate(4 176) scale(2.32)"/><use href="#grove" transform="translate(68 234) scale(1.67)"/><use href="#grove" transform="translate(125 258) scale(1.5)"/><use href="#grove" transform="translate(175 294) scale(.98)"/><use href="#grove" transform="translate(220 333) scale(.61)"/><use href="#grove" transform="translate(977 315) scale(.73)"/><use href="#grove" transform="translate(1025 283) scale(1.05)"/><use href="#grove" transform="translate(1083 232) scale(1.91)"/><use href="#grove" transform="translate(1184 147) scale(-3 3)"/></g></g><g id="coast-far"><path fill="var(--peak)" d="M0 79l43 39 19-5 88 55 75-19 77 59 31-1 89 44 36-6 63 26 32-6 42 14 74-8 106-54 13 4 35-28 27 5 116-96 29 9 67-56 25 21 9-4 61 56 68-23v340H0Z"/><path fill="var(--snow)" d="m0 79 43 39 19-5 88 55-57-18-28-16-6 5-31-12L0 99Zm225 70 77 59-45-22 5 11-43-30-26 12Zm645 49 116-96 29 9 67-56 25 21 9-4 61 56-64-34 8 13-24-9-17-22-21 29-6-3-38 37 3-15-38-6-19 27 3-13-53 48 6-15Z"/><path fill="var(--ridge)" d="M0 156 92 87l28 12 13-5 105 102 43-13 82 47 14-2 25 28 70 17 55 31 108 5 63-35 45-17 9-15 37-6 89-62 33 16 51-23 49 9 39-24 49 17 121-71v330H0Z"/><path fill="var(--face)" d="m0 156 92-69-21 59-10-3-23 44 7-26-45 55Zm92-69 28 12 13-5 105 102-70-45-29-30-2 24-15-33-13-1Zm689 149 97-62-14 35-30-2ZM1200 98v40l-106 51 13-17-28-3Z"/><path fill="var(--spur)" d="M0 165q46 22 74 42l23-5 9 10 12-4 44 14 28 24 95 4 93 39 83 6 87 37H0Zm1200-18-71 25-39 37-74 22-42-5-70 37-68 8-37 23-64 4-90 34h555Z"/><g fill="var(--wood)"><path d="M0 238q88-6 161 38l107 6 79 24 76 5-5 4H0Zm1200-2-36-8-66 18-120 20-76 36-118 11 48 5h368Z"/><use href="#grove" transform="translate(59 208) scale(1.1)"/><use href="#grove" transform="translate(124 243) scale(.73)"/><use href="#grove" transform="translate(167 251) scale(.67)"/><use href="#grove" transform="translate(1096 216) scale(.77)"/><use href="#grove" transform="translate(1145 183) scale(1.2)"/><use href="#grove" transform="translate(1018 235) scale(.52)"/></g></g><g id="banks" fill="var(--ground)"><path d="M0 269q78-4 119 37l97 20 30 16q-60 22-126 28T0 404Z"/><use href="#grove" transform="translate(4 176) scale(2.32)"/><use href="#grove" transform="translate(68 234) scale(1.67)"/><use href="#grove" transform="translate(125 258) scale(1.5)"/><use href="#grove" transform="translate(175 294) scale(0.98)"/><path d="M1200 263l-72 47-92 13-44 20q70 26 118 30t90 26Z"/><use href="#grove" transform="translate(1025 283) scale(1.05)"/><use href="#grove" transform="translate(1083 232) scale(1.91)"/><use href="#grove" transform="translate(1184 147) scale(-3 3)"/></g></defs></svg>
+<div class="view" data-view="home">
+<section id="story"><div id="sticky" data-step="0">
+  <div id="sky"><canvas role="img" aria-label="A cloud of 30,000 coloured dots, one for each word, placed where an AI model keeps it."></canvas></div>
+  <div class="title"><h1>Every AI has its own map of meaning</h1><p>30,000 words, as 28 open AI models hold them.</p></div>
+  <button id="cue" type="button">See how it works<svg aria-hidden="true" viewBox="0 0 14 20"><path d="M7 1v17M1 12l6 6 6-6"/></svg></button>
+  <p class="cap">The map inside <b id="cap-model">an AI model</b></p>
+  <div id="panel">
+    <div id="grip" role="separator" tabindex="0" aria-label="Resize the page over the cloud" aria-valuemin="20" aria-valuemax="90" aria-valuenow="50" aria-orientation="vertical"></div>
+    <div class="leaves">
+      <article class="leaf"><h2>Every dot is a word</h2>
+        <p>There are 30,000 of them, placed where Qwen2.5 72B keeps them. The colour shows what kind of word each one is.</p>
+        <ul id="kinds"></ul><p class="aside">Drag the cloud to turn it.</p></article>
+      <article class="leaf"><h2>Neighbours share a meaning</h2>
+        <p>This is <b>sicily</b>, with lines to the ten words the model keeps closest. First comes <b>sicilian</b>, then <b>italy</b>, <b>tuscany</b> and <b>palermo</b>.</p>
+        <p>Some of them look far away. Squeezing a model into three dimensions bends the distances, so the lines follow the model, not the picture.</p></article>
+      <article class="leaf"><h2>Another AI, another map</h2>
+        <p>The same 30,000 words, now as DeepSeek R1 Distill Llama 70B holds them. Every one of them has moved.</p>
+        <p>Its closest word to sicily is <b>sickly</b>. Then come sicilian, <b>filly</b>, <b>merrily</b> and <b>handily</b>, as if it were going by spelling.</p></article>
+      <article class="leaf" id="leaf-piles"><h2>So where do all 28 put <span class="w-now">sicily</span>?</h2>
+        <p>Each dot is one model, resting on the word it keeps closest. <span class="wide">The heavier the word, the more they agree.</span></p>
+        <div class="ask"><div class="search" data-search></div><div class="chips" data-chips></div></div>
+        <div id="stage"></div>
+        <p class="say" id="say" data-say aria-live="polite"></p></article>
     </div>
-    <div id="boot" aria-hidden="true"></div>
+  </div>
+  <div class="turn"><button id="back" type="button">Back</button><button id="next" type="button">Next</button><a class="onmaps" href="#maps">Open on the maps</a></div>
+</div></section>
 
-    <template id="site-nav">
-      <button type="button" id="about" popovertarget="about-map" aria-label="About the map"><span>About</span><b aria-hidden="true">i</b></button>
-      <div class="about" id="about-map" popover>
-          <p>Each dot is a word. Its colour comes from a WordNet category. Select a dot to see its ten nearest neighbours.</p>
-          <a class="intro" href="<!--INTRO_URL-->" target="_blank" rel="noopener noreferrer" aria-label="Watch The Geometry of Meaning on YouTube, 4 minutes, opens in a new tab">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 7.8 16.5 12 10 16.2Z" fill="currentColor"/></svg>
-            <span>The Geometry of Meaning<small>Watch on YouTube · 4 min</small></span>
-          </a>
-          <p>Use the arrows or swipe across the model name to switch models. The model map groups models with similar word representations. Open model settings to compare two models or step through layers. At layer 0, words ending in the same token can tie for first place.</p>
-          <p>Lists use cosine similarity in the model. The 3D map is an approximation. Compare and Journey use each model’s default layer, where neighbours most often share a WordNet category.</p>
-          <p>Word list: <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> by Robyn Speer, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Categories: <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">WordNet</a>.</p>
-          <p>Every model sees the same prompt, “The word is …”. A different sentence can change the results.</p>
-          <p>Built by <a href="https://github.com/nelsondsouza-dev" target="_blank" rel="noopener">Nelson Dsouza</a> · <a href="mailto:nelson@adaptiveweights.com">nelson@adaptiveweights.com</a> · <a href="https://github.com/nelsondsouza-dev/latent-space" target="_blank" rel="noopener">source</a></p>
-          <p>Hubs: <a href="/models/">All <!--MODEL_COUNT--> models</a> · <a href="/words/">Curated words</a> · <a href="/compare.html">Compare</a> · <a href="/research-notes/">Research notes</a></p>
-          <!--SUPPORT-->
-      </div>
-    </template>
-    <div class="top">
-      <label class="lookup">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-        <input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="Find a word" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search a word" aria-describedby="miss-note" />
-      </label>
-      <div class="miss-note" id="miss-note" role="status">No match<button id="sample">Try bank</button></div>
-      <div class="invitation"><strong>Each dot is a word</strong><span>Arrows show the model’s closest match</span></div>
+<section class="night dusk" id="bridge" tabindex="-1"><div class="wrap">
+  <div class="split rise"><h2>What an AI learns one way, it can’t say backwards</h2><p>A small model learned 256 invented facts of the form “A leads to B”. Watch it carry every one across. Then ask it to come back.</p></div>
+  <div data-slot="bridge"><div class="toy" id="toy-bridge">
+    <div class="stage-r"><svg class="far" viewBox="0 0 1200 460" preserveAspectRatio="none" aria-hidden="true"><use href="#coast"/></svg><canvas id="rc" role="img" aria-label="Coloured dots, one for each fact, leap from bank A to bank B across a lake at dusk"></canvas></div>
+    <div class="bridge-foot"><p class="score"><b id="rn">0</b><span id="rl">of 256 made it</span></p><div class="trio"><button class="btn line" data-run="f" type="button">Forwards</button><button class="btn line" data-run="b" type="button">Backwards</button><button class="btn line" data-run="e" type="button">Backwards, with equal practice</button></div><p class="out" id="ro" role="status"></p></div>
+  </div></div>
+  <p class="on last"><a href="#note-4">Read the experiment</a></p>
+</div></section>
+
+<section class="night film" id="watch" tabindex="-1">
+  <div class="wrap split rise"><h2>Where did Queen go?</h2>
+    <p>Ask a language model for the word closest to <b>king</b> and you might expect <b>queen</b>. Look one layer deeper inside the same model and she is gone. This four-minute film, by Nelson and Aurora D’Souza, goes looking for her.</p></div>
+  <div class="screen" id="film"><img id="poster" src="/film/poster.webp" width="1280" height="720" alt=""><button class="playbtn" id="roll" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Play the film<small>4 min</small></button></div>
+  <p class="wrap also"><a href="https://youtu.be/PQtjtt-FNEM">Watch it on YouTube</a></p>
+</section>
+
+<section id="check" tabindex="-1"><div class="wrap bub">
+  <div class="rise ask-cat">
+    <h2>How far is cat from cats?</h2>
+    <p>Ask Qwen2.5 72B and <b>cats</b> is the closest word of all. On its map, something odd happens. Grow a bubble from <b>cat</b> until it touches <b>cats</b>, and count the words it swallows.</p></div>
+  <div class="tally"><p class="count"><b id="cnt">0</b><span>words closer than cats</span></p>
+    <button class="btn" id="grow" type="button">Grow the bubble</button>
+    <p class="after" id="after" role="status"></p>
+    <p id="proud" hidden><a class="inline-star" href="https://github.com/nelsondsouza-dev/latent-space"><svg aria-hidden="true"><use href="#i-star"/></svg>Star research you can check yourself</a></p>
+  </div>
+  <div class="bubstage" id="bs" role="img" aria-label="Map of 30,000 words in Qwen2.5 72B with cat and cats marked far apart."><canvas id="bc"></canvas><span class="pin" id="pc">cat</span><span class="pin" id="ps">cats</span></div>
+</div></section>
+
+<section class="white"><div class="wrap">
+  <div class="split rise"><h2>Why do different AIs make the same mistake?</h2><p>Two experiments you can run here. The misses are published next to the hits.</p></div>
+  <div class="spread">
+    <article class="rise"><h3>530 identical mistakes</h3><p>Two models read made-up race reports and both named the same wrong winner. Each dot is one mistake they share. Four linked questions try to fix them.</p>
+      <div data-slot="dots"><div class="toy" id="toy-dots"><canvas id="dc" role="img" aria-label="530 dots, one for each shared mistake"></canvas><button class="btn" id="fix" type="button">Ask the four questions</button><div class="bins" id="bins"></div><p class="out" id="fixo" role="status">Who won? Who lost? Then both again, with every result reversed.</p></div></div>
+      <a href="#note-1">Read the experiment</a></article>
+    <article class="rise"><h3>The answer was right there</h3>
+      <div data-slot="report"><div class="toy" id="toy-report"><p>Two small models read this match report. Who set up the goal in minute 58?</p>
+        <div class="report"><p><b>58′</b> Michail Antonio scored. Assisted by Mark Noble.</p><p id="g85"><b>85′</b> Cheikhou Kouyaté scored. Assisted by Enner Valencia.</p></div>
+        <div class="duo" id="duo"></div><button class="btn" id="cover" type="button" aria-pressed="false">Cover the other goal</button><p class="out" id="covero" role="status"></p></div></div>
+      <a href="#note-3">Read the experiment</a></article>
+  </div>
+  <p class="on"><a class="btn line" href="#research">All five experiments</a></p>
+</div></section>
+
+<section class="night" id="finale"><div id="ending"><canvas role="img" aria-label="The 30,000 words gather into the shape of a star"></canvas></div>
+  <div class="wrap endtext rise"><h2>All of it is open</h2>
+    <p>I’m Nelson Dsouza. I built Adaptive Weights and open-sourced it: the code, the word data from all 28 models and every experiment. If it was worth your time, a star helps the next person find it.</p>
+    <div class="row"><a class="btn gold" href="https://github.com/nelsondsouza-dev/latent-space"><svg aria-hidden="true"><use href="#i-star"/></svg>Star on GitHub</a><a class="btn ghost" href="#open">Join in</a></div>
+    <p class="small">Opens GitHub, where Star is one more tap. The project is new, so you’d be among the first.</p>
+    <p class="support">You can also <a href="https://ko-fi.com/nelsondsouza">support the work on Ko-fi</a>.</p></div>
+</section>
+</div>
+
+<div class="view" data-view="maps" hidden>
+  <section class="night head"><div class="wrap">
+    <h2 class="page-title">Two maps, one word: <span class="w-now">sicily</span></h2>
+    <p class="lead">Pick two models and see what each keeps next to your word. Drag either map to turn it.</p>
+    <div class="ask"><div class="search" data-search></div><div class="chips" data-chips></div></div>
+    <div class="maps" data-maps></div>
+    <p class="share" data-shared aria-live="polite"></p>
+    <div class="lists" data-lists></div>
+    <p class="small">Lists come from the model itself, measured before the map is drawn, so trust them over the picture. Heavier words are in more models’ top ten.</p>
+    <p class="small">Want one map at full size, layer by layer? <a href="/explore.html">Open the word explorer</a>, or <a href="/compare.html">compare every model on one word</a>.</p>
+  </div></section>
+  <section><div class="wrap">
+    <div class="split"><h2>What all 28 models put first</h2><p>The heavier the word, the more models agree. Choose one to see which.</p></div>
+    <div class="wall" data-wall></div>
+    <p class="who" data-who data-say></p>
+    <div class="propose"><p><b>Found an odd pair?</b> Send it in. Accepted findings are published with a link anyone can replay.</p><a class="btn" href="https://github.com/nelsondsouza-dev/latent-space/blob/main/RESEARCH.md#contribute">Propose a finding</a></div>
+  </div></section>
+</div>
+
+<div class="view" data-view="play" hidden>
+  <section id="lake">
+    <div class="vista" aria-hidden="true"><svg class="stars"></svg><div class="air"><div class="glowing"></div><div class="sundisc"></div></div><canvas id="water"></canvas><svg class="land" viewBox="0 0 1200 308" preserveAspectRatio="none"><use href="#coast-far"/></svg><svg class="land mirror" viewBox="0 0 1200 308" preserveAspectRatio="none"><use href="#coast-far"/></svg><svg class="land near-land" viewBox="0 0 1200 308" preserveAspectRatio="none"><use href="#banks"/></svg></div>
+    <div id="course">
+      <div id="j-top"><h2 class="page-title" id="j-ask">Hop from one word to another</h2>
+      <p id="j-lead">Loading the word lists…</p></div>
+      <svg id="rays" aria-hidden="true"></svg>
+      <ol id="j-way" aria-label="The crossing so far"></ol>
+      <div id="j-moves" role="group" aria-label="Words you can hop to"></div>
     </div>
+    <div class="helm"><p id="j-left" role="status"></p><div class="row"><button class="btn ghost" id="j-undo" type="button" disabled>Back a hop</button><button class="btn ghost" id="j-hint" type="button" disabled>Show a hint</button><button class="btn ghost" id="j-next" type="button" disabled>Another pair</button></div></div>
+  </section>
+  <p class="onward">Want harder crossings? <a href="/journey.html">Play the full Journey</a>, with levels, a model wheel and postcards to share.</p>
+  <section class="night" id="moons"><svg class="stars" aria-hidden="true"></svg>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="moonlit" cx=".6" cy=".38" r=".75"><stop stop-color="#fffaf0"/><stop offset=".6" stop-color="#f1e3c4"/><stop offset="1" stop-color="#cdb48e"/></radialGradient><radialGradient id="moonglow"><stop offset=".76" stop-color="#ffe2a6" stop-opacity=".42"/><stop offset="1" stop-color="#ffe2a6" stop-opacity="0"/></radialGradient></defs></svg>
+    <div class="wrap"><h2 id="d-q">What goes with java?</h2>
+    <p class="lead">Each moon is a word. The more of the 28 models put it closest, the fuller the moon.</p>
+    <div class="moons" id="d-opts"></div>
+    <p class="verdict" id="d-out" role="status"></p>
+    <button class="btn ghost" id="d-next" type="button">Another word</button></div>
+  </section>
+</div>
 
-    <section id="trace" hidden aria-label="Trace a sentence">
-      <div class="trace-input">
-        <label>
-          <textarea rows="1" id="sentence" aria-label="Trace up to ten words" placeholder="Type up to 10 words" autocorrect="off" maxlength="140" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="trace-note"></textarea>
-        </label>
-        <button id="end-trace" aria-label="Close sentence trace">×</button>
-      </div>
-      <div class="trace-status">
-        <p id="trace-note">Choose a sentence below or type your own.</p>
-        <p id="matches" role="status"></p>
-        <button id="read-trace" aria-haspopup="dialog" aria-controls="trace-guide">How it works</button>
-      </div>
-      <div id="examples" role="group" aria-label="Try a sentence from the word library">
-        <button id="trace-example">Rain falls over city lights</button>
-        <button>Money flows between banks</button>
-        <button>Birds rest along river banks</button>
-      </div>
-    </section>
-    <dialog id="trace-guide" aria-label="How to read a sentence trace">
-      <form method="dialog" action="/">
-        <div class="trace-legend" aria-hidden="true">
-          <span>1 · Rain</span><i></i><span>2 · falls</span><i></i><span>3 · over</span>
-        </div>
-        <button aria-label="Close guide" autofocus>×</button>
-      </form>
-      <article tabindex="0" aria-label="Trace guide"><!--TRACE_GUIDE--></article>
-    </dialog>
+<div class="view" data-view="research" hidden>
+  <section class="head"><div class="wrap">
+    <h2 class="page-title">What worked, and what didn’t</h2>
+    <p class="lead">I’m Nelson Dsouza. I built Adaptive Weights and open-sourced it. I want to know how language models store facts, and why different models make the same mistake. AI agents help me run and audit the tests; I set the direction and sign off every result.</p>
+    <div class="notes" data-notes></div>
+  </div></section>
+  <section class="white"><div class="wrap">
+    <h2>How a result gets published here</h2>
+    <dl class="rows"><div><dt>The pass mark comes first</dt><dd>Where a test has one, it is fixed before any answers come in. Ideas that came later are labelled as later.</dd></div><div><dt>Harm counts too</dt><dd>The notes report the right answers a fix broke, as well as the wrong ones it repaired.</dd></div><div><dt>Limits are part of the result</dt><dd>Small models and made-up facts are labelled as exactly that.</dd></div></dl>
+  </div></section>
+</div>
+<div class="view" data-view="note" hidden></div>
 
-    <div class="models">
-      <div id="rail" role="group" aria-label="Switch model"></div>
-      <button type="button" id="tune" popovertarget="tuning" aria-label="Model settings" title="Model settings">
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
-        </svg>
-      </button>
-    </div>
-    <div popover id="tuning" aria-label="Model settings">
-      <strong id="model-label"></strong>
-      <div id="depth" hidden>
-        <output for="layer"></output>
-        <input id="layer" type="range" min="0" aria-label="Sampled model layer" />
-        <button type="button" title="Return to the layer used in Compare and Journey"></button>
-      </div>
-      <label class="compare-picker">Compare on the map<select id="partner" aria-label="Compare with another model" disabled></select></label>
-      <label class="model-audio"><input type="checkbox" id="model-sound" checked />Model sounds</label>
-    </div>
-    <section id="landmarks" aria-label="Explore a word and its closest neighbour" hidden><!--LANDMARKS--></section>
-    <section id="word" aria-label="Nearest words"></section>
+<div class="view" data-view="open" hidden>
+  <section id="drift"><div class="drift-scene">
+    <div class="drift-copy"><h2 class="page-title">Same word, different place</h2>
+      <p class="lead">Lay two models over each other and watch a word move. The maps, the word lists and the code behind this are all open.</p>
+      <a class="btn gold" href="https://github.com/nelsondsouza-dev/latent-space"><svg aria-hidden="true"><use href="#i-star"/></svg>Star on GitHub</a>
+      <ul id="d-pick" aria-label="Pick a word"></ul><p id="d-say" role="status"></p></div>
+    <div class="drift-view"><canvas aria-hidden="true"></canvas><svg id="d-wires" aria-hidden="true"></svg><span id="d-word" aria-hidden="true"></span><p class="d-cap"></p><p class="d-cap"></p><input id="d-bar" type="range" min="0" max="1000" value="0"></div>
+  </div><p id="d-count"></p></section>
+  <section class="white"><div class="wrap">
+    <h2>What’s inside</h2>
+    <dl class="rows"><div><dt><a href="/explore.html">The word explorer</a></dt><dd>All 30,000 words, placed for each model, one layer at a time.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space#data-and-licences">The word data</a></dt><dd>The ten words closest to each one, in every model.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space/blob/main/pipeline/lineup.tsv">The 28 models</a></dt><dd>Every one listed, with its source.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space/tree/main/web/research-notes">The research notes</a></dt><dd>What worked, what didn’t, and how to repeat it.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space/tree/main/pipeline">The code</a></dt><dd>Everything you need to rebuild the maps.</dd></div></dl>
+  </div></section>
+  <section class="night"><div class="wrap">
+    <div class="split"><h2>Run it on your laptop</h2><p>No graphics card and no account. This uses stand-in data so you can start straight away; the real word data is free to download from this site. The code is Apache 2.0 and the word data is CC BY-SA 4.0.</p></div>
+    <pre class="code" tabindex="0"><code>git clone https://github.com/nelsondsouza-dev/latent-space
+cd latent-space/web
+bun install --frozen-lockfile --ignore-scripts
+bun run fake-data
+cp -n public/data/fake/models.json public/data/
+cp -n public/data/fake/words.json public/data/
+bun run dev</code></pre>
+    <button class="btn gold" id="copy" type="button">Copy the commands</button>
+  </div></section>
+  <section class="white"><div class="wrap">
+    <h2>Three ways to help</h2>
+    <dl class="rows"><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space/blob/main/RESEARCH.md#contribute">Send in a finding</a></dt><dd>Spot two words that shouldn’t be neighbours. If it holds up when replayed, it goes on the site.</dd></div><div><dt><a href="#research">Repeat an experiment</a></dt><dd>Pick one of the five notes and try to break it. A failed repeat is as useful as a clean one.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space/blob/main/CONTRIBUTING.md">Fix or build something</a></dt><dd>Report a bug, or take an idea from the roadmap such as a daily word where two models disagree.</dd></div></dl>
+    <div data-support></div>
+  </div></section>
+</div>
 
-    <footer class="bottom">
-      <a class="duet" href="./compare.html#duet=0">
-        <svg aria-hidden="true" width="36" height="28" viewBox="0 0 36 28">
-          <ellipse cx="18" cy="14" rx="17" ry="7" transform="rotate(-22 18 14)" stroke="var(--ice)" fill="none"/>
-          <circle cx="9" cy="18" r="7" fill="var(--ice)"/>
-          <circle cx="25" cy="10" r="9" fill="var(--hot)"/>
-          <path d="M25 3Q25 10 32 10Q25 10 25 17Q25 10 18 10Q25 10 25 3" fill="var(--paper)"/>
-        </svg>
-        <strong>Play Word Duet</strong><span>Five words with a friend</span>
-      </a>
-      <div class="info">
-        <button id="start-trace" hidden aria-controls="trace">
-          <svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true" fill="currentColor">
-            <path d="M3 14 11 4 21 12" stroke="currentColor" fill="none"/>
-            <circle cx="3" cy="14" r="2.5"/><circle cx="11" cy="4" r="2.5"/><circle cx="21" cy="12" r="2.5"/>
-          </svg>
-          Trace a sentence
-        </button>
-        <section id="cmp" aria-label="Comparison"></section>
-      </div>
-      <a class="intro" id="watch-intro" href="<!--INTRO_URL-->" target="_blank" rel="noopener noreferrer" aria-label="Watch intro on YouTube, 4 minutes, opens in a new tab">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 7.8 16.5 12 10 16.2Z" fill="currentColor"/></svg>
-        Watch intro
-      </a>
-      <button type="button" id="show-models" aria-controls="map">Model map</button>
-      <nav id="map" aria-label="Models"></nav>
-    </footer>
-    <main class="seo">
-      <h1>Latent space: how open-weight language models represent words</h1>
-      <p>Adaptive Weights presents Latent Space word embeddings: an interactive 3D map of the same 30,000 English words as seen by <!--MODEL_COUNT--> open-weight language models. Each point is a word, placed by one model's internal representation of it. Pick another model and every word glides to its place there; compare two models to see which words moved most and how many of a word's 10 nearest words they share. Search for a word to fly to it. It needs a browser with WebGL2.</p>
-      <h2>Models covered</h2>
-      <ul><!--MODEL_LIST--></ul>
-      <h2>How it works</h2>
-      <p>Every model reads each word in the sentence "The word is &hellip;", and the hidden state at the word's last token is taken at the layer where nearby words share a WordNet category most often. The words are laid out in 3D with AlignedUMAP, fitted jointly across models so a word keeps its place from one model to the next. The model map places models by linear CKA similarity of those representations. Only public open-weight models are used, and the pipeline is open source.</p>
-      <p>Explore hubs: <a href="/models/">All <!--MODEL_COUNT--> models</a> · <a href="/words/">Curated words</a> · <a href="/compare.html">Compare models</a> · <a href="/journey.html">Semantic Journey</a> · <a href="/learnings.html">Learnings</a> · <a href="/research-notes/">Research notes</a></p>
-    </main>
-    <p id="fail" role="alert" hidden
-      data-lost="The map lost its graphics connection. Reload the page to try again."
-      data-load="The data could not be loaded. Check your connection and reload.">This needs WebGL2, which this browser does not offer.</p>
-
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<div hidden id="dock"><div class="toy" id="toy-records"><p>Each record is a song where a model gave the same artist with the title and without it.</p><div class="records" id="rec" role="img" aria-label="257 records, one for each song"></div><button class="btn" id="untitle" type="button">Hide every song title</button><p class="out" id="untitleo" role="status"></p></div></div>
+</main>
+<footer><div class="wrap"><p class="mark" data-mark role="img" aria-label="adaptiveweights"></p>
+<div class="foot-row"><p class="links"><a href="https://youtu.be/PQtjtt-FNEM">Watch the film</a><a href="/explore.html">Word explorer</a><a href="/compare.html">Compare</a><a href="/journey.html">Journey</a><a href="/learnings.html">Learnings</a><a href="/research-notes/">Research notes</a><a href="/models/">Models</a><a href="/words/">Words</a><a href="https://github.com/nelsondsouza-dev/latent-space">Source code</a><a href="https://ko-fi.com/nelsondsouza">Support on Ko-fi</a><a href="mailto:nelson@adaptiveweights.com">nelson@adaptiveweights.com</a></p>
+<p>Built and open-sourced by Nelson Dsouza. Word data CC BY-SA 4.0: Latent Space, adaptiveweights.com, with wordfreq and WordNet. This site uses Google Analytics to count visits and feature use. It sets cookies, except in the EU, EEA, UK and Switzerland.</p></div></div></footer>
+<script type="module" src="/src/landing/main.ts"></script>
+</body>
 </html>

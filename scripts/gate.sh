@@ -254,6 +254,7 @@ lane_web_static() {
   (cd "$EXPORT/web" && bun run typecheck && bun run lint && bun test) || fail 6 "tsc, biome or bun test"
   if [ "$has_real_data" -eq 1 ]; then
     (cd "$EXPORT/web" && bun scripts/check-journeys.ts) || fail 7 "web/scripts/check-journeys.ts"
+    (cd "$EXPORT/web" && bun scripts/check-home.ts) || fail 7 "web/scripts/check-home.ts"
     (cd "$EXPORT/web" && bun scripts/check-ladder.ts) || fail 7 "web/scripts/check-ladder.ts"
   else
     echo "Fixture build only. Real-data validation is required before release."
@@ -270,20 +271,21 @@ lane_web_build_ui() {
   # typecheck runs in web-static, so skip duplicate tsc --noEmit here.
   (cd "$EXPORT/web" && bun scripts/build-research.ts && bunx vite build >/dev/null && bun scripts/build-seo.ts >/dev/null) || fail 7 "web build"
   local DIST="$EXPORT/web/dist" f name bytes
-  for f in index.html journey.html compare.html learnings.html research/index.json _headers llms.txt models/index.html words/index.html sitemap.xml; do
+  for f in index.html explore.html moved.js journey.html compare.html learnings.html research/index.json _headers llms.txt models/index.html words/index.html sitemap.xml; do
     [ -f "$DIST/$f" ] || fail 7 "dist/$f is missing from the build"
   done
-  # One budget per entry (scripts/bundle-budget.txt): journey = journey-*.js, research = research-*.js, index includes shared chunks.
-  local -A budget=() gz=([index]=0 [journey]=0 [research]=0)
+  # One budget per entry (scripts/bundle-budget.txt): home = index-*.js and the word pairs it loads later, journey = journey-*.js,
+  # research = shared-research-*.js (Compare and Learnings), explore includes the other shared chunks.
+  local -A budget=() gz=([explore]=0 [home]=0 [journey]=0 [research]=0)
   while IFS=$'\t' read -r name bytes; do
-    case "$name" in index | journey | research) [[ "$bytes" =~ ^[0-9]+$ ]] && budget[$name]=$bytes ;; esac
+    case "$name" in explore | home | journey | research) [[ "$bytes" =~ ^[0-9]+$ ]] && budget[$name]=$bytes ;; esac
   done <"$EXPORT/scripts/bundle-budget.txt"
-  for name in index journey research; do [ -n "${budget[$name]:-}" ] || fail 7 "scripts/bundle-budget.txt has no '$name<TAB>bytes' line"; done
+  for name in explore home journey research; do [ -n "${budget[$name]:-}" ] || fail 7 "scripts/bundle-budget.txt has no '$name<TAB>bytes' line"; done
   for f in "$DIST"/assets/*.js; do
-    case "${f##*/}" in journey-*) name=journey ;; research-*) name=research ;; *) name=index ;; esac
+    case "${f##*/}" in index-* | shared-_drift-*) name=home ;; journey-*) name=journey ;; shared-research-*) name=research ;; *) name=explore ;; esac
     gz[$name]=$((${gz[$name]} + $(gzip -9c "$f" | wc -c)))
   done
-  for name in index journey research; do
+  for name in explore home journey research; do
     echo "JS gzip $name: ${gz[$name]} bytes (budget ${budget[$name]})"
     [ "${gz[$name]}" -gt 0 ] || fail 7 "missing JS bundle $name"
     [ "${gz[$name]}" -le "${budget[$name]}" ] || fail 7 "JS bundle '$name' is ${gz[$name]} bytes gzip, over its budget ${budget[$name]} (scripts/bundle-budget.txt)"

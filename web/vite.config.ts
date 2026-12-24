@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { marked } from 'marked';
 import { defineConfig, type Plugin } from 'vite';
+import { drift } from './scripts/drift';
 import { duetCards } from './scripts/duet';
 import { fieldStudies } from './scripts/field-studies';
 import { notePages, researchNotes } from './scripts/research-notes';
@@ -15,9 +16,13 @@ const INTRO_URL = 'https://youtu.be/PQtjtt-FNEM';
 // The init file loads the Google tag itself, and only on the production site. The dev server leaves it out.
 const GA_TAG = '<script src="/ga.js"></script>';
 
+// First on the home page, so an old link to the word explorer moves on before anything is drawn.
+const MOVED_TAG = '<script src="/moved.js"></script>';
+const RESEARCH_INDEX = new URL('./public/research/index.json', import.meta.url);
+
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// Fills the placeholders in index.html from public/data/models.json, so the text a crawler reads and
+// Fills the placeholders in the pages from public/data/models.json, so the text a crawler reads and
 // the models the app offers come from the same file, and preloads the data the app fetches first.
 function pageFromData(dataDir: string): Plugin {
   return {
@@ -34,8 +39,11 @@ function pageFromData(dataDir: string): Plugin {
         .replaceAll('<!--CURRENT_TAB-->', page ?? 'Menu')
         .replace(`data-tab="${page}"`, 'aria-current="page"')
         .replace('aria-current="page">', 'aria-current="page"><i class="lens" aria-hidden="true"></i>');
+      const research = existsSync(RESEARCH_INDEX) ? JSON.parse(readFileSync(RESEARCH_INDEX, 'utf8')).version : '';
       return (
         html
+          .replace('<!--MOVED-->', MOVED_TAG)
+          .replace('%RESEARCH_VERSION%', research)
           .replace(
             '</head>',
             () => `<script>${readFileSync(new URL('./theme-init.js', import.meta.url), 'utf8').trim()}</script>${ctx.server ? '' : GA_TAG}</head>`,
@@ -88,8 +96,10 @@ export default defineConfig(({ mode }) => ({
     target: 'es2022',
     modulePreload: { polyfill: false },
     rolldownOptions: {
-      input: ['index.html', 'journey.html', 'compare.html', 'learnings.html', ...notePages],
+      input: ['index.html', 'explore.html', 'journey.html', 'compare.html', 'learnings.html', ...notePages],
+      // Code two pages share is named apart from the pages, so each page's size budget counts only its own.
+      output: { chunkFileNames: 'assets/shared-[name]-[hash].js' },
     },
   },
-  plugins: [researchNotes(), pageFromData(`${import.meta.dirname}/public/data`)],
+  plugins: [researchNotes(), drift(`${import.meta.dirname}/public/data`), pageFromData(`${import.meta.dirname}/public/data`)],
 }));

@@ -6,18 +6,18 @@ import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
 import { startDistServer } from './agony-fuzz.mjs';
 
-function readIndexBudget(rootDir) {
+function readExploreBudget(rootDir) {
   const txt = readFileSync(path.join(rootDir, 'scripts/bundle-budget.txt'), 'utf8');
   for (const line of txt.split('\n')) {
-    const m = /^index\t(\d+)$/.exec(line.trim());
+    const m = /^explore\t(\d+)$/.exec(line.trim());
     if (m) return Number(m[1]);
   }
-  throw new Error('scripts/bundle-budget.txt missing index budget');
+  throw new Error('scripts/bundle-budget.txt missing explore budget');
 }
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BUDGETS = {
-  indexJsGzipBytes: readIndexBudget(path.resolve(HERE, '../..')),
+  exploreJsGzipBytes: readExploreBudget(path.resolve(HERE, '../..')),
   firstFrameMs: 3000,
   firstPickMs: 3600,
   orbitP95Ms: 25,
@@ -34,24 +34,25 @@ function p95(values) {
   return sorted[Math.max(0, idx)];
 }
 
-function measureIndexBundleGzip(distDir) {
+function measureExploreBundleGzip(distDir) {
   const assetsDir = path.join(distDir, 'assets');
   const files = readdirSync(assetsDir).filter((f) => f.endsWith('.js'));
-  const indexFiles = files.filter((f) => !f.startsWith('journey-') && !f.startsWith('research-'));
+  // the same files scripts/gate.sh counts for the explorer: its entry and every chunk no other page owns
+  const exploreFiles = files.filter((f) => !/^(index|shared-_drift|journey|shared-research)-/.test(f));
   let entryBytes = 0;
   let totalBytes = 0;
-  for (const file of indexFiles) {
+  for (const file of exploreFiles) {
     const gz = gzipSync(readFileSync(path.join(assetsDir, file)), { level: 9 }).length;
     totalBytes += gz;
-    if (file.startsWith('index-')) entryBytes += gz;
+    if (file.startsWith('explore-')) entryBytes += gz;
   }
   return { entryBytes, totalBytes };
 }
 
 function assertCeilings(metrics) {
   const failures = [];
-  if (metrics.indexJsGzipBytes > BUDGETS.indexJsGzipBytes) {
-    failures.push(`index JS gzip ${metrics.indexJsGzipBytes} B > ${BUDGETS.indexJsGzipBytes} B`);
+  if (metrics.exploreJsGzipBytes > BUDGETS.exploreJsGzipBytes) {
+    failures.push(`explore JS gzip ${metrics.exploreJsGzipBytes} B > ${BUDGETS.exploreJsGzipBytes} B`);
   }
   if (metrics.firstFrameMs > BUDGETS.firstFrameMs) {
     failures.push(`Slow 4G firstFrameMs ${metrics.firstFrameMs.toFixed(1)} ms > ${BUDGETS.firstFrameMs} ms`);
@@ -71,13 +72,13 @@ function assertCeilings(metrics) {
 // so a broken gate cannot silently pass.
 function verifyDetectors() {
   const passing = {
-    indexJsGzipBytes: 20_000,
+    exploreJsGzipBytes: 20_000,
     firstFrameMs: 1200,
     firstPickMs: 1800,
     orbitP95Ms: 16,
   };
   assertCeilings(passing);
-  assert.throws(() => assertCeilings({ ...passing, indexJsGzipBytes: 35_000 }), /index JS gzip/);
+  assert.throws(() => assertCeilings({ ...passing, exploreJsGzipBytes: 35_000 }), /explore JS gzip/);
   assert.throws(() => assertCeilings({ ...passing, firstFrameMs: 4500 }), /firstFrameMs/);
   assert.throws(() => assertCeilings({ ...passing, firstPickMs: 4500 }), /firstPickMs/);
   assert.throws(() => assertCeilings({ ...passing, orbitP95Ms: 40 }), /orbitP95Ms/);
@@ -139,7 +140,7 @@ async function measureMobileThrottled(browser, baseURL) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 
   const t0 = performance.now();
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/explore.html', { waitUntil: 'domcontentloaded' });
   await waitForPaintedMap(page);
   const firstFrameMs = performance.now() - t0;
 
@@ -166,7 +167,7 @@ async function measureDesktopOrbitP95(browser, baseURL) {
   page.on('pageerror', (err) => pageErrors.push(err.message));
   await trackOriginOnly(context, baseURL, externalRequests);
 
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/explore.html', { waitUntil: 'domcontentloaded' });
   await waitForPaintedMap(page);
 
   await page.evaluate(() => {
@@ -207,7 +208,7 @@ async function main() {
   console.log('Negative controls passed: ceiling gate catches planted regressions across all 4 metrics');
 
   const distDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
-  const bundle = measureIndexBundleGzip(distDir);
+  const bundle = measureExploreBundleGzip(distDir);
   const server = await startDistServer(distDir);
   const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 
@@ -228,14 +229,14 @@ async function main() {
     }
 
     const summary = {
-      indexJsGzipBytes: bundle.totalBytes,
+      exploreJsGzipBytes: bundle.totalBytes,
       firstFrameMs: median(firstFrames),
       firstPickMs: median(firstPicks),
       orbitP95Ms: median(orbitP95s),
     };
 
     console.log(
-      `Medians: indexEntryGzip=${bundle.entryBytes}B, indexTotalGzip=${summary.indexJsGzipBytes}B (<= ${BUDGETS.indexJsGzipBytes}B), firstFrame=${summary.firstFrameMs.toFixed(1)}ms (<= ${BUDGETS.firstFrameMs}ms), firstPick=${summary.firstPickMs.toFixed(1)}ms (<= ${BUDGETS.firstPickMs}ms), orbitP95=${summary.orbitP95Ms.toFixed(2)}ms (<= ${BUDGETS.orbitP95Ms}ms)`,
+      `Medians: exploreEntryGzip=${bundle.entryBytes}B, exploreTotalGzip=${summary.exploreJsGzipBytes}B (<= ${BUDGETS.exploreJsGzipBytes}B), firstFrame=${summary.firstFrameMs.toFixed(1)}ms (<= ${BUDGETS.firstFrameMs}ms), firstPick=${summary.firstPickMs.toFixed(1)}ms (<= ${BUDGETS.firstPickMs}ms), orbitP95=${summary.orbitP95Ms.toFixed(2)}ms (<= ${BUDGETS.orbitP95Ms}ms)`,
     );
 
     assertCeilings(summary);

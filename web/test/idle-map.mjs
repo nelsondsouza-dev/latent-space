@@ -24,7 +24,7 @@ try {
       };
     }
   });
-  await page.goto(new URL('/?webgl', process.argv[2]).href);
+  await page.goto(new URL('/explore.html?webgl', process.argv[2]).href);
   await page.waitForSelector('body.ready');
   async function check() {
     await page.waitForFunction(() => window.draws > 0);
