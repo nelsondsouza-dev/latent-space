@@ -43,12 +43,9 @@ export function checkNoteHead(note: Note) {
 export function headingIds(body: string) {
   const used = new Set([...body.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   return body.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, inner: string) => {
-    const base =
-      inner
-        .replace(/<[^>]*>|&#?\w+;/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '') || 'section';
+    // Tags and entities are matched whole, then left out, so only words outside them name the section.
+    const pieces = inner.toLowerCase().match(/<[^>]*>|&#?\w+;|[a-z0-9]+/g) ?? [];
+    const base = pieces.filter((piece) => /^[a-z0-9]/.test(piece)).join('-') || 'section';
     let id = base;
     for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
     used.add(id);
