@@ -52,11 +52,13 @@ export async function startDistServer(distDir) {
       const reqUrl = new URL(req.url ?? '/', 'http://127.0.0.1');
       let rel = decodeURIComponent(reqUrl.pathname);
       if (rel === '/') rel = '/index.html';
-      const resolved = path.resolve(root, `.${rel}`);
+      let resolved = path.resolve(root, `.${rel}`);
       if (!resolved.startsWith(root + path.sep) && resolved !== root) {
         res.writeHead(403).end('Forbidden');
         return;
       }
+      // Links name pages without .html, as the live site serves them.
+      if (!existsSync(resolved) && existsSync(`${resolved}.html`)) resolved += '.html';
       if (!existsSync(resolved) || statSync(resolved).isDirectory()) {
         res.writeHead(404).end('Not found');
         return;
@@ -339,7 +341,7 @@ async function runFuzz() {
       // Choose action weighted by current page and global transitions
       const r = rand();
       const pathname = new URL(page.url()).pathname;
-      const onMap = pathname === '/explore.html';
+      const onMap = pathname === '/explore' || pathname === '/explore.html';
       const onJourney = pathname.includes('journey');
       const onCompare = pathname.includes('compare');
       const onLearnings = pathname.includes('learnings');
@@ -573,7 +575,7 @@ async function runFuzz() {
       await page.waitForTimeout(30);
 
       const postPath = new URL(page.url()).pathname;
-      const isMapNow = postPath === '/explore.html';
+      const isMapNow = postPath === '/explore' || postPath === '/explore.html';
       const checkCanvas = isMapNow && contextLossesOnMap <= 1 && (await page.locator('body.ready').count()) > 0 && (await page.locator('#fail').isHidden());
       const violations = await collectInvariantViolations(page, state, { checkMapCanvas: checkCanvas });
       if (violations.length > 0) {

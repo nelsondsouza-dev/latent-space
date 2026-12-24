@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Compare · Latent Space · adaptiveweights.com</title>
+    <title>Compare the closest words in two language models</title>
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="adaptiveweights.com" />
-    <meta name="description" content="Compare the ten closest words across open-weight language models. Follow one neighbour and see how often it appears." />
-    <meta property="og:title" content="Compare · Latent Space · adaptiveweights.com" />
-    <meta property="og:description" content="Compare the ten closest words across open-weight language models. Follow one neighbour and see how often it appears." />
+    <meta name="description" content="See the ten closest words two language models give for the same word. Choose from <!--MODEL_COUNT--> open models and 30,000 English words." />
+    <meta property="og:title" content="Compare the closest words in two language models" />
+    <meta property="og:description" content="See the ten closest words two language models give for the same word. Choose from <!--MODEL_COUNT--> open models and 30,000 English words." />
     <meta property="og:url" content="https://adaptiveweights.com/compare" />
     <meta property="og:image" content="https://adaptiveweights.com/og.png" />
     <link rel="canonical" href="https://adaptiveweights.com/compare" />
@@ -21,9 +21,10 @@
       "@id": "https://adaptiveweights.com/compare#page",
       "name": "Compare",
       "url": "https://adaptiveweights.com/compare",
-      "description": "Compare the ten closest words across open-weight language models. Follow one neighbour and see how often it appears.",
+      "description": "See the ten closest words two language models give for the same word. Choose from <!--MODEL_COUNT--> open models and 30,000 English words.",
       "inLanguage": "en",
-      "isPartOf": { "@id": "https://adaptiveweights.com/#website" }
+      "isPartOf": { "@id": "https://adaptiveweights.com/#website" },
+      "author": { "@type": "Person", "@id": "https://adaptiveweights.com/#author", "name": "Nelson Dsouza" }
     }
     </script>
     <link rel="icon" href="/favicon.svg" />
@@ -65,11 +66,11 @@
       <a class="exit" href="#w=sicily">Back to Compare</a>
     </div>
     <main>
-      <div id="unavailable" role="alert">Opening Compare… Compare the 10 nearest words across <!--MODEL_COUNT--> open-weight language models and 30,000 English words. <a href="/models/">All models</a> · <a href="/words/">Curated words</a>.</div>
+      <div id="unavailable" role="alert"><h1 class="opening">Compare the closest words in two language models</h1>Opening Compare… <a href="/models/">All models</a> · <a href="/words/">Curated words</a></div>
+      <template id="heading"><h1>Closest to <button id="anchor" aria-expanded="false" aria-controls="search"></button></h1></template>
       <section id="question" hidden>
       <div class="pickers"></div>
       <div class="split">
-      <h1>Closest to <button id="anchor" aria-expanded="false" aria-controls="search"></button></h1>
       <button class="winner"></button>
       <button class="winner"></button>
       </div>
@@ -87,6 +88,11 @@
       <div class="actions"><button id="save" class="solid">Save to my notebook</button><button id="copy">Copy finding link</button></div>
       <div role="status"></div></div>
     </main>
+    <section class="about-tool" aria-labelledby="how">
+      <h2 id="how">How this works</h2>
+      <p>Compare takes any two of <!--MODEL_COUNT--> open-weight language models and puts their 10 closest words side by side. Each model reads every one of 30,000 English words in the sentence “The word is …”. Words are ranked by cosine similarity at the model’s default layer. Pick a word and two models, and lines join the words both lists share.</p>
+      <!--COMPARE_SICILY-->
+    </section>
     <dialog id="guess" aria-labelledby="predict">
       <form method="dialog" action="/">
         <p tabindex="-1" autofocus>Closest to</p>

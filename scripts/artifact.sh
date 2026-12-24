@@ -60,7 +60,7 @@ venv=$(poetry -C "$REPO/pipeline" env list --full-path 2>/dev/null | head -1 | s
 
 DIST="$EXPORT/web/dist"
 mkdir -p "$OUT/data"
-pages=(index.html explore.html journey.html)
+pages=(index.html 404.html explore.html journey.html)
 research_files=()
 if [ -f "$EXPORT/web/compare.html" ]; then
   pages+=(compare.html learnings.html)
@@ -116,14 +116,16 @@ PYNOTE
   done
 fi
 mkdir "$OUT/film" || refuse "cannot create film/"
-for f in "${pages[@]}" _headers ga.js moved.js film/poster.webp favicon.svg og.png robots.txt sitemap.xml llms.txt; do
+# The key that lets scripts/notify-search.sh announce changed pages. Its name is its content.
+index_key=$(cd "$EXPORT/web/public" && ls | grep -xE '[0-9a-f]{32}\.txt') || refuse "web/public has no search key file"
+for f in "${pages[@]}" _headers ga.js moved.js "$index_key" film/poster.webp favicon.svg og.png robots.txt sitemap.xml llms.txt; do
   [ -f "$DIST/$f" ] || refuse "build output lacks $f"
   cp "$DIST/$f" "$OUT/$f" || refuse "cannot copy $f"
 done
 seo_files=()
 [ -f "$DIST/models/index.html" ] || refuse "build output lacks models/index.html"
 [ -f "$DIST/words/index.html" ] || refuse "build output lacks words/index.html"
-for dir in models words compare og; do
+for dir in models words compare questions; do
   if [ -d "$DIST/$dir" ]; then
     while IFS= read -r -d '' f; do
       seo_files+=("$f")

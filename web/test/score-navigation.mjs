@@ -25,7 +25,7 @@ async function checkStandings() {
     await page.goto(`${root}leaderboard.html${query}`);
     await page.getByRole('status').filter({ hasText: expected }).waitFor();
     assert.equal(await page.locator('tbody tr').count(), scores.top.length);
-    assert.equal(await page.getAttribute('#back', 'href'), `./journey.html${query}`);
+    assert.equal(await page.getAttribute('#back', 'href'), `./journey${query}`);
     for (const [width, height] of [
       [320, 568],
       [390, 844],
@@ -100,8 +100,8 @@ try {
       await use(page.getByRole('link', { name, exact: true }));
       await page.locator('#games [aria-current]').filter({ hasText: name }).waitFor();
       assert.equal(await page.evaluate(() => history.length), length);
-      assert.equal(await page.getAttribute('#back', 'href'), `./journey.html${query}&score=6`);
-      assert.equal(await page.getAttribute('.site-bar .journey', 'href'), `./journey.html${query}&score=6`);
+      assert.equal(await page.getAttribute('#back', 'href'), `./journey${query}&score=6`);
+      assert.equal(await page.getAttribute('.site-bar .journey', 'href'), `./journey${query}&score=6`);
       assert.notEqual(await page.getAttribute('#play', 'href'), await page.getAttribute('#back', 'href'));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }

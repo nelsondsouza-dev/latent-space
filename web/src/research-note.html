@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Research Notes · {{NOTE_TITLE}}</title>
-    <meta name="description" content="{{NOTE_DESCRIPTION}}" />
+    <title>{{NOTE_SEO_TITLE}}</title>
+    <meta name="description" content="{{NOTE_SEO_DESCRIPTION}}" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="{{NOTE_URL}}" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="adaptiveweights.com" />
-    <meta property="og:title" content="{{NOTE_TITLE}}" />
-    <meta property="og:description" content="{{NOTE_DESCRIPTION}}" />
+    <meta property="og:title" content="{{NOTE_SEO_TITLE}}" />
+    <meta property="og:description" content="{{NOTE_SEO_DESCRIPTION}}" />
     <meta property="og:url" content="{{NOTE_URL}}" />
     <meta property="og:image" content="{{NOTE_IMAGE_URL}}" />
     <meta property="og:image:alt" content="{{NOTE_IMAGE_ALT}}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="{{NOTE_TITLE}}" />
-    <meta name="twitter:description" content="{{NOTE_DESCRIPTION}}" />
+    <meta name="twitter:title" content="{{NOTE_SEO_TITLE}}" />
+    <meta name="twitter:description" content="{{NOTE_SEO_DESCRIPTION}}" />
     <meta name="twitter:image" content="{{NOTE_IMAGE_URL}}" />
     <link rel="icon" href="/favicon.svg" />
     <link rel="stylesheet" href="/src/research-notes.css" />
@@ -28,22 +28,27 @@
     <main class="note-main">
       <article>
         <header class="notes-intro">
-          <a class="notes-back" href="/research-notes/">← All research notes</a>
+          <nav class="notes-crumbs" aria-label="Breadcrumb">
+            <ol><li><a href="/">Home</a></li><li><a href="/research-notes/">Research notes</a></li><li aria-current="page">Note {{NOTE_NUMBER}}</li></ol>
+          </nav>
           <p class="notes-label">{{NOTE_LABEL}}</p>
           <h1>{{NOTE_TITLE}}</h1>
           <p class="notes-lead">{{NOTE_LEAD}}</p>
-          <p class="notes-byline">Nelson Dsouza · <time datetime="{{NOTE_DATE}}">{{NOTE_DISPLAY_DATE}}</time> · Exploratory research · <a href="#glossary">Glossary</a></p>
+          <p class="notes-byline"><a href="#author">Nelson Dsouza</a> · <time datetime="{{NOTE_DATE}}">{{NOTE_DISPLAY_DATE}}</time> · Exploratory research · <a href="#glossary">Glossary</a></p>
         </header>
         <figure class="notes-feature">
           <img src="{{NOTE_IMAGE}}" width="1600" height="1000" alt="{{NOTE_IMAGE_ALT}}" />
           <figcaption>{{NOTE_IMAGE_CAPTION}}</figcaption>
         </figure>
 
-        <div class="notes-body">{{NOTE_BODY}}</div>
+        <div class="notes-body">{{NOTE_BODY}}{{NOTE_REFERENCES}}</div>
       </article>
+      <nav class="notes-more" aria-label="More to read">
+        {{NOTE_MORE}}
+      </nav>
     </main>
     <footer class="notes-footer">
-      <p>A personal research project by Nelson Dsouza.</p>
+      <p id="author">A personal research project by Nelson Dsouza · <a href="https://github.com/nelsondsouza-dev" rel="author">GitHub</a> · <a href="https://orcid.org/0009-0008-5328-2722">ORCID</a></p>
       <p>This site uses Google Analytics to count visits and feature use. It sets cookies, except in the EU, EEA, UK and Switzerland.</p>
     </footer>
   </body>

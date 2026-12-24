@@ -9,6 +9,11 @@ const notes = JSON.parse(readFileSync(join(WEB_DIR, 'research-notes/notes.json')
 
 const SITE = 'https://adaptiveweights.com';
 const SITE_ORIGIN = new URL(SITE).origin;
+const GENERATED = /^(models|words|compare|questions)\//;
+const DETAIL = /^(models|words|compare)\/[^/]+\/index\.html$/;
+const CKA_GLOSS = 'a 0 to 100% score for how alike two maps are';
+// The leaderboard is served beside the build, so it has no file here.
+const LEADERBOARD = /^(\.\/|\/)?leaderboard(\.html)?([?#]|$)/;
 
 const ENTITIES = {
   '&amp;': '&',
@@ -201,6 +206,37 @@ function attrValue(tag, name) {
   return m ? (m[1] ?? m[2] ?? '') : null;
 }
 
+function internalPath(href) {
+  if (href.startsWith(SITE_ORIGIN)) return href.slice(SITE_ORIGIN.length).split(/[?#]/)[0] || '/';
+  if (/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) return null;
+  return href.split(/[?#]/)[0];
+}
+
+function anchorHrefs(html) {
+  return [...html.matchAll(/<a\b([^>]*\bhref=[^>]*)>/gi)].map(([, tag]) => decodeEntities(attrValue(tag, 'href') ?? '')).filter(Boolean);
+}
+
+function textOf(fragment) {
+  return extractVisibleText(fragment).replace(/ ([,.;:)])/g, '$1');
+}
+
+// The first paragraph of a detail page has to make sense when it is quoted alone.
+function checkOpening(rel, html, visible) {
+  const opening = html.match(/<div class="answer">\s*<p>([\s\S]*?)<\/p>/);
+  assert.ok(opening, `${rel}: missing opening answer paragraph`);
+  const text = textOf(opening[1]);
+  const h1 = textOf(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? '');
+  const subjects = rel.startsWith('words/') ? [h1.match(/^"(.*)" across/)?.[1]] : h1.split(' vs ');
+  for (const subject of subjects) assert.ok(subject && text.includes(subject), `${rel}: opening paragraph does not name "${subject}"`);
+  assert.ok(text.includes('open-weight') && text.includes('English words'), `${rel}: opening paragraph does not say what was measured`);
+  assert.ok(!/^\s*<strong>[^<]*:<\/strong>/.test(opening[1]), `${rel}: opening paragraph starts with a label`);
+  if (visible.includes('CKA')) assert.ok(text.includes(CKA_GLOSS), `${rel}: CKA is not explained in the opening paragraph`);
+  const rest = textOf(html.replace(opening[0], ''));
+  for (const value of text.replace(CKA_GLOSS, '').match(/\d+\.\d%/g) ?? []) {
+    assert.ok(rest.includes(value), `${rel}: opening paragraph gives ${value}, which the rest of the page does not show`);
+  }
+}
+
 function canonicalMatchesFile(canonicalUrl, relHtml) {
   const u = new URL(canonicalUrl);
   assert.equal(u.origin, SITE_ORIGIN, `Canonical origin mismatch: ${canonicalUrl}`);
@@ -209,9 +245,25 @@ function canonicalMatchesFile(canonicalUrl, relHtml) {
   assert.equal(u.pathname, expectedPath, `Canonical ${canonicalUrl} does not match ${relHtml} (expected ${expectedPath})`);
 }
 
+/** The page shown for an address that does not exist. Search engines must not list it, and its links must lead somewhere. */
+function checkNotFoundPage(distDir) {
+  const html = readFileSync(join(distDir, '404.html'), 'utf8');
+  assert.ok(/<meta\b[^>]*\bname="robots"[^>]*\bcontent="noindex"/i.test(html), '404.html: must be noindex');
+  assert.ok(!/<link\b[^>]*\brel="canonical"/i.test(html), '404.html: must not have a canonical address');
+  assert.equal((html.match(/<h1\b/gi) ?? []).length, 1, '404.html: expected single <h1>');
+  const paths = anchorHrefs(html).map(internalPath).filter(Boolean);
+  assert.ok(paths.includes('/'), '404.html: no link to the home page');
+  for (const path of paths) {
+    // It is shown at any address, so a relative link would point somewhere different each time.
+    assert.ok(path.startsWith('/'), `404.html: link "${path}" is not absolute`);
+    if (!LEADERBOARD.test(path)) assert.ok(resolveDistPath(distDir, path, '404.html'), `404.html: broken internal link "${path}"`);
+  }
+}
+
 export function auditDist(distDir) {
   const required = [
     'index.html',
+    '404.html',
     'explore.html',
     'journey.html',
     'compare.html',
@@ -234,12 +286,14 @@ export function auditDist(distDir) {
     extraEntities = models.flatMap((m) => [m.name, m.lab, m.family]);
   }
 
-  const htmlFiles = collectHtmlFiles(distDir);
+  checkNotFoundPage(distDir);
+  const htmlFiles = collectHtmlFiles(distDir).filter((file) => relative(distDir, file) !== '404.html');
   assert.ok(htmlFiles.length >= 6, `Expected at least 6 HTML pages, found ${htmlFiles.length}`);
 
   const titles = new Map();
   const descriptions = new Map();
   const canonicals = new Map();
+  const linkedFrom = new Map();
 
   for (const file of htmlFiles) {
     const rel = relative(distDir, file).replace(/\\/g, '/');
@@ -253,12 +307,16 @@ export function auditDist(distDir) {
     const title = decodeEntities(titleMatch[1].trim());
     assert.ok(!titles.has(title), `${rel}: duplicate <title> "${title}" (also in ${titles.get(title)})`);
     titles.set(title, rel);
+    const titleMax = /^compare\/[^/]+\/index\.html$/.test(rel) ? 70 : 60;
+    assert.ok(title.length <= titleMax, `${rel}: title is ${title.length} characters, over ${titleMax}: "${title}"`);
 
     const descTag = html.match(/<meta\b[^>]*\bname=["']description["'][^>]*>/i)?.[0];
     const desc = descTag ? attrValue(descTag, 'content')?.trim() : '';
     assert.ok(desc, `${rel}: missing <meta name="description">`);
     assert.ok(!descriptions.has(desc), `${rel}: duplicate meta description (also in ${descriptions.get(desc)})`);
     descriptions.set(desc, rel);
+    const descLength = decodeEntities(desc).length;
+    assert.ok(descLength >= 70 && descLength <= 160, `${rel}: description is ${descLength} characters, outside 70 to 160`);
 
     const canonTag = html.match(/<link\b[^>]*\brel=["']canonical["'][^>]*>/i)?.[0];
     const canonical = canonTag ? attrValue(canonTag, 'href')?.trim() : '';
@@ -272,7 +330,7 @@ export function auditDist(distDir) {
 
     const scriptTags = extractScriptTags(html);
 
-    if (/^(models|words|compare)\//.test(rel)) {
+    if (GENERATED.test(rel)) {
       const nonLdScripts = scriptTags.filter(({ attrs, body }) => {
         if (/type=["']application\/ld\+json["']/i.test(attrs)) return false;
         if (/^\s*src=["']\/ga\.js["']\s*$/i.test(attrs) && body.trim() === '') return false;
@@ -299,6 +357,7 @@ export function auditDist(distDir) {
           const needle = decodeEntities(node.name).toLowerCase();
           assert.ok(visibleLower.includes(needle) || titleLower.includes(needle), `${rel}: JSON-LD name "${node.name}" not found in visible content`);
         }
+        assert.ok(node['@type'] !== 'SoftwareApplication' || node.offers, `${rel}: SoftwareApplication without offers is an invalid product`);
         if (typeof node.url === 'string' && node.url.startsWith(SITE_ORIGIN)) {
           assert.ok(resolveDistPath(distDir, new URL(node.url).pathname, rel), `${rel}: JSON-LD url ${node.url} does not resolve`);
         }
@@ -315,6 +374,35 @@ export function auditDist(distDir) {
       }
     }
 
+    if (GENERATED.test(rel)) {
+      const nodes = ldScripts.flatMap(({ body }) => collectJsonLdNodes(body));
+      const pageNode = nodes.find((n) => n['@type'] === 'WebPage' || n['@type'] === 'CollectionPage');
+      assert.ok(
+        pageNode?.['@id'] && pageNode.url === canonical && pageNode.isPartOf?.['@id'] === `${SITE}/#website` && pageNode.author?.['@id'] === `${SITE}/#author`,
+        `${rel}: missing or incomplete page node in JSON-LD`,
+      );
+      if (rel.startsWith('models/') && DETAIL.test(rel)) {
+        const data = nodes.find((n) => n['@type'] === 'Dataset');
+        assert.ok(
+          data?.creator && data.license && data.isAccessibleForFree === true && data.isPartOf?.['@id'] === `${SITE}/#dataset`,
+          `${rel}: incomplete Dataset node`,
+        );
+      }
+      assert.ok(/<meta\b[^>]*\bproperty="og:image:alt"[^>]*\bcontent="[^"]+"/i.test(html), `${rel}: missing og:image:alt`);
+    }
+    if (DETAIL.test(rel)) checkOpening(rel, noTemplate, visible);
+
+    for (const href of anchorHrefs(html)) {
+      assert.ok(!internalPath(href)?.endsWith('.html'), `${rel}: internal link ends in .html: "${href}"`);
+    }
+    const self = new URL(canonical).pathname;
+    for (const href of anchorHrefs(noTemplate)) {
+      const path = internalPath(href);
+      if (path === null || path === '') continue;
+      const target = new URL(path, `${SITE}${self}`).pathname;
+      if (target !== self) linkedFrom.set(target, rel);
+    }
+
     const points = countDataPoints(visible, extraEntities);
     assert.ok(points >= 3, `${rel}: insufficient extractable data points (${points} < 3)`);
 
@@ -322,12 +410,13 @@ export function auditDist(distDir) {
       const href = attrValue(tag, 'href');
       if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('https://') || href.startsWith('http://')) continue;
       if (href.startsWith('//')) continue;
-      if (rel === 'journey.html' && href === './leaderboard.html') continue;
+      if (LEADERBOARD.test(href)) continue;
       assert.ok(resolveDistPath(distDir, href, rel), `${rel}: broken internal link "${href}"`);
     }
 
     const ogImageTag = html.match(/<meta\b[^>]*\bproperty=["']og:image["'][^>]*>/i)?.[0];
     const ogImage = ogImageTag ? attrValue(ogImageTag, 'content')?.trim() : '';
+    assert.ok(!ogImage?.split('?')[0].endsWith('.svg'), `${rel}: og:image is an SVG, which social sites do not show`);
     if (ogImage?.startsWith(SITE_ORIGIN)) {
       assert.ok(resolveDistPath(distDir, new URL(ogImage).pathname, rel), `${rel}: missing og:image target ${ogImage}`);
     }
@@ -348,6 +437,13 @@ export function auditDist(distDir) {
   for (const canon of canonicals.keys()) {
     assert.ok(locSet.has(canon), `sitemap.xml is missing canonical URL ${canon}`);
   }
+  for (const loc of locs) {
+    assert.ok(linkedFrom.has(new URL(loc).pathname), `orphan page: no other page links to ${loc}`);
+  }
+  const lastmods = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1].trim());
+  const today = new Date().toISOString().slice(0, 10);
+  for (const date of lastmods) assert.ok(date.slice(0, 10) <= today, `sitemap.xml lastmod is in the future: ${date}`);
+  assert.ok(lastmods.length < 2 || lastmods.length < locs.length || new Set(lastmods).size > 1, 'sitemap.xml gives every page the same lastmod');
 
   // Validate llms.txt
   const llms = readFileSync(join(distDir, 'llms.txt'), 'utf8');
@@ -357,6 +453,7 @@ export function auditDist(distDir) {
   for (const rawUrl of llmsUrls) {
     const u = new URL(rawUrl);
     assert.ok(resolveDistPath(distDir, u.pathname), `llms.txt URL does not resolve in dist: ${rawUrl}`);
+    assert.ok(!u.pathname.endsWith('.html'), `llms.txt URL ends in .html: ${rawUrl}`);
   }
 
   return { pages: htmlFiles.length, sitemapUrls: locs.length, llmsUrls: llmsUrls.length };
@@ -370,9 +467,18 @@ function makeFixtureDist(root) {
   const page = ({ title, desc, canon, h1, ld, body }) =>
     `<!doctype html><html><head><title>${title}</title>${
       desc ? `<meta name="description" content="${desc}">` : ''
-    }${canon ? `<link rel="canonical" href="${canon}">` : ''}${ld ? `<script type="application/ld+json">${ld}</script>` : ''}</head><body><h1>${h1}</h1>${body}</body></html>`;
+    }${canon ? `<link rel="canonical" href="${canon}">` : ''}${ld ? `<script type="application/ld+json">${ld}</script>` : ''}<meta property="og:image:alt" content="Fixture"></head><body><h1>${h1}</h1>${body}</body></html>`;
 
-  const validLd = (name, url) => JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name, url });
+  const validLd = (name, url) =>
+    JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': `${url}#webpage`,
+      name,
+      url,
+      isPartOf: { '@id': `${SITE}/#website` },
+      author: { '@id': `${SITE}/#author` },
+    });
 
   const pages = [
     ['index.html', `${SITE}/`, 'Index'],
@@ -386,21 +492,26 @@ function makeFixtureDist(root) {
     ['words/index.html', `${SITE}/words/`, 'Words'],
   ];
   for (const [rel, canon, title] of pages) {
+    const nav = pages.map(([, href]) => `<a href="${href.slice(SITE.length)}">link</a>`).join('');
     write(
       rel,
       page({
         title,
-        desc: `Description for ${title}`,
+        desc: `Description for ${title}, long enough to pass the lower limit that the gate sets.`,
         canon,
         h1: title,
         ld: validLd(title, canon),
-        body: `<p>${title} covers 28 models, 30,000 words, and Llama representations.</p>`,
+        body: `<p>${title} covers 28 models, 30,000 words, and Llama representations.</p>${nav}`,
       }),
     );
   }
   write(
     'sitemap.xml',
     `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(([, canon]) => `<url><loc>${canon}</loc></url>`).join('')}</urlset>`,
+  );
+  write(
+    '404.html',
+    '<!doctype html><html><head><title>Lost</title><meta name="robots" content="noindex"></head><body><h1>Lost</h1><a href="/">Home</a></body></html>',
   );
   write('llms.txt', `# Test\n- ${SITE}/\n- ${SITE}/journey\n- ${SITE}/models/\n- ${SITE}/words/\n`);
 }
@@ -504,7 +615,37 @@ export function verifyDetectors() {
     /unreplaced template placeholder/i,
   );
 
-  // 8. Real build-seo.ts escaping (HTML + JSON-LD </script> breakout) and percent-encoding
+  // 8. Rules on links, lengths, markup and dates, each broken once.
+  const edit = (file, from, to) => (dir) => {
+    const before = readFileSync(join(dir, file), 'utf8');
+    const after = before.replace(from, to);
+    assert.notEqual(after, before, `negative control did not change ${file}`);
+    writeFileSync(join(dir, file), after);
+  };
+  const rejects = (mutate, message) => assert.throws(() => runWithFixture(mutate), message);
+  rejects(edit('index.html', '</body>', '<a href="/journey.html#x">J</a></body>'), /ends in \.html/);
+  rejects(edit('llms.txt', `${SITE}/journey`, `${SITE}/journey.html`), /llms\.txt URL ends in \.html/);
+  rejects(edit('index.html', '<title>Index</title>', `<title>${'x'.repeat(61)}</title>`), /title is 61 characters/);
+  rejects(edit('index.html', /content="Description[^"]*"/, 'content="Too short"'), /description is 9 characters/);
+  rejects(edit('index.html', /content="Description[^"]*"/, `content="${'x'.repeat(161)}"`), /description is 161 characters/);
+  rejects(edit('index.html', '"@type":"WebPage"', '"@type":"SoftwareApplication"'), /invalid product/);
+  rejects(edit('index.html', '</head>', `<meta property="og:image" content="${SITE}/card.svg"></head>`), /og:image is an SVG/);
+  rejects(edit('sitemap.xml', '</loc>', '</loc><lastmod>2999-01-01</lastmod>'), /lastmod is in the future/);
+  rejects((dir) => {
+    const xml = readFileSync(join(dir, 'sitemap.xml'), 'utf8').replaceAll('</loc>', '</loc><lastmod>2026-01-01</lastmod>');
+    writeFileSync(join(dir, 'sitemap.xml'), xml);
+  }, /same lastmod/);
+  rejects((dir) => {
+    for (const file of collectHtmlFiles(dir)) writeFileSync(file, readFileSync(file, 'utf8').replaceAll('<a href="/words/">link</a>', ''));
+  }, /orphan page/);
+  rejects((dir) => rmSync(join(dir, '404.html')), /Missing required output: 404/);
+  rejects(edit('404.html', 'noindex', 'index'), /must be noindex/);
+  rejects(edit('404.html', '</head>', `<link rel="canonical" href="${SITE}/"></head>`), /must not have a canonical/);
+  rejects(edit('404.html', 'href="/"', 'href="/words/"'), /no link to the home page/);
+  rejects(edit('404.html', '</body>', '<a href="words/">Words</a></body>'), /is not absolute/);
+  rejects(edit('404.html', '</body>', '<a href="/gone">Gone</a></body>'), /404\.html: broken internal link/);
+
+  // 9. Real build-seo.ts escaping (HTML + JSON-LD </script> breakout) and percent-encoding
   {
     const tmp = mkdtempSync(join(tmpdir(), 'seo-gate-hostile-'));
     try {
@@ -584,20 +725,36 @@ export function verifyDetectors() {
       const wordsHtml = readFileSync(join(outDir, 'words/index.html'), 'utf8');
       assert.ok(!/<b>/i.test(modelHtml), 'hostile HTML payload rendered unescaped <b> element on model page');
       assert.ok(!/<b>/i.test(wordsHtml), 'hostile HTML payload rendered unescaped <b> element on words page');
+      assert.ok(modelHtml.includes('href="/explore?m=m0&amp;w=rock%26roll%231%252%2B3"'), 'model page failed to percent-encode special characters in Map URL');
       assert.ok(
-        modelHtml.includes('href="/explore.html?m=m0&amp;w=rock%26roll%231%252%2B3"'),
-        'model page failed to percent-encode special characters in Map URL',
-      );
-      assert.ok(
-        modelHtml.includes('href="/compare.html#w=rock%26roll%231%252%2B3&amp;m=m0&amp;vs=m1"'),
+        modelHtml.includes('href="/compare#w=rock%26roll%231%252%2B3&amp;m=m0&amp;vs=m1"'),
         'model page failed to percent-encode special characters in Compare hash URL',
       );
-      assert.ok(wordsHtml.includes('href="/explore.html?w=rock%26roll%231%252%2B3"'), 'words page failed to percent-encode special characters in Map URL');
+      assert.ok(wordsHtml.includes('href="/explore?w=rock%26roll%231%252%2B3"'), 'words page failed to percent-encode special characters in Map URL');
       const ldMatch = modelHtml.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i);
       assert.ok(ldMatch, 'generated model page missing JSON-LD');
       const ldParsed = JSON.parse(ldMatch[1]);
-      const appNode = ldParsed['@graph'].find((n) => n['@type'] === 'SoftwareApplication');
-      assert.equal(appNode?.name, hostileModelName, 'JSON-LD did not preserve hostile model name safely');
+      const dataNode = ldParsed['@graph'].find((n) => n['@type'] === 'Dataset');
+      assert.ok(dataNode?.name.startsWith(hostileModelName), 'JSON-LD did not preserve hostile model name safely');
+
+      // Rules that only generated pages carry.
+      const breaks = [
+        ['models/m0/index.html', '"@type":"WebPage"', '"@type":"Thing"', /incomplete page node/],
+        ['models/m0/index.html', '"isAccessibleForFree":true', '"isAccessibleForFree":false', /incomplete Dataset node/],
+        ['models/m0/index.html', 'property="og:image:alt"', 'property="og:image:other"', /missing og:image:alt/],
+        ['models/m0/index.html', '<div class="answer">\n      <p>', '<div class="answer">\n      <p><strong>Overview:</strong> ', /starts with a label/],
+        ['models/m0/index.html', 'open-weight', 'open', /does not say what was measured/],
+        ['models/m0/index.html', CKA_GLOSS, 'a score', /CKA is not explained/],
+        ['models/m0/index.html', '<strong>75.0%</strong>', '<strong>76.0%</strong>', /does not show/],
+      ];
+      for (const [file, from, to, message] of breaks) {
+        const original = readFileSync(join(outDir, file), 'utf8');
+        const broken = original.replace(from, to);
+        assert.notEqual(broken, original, `negative control did not change ${file}: ${from}`);
+        writeFileSync(join(outDir, file), broken);
+        assert.throws(() => auditDist(outDir), message);
+        writeFileSync(join(outDir, file), original);
+      }
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }

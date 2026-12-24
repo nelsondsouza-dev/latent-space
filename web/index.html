@@ -5,24 +5,24 @@
 <!--MOVED-->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Adaptive Weights · Every AI has its own map of meaning</title>
-<meta name="description" content="See how 28 open AI models arrange 30,000 words. Fly through the maps, play with them, and read the experiments behind them.">
+<title>Every AI has its own map of meaning · Adaptive Weights</title>
+<meta name="description" content="Explore word embeddings from <!--MODEL_COUNT--> open AI models. Fly through their latent space, compare neighbouring words and read the experiments behind it.">
 <meta name="author" content="Nelson Dsouza">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://adaptiveweights.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="adaptiveweights.com">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Adaptive Weights · Every AI has its own map of meaning">
-<meta property="og:description" content="See how 28 open AI models arrange 30,000 words. Fly through the maps, play with them, and read the experiments behind them.">
+<meta property="og:title" content="Every AI has its own map of meaning · Adaptive Weights">
+<meta property="og:description" content="Explore word embeddings from <!--MODEL_COUNT--> open AI models. Fly through their latent space, compare neighbouring words and read the experiments behind it.">
 <meta property="og:url" content="https://adaptiveweights.com/">
 <meta property="og:image" content="https://adaptiveweights.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A cloud of 30,000 words drawn as points in three dimensions">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Adaptive Weights · Every AI has its own map of meaning">
-<meta name="twitter:description" content="See how 28 open AI models arrange 30,000 words. Fly through the maps, play with them, and read the experiments behind them.">
+<meta name="twitter:title" content="Every AI has its own map of meaning · Adaptive Weights">
+<meta name="twitter:description" content="Explore word embeddings from <!--MODEL_COUNT--> open AI models. Fly through their latent space, compare neighbouring words and read the experiments behind it.">
 <meta name="twitter:image" content="https://adaptiveweights.com/og.png">
 <meta name="twitter:image:alt" content="A cloud of 30,000 words drawn as points in three dimensions">
 <script type="application/ld+json">
@@ -45,6 +45,18 @@
       "email": "mailto:nelson@adaptiveweights.com",
       "url": "https://github.com/nelsondsouza-dev",
       "sameAs": ["https://orcid.org/0009-0008-5328-2722", "https://github.com/nelsondsouza-dev"]
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://adaptiveweights.com/#film",
+      "name": "What Does a Word Mean to a Machine? | The Geometry of Meaning",
+      "description": "Ask a language model for the word closest to king and you might expect queen. Look one layer deeper inside the same model and she is gone. This four-minute film goes looking for her.",
+      "uploadDate": "2026-12-12T19:35:31-08:00",
+      "duration": "PT4M7S",
+      "thumbnailUrl": "https://adaptiveweights.com/film/poster.webp",
+      "embedUrl": "https://www.youtube.com/embed/PQtjtt-FNEM",
+      "url": "https://www.youtube.com/watch?v=PQtjtt-FNEM",
+      "author": [{ "@id": "https://adaptiveweights.com/#author" }, { "@type": "Person", "name": "Aurora D’Souza" }]
     }
   ]
 }
@@ -71,7 +83,7 @@
 <nav id="more" hidden aria-label="All pages">
   <a href="#home">Home<small>The cloud, and the story behind it</small></a>
   <a href="#maps">Maps<small>Compare what any two models keep next to a word</small></a>
-  <a href="/explore.html">Explorer<small>One map at full size, layer by layer</small></a>
+  <a href="/explore">Explorer<small>One map at full size, layer by layer</small></a>
   <a href="#play">Play<small>Cross a lake of words, one meaning at a time</small></a>
   <a href="#research">Research<small>Five experiments, with the misses left in</small></a>
   <a href="#open">Open source<small>Read it, run it, build on it</small></a>
@@ -120,7 +132,7 @@
   <div class="wrap split rise"><h2>Where did Queen go?</h2>
     <p>Ask a language model for the word closest to <b>king</b> and you might expect <b>queen</b>. Look one layer deeper inside the same model and she is gone. This four-minute film, by Nelson and Aurora D’Souza, goes looking for her.</p></div>
   <div class="screen" id="film"><img id="poster" src="/film/poster.webp" width="1280" height="720" alt=""><button class="playbtn" id="roll" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Play the film<small>4 min</small></button></div>
-  <p class="wrap also"><a href="https://youtu.be/PQtjtt-FNEM">Watch it on YouTube</a><span>Play loads YouTube’s player, which may set its own cookies.</span></p>
+  <p class="wrap also"><a href="https://youtu.be/PQtjtt-FNEM">What Does a Word Mean to a Machine? | The Geometry of Meaning, on YouTube</a><span>Play loads YouTube’s player, which may set its own cookies.</span></p>
 </section>
 
 <section id="check" tabindex="-1"><div class="wrap bub">
@@ -168,7 +180,7 @@
     <p class="share" data-shared aria-live="polite"></p>
     <div class="lists" data-lists></div>
     <p class="small">Lists come from the model itself, measured before the map is drawn, so trust them over the picture. Heavier words are in more models’ top ten.</p>
-    <p class="small">Want one map at full size, layer by layer? <a href="/explore.html">Open the word explorer</a>, or <a href="/compare.html">compare every model on one word</a>.</p>
+    <p class="small">Want one map at full size, layer by layer? <a href="/explore">Open the word explorer</a>, or <a href="/compare">compare every model on one word</a>.</p>
   </div></section>
   <section><div class="wrap">
     <div class="split"><h2>What all 28 models put first</h2><p>The heavier the word, the more models agree. Choose one to see which.</p></div>
@@ -190,7 +202,7 @@
     </div>
     <div class="helm"><p id="j-left" role="status"></p><div class="row"><button class="btn ghost" id="j-undo" type="button" disabled>Back a hop</button><button class="btn ghost" id="j-hint" type="button" disabled>Show a hint</button><button class="btn ghost" id="j-next" type="button" disabled>Another pair</button></div></div>
   </section>
-  <p class="onward">Want harder crossings? <a href="/journey.html">Play the full Journey</a>, with levels, a model wheel and postcards to share.</p>
+  <p class="onward">Want harder crossings? <a href="/journey">Play the full Journey</a>, with levels, a model wheel and postcards to share.</p>
   <section class="night" id="moons"><svg class="stars" aria-hidden="true"></svg>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="moonlit" cx=".6" cy=".38" r=".75"><stop stop-color="#fffaf0"/><stop offset=".6" stop-color="#f1e3c4"/><stop offset="1" stop-color="#cdb48e"/></radialGradient><radialGradient id="moonglow"><stop offset=".76" stop-color="#ffe2a6" stop-opacity=".42"/><stop offset="1" stop-color="#ffe2a6" stop-opacity="0"/></radialGradient></defs></svg>
     <div class="wrap"><h2 id="d-q">What goes with java?</h2>
@@ -224,7 +236,7 @@
   </div><p id="d-count"></p></section>
   <section class="white"><div class="wrap">
     <h2>What’s inside</h2>
-    <dl class="rows"><div><dt><a href="/explore.html">The word explorer</a></dt><dd>All 30,000 words, placed for each model, one layer at a time.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space#data-and-licences">The word data</a></dt><dd>The ten words closest to each one, in every model.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space/blob/main/pipeline/lineup.tsv">The 28 models</a></dt><dd>Every one listed, with its source.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space/tree/main/web/research-notes">The research notes</a></dt><dd>What worked, what didn’t, and how to repeat it.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space/tree/main/pipeline">The code</a></dt><dd>Everything you need to rebuild the maps.</dd></div></dl>
+    <dl class="rows"><div><dt><a href="/explore">The word explorer</a></dt><dd>All 30,000 words, placed for each model, one layer at a time.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space#data-and-licences">The word data</a></dt><dd>The ten words closest to each one, in every model.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space/blob/main/pipeline/lineup.tsv">The 28 models</a></dt><dd>Every one listed, with its source.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space/tree/main/web/research-notes">The research notes</a></dt><dd>What worked, what didn’t, and how to repeat it.</dd></div><div><dt><a href="https://github.com/nelsondsouza-dev/latent-space/tree/main/pipeline">The code</a></dt><dd>Everything you need to rebuild the maps.</dd></div></dl>
   </div></section>
   <section class="night"><div class="wrap">
     <div class="split"><h2>Run it on your laptop</h2><p>No graphics card and no account. This uses stand-in data so you can start straight away; the real word data is free to download from this site. The code is Apache 2.0 and the word data is CC BY-SA 4.0.</p></div>
@@ -247,7 +259,8 @@ bun run dev</code></pre>
 <div hidden id="dock"><div class="toy" id="toy-records"><p>Each record is a song where a model gave the same artist with the title and without it.</p><div class="records" id="rec" role="img" aria-label="257 records, one for each song"></div><button class="btn" id="untitle" type="button">Hide every song title</button><p class="out" id="untitleo" role="status"></p></div></div>
 </main>
 <footer><div class="wrap"><p class="mark" data-mark role="img" aria-label="adaptiveweights"></p>
-<div class="foot-row"><p class="links"><a href="https://youtu.be/PQtjtt-FNEM">Watch the film</a><a href="/explore.html">Word explorer</a><a href="/compare.html">Compare</a><a href="/journey.html">Journey</a><a href="/learnings.html">Learnings</a><a href="/research-notes/">Research notes</a><a href="/models/">Models</a><a href="/words/">Words</a><a href="https://github.com/nelsondsouza-dev/latent-space">Source code</a><a href="https://ko-fi.com/nelsondsouza">Support on Ko-fi</a><a href="mailto:nelson@adaptiveweights.com">nelson@adaptiveweights.com</a></p>
+<div class="foot-row"><p class="links"><a href="https://youtu.be/PQtjtt-FNEM">Watch the film</a><a href="/explore">Word explorer</a><a href="/compare">Compare</a><a href="/journey">Journey</a><a href="/learnings">Learnings</a><a href="/research-notes/">Research notes</a><a href="/models/">Models</a><a href="/words/">Words</a><a href="/questions/">Questions</a><a href="https://github.com/nelsondsouza-dev/latent-space">Source code</a><a href="https://ko-fi.com/nelsondsouza">Support on Ko-fi</a><a href="mailto:nelson@adaptiveweights.com">nelson@adaptiveweights.com</a></p>
+<p class="links"><!--NOTE_LINKS--></p>
 <p>Built and open-sourced by Nelson Dsouza. Word data CC BY-SA 4.0: Latent Space, adaptiveweights.com, with wordfreq and WordNet. This site uses Google Analytics to count visits and feature use. It sets cookies, except in the EU, EEA, UK and Switzerland.</p></div></div></footer>
 <script type="module" src="/src/landing/main.ts"></script>
 </body>

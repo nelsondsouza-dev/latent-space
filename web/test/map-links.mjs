@@ -14,7 +14,7 @@ try {
         if (value && /[?&](w|m|vs|layer|v)=/.test(new URL(value).search)) choices.push(value);
       }
     });
-    await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/?webgl`);
+    await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/explore?webgl`);
     await page.locator('body.ready').waitFor();
     const input = page.locator('#q');
     await input.fill('crane');

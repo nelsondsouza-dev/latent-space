@@ -20,7 +20,7 @@ try {
       await promise;
       await route.fulfill({ body: first });
     });
-    await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/?webgl`);
+    await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/explore?webgl`);
     const pins = page.locator('#landmarks button');
     await pins.filter({ hasText: 'python' }).waitFor();
     const rows = await pins.evaluateAll((els) => els.map((el) => [el.querySelector('b').textContent, el.dataset.matches.split(' ')]));

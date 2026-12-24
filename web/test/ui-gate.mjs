@@ -456,7 +456,7 @@ async function checkOldLinks(context) {
   for (const link of ['?m=gpt2&w=sicily', '#m=gpt2&vs=phi-2', '?webgl#w=moon', '?utm_source=a#layer=0', '#v=1.00,0.50,2.00']) {
     await page.goto('about:blank');
     await page.goto(`/${link}`, { waitUntil: 'commit' });
-    await page.waitForURL((url) => url.pathname === '/explore.html');
+    await page.waitForURL((url) => url.pathname === '/explore');
     await page.locator('body.ready').waitFor();
     if (link.includes('w=')) assert.match(page.url(), /[?&#]w=(sicily|moon)/, `${link} lost its word`);
   }
@@ -552,7 +552,7 @@ async function exercise(page, path) {
     await page.getByRole('link', { name: 'Glossary' }).click();
     assert.equal(new URL(page.url()).hash, '#glossary');
     await page.getByRole('heading', { name: 'Glossary' }).waitFor();
-    await page.getByRole('link', { name: 'All research notes' }).click();
+    await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Research notes' }).click();
     await page.locator('.archive-entry').first().waitFor();
     await page.getByRole('link', { name: 'Map', exact: true }).click();
     await page.locator('body.ready').waitFor();
@@ -561,7 +561,7 @@ async function exercise(page, path) {
   if (!path.startsWith('explore')) {
     const map = page.getByRole('link', { name: 'Map', exact: true });
     const destination = new URL(await map.getAttribute('href'), page.url());
-    assert.equal(destination.pathname, '/explore.html');
+    assert.equal(destination.pathname, '/explore');
     const current = new URL(page.url());
     const selection = path.startsWith('compare') ? new URLSearchParams(current.hash.slice(1)) : current.searchParams;
     if (path.startsWith('compare')) {

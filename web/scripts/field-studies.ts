@@ -11,7 +11,7 @@ export function fieldStudies(html: (s: string) => string) {
       if (!/^[a-z]+ [a-z]+$/.test(key) || !/^[1-9X-]{28}$/.test(ranks)) throw Error('Malformed field observation');
       const [w, track] = key.split(' ');
       const query = new URLSearchParams({ w, track, m: pair[0], vs: pair[1], version });
-      return `<tr><td><a href="./compare.html#${html(query.toString())}">${w} → ${track}</a></td><td>${ranks.replaceAll('-', '').length}</td><td>${ranks.split('1').length - 1}</td></tr>`;
+      return `<tr><td><a href="./compare#${html(query.toString())}">${w} → ${track}</a></td><td>${ranks.replaceAll('-', '').length}</td><td>${ranks.split('1').length - 1}</td></tr>`;
     });
     return `<details class="field"><summary>${html(s.title)}</summary>
     <p>${html(s.question)} ${html(s.prediction)}</p>
@@ -23,7 +23,7 @@ export function fieldStudies(html: (s: string) => string) {
     <h3>Try it yourself</h3>
     <p>Open a pair below. In Compare, choose “See all 28 models” to check each rank. “Outside ten” gives no exact rank. When two candidates are both missing, their relative proximity is unknown.</p>
     <p>${html(s.followUp)}</p>
-    ${s.pairs['milk sugar'] ? '<p><a href="./explore.html?w=milk&amp;m=llama-3.1-70b&amp;layer=80">Milk at layer 80 →</a> · <a href="./explore.html?w=sugar&amp;m=llama-3.1-70b&amp;layer=80">Sugar at layer 80 →</a></p>' : ''}
+    ${s.pairs['milk sugar'] ? '<p><a href="./explore?w=milk&amp;m=llama-3.1-70b&amp;layer=80">Milk at layer 80 →</a> · <a href="./explore?w=sugar&amp;m=llama-3.1-70b&amp;layer=80">Sugar at layer 80 →</a></p>' : ''}
     <table><caption>Models out of 28</caption><thead><tr><th>Open a pair</th><th>Top ten</th><th>First</th></tr></thead><tbody>${rows.join('')}</tbody></table>
     </details>`;
   });

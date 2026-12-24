@@ -14,7 +14,7 @@ try {
     p.setDefaultTimeout(10000);
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
-    await p.goto(`http://127.0.0.1:${server.httpServer.address().port}/?webgl`);
+    await p.goto(`http://127.0.0.1:${server.httpServer.address().port}/explore?webgl`);
     await p.waitForSelector('body.ready');
     const q = p.locator('#q');
 

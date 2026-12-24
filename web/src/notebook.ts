@@ -26,7 +26,7 @@ export function notebook(version: string) {
     }
     panel.innerHTML = `<h2>My notebook</h2><p>Private to this browser. Clearing site data removes these notes.</p>
   <p role="status"></p>${removed ? '<button id="undo">Undo removal</button>' : ''}
-  ${items.length ? '' : '<a href="./compare.html">Find a word in Compare →</a>'}`;
+  ${items.length ? '' : '<a href="./compare">Find a word in Compare →</a>'}`;
     const status = get('[role=status]', panel);
     const undo = panel.querySelector<HTMLButtonElement>('#undo');
     if (undo)

@@ -21,7 +21,7 @@ try {
   const example = new URL(await p.locator('#compare').getAttribute('href'), p.url());
   assert.equal(example.search, '');
   assert.equal(new URLSearchParams(example.hash.slice(1)).get('w'), 'italy');
-  for (const href of await p.locator('a[href*="compare.html"]').evaluateAll((links) => links.map((a) => a.href))) {
+  for (const href of await p.locator('a[href^="./compare"]').evaluateAll((links) => links.map((a) => a.href))) {
     assert.equal(new URL(href).search, '');
   }
   assert.match(await p.locator('#intro h2').textContent(), /Italy/);

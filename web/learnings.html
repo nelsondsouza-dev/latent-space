@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Learnings · Latent Space · adaptiveweights.com</title>
+    <title>Spelling or meaning? What LLMs put next to a word</title>
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="adaptiveweights.com" />
-    <meta name="description" content="Test what brings words together in language models. Change the word or layer, find counterexamples and contribute your own observations." />
-    <meta property="og:title" content="Learnings · Latent Space · adaptiveweights.com" />
-    <meta property="og:description" content="Test what brings words together in language models. Change the word or layer, find counterexamples and contribute your own observations." />
+    <meta name="description" content="What do language models put next to a word: similar spellings or similar meanings? Counts across <!--MODEL_COUNT--> open models and a reward hacking test." />
+    <meta property="og:title" content="Spelling or meaning? What LLMs put next to a word" />
+    <meta property="og:description" content="What do language models put next to a word: similar spellings or similar meanings? Counts across <!--MODEL_COUNT--> open models and a reward hacking test." />
     <meta property="og:url" content="https://adaptiveweights.com/learnings" />
     <meta property="og:image" content="https://adaptiveweights.com/og.png" />
     <link rel="canonical" href="https://adaptiveweights.com/learnings" />
@@ -20,9 +20,10 @@
       "@id": "https://adaptiveweights.com/learnings#page",
       "name": "Learnings",
       "url": "https://adaptiveweights.com/learnings",
-      "description": "Test what brings words together in language models. Change the word or layer, find counterexamples and contribute your own observations.",
+      "description": "What do language models put next to a word: similar spellings or similar meanings? Counts across <!--MODEL_COUNT--> open models and a reward hacking test.",
       "inLanguage": "en",
-      "isPartOf": { "@id": "https://adaptiveweights.com/#website" }
+      "isPartOf": { "@id": "https://adaptiveweights.com/#website" },
+      "author": { "@type": "Person", "@id": "https://adaptiveweights.com/#author", "name": "Nelson Dsouza" }
     }
     </script>
     <link rel="icon" href="/favicon.svg" />
@@ -34,12 +35,17 @@
       <h1>Spelling or meaning?</h1>
       <p role="status">Opening Learnings…</p>
       <p>Compare 30,000 English words across <!--MODEL_COUNT--> open-weight language models at their default layers and sampled depth layers, including WordNet noun studies and layer traces for sicily, italy, and july.</p>
-      <p><a href="/models/">Browse all <!--MODEL_COUNT--> models</a> · <a href="/words/">Explore curated words</a> · <a href="/compare.html">Compare models</a></p>
+      <p><a href="/models/">Browse all <!--MODEL_COUNT--> models</a> · <a href="/words/">Explore curated words</a> · <a href="/compare">Compare models</a> · <a href="/questions/">Common questions</a></p>
     </main>
+    <section class="about-tool" aria-labelledby="how">
+      <h2 id="how">What the two stories found</h2>
+      <p>Each word was read in the sentence “The word is …”, and its ten closest words were listed by cosine similarity in each model.</p>
+      <!--LEARNINGS_SICILY-->
+      <!--LEARNINGS_BUTTER-->
+    </section>
     <p class="privacy">This site uses Google Analytics to count visits and see which features get used. It sets cookies, except in the EU, EEA, UK and Switzerland. It never sends words you type, your notes or your searches.</p>
     <template id="lesson">
-      <h1>Spelling or meaning?</h1>
-      <p id="missing-view" role="status" hidden>This view isn’t available in this edition. <a href="./learnings.html">Open the current study</a></p>
+      <p id="missing-view" role="status" hidden>This view isn’t available in this edition. <a href="./learnings">Open the current study</a></p>
       <p><a href="/research-notes/shared-ai-mistakes">Research note: Can I predict a large language model’s exact mistake? →</a></p>
       <div class="story-jump">
         <a href="#sicily-story" id="jump-sicily" hidden>A little lost in Sicily</a>
@@ -63,7 +69,7 @@
             <p id="sicily-feedback" aria-live="polite"></p>
             <div class="story-bar">
               <button type="button" id="sicily-reverse" aria-pressed="false">Reverse: Sicily → pair</button>
-              <a id="sicily-compare" href="./compare.html">Compare in detail →</a>
+              <a id="sicily-compare" href="./compare">Compare in detail →</a>
             </div>
             <div id="sicily-cards"></div>
             <div id="sicily-tally"></div>
@@ -172,7 +178,7 @@
       <section id="community">
         <h2>From readers</h2>
         <p>Found a pattern or a counterexample? Save it in Compare and propose it from your notebook. Reviewed findings appear here.</p>
-        <a href="./compare.html">Explore a word →</a>
+        <a href="./compare">Explore a word →</a>
       </section>
       <section id="notebook"></section>
     </template>

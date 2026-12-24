@@ -4,24 +4,24 @@
     <meta charset="utf-8" />
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Latent Space · Explore words on adaptiveweights.com</title>
-    <meta name="description" content="Explore how open-weight language models represent words: an interactive 3D embedding space of 30,000 words. Compare Llama, Qwen, Gemma, Mistral and GPT-2." />
+    <title>LLM Embedding Visualizer: 3D Word Embeddings</title>
+    <meta name="description" content="A 3D latent space visualization of 30,000 words in <!--MODEL_COUNT--> open LLMs. Search a word, see its nearest neighbours and watch it move between models." />
     <meta name="author" content="Nelson Dsouza" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://adaptiveweights.com/explore" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="adaptiveweights.com" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Latent Space · How language models group words · adaptiveweights.com" />
-    <meta property="og:description" content="The same 30,000 words, placed by different open-weight language models. Switch model and watch them move." />
+    <meta property="og:title" content="LLM Embedding Visualizer: 3D Word Embeddings" />
+    <meta property="og:description" content="A 3D latent space visualization of 30,000 words in <!--MODEL_COUNT--> open LLMs. Search a word, see its nearest neighbours and watch it move between models." />
     <meta property="og:url" content="https://adaptiveweights.com/explore" />
     <meta property="og:image" content="https://adaptiveweights.com/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A cloud of 30,000 words drawn as points in three dimensions" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Latent Space · How language models group words · adaptiveweights.com" />
-    <meta name="twitter:description" content="The same 30,000 words, placed by different open-weight language models. Switch model and watch them move." />
+    <meta name="twitter:title" content="LLM Embedding Visualizer: 3D Word Embeddings" />
+    <meta name="twitter:description" content="A 3D latent space visualization of 30,000 words in <!--MODEL_COUNT--> open LLMs. Search a word, see its nearest neighbours and watch it move between models." />
     <meta name="twitter:image" content="https://adaptiveweights.com/og.png" />
     <meta name="twitter:image:alt" content="A cloud of 30,000 words drawn as points in three dimensions" />
     <script type="application/ld+json">
@@ -60,6 +60,11 @@
           "description": "Internal representations and 10 nearest neighbours for 30,000 English words from wordfreq, categorized with WordNet, across open-weight language models under the prompt \"The word is …\".",
           "url": "https://adaptiveweights.com/explore",
           "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "isAccessibleForFree": true,
+          "distribution": [
+            { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://adaptiveweights.com/data/words.json" },
+            { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://adaptiveweights.com/data/models.json" }
+          ],
           "inLanguage": "en",
           "isPartOf": { "@id": "https://adaptiveweights.com/#website" },
           "creator": { "@id": "https://adaptiveweights.com/#author" },
@@ -115,9 +120,10 @@
           <p>Use the arrows or swipe across the model name to switch models. The model map groups models with similar word representations. Open model settings to compare two models or step through layers. At layer 0, words ending in the same token can tie for first place.</p>
           <p>Lists use cosine similarity in the model. The 3D map is an approximation. Compare and Journey use each model’s default layer, where neighbours most often share a WordNet category.</p>
           <p>Word list: <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> by Robyn Speer, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Categories: <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">WordNet</a>.</p>
+          <p>Data: <a href="/data/words.json">30,000 words and categories</a> · <a href="/data/models.json">model list and similarities</a> (JSON).</p>
           <p>Every model sees the same prompt, “The word is …”. A different sentence can change the results.</p>
           <p>Built by <a href="https://github.com/nelsondsouza-dev" target="_blank" rel="noopener">Nelson Dsouza</a> · <a href="mailto:nelson@adaptiveweights.com">nelson@adaptiveweights.com</a> · <a href="https://github.com/nelsondsouza-dev/latent-space" target="_blank" rel="noopener">source</a></p>
-          <p>Hubs: <a href="/models/">All <!--MODEL_COUNT--> models</a> · <a href="/words/">Curated words</a> · <a href="/compare.html">Compare</a> · <a href="/research-notes/">Research notes</a></p>
+          <p>Hubs: <a href="/models/">All <!--MODEL_COUNT--> models</a> · <a href="/words/">Curated words</a> · <a href="/compare">Compare</a> · <a href="/questions/">Questions</a> · <a href="/research-notes/">Research notes</a></p>
           <!--SUPPORT-->
       </div>
     </template>
@@ -180,7 +186,7 @@
     <section id="word" aria-label="Nearest words"></section>
 
     <footer class="bottom">
-      <a class="duet" href="./compare.html#duet=0">
+      <a class="duet" href="./compare#duet=0">
         <svg aria-hidden="true" width="36" height="28" viewBox="0 0 36 28">
           <ellipse cx="18" cy="14" rx="17" ry="7" transform="rotate(-22 18 14)" stroke="var(--ice)" fill="none"/>
           <circle cx="9" cy="18" r="7" fill="var(--ice)"/>
@@ -213,7 +219,7 @@
       <ul><!--MODEL_LIST--></ul>
       <h2>How it works</h2>
       <p>Every model reads each word in the sentence "The word is &hellip;", and the hidden state at the word's last token is taken at the layer where nearby words share a WordNet category most often. The words are laid out in 3D with AlignedUMAP, fitted jointly across models so a word keeps its place from one model to the next. The model map places models by linear CKA similarity of those representations. Only public open-weight models are used, and the pipeline is open source.</p>
-      <p>Explore hubs: <a href="/models/">All <!--MODEL_COUNT--> models</a> · <a href="/words/">Curated words</a> · <a href="/compare.html">Compare models</a> · <a href="/journey.html">Semantic Journey</a> · <a href="/learnings.html">Learnings</a> · <a href="/research-notes/">Research notes</a></p>
+      <p>Explore hubs: <a href="/models/">All <!--MODEL_COUNT--> models</a> · <a href="/words/">Curated words</a> · <a href="/compare">Compare models</a> · <a href="/journey">Semantic Journey</a> · <a href="/learnings">Learnings</a> · <a href="/questions/">Questions</a> · <a href="/research-notes/">Research notes</a></p>
     </main>
     <p id="fail" role="alert" hidden
       data-lost="The map lost its graphics connection. Reload the page to try again."

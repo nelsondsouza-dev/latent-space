@@ -544,7 +544,7 @@ async function main(): Promise<void> {
   // idle turn is still running, so an untouched link keeps its slow turn.
   let urlTimer = 0;
   function scheduleUrl(): void {
-    lists.href = `./compare.html#m=${models.models[current].id}&vs=${models.models[partnerOf()]?.id ?? ''}&w=${words.words[focus.idx] ?? ''}`;
+    lists.href = `./compare#m=${models.models[current].id}&vs=${models.models[partnerOf()]?.id ?? ''}&w=${words.words[focus.idx] ?? ''}`;
     if (hookUntouched) return;
     clearTimeout(urlTimer);
     urlTimer = window.setTimeout(() => {

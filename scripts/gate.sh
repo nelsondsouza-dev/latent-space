@@ -107,7 +107,7 @@ lane_cost_and_secrets() {
   if [ ${#configs[@]} -gt 0 ]; then
     (cd "$CLEAN_EXPORT/web" && bun "$CLEAN_EXPORT/scripts/check-deploy-config.ts" "${configs[@]}") || bad=1
   fi
-  [ $bad -eq 0 ] || fail 2b "billed compute in the pushed tree (only name, compatibilityDate, domains and workersDev are allowed in a deploy config)"
+  [ $bad -eq 0 ] || fail 2b "billed compute in the pushed tree (only name, compatibilityDate, domains, workersDev and the 404-page asset setting are allowed in a deploy config)"
   echo ok
 
   # ---- 3 secrets --------------------------------------------------------------------
@@ -271,7 +271,7 @@ lane_web_build_ui() {
   # typecheck runs in web-static, so skip duplicate tsc --noEmit here.
   (cd "$EXPORT/web" && bun scripts/build-research.ts && bunx vite build >/dev/null && bun scripts/build-seo.ts >/dev/null) || fail 7 "web build"
   local DIST="$EXPORT/web/dist" f name bytes
-  for f in index.html explore.html moved.js journey.html compare.html learnings.html research/index.json _headers llms.txt models/index.html words/index.html sitemap.xml; do
+  for f in index.html explore.html moved.js journey.html compare.html learnings.html research/index.json _headers llms.txt models/index.html words/index.html questions/index.html 404.html sitemap.xml; do
     [ -f "$DIST/$f" ] || fail 7 "dist/$f is missing from the build"
   done
   # One budget per entry (scripts/bundle-budget.txt): home = index-*.js and the word pairs it loads later, journey = journey-*.js,

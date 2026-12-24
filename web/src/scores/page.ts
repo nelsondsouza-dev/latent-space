@@ -49,7 +49,7 @@ async function openBoard() {
     message.textContent = 'This word pair or model is unavailable.';
     const retry = element<HTMLAnchorElement>('retry');
     retry.textContent = 'Today’s leaderboard';
-    retry.href = './leaderboard.html';
+    retry.href = './leaderboard';
     retry.hidden = false;
     return;
   }
@@ -68,7 +68,7 @@ async function openBoard() {
     const score = params.get('score');
     const target = score && /^[1-9]\d{0,5}$/.test(score) ? `&score=${score}` : '';
     const draft = mixed && location.hash === '#continue' ? '#continue' : '';
-    const returnUrl = `./journey.html${query(round.game)}${mixed ? '&mix=1' : ''}${target}${draft}`;
+    const returnUrl = `./journey${query(round.game)}${mixed ? '&mix=1' : ''}${target}${draft}`;
     back.href = returnUrl;
     back.hidden = false;
     if (!original) element('original').textContent = `${round.game.from} → ${round.game.to}`;
@@ -94,7 +94,7 @@ async function openBoard() {
   const { game, usingMix } = selected;
   const board = usingMix ? `?${new URLSearchParams({ from: game.from, to: game.to, mix: '1' })}` : query(game);
   const play = element<HTMLAnchorElement>('play');
-  play.href = `./journey.html${query(game)}${usingMix ? '&mix=1' : ''}`;
+  play.href = `./journey${query(game)}${usingMix ? '&mix=1' : ''}`;
   play.hidden = pinned && original;
   play.textContent = 'Play this pair →';
   if (pinned && !original) element('puzzle').append(play);
