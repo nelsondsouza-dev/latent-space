@@ -118,7 +118,8 @@ fi
 mkdir "$OUT/film" || refuse "cannot create film/"
 # The key that lets scripts/notify-search.sh announce changed pages. Its name is its content.
 index_key=$(cd "$EXPORT/web/public" && ls | grep -xE '[0-9a-f]{32}\.txt') || refuse "web/public has no search key file"
-for f in "${pages[@]}" _headers ga.js moved.js "$index_key" film/poster.webp favicon.svg og.png robots.txt sitemap.xml llms.txt; do
+root_files=(_headers ga.js moved.js "$index_key" film/poster.webp favicon.svg og.png robots.txt sitemap.xml llms.txt)
+for f in "${pages[@]}" "${root_files[@]}"; do
   [ -f "$DIST/$f" ] || refuse "build output lacks $f"
   cp "$DIST/$f" "$OUT/$f" || refuse "cannot copy $f"
 done
@@ -175,8 +176,8 @@ done
 if [ $preview -eq 1 ]; then printf 'User-agent: *\nDisallow: /\n' >"$OUT/robots.txt"; fi
 
 # Allowlist: only the files above and the referenced bundles, under the per-file limit.
-declare -A allowed=([_headers]=1 [ga.js]=1 [moved.js]=1 [film/poster.webp]=1 [favicon.svg]=1 [og.png]=1 [robots.txt]=1 [sitemap.xml]=1 [llms.txt]=1)
-for f in "${pages[@]}" "${research_files[@]}" "${seo_files[@]}" "${notes_files[@]}"; do allowed["$f"]=1; done
+declare -A allowed=()
+for f in "${root_files[@]}" "${pages[@]}" "${research_files[@]}" "${seo_files[@]}" "${notes_files[@]}"; do allowed["$f"]=1; done
 for f in "${data_files[@]}"; do allowed["data/$f"]=1; done
 for f in "${asset_files[@]}"; do allowed["$f"]=1; done
 while IFS= read -r -d '' p; do
