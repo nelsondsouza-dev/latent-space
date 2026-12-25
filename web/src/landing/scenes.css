@@ -994,6 +994,10 @@
   gap: 8px clamp(28px, 6vw, 96px);
   align-items: baseline;
 }
+/* titles that wrap: the text beside one starts at its top, not at its last line */
+#preprints .rows > div {
+  align-items: start;
+}
 .rows dt {
   font: 500 clamp(29px, 3.3vw, 50px) / 1.1 var(--serif);
   letter-spacing: -0.022em;

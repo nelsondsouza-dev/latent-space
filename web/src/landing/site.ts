@@ -43,14 +43,17 @@ function enliven(view: string): void {
   }
 }
 
-/** Shows the page the address names: #home, #maps, #play, #research, #open, #note-1 to 5, or a section of the home page. */
+/** Shows the page the address names: #home, #maps, #play, #research, #open, #note-1 to 5, or a section of any of them. */
 export function route(): void {
   const asked = location.hash.slice(1);
   // the skip link only moves the focus, but a reload can arrive with its address
   if (asked === 'main' && !first) return;
   const hash = asked === 'main' ? '' : asked;
   const note = hash.match(/^note-([1-5])$/);
-  const view = note ? 'note' : PAGES.includes(hash) ? hash : 'home';
+  const named = !note && !PAGES.includes(hash);
+  const target = named && hash ? document.getElementById(hash) : null;
+  const owner = target?.closest<HTMLElement>('.view')?.dataset.view ?? 'home';
+  const view = note ? 'note' : named ? owner : hash;
   stopFilm();
   for (const page of all('.view')) page.hidden = page.dataset.view !== view;
   if (note) showNote(Number(note[1]) - 1);
@@ -60,7 +63,7 @@ export function route(): void {
     if (link.hash === `#${view === 'note' ? 'research' : view}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  const spot = view === 'home' && hash && hash !== 'home' ? document.getElementById(hash) : null;
+  const spot = hash === 'home' ? null : target;
   const place = followed ? undefined : left.get(location.hash);
   followed = false;
   if (place !== undefined) scrollTo({ top: place, behavior: 'instant' });
