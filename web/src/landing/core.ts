@@ -3,6 +3,7 @@ import { requireEl } from '../dom';
 
 export const REPO = 'https://github.com/nelsondsouza-dev/latent-space';
 export const KOFI = 'https://ko-fi.com/nelsondsouza';
+export const PORTFOLIO = 'https://www.nelsondsouza.dev';
 
 /** The visitor asked for less motion. Read `.matches` each time, so a change applies at once. */
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');

@@ -1,6 +1,6 @@
 // The research pages, and plain charts for their numbers. Every number is written next to its mark.
 
-import { $, all, calm, el, KOFI, living, onView, REPO } from './core';
+import { $, all, calm, el, KOFI, living, onView, PORTFOLIO, REPO } from './core';
 import { artwork, FIELD } from './covers';
 import { EXTRA, FIGS, type Figure, NOTES, type Note } from './notes-data';
 import { dockToys, placeToys } from './toys';
@@ -72,7 +72,9 @@ function support(): HTMLElement {
   return el(
     'p',
     { className: 'support' },
-    'I’m Nelson Dsouza. I built this and open-sourced it. If it’s useful to you, you can ',
+    'I’m ',
+    el('a', { href: PORTFOLIO, textContent: 'Nelson Dsouza' }),
+    '. I built this and open-sourced it. If it’s useful to you, you can ',
     el('a', { href: KOFI, textContent: 'support it on Ko-fi' }),
     '.',
   );
@@ -116,7 +118,12 @@ export function showNote(i: number): void {
           'div',
           { className: 'answer' },
           living('p', n.n, n.s, 'num'),
-          el('div', {}, el('p', { className: 'gist', textContent: n.short }), el('p', { className: 'date', textContent: `Nelson Dsouza, ${n.date}` })),
+          el(
+            'div',
+            {},
+            el('p', { className: 'gist', textContent: n.short }),
+            el('p', { className: 'date' }, el('a', { href: PORTFOLIO, textContent: 'Nelson Dsouza' }), `, ${n.date}`),
+          ),
         ),
       ),
     ),

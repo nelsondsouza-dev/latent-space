@@ -3,7 +3,13 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const SITE = 'https://adaptiveweights.com';
-export const AUTHOR = { '@type': 'Person', '@id': `${SITE}/#author`, name: 'Nelson Dsouza' };
+export const AUTHOR = {
+  '@type': 'Person',
+  '@id': `${SITE}/#author`,
+  name: 'Nelson Dsouza',
+  url: 'https://www.nelsondsouza.dev',
+  sameAs: 'https://www.nelsondsouza.dev',
+};
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
@@ -61,6 +67,7 @@ ul.chips li a{display:inline-flex;align-items:center;min-height:44px;padding:0 1
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 footer.site-foot{border-top:1px solid var(--line);padding:18px;margin-top:36px;color:var(--sub);font-size:.86rem}
 .foot-inner{max-width:1040px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.foot-inner span a{white-space:nowrap}
 .foot-links{display:flex;flex-wrap:wrap;gap:14px}
 .foot-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--sub)}
 `;
@@ -181,7 +188,7 @@ export function renderPage(spec: PageShell): string {
     </main>
     <footer class="site-foot">
       <div class="foot-inner">
-        <span>Adaptive Weights · Latent Space · Built by ${AUTHOR.name}</span>
+        <span>Adaptive Weights · Latent Space · Built by <a href="${AUTHOR.url}">${AUTHOR.name}</a></span>
         <div class="foot-links">
           <a href="/explore">3D Map</a>
           <a href="/models/">Models</a>
