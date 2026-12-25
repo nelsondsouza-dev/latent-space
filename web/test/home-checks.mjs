@@ -252,6 +252,26 @@ async function checkFit(context, realData) {
   await page.goBack();
   await page.locator('[data-view=research]').waitFor();
   assert.equal(await page.evaluate(() => scrollY), 900, 'Back lost the place');
+
+  // an address can name a section of any page, and a title that wraps starts level with the text beside it
+  const direct = await context.newPage();
+  await direct.setViewportSize({ width: 1440, height: 900 });
+  await direct.goto('/#preprints', { waitUntil: 'load' });
+  await direct.locator('#preprints').waitFor({ timeout: 5000 });
+  await direct.waitForTimeout(700);
+  const place = await direct.evaluate(() => ({
+    top: document.querySelector('#preprints').getBoundingClientRect().top,
+    bar: Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+    gaps: [...document.querySelectorAll('#preprints .rows > div')].map(
+      (row) => row.querySelector('dd').getBoundingClientRect().top - row.querySelector('dt').getBoundingClientRect().top,
+    ),
+  }));
+  assert.ok(Math.abs(place.top - place.bar) < 4, `/#preprints lands ${place.top - place.bar}px from its section`);
+  assert.ok(
+    place.gaps.every((gap) => Math.abs(gap) < 12),
+    `a preprint's text starts ${place.gaps} px below its title`,
+  );
+  await direct.close();
   await page.close();
 }
 
