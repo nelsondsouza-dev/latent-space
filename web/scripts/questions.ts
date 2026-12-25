@@ -187,7 +187,7 @@ export function questionPages(atlas: Atlas, standIn = false): Array<PageShell & 
       ],
       body: `<h1>${esc(q.question)}</h1>
 <div class="answer"><p>${q.answer}</p></div>
-<p class="meta">By Nelson Dsouza, from the Adaptive Weights word data</p>
+<p class="meta">By <a href="https://www.nelsondsouza.dev">Nelson Dsouza</a>, from the Adaptive Weights word data</p>
 ${q.body}
 <h2>More questions</h2>
 <ul class="chips">${others.join('')}</ul>`,
